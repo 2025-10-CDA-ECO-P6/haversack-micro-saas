@@ -42,6 +42,7 @@ flowchart TD
     Accueil["Accueil"]
     Inscription["Inscription"]
     Code["Code à huit chiffres<br/>reçu par e-mail"]
+    ChoixNom["Choix du nom<br/>avec Google : attestation des 16 ans"]
     Connexion["Connexion"]
     Gate["Confirmation de migration"]
     Profil["Profil"]
@@ -85,13 +86,12 @@ flowchart TD
     Inscription <--> Connexion
 
     Inscription -->|"Adresse et mot de passe"| Code
-    Code -->|"Aucune donnée locale"| Creation
-    Code -->|"Données locales"| Gate
-    Inscription -->|"Google, aucune donnée locale"| Creation
-    Inscription -->|"Google, données locales"| Gate
+    Code --> ChoixNom
+    Inscription -->|"Google"| ChoixNom
     Connexion --> Tableau
-    Connexion -->|"Google, premier accès"| Creation
-    Connexion -->|"Google, données locales"| Gate
+    Connexion -->|"Google, premier accès"| ChoixNom
+    ChoixNom -->|"Aucune donnée locale"| Creation
+    ChoixNom -->|"Données locales"| Gate
     Gate -->|"Migrer"| Tableau
     Gate -->|"Plus tard"| Tableau
 
@@ -150,7 +150,7 @@ flowchart TD
     classDef commun fill:#fef9c3,stroke:#eab308,color:#111
     class Tableau,Creation,Perso,Campagne,Dossiers,EditeurDoc,EditeurScenario,Recherche,Parametres,Config,Live,Closed,Rapide,Archivee mj
     class LienSession,LienCampagne,Nom,VueJoueur,Erreur joueur
-    class Accueil,Inscription,Code,Connexion,Gate,Profil,Suppression commun
+    class Accueil,Inscription,Code,ChoixNom,Connexion,Gate,Profil,Suppression commun
 ```
 
 Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'un espace.
@@ -164,8 +164,8 @@ Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'
   saisie du nom comme depuis la vue joueur.
 - **Liens.** Un lien de session crée un accès propre à chaque joueur, que le MJ peut révoquer sans toucher
   aux autres. Un lien de campagne fait de la personne un membre : il demande un compte (RB-09-11).
-- **Inscription depuis un lien de campagne.** Le code reçu par e-mail s'y intercale aussi ; la flèche est
-  abrégée.
+- **Inscription depuis un lien de campagne.** Le code reçu par e-mail et le choix du nom s'y
+  intercalent aussi ; la flèche est abrégée.
 
 Un nouveau compte sans donnée locale arrive sur la création d'une campagne (UC-10) ; s'il s'est inscrit
 depuis un lien d'espace, il arrive dans cet espace. La capture immédiate d'AR-15 vaut pour l'entrée sans
@@ -192,7 +192,7 @@ Tous visent le grand écran et la tablette (AR-07).
 | [Membres d'un espace](../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html) | MJ | Partagés | UC-11 | spaces |
 | [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | UC-01, UC-04 | spaces |
 | [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | UC-05 | library |
-| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ | Tous | UC-02, UC-04 | spaces, library |
+| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ, avec un compte | Tous | UC-02, UC-04 | spaces, library |
 | [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | UC-04, UC-07 | library |
 | [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | UC-03 | library |
 | [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | UC-14 | search |
@@ -313,7 +313,8 @@ surtout d'un téléphone.
 
 **Décision** : configuration, `LIVE`, consultation `CLOSED`. Le passage est à sens unique, sans pause ni
 retour. On lance depuis la vue session ou depuis la vue campagne. Une session interrompue reste `LIVE` et se
-reprend en un clic. La disposition est gardée d'un mode à l'autre, et un indicateur montre toujours le mode.
+reprend en un clic, pendant 24 heures au plus après son lancement (R-SES-32).
+La disposition est gardée d'un mode à l'autre, et un indicateur montre toujours le mode.
 
 **Raison** : le cycle de vie d'une session est à sens unique (RB-06-21). Sans indicateur, un MJ peut se
 croire en session alors qu'elle est terminée.

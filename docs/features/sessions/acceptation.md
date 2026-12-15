@@ -156,6 +156,13 @@ Scénario : La note trouve son dossier
   Étant donné que le MJ a supprimé le dossier de rôle NOTES
   Quand il crée une note de session
   Alors la note est rangée dans "Non classés"
+
+@US-06-04 @R-SES-34 @R-SES-16
+Scénario : La zone de notes ne crée que des notes de session
+  Étant donné qu'une session est en LIVE
+  Quand le MJ écrit dans la zone de notes, puis crée un document libre à la volée
+  Alors le premier texte est une note rattachée à la session, sans épinglage
+  Et le second est un document durable, épinglé et sans rattachement
 ```
 
 ### US-06-05 — Épingler un document
@@ -216,6 +223,13 @@ Scénario : Une session oubliée se termine d'elle-même
   Alors elle est en CLOSED
   Et l'accès de l'invité prend fin 24 heures plus tard
   Et le MJ, à son retour, lit qu'elle s'est terminée d'elle-même
+
+@US-06-06 @R-SES-32
+Scénario : Une session locale oubliée se termine à l'ouverture
+  Étant donné une session en LIVE, en mode local, lancée il y a plus de 24 heures
+  Quand le MJ ouvre l'application
+  Alors la session est en CLOSED
+  Et un message lui dit qu'elle s'est terminée d'elle-même
 
 @US-06-06 @R-SES-33
 Scénario : Le MJ corrige le titre d'une session
@@ -304,14 +318,14 @@ En tant que MJ, je veux reprendre une session coupée par le réseau ou une ferm
 ```gherkin
 @US-06-09 @RB-06-29 @RB-06-30 @CR-UC06-25
 Scénario : Le MJ reprend après une interruption
-  Étant donné qu'une session était en LIVE au moment de la coupure
+  Étant donné qu'une session, lancée il y a moins de 24 heures, était en LIVE au moment de la coupure
   Quand le MJ rouvre l'espace
   Alors la session est toujours en LIVE
   Et il retrouve ses notes, ses épinglés et ses panneaux
 
 @US-06-09 @RB-06-29
 Scénario : Le MJ reprend en mode local
-  Étant donné une session en LIVE, en mode local
+  Étant donné une session en LIVE, en mode local, lancée il y a moins de 24 heures
   Quand le MJ ferme puis rouvre son navigateur
   Alors la session est toujours en LIVE, dans l'état où il l'a laissée
 ```
@@ -357,7 +371,7 @@ retrouver ensuite.
 Scénario : Le MJ crée un PNJ
   Étant donné qu'une session est en LIVE
   Quand le MJ ouvre la création rapide, choisit PNJ et saisit "Baronne Elara"
-  Alors un PNJ "Baronne Elara" est créé dans l'espace, en GM_ONLY, propriétés vides
+  Alors un PNJ "Baronne Elara" est créé dans l'espace, en GM_ONLY
   Et il est épinglé
   Et il est rangé dans le dossier Personnages
 
@@ -739,7 +753,7 @@ Scénario : Le joueur n'a pas de personnage
 Scénario : L'invité n'a pas l'historique
   Étant donné que Lucas est entré par un lien de session
   Quand la vue joueur s'affiche
-  Alors il voit les documents PUBLIC de l'espace, et ceux qui sont épinglés dans sa session
+  Alors il voit les documents PUBLIC de l'espace, dont ceux qui sont épinglés dans sa session
   Et il ne voit aucune autre session
 
 @US-12-01 @RB-12-05 @R-SES-21
@@ -802,7 +816,8 @@ Scénario : Le choix ne touche pas aux associations
 
 Chaque cas devient un test d'intégration. Les règles et la liste commune sont dans
 [l'accès aux espaces](../../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant). Pour
-un `404`, la réponse entière est la même que pour un identifiant absent.
+un `404`, la réponse entière est la même que pour un identifiant absent. Un invité sans compte reçoit `401` pour
+la configuration de la vue et pour toute écriture, quel que soit l'identifiant : ces routes sont réservées aux comptes.
 
 | Cas | Réponse | Recette |
 |---|---|---|

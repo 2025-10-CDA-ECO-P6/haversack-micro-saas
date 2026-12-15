@@ -15,10 +15,10 @@ n'existe.
 |---|---|---|---|
 | R-ACC-01 | Aucun compte n'existe avant la preuve de l'adresse : par le code à huit chiffres, ou par Google. | UC-10 | tenue par le template ([inscription](../accounts.md#registration-and-email-confirmation)) |
 | R-ACC-02 | Inscription, connexion et réinitialisation ne disent jamais si une adresse a un compte. | UC-10 E1, E2 | tenue par le template ([même page](../accounts.md#registration-and-email-confirmation)) |
-| R-ACC-03 | L'écran d'inscription demande d'attester avoir 16 ans ou plus. Sans cela, rien n'est envoyé. | RGPD, article 8 | à coder |
+| R-ACC-03 | L'écran d'inscription demande d'attester avoir 16 ans ou plus. Sans cela, rien n'est envoyé. | [Choix de prudence](../../reference/dossier-projet/rgpd/conservation-et-effacement.md#âge) | à coder |
 | R-ACC-15 | Avec Google, la même attestation est demandée sur l'écran du choix du nom : le nom n'est pas enregistré sans elle. Dans les deux cas, aucune autre trace n'est gardée. | Décision de décembre 2026 | à coder |
 | R-ACC-04 | Google est le seul fournisseur proposé. Son ajout est un réglage, sans code serveur. | UC-10 | à régler ([`ExternalIdentity`](../../reference/configuration.md#externalidentity)) |
-| R-ACC-05 | Un nouveau compte arrive là où UC-10 le dit, sans écran de bienvenue ([arrivées](besoin.md#où-lon-arrive)). | UC-10 | à coder |
+| R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant ([arrivées](besoin.md#où-lon-arrive)). | UC-10 | à coder |
 
 RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature local-mode.
 
@@ -32,7 +32,7 @@ RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature 
 Pour RB-10-12, le template donne une heure par défaut : régler `PasswordReset:TokenLifespan` sur
 `00:15:00` ([réglage](../../reference/configuration.md#passwordreset)). Demander un nouveau lien n'annule pas
 le précédent, qui expire seul. Un essai refusé, par exemple pour un mot de passe trop faible, n'use pas
-le lien.
+le lien. Le risque est borné : un lien vit 15 minutes, et le premier changement réussi annule tous les autres.
 
 Le reste est dans le template : [politique de mot de passe et verrouillage](../../reference/configuration.md#identity),
 [preuve d'identité](../authentication.md#re-authentication), [sessions](../authentication.md#sessions).
@@ -52,6 +52,9 @@ La future feature profiles possède ce nom. Le compte du template ne le connaît
 
 Une personne qui ferme l'application avant d'avoir choisi son nom le choisit à la connexion suivante, avant tout
 autre écran. Les autres ne la voient donc jamais sans nom.
+
+À décider : avec Google, le compte existe avant le nom et l'attestation (R-ACC-15). Si la personne s'arrête là, il
+reste sans nom ni attestation, et sans échéance. Proposition : le supprimer après 7 jours.
 
 ## Suppression du compte
 

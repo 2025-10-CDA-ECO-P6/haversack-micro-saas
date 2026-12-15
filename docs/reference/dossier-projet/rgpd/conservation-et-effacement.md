@@ -17,6 +17,7 @@ juriste doit les valider avant l'ouverture au public.
 | Compte et moyens de connexion | Vie du compte | Suppression du compte | Fait |
 | Nom d'affichage | Vie du compte | Suppression du compte | Prévu |
 | Espace ou document en corbeille | 30 jours | Tâche de fond | Prévu |
+| Image d'un document | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
 | Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Prévu |
 | Nom d'un invité | Usage jusqu'à la fin de l'accès, effacé 90 jours après au plus | Tâche de fond | Prévu |
 | Journaux techniques d'un invité | 30 jours au plus après la fin de l'accès | Tâche de fond | Prévu |
@@ -109,5 +110,6 @@ position, et son application à l'espace personnel, sont à valider. Le contrat 
 - Les dates qui font foi si un document change d'espace juste avant une suppression. L'effacement étant
   immédiat, l'écart est faible : c'est l'espace où le document se trouve au moment de l'effacement qui compte.
 - Le sort des sauvegardes.
+- L'échéance d'un compte Google resté sans nom ni attestation. Proposition : 7 jours.
 - Les cas où le délai de réponse est prolongé.
 - La durée des mesures d'usage.

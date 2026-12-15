@@ -37,6 +37,13 @@ Scénario: Un scénario improvisé est utilisable aussitôt
   Quand la création est confirmée
   Alors le scénario s'ouvre et se modifie sans autre réglage
 
+@US-03-01 @R-LIB-41
+Scénario: Un scénario créé sans dossier va avec les scénarios
+  Étant donné un espace dont le dossier "Actes" a le type par défaut scénario
+  Quand le MJ crée un scénario depuis l'accueil de l'espace, sans choisir de dossier
+  Alors le scénario se trouve dans "Actes"
+  Et il va dans "Non classés" si aucun dossier n'a ce type par défaut
+
 @US-03-01 @RB-03-01 @R-LIB-01 @CR-UC03-21
 Scénario: Un scénario sans titre est refusé
   Étant donné que le MJ est dans le formulaire de création de scénario
@@ -261,6 +268,21 @@ Scénario: Une propriété inconnue du type est refusée
   Alors l'écriture est refusée
   Et le document n'a pas changé
 
+@US-04-01 @R-LIB-38
+Scénario: Un PNJ n'a pas de propriétés au MVP
+  Étant donné un document de type PNJ
+  Quand le MJ l'ouvre dans l'éditeur
+  Alors aucune zone de propriétés n'est affichée
+  Et une écriture qui lui donne une propriété est refusée
+
+@US-04-01 @R-LIB-39
+Scénario: Un scénario change de type
+  Étant donné un scénario dont le résumé et le statut sont remplis
+  Quand le MJ lui donne le type PNJ
+  Alors l'écran nomme le résumé et le statut, et demande de confirmer
+  Et s'il confirme, ces propriétés sont retirées et les blocs ne changent pas
+  Et s'il annule, le document n'a pas changé
+
 @US-04-01 @R-LIB-06
 Scénario: Deux documents peuvent avoir le même titre
   Étant donné un document "Le garde" sans type
@@ -308,6 +330,20 @@ Scénario: La corbeille s'efface après 30 jours
   Quand le passage d'effacement s'exécute
   Alors le document, ses blocs, ses tags et ses liens n'existent plus
   Et les documents qui le citaient existent toujours
+
+@US-04-01 @R-LIB-43
+Scénario: Effacer un document efface ses images
+  Étant donné un document avec une image de 2 Mo, supprimé depuis plus de 30 jours
+  Quand le passage d'effacement s'exécute
+  Alors le fichier de l'image n'existe plus
+  Et le compte du MJ a 2 Mo de plus sur ses 500 Mo
+
+@US-04-01 @R-LIB-43
+Scénario: Une image encore citée par une copie n'est pas effacée
+  Étant donné un document et sa copie, qui citent la même image
+  Quand l'un des deux est effacé définitivement
+  Alors l'autre montre toujours l'image
+  Et le fichier n'est effacé qu'avec le second
 ```
 
 ### US-04-02 — Créer une note rapide sans configuration
@@ -342,12 +378,16 @@ Scénario: La note rapide est un document comme un autre
   Quand il la recherche, la modifie, la lie et la renomme
   Alors chaque action se passe comme pour tout autre document
 
-@US-04-02
-Scénario: La note rapide se crée depuis la bibliothèque et depuis la vue session
-  Étant donné que le MJ veut capturer une note
-  Quand il la saisit depuis la bibliothèque ou dans la zone de notes de la vue session
+@US-04-02 @R-LIB-07
+Scénario: La note rapide se crée depuis la bibliothèque
+  Étant donné que le MJ veut capturer une note hors séance
+  Quand il la saisit depuis la bibliothèque
   Alors la note est créée avec un titre tiré de la date ou du début du texte
+  Et elle n'est rattachée à aucune session
 ```
+
+Ce que le MJ saisit dans la zone de notes de la vue session est une note de session
+([R-SES-34](../sessions/regles.md#notes-de-session)), testée dans la feature sessions.
 
 ### US-04-03 — Contrôler la visibilité d'un document
 
@@ -419,6 +459,13 @@ Scénario: La casse ne crée pas de second tag
   Étant donné un document qui porte le tag "pnj"
   Quand le MJ ajoute le tag "PNJ"
   Alors le document porte toujours un seul tag, "pnj"
+
+@US-04-04 @R-LIB-40
+Scénario: Un document porte 50 tags au plus
+  Étant donné un document qui porte 50 tags
+  Quand le MJ lui en ajoute un autre
+  Alors l'ajout est refusé, avec un message qui donne la limite
+  Et le document garde ses 50 tags
 ```
 
 ### US-04-05 — Lier un document à d'autres éléments d'espace
@@ -680,7 +727,7 @@ Plan du Scénario: Un joueur lit la fiche de son personnage
 Scénario: Un joueur ne modifie pas un document partagé
   Étant donné un document PUBLIC
   Quand un joueur membre ou un invité tente de le modifier, de le supprimer ou d'en retirer le partage
-  Alors la réponse est 403
+  Alors la réponse est 403, ou 401 pour un invité sans compte
   Et le document n'a pas changé
 
 @UC-04 @RB-08-01
@@ -726,6 +773,14 @@ Scénario: Un lien vers un document caché ne se voit pas
   Quand un joueur lit le document PUBLIC
   Alors la réponse ne contient ni ce lien, ni son nombre, ni son titre
 
+@UC-04 @R-LIB-42
+Scénario: L'image d'un document suit son partage
+  Étant donné un document PUBLIC qui contient une image
+  Et un joueur membre et un invité qui la voient
+  Quand le MJ retire le partage, puis que chacun demande de nouveau l'image à la même adresse
+  Alors la réponse est introuvable
+  Et le MJ la voit toujours
+
 @UC-04 @R-LIB-31
 Scénario: Un espace archivé se lit sans se modifier
   Étant donné un espace archivé
@@ -751,11 +806,11 @@ Scénario: Supprimer un compte efface ses documents privés
   Et le document PUBLIC existe, sans auteur
   Et un joueur associé plus tard au même personnage ne retrouve aucun document privé
 
-@UC-04 @R-LIB-32
+@UC-04 @R-LIB-32 @R-LIB-43
 Scénario: Effacer un espace efface son contenu
   Étant donné un espace supprimé dont le délai de corbeille est passé
   Quand l'espace est effacé et que le passage de rattrapage s'est exécuté
-  Alors il ne reste ni document, ni dossier, ni lien de cet espace
+  Alors il ne reste ni document, ni dossier, ni lien, ni fichier image de cet espace
 ```
 
 Un document `PLAYER_PRIVATE` ne peut pas naître par l'interface au MVP : ces tests le créent directement.

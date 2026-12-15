@@ -16,6 +16,7 @@ les schémas, un cadre en pointillés n'est pas encore codé.
 | Une seule API, découpée en features étanches | Un service par feature : plusieurs déploiements pour une petite équipe | Fait pour le socle |
 | Quatre couches, le domaine au centre | Un projet unique, où rien n'empêche une dépendance à l'envers | Fait, tenu par des tests |
 | Angular pour l'application et pour la page d'accueil publique | Deux technologies web à entretenir | Fait, pages à écrire |
+| Angular plutôt que Blazor WebAssembly | Blazor aurait partagé le domaine C# avec le navigateur. Mais il offre moins de composants d'interface, son moteur alourdit le premier chargement, et moins de personnes le pratiquent | Fait. Conséquence admise : les contrôles du mode local s'écrivent à part, en TypeScript |
 | Le mode local garde les données dans le navigateur, avec des contrôles simples | Réécrire tout le domaine en TypeScript ; ou commencer par le compte | Prévu |
 | On passe du local au compte une fois par espace, dans un seul sens | Synchroniser en continu, avec des conflits à résoudre | Prévu |
 | Tout contenu est un document | Une classe et une table par sorte de contenu | Prévu |
@@ -98,7 +99,7 @@ flowchart LR
 | API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/background-jobs.md)) | Socle fait, features à écrire |
 | Canal en direct | Prévenir les joueurs connectés. Il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
 | PostgreSQL | Toutes les données en ligne | Fait |
-| Stockage de fichiers | Les fichiers déposés. Le navigateur peut y envoyer un fichier directement, par une adresse signée ([Files](../../features/files.md)) | Fait |
+| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/library/domaine.md)). L'envoi direct depuis le navigateur, par une adresse signée ([Files](../../features/files.md)), est [à décider](specifications-techniques.md#à-décider) pour l'App | Fait, lecture des images prévue |
 | Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/local-mode/domaine.md#stockage-du-navigateur)) |
 
 Les frontières de confiance entre ces blocs sont dessinées dans
@@ -163,7 +164,7 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 | [spaces](../../features/spaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
 | spaces | Quels espaces cet appelant peut-il ouvrir ? | Une feature qui lit sur plusieurs espaces |
 | spaces | Quels invités a cette session ? | sessions |
-| spaces | Quels espaces existent encore ? | library, pour rattraper un événement perdu |
+| spaces | Quels espaces existent encore ? | library et sessions, pour rattraper un événement perdu |
 | [library](../../features/library/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
 | library | Lire les documents visibles, les dossiers, vérifier un scénario | sessions |
 | library | Créer ou partager un document, avec l'épinglage, en une fois | sessions |
@@ -228,7 +229,7 @@ flowchart TB
     NAV --> TLS
     TLS --> WAPP
     TLS --> WLAND
-    NAV -->|"adresse signée"| OBJ
+    NAV -.->|"envoi par adresse signée,<br/>à décider"| OBJ
     WAPP --> API
     WLAND --> API
     API --> DB

@@ -38,13 +38,13 @@ Ouvrir l'application, ne pas remplir de formulaire d'inscription, créer une cam
 ### État laissé par l'étape 1
 
 - Nadia est en mode local : aucun `User` instancié, aucune donnée envoyée au serveur.
-- Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son seul dossier virtuel « Non classés » — Nadia en est la propriétaire.
+- Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire (RB-01-18).
 - Une `Campagne` existe avec ses dossiers système, persistée dans le stockage local du navigateur.
-- Une `SessionViewConfig` a été créée automatiquement à `SpaceCreated` — ses `focusedFolders` ne sont pas encore configurés.
+- Une `SessionViewConfig` a été créée automatiquement à `SpaceCreated`, avec les dossiers de départ dans leur ordre (RB-06-07).
 
 ### Couture vers l'étape 2
 
-UC-01 postcondition : "Le MJ peut utiliser toutes les fonctionnalités de préparation et de session sans compte." UC-01 scénario nominal (step 6) : "Il utilise l'application normalement (UC-02 à UC-06, UC-14)." La précondition de UC-06 est : "Une campagne existe et le MJ y a accès" et "Le MJ est authentifié **ou** en mode local sans compte." Les deux conditions sont satisfaites. **Couture continue.** Note : UC-12 (vue joueur) n'est pas disponible en mode local — il requiert un `GuestAccess` ou un `SpaceMembership` actif, qui présupposent un compte.
+UC-01 postcondition : "Le MJ peut utiliser toutes les fonctionnalités de préparation et de session sans compte." UC-01 scénario nominal (step 6) : "Il utilise le reste de l'application : UC-02 à UC-07 et UC-14." La précondition de UC-06 est : "Une campagne existe et le MJ y a accès" et "Le MJ est authentifié **ou** en mode local sans compte." Les deux conditions sont satisfaites. **Couture continue.** Note : UC-12 (vue joueur) n'est pas disponible en mode local — il requiert un `GuestAccess` ou un `SpaceMembership` actif, qui présupposent un compte.
 
 ---
 
@@ -66,11 +66,11 @@ Créer quelques fiches — ses PNJ importants, une ou deux notes de contexte —
 ### État laissé par l'étape 2
 
 - La `Campagne` contient des `Document` en `GM_ONLY`, organisés dans les dossiers par défaut ou renommés.
-- La `SessionViewConfig` existe toujours sans `focusedFolders` configurés.
+- La `SessionViewConfig` garde les dossiers de départ : Nadia n'y a pas touché.
 
 ### Couture vers l'étape 3
 
-UC-06 précondition : "Une campagne existe et le MJ y a accès." Satisfaite. UC-06 précise également que si la `SessionViewConfig` n'a pas de dossiers configurés, "les dossiers par défaut s'affichent et un message l'invite à configurer les panneaux" (UJ-UC-06, scénario Nadia). **Couture continue.**
+UC-06 précondition : "Une campagne existe et le MJ y a accès." Satisfaite. UC-06 précise également que si Nadia n'a pas configuré la vue, "les dossiers par défaut s'affichent et un message l'invite à configurer les panneaux" (UJ-UC-06, scénario Nadia). **Couture continue.**
 
 ---
 
@@ -173,7 +173,7 @@ Si Nadia ne configure pas la `SessionViewConfig` avant sa session, les panneaux 
 La recherche du MVP porte uniquement sur les titres des documents (UC-14 scénario nominal). Nadia qui revient après six semaines est documentée comme le persona central de UC-14. Si ses documents ont des titres peu mémorables, la recherche ne l'aide pas. Ce point est un risque identifié dans UJ-UC-14 ("état vide peu informatif") et non résolu dans le périmètre MVP.
 
 **3. Risque de perte de données en mode local**
-Nadia n'est pas sensible au risque de perte de données immédiate (elle crée une session par mois). Mais après six semaines sans ouvrir le navigateur, le stockage local peut être vidé par le navigateur. Le bandeau de durabilité l'a prévenue. UC-01 A3 couvre le cas ("données introuvables — cache vidé") mais la récupération est impossible sans export préalable (et l'export d'espace est lui-même Must Have / version minimale, promu 2026-06-25, voir UC-01).
+Nadia n'est pas sensible au risque de perte de données immédiate (elle crée une session par mois). Mais après six semaines sans ouvrir le navigateur, le stockage local peut être vidé par le navigateur. Le bandeau de durabilité l'a prévenue. UC-01 A3 couvre le cas ("données introuvables — cache vidé") mais la récupération est impossible sans export préalable (et l'export d'espace est lui-même Must Have / version minimale, promu 2026-06-25, voir UC-01). Le fichier exporté se lit sans Haversack, mais le recharger dans l'application vient après le MVP.
 
 ---
 
@@ -181,8 +181,8 @@ Nadia n'est pas sensible au risque de perte de données immédiate (elle crée u
 
 | # | Couture | Étapes | Statut | Détail |
 |---|---|---|---|---|
-| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-01 postcondition couvre explicitement l'accès à UC-02 à UC-06 en mode local. Aucune précondition de compte requise pour la création de contenu. |
-| C2 | Campagne locale → lancement de session sans panneaux configurés | 2 → 3 | **Continue** | UC-06 précondition : campagne existante + MJ en mode local. Deux conditions satisfaites. L'absence de `focusedFolders` est un cas couvert : la vue session s'ouvre avec les dossiers par défaut et un message d'invitation à configurer (UC-06 scénario nominal phase 4, UJ-UC-06 scénario Nadia). |
+| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-01 postcondition couvre explicitement l'accès à UC-02 à UC-07 et UC-14 en mode local. Aucune précondition de compte requise pour la création de contenu. |
+| C2 | Campagne locale → lancement de session sans panneaux configurés | 2 → 3 | **Continue** | UC-06 précondition : campagne existante + MJ en mode local. Deux conditions satisfaites. L'absence de réglage est un cas couvert : la vue session s'ouvre avec les dossiers par défaut et un message d'invitation à configurer (UC-06 scénario nominal phase 4, UJ-UC-06 scénario Nadia). |
 | C3 | Session CLOSED → retour après six semaines | 3 → 4 | **Continue (conditionnelle)** | UC-01 A2 couvre le retour après fermeture du navigateur. La continuité est conditionnée par la conservation des données du navigateur. Cette condition est communiquée via le bandeau de durabilité. Si les données ont été effacées, UC-01 A3 s'applique (rupture de données, non de parcours). Le parcours reste continu tant que les données sont présentes. |
 | C4 | Retrouvabilité post-absence → recherche par titre | 4 | **Continue (limitation documentée)** | UC-14 précondition : campagne existante avec données recherchables. Satisfaite. La limitation MVP (recherche sur titre uniquement) est documentée dans UC-14 scénario nominal et constitue un risque pour Nadia si ses titres sont peu descriptifs. Ce n'est pas une rupture mais une zone de friction avérée. |
 | C5 | Données retrouvées → relancement de session | 4 → 5 | **Continue** | Même précondition que C2. La `SessionViewConfig` est persistée entre sessions (UJ-UC-06, opportunité UX "persistée entre deux sessions"). La nouvelle `Session` est créée en `LIVE` depuis la campagne existante. |

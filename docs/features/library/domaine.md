@@ -206,6 +206,9 @@ Le statut s'appelle `scenarioStatus` : `DRAFT` (brouillon, au départ), `READY` 
 `DocumentProperties` est le seul chemin d'écriture des propriétés : il les vérifie contre le schéma du type.
 Une propriété sert à afficher et à filtrer. Ce que le MJ écrit librement va dans les blocs.
 
+Un document sans propriétés se résume donc à son titre et à son type. Au MVP, la vue session ne montre pas le rôle
+d'un PNJ sans l'ouvrir, et aucune liste ne filtre les PNJ par faction (R-LIB-38).
+
 ## États
 
 ```mermaid
@@ -261,6 +264,7 @@ Les signatures exactes se fixeront avec le code. Chaque port appartient à la fe
 |---|---|---|
 | `ISpaceAccess` | [espaces](../spaces/domaine.md) | Accès, personnages associés et lecture seule, à chaque use case |
 | Espaces existants | [espaces](../spaces/domaine.md) | Le passage de rattrapage retrouve les espaces sans dossiers et le contenu d'espaces effacés |
+| Contenu et effacement d'un fichier | [files](../files.md) | Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42), et effacer les images avec leur document (R-LIB-43). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
 
 Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'espace est en lecture seule.
 
@@ -275,9 +279,9 @@ Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
 | Documents et dossiers existants | sessions et espaces, pour leur passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, corbeille comprise |
 | Chercher par titre | search | Les documents que ce lecteur voit |
-| Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille |
+| Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export dit ce que deviennent les images (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../local-mode/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
-| Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers et liens sont effacés |
+| Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers, liens et fichiers image sont effacés |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
 
 ## Événements
@@ -365,7 +369,7 @@ sequenceDiagram
         MJ->>L: Restaurer
         L->>DB: État Active, même dossier, même visibilité
     else Après 30 jours
-        L->>DB: Le passage de fond efface le document et ses liens
+        L->>DB: Le passage de fond efface le document, ses liens et ses images
     end
 ```
 
@@ -557,6 +561,7 @@ sequenceDiagram
   d'espace.
 - Une copie n'est pas réutilisable à sa naissance. Le MJ peut la marquer ensuite.
 - La copie garde `sourceDocumentId`, pour information. Il est vidé quand l'original est effacé.
+  Les copies faites au MVP depuis un modèle de dossier ne gardent pas cette origine.
 - L'historique s'appuie sur ce qui est noté au moment de la copie : titre de l'original, date, nom de l'espace.
   Il survit à la suppression de l'original, pas à celle de l'espace cible.
 
@@ -588,10 +593,19 @@ n'ouvre rien, donc un nouveau joueur du même personnage n'hérite d'aucune note
 
 ## À décider
 
-- **Lire l'image d'un document.** Un fichier a un propriétaire, qui seul le lit, ou s'ouvre à tout compte
-  connecté ([catégories](../files.md#categories-and-visibility)). Aucun des deux ne convient : un invité n'a
-  pas de compte, et l'image d'un document `GM_ONLY` ne doit pas s'ouvrir à un joueur. L'accès au fichier doit
-  suivre celui du document.
+- **Déposer une image.** Le navigateur ne peut pas l'envoyer droit au stockage : `connect-src 'self'` le bloque
+  (`src/Web/apps/App/nginx.conf`). Il faut passer par l'API, ou ouvrir la règle. Lire une image ne demande rien de
+  plus : elle vient de l'adresse de l'application (R-LIB-42), et `img-src 'self'` suffit.
+- **Une image retirée d'un document**, sans effacer le document : quand son fichier part-il ? Il compte dans les
+  500 Mo tant qu'il reste.
+- **La taille maximale d'un document**, la même à la saisie et à l'import. Une requête de l'API porte au plus
+  64 Kio ([corps des requêtes](../../architecture/request-pipeline.md#body-size-and-timeouts)), et enregistrer
+  remplace tous les blocs : c'est trop court pour un long scénario.
+- **Un lien vers un document en corbeille.** R-LIB-20 le tait pour tous. Pour un joueur, c'est nécessaire. Le MJ,
+  lui, ne voit pas qu'une scène a perdu son PNJ, alors qu'il pourrait le restaurer. Faut-il le lui dire ?
+- **La date d'un partage.** La table `Documents` ne la garde pas : un
+  [historique des partages](../../../conception/vision/matrice-de-priorites.md#historique-des-partages-uc-08) ne
+  retrouverait pas les partages déjà faits. Ajouter la colonne dès le MVP, ou l'accepter.
 - **La liste exacte des nœuds permis** dans un bloc. Elle se fixe avec l'éditeur.
 - **L'import depuis le mode local** crée un espace avec ses dossiers. Il doit les créer dans la même
   transaction que l'espace, pour que la réaction « espace créé » n'en ajoute pas d'autres.

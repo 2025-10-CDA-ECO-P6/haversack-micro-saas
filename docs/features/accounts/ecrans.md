@@ -99,7 +99,7 @@ Couvre : UC-10, US-10-02, US-10-03, US-10-04, NFR-ACC-02.
 
 **Actions**
 
-- Se connecter → tableau de bord.
+- Se connecter → tableau de bord, ou l'espace dont la personne a ouvert le lien (R-ACC-05).
 - Continuer avec Google, au premier accès → choix du nom, puis suite d'une inscription.
 - Demander un lien → le même message pour toute adresse.
 
@@ -174,7 +174,8 @@ Couvre : UC-10 A4 et E4, US-10-06, NFR-CONF-03, NFR-ACC-02.
 
 Ce que disent les conséquences :
 
-- vos espaces et tout leur contenu sont supprimés, pour vous et pour leurs membres ;
+- vos espaces et tout leur contenu, images comprises, sont supprimés aussitôt et sans corbeille, pour vous et
+  pour leurs membres ;
 - dans les campagnes des autres, ce que vous avez écrit et partagé reste, sous « Compte supprimé » ;
 - vos notes privées de joueur sont supprimées, partout ;
 - un e-mail de confirmation part vers votre adresse.

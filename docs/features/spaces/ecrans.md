@@ -6,7 +6,7 @@ description: Ce que montrent et permettent le tableau de bord, la création d'un
 
 # Espaces : écrans
 
-Cinq écrans, tous du côté du MJ, pour grand écran et tablette. Ce que tous les écrans partagent est dans
+Six écrans, tous du côté du MJ, pour grand écran et tablette. Ce que tous les écrans partagent est dans
 [l'interface](../../reference/interface.md#châssis-commun). Quand une maquette et cette page divergent, cette
 page fait foi.
 
@@ -106,7 +106,7 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 - Chargé : dossiers et documents, avec le repère « session en cours » s'il y a lieu.
 - Archivé : tout se lit, rien ne se modifie ; un bandeau mène aux paramètres, où le propriétaire peut
   désarchiver ou supprimer.
-- Erreur de réseau : un message non bloquant ; la lecture continue sur ce qui est déjà chargé (NFR-OFF-04).
+- Erreur de réseau : un message non bloquant ; la lecture continue sur ce qui est déjà chargé (NFR-OFF-05).
 
 **Accessibilité** : le repère « session en cours » et l'état de synchronisation sont annoncés sans déplacer le
 focus (NFR-ACC-02).
@@ -195,6 +195,8 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 
 - Capturer une idée → l'éditeur s'ouvre, un titre suffit ; sans dossier choisi, elle va dans « Non classés »
 - Ranger → créer, renommer ou supprimer un dossier, déplacer un document (UC-05)
+- Ranger un document dans une campagne → l'écran prévient que ses liens ne suivent pas et qu'il arrive en
+  `GM_ONLY`, puis demande confirmation ; l'original va à la corbeille (R-LIB-37). En mode local, il est effacé
 
 **États**
 

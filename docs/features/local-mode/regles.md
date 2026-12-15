@@ -44,10 +44,10 @@ l'API, servie par la même origine : seul un test tient R-LOC-03.
 | RB-01-12 | Une première visite et des données perdues ont deux messages différents | UC-01 A3 | À coder, App |
 | RB-01-13 | Quand le stockage est plein, l'app propose de migrer vers un compte | UC-01 E1 | À coder, App |
 | R-LOC-05 | La garantie de conservation est vérifiée à chaque entrée, pas seulement la première fois : elle peut disparaître | NFR-OFF-03 | À coder, App |
-| R-LOC-06 | Un témoin « déjà venu », sans contenu ni secret, vit hors de la base des espaces | RB-01-12 | À coder, App |
+| R-LOC-06 | Un témoin « déjà venu », sans contenu ni secret, vit hors de la base des espaces. Il est retiré quand la migration n'a plus rien laissé sur l'appareil : l'absence d'espaces n'est alors pas une perte | RB-01-12, R-LOC-37 | À coder, App |
 | R-LOC-07 | Un enregistrement refusé ne laisse rien à moitié écrit : l'existant reste intact | NFR-OFF-03 | À coder, App |
 | R-LOC-08 | Un document a un titre non vide. Un titre sans bloc suffit (R-LIB-01). Deux blocs n'ont jamais la même position | Domaine | À coder, App |
-| R-LOC-09 | Le navigateur ne refuse jamais ce que le serveur accepterait. Un contrôle plus strict est un défaut à retirer | Domaine | À coder, App |
+| R-LOC-09 | Le navigateur ne refuse jamais ce que le serveur accepterait. Un contrôle plus strict est un défaut à retirer. Seule exception, annoncée à l'écran : l'image (R-LOC-33) | Domaine | À coder, App |
 | R-LOC-12 | Chaque version du stockage vient avec sa procédure de mise à jour, et un test qui part de la version précédente | NFR-OFF-02 | À coder, App |
 
 **Limite de R-LOC-06.** Un navigateur qui manque de place, ou une personne qui vide les données du site,
@@ -86,7 +86,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 |---|---|---|---|
 | RB-01-16 | Tout espace s'exporte, avec ou sans compte, par son propriétaire. Le fichier est à lui. Les documents `PLAYER_PRIVATE` d'autrui n'y sont pas (RB-06-25) | UC-01 A4 | À coder, App et serveur |
 | RB-01-17 | Le format est ouvert, documenté et lisible sans Haversack | UC-01 A4 | À coder, App et serveur |
-| R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments | US-01-07 | À coder, App et serveur |
+| R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments. En ligne, l'export dit ce que deviennent les images de l'espace | US-01-07 | À coder, App et serveur |
 
 ## Migration : confirmer
 
@@ -97,7 +97,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 | RB-10-09 | Un compte créé avec Google suit exactement la même confirmation | UC-10 | À coder, App |
 | R-LOC-15 | La migration se lance à la création du compte, ou plus tard depuis le tableau de bord ou les paramètres. Jamais toute seule | UC-10 | À coder, App |
 | R-LOC-16 | Une seule confirmation vaut pour tous les espaces choisis. Chacun se décoche. Un espace dont une session est `LIVE` ne peut pas être choisi tant qu'elle n'est pas terminée | UC-10 | À coder, App |
-| R-LOC-19 | Le serveur applique les limites du compte : 3 espaces partagés actifs et 500 Mo. Un espace de trop est refusé et reste sur l'appareil. L'espace personnel ne compte pas dans les trois | UC-10, RB-02-10, RB-02-19 | À coder, serveur |
+| R-LOC-19 | Le serveur applique les limites du compte : 3 espaces partagés actifs. Un espace de trop est refusé et reste sur l'appareil. L'espace personnel ne compte pas dans les trois | UC-10, RB-02-10, RB-02-19 | À coder, serveur |
 
 **Ce que la confirmation protège.** Sur un poste partagé, une personne pourrait importer sans y penser le
 travail d'une autre. Voir les titres et les dates l'évite. Ce n'est pas une preuve d'appartenance : des
@@ -124,7 +124,7 @@ falsifiable. Une personne devant le poste peut toujours confirmer l'import de do
 |---|---|---|---|
 | RB-01-11 | Si un espace est refusé, ses données locales restent intactes et un rapport dit pourquoi. Les espaces acceptés sont en ligne | UC-01, UC-10 E5 | À coder, App et serveur |
 | R-LOC-27 | Aucune donnée locale n'est effacée avant que le serveur ait confirmé l'import de son espace | UC-10 E5 | À coder, App |
-| R-LOC-28 | Une migration refusée, coupée ou remise à plus tard se reprend. D'ici là, un espace local en attente s'ouvre encore, marqué « sur cet appareil » | UC-10 E5 | À coder, App |
+| R-LOC-28 | Une migration refusée, coupée ou remise à plus tard se reprend. D'ici là, un espace local en attente s'ouvre encore, marqué « sur cet appareil ». Il est en lecture seule tant que la réponse à un envoi n'est pas connue | UC-10 E5 | À coder, App |
 | R-LOC-29 | Le rapport donne toutes les raisons d'un refus en une fois, en mots simples | UC-10 E5 | À coder, serveur |
 | R-LOC-32 | La migration va du navigateur vers le compte, en un passage. Rien ne redescend, rien n'est fusionné ni synchronisé | UC-01 | À coder, App |
 
@@ -134,12 +134,13 @@ Raisons de refus d'un espace :
 |---|---|
 | Une session est en cours | La terminer, puis réessayer |
 | Limite du compte atteinte | Archiver ou supprimer un espace en ligne, ou garder celui-ci sur l'appareil |
-| Espace trop lourd | L'exporter ; l'alléger |
-| Espace de plus de 10 Mio | L'alléger ou le garder sur l'appareil |
+| Espace de plus de 10 Mio | L'alléger, ou le garder sur l'appareil et l'exporter |
 | Propriétés d'un document invalides, ou contenu non reconnu | Corriger le document cité |
 | Type de document inconnu | Changer le type |
 | Référence vers un élément absent | Retirer le lien |
 | Version du format non reconnue | Recharger l'application, puis réessayer |
+| Déjà importé, mais modifié depuis sur l'appareil | L'exporter, ou l'importer comme un nouvel espace |
+| Déjà importé, mais l'espace n'existe plus en ligne | L'exporter, ou l'importer comme un nouvel espace |
 
 ## Règles ajoutées au MVP
 
@@ -149,5 +150,6 @@ Raisons de refus d'un espace :
 | R-LOC-34 | Supprimer un document ou un espace en mode local l'efface aussitôt, sans corbeille. L'écran le dit et demande de confirmer | Décision de décembre 2026 | À coder, App |
 | R-LOC-35 | Un espace importé pèse 10 Mio au plus. Un espace plus lourd est refusé et reste sur l'appareil ; il s'exporte toujours | Décision de décembre 2026 | À coder, serveur |
 | R-LOC-36 | Le serveur calcule le nom technique d'un document à l'import et numérote les doublons. Deux titres identiques ne bloquent donc rien | Décision de décembre 2026 | À coder, serveur |
-| R-LOC-37 | Dès que le serveur confirme un espace, sa copie locale est effacée : toute personne qui utilise l'appareil pourrait la lire | Décision de décembre 2026 | À coder, App |
+| R-LOC-37 | Dès que le serveur confirme un espace, sa copie locale est effacée : toute personne qui utilise l'appareil pourrait la lire. L'écran l'annonce avant la confirmation et propose d'exporter. Seule exception : R-LOC-39 | Décision de décembre 2026 | À coder, App |
 | R-LOC-38 | Un espace archivé sur l'appareil arrive archivé et ne compte pas dans la limite (RB-02-13) | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-39 | Le registre des imports note l'empreinte du contenu importé. Si le contenu local a changé depuis, ou si l'espace importé n'existe plus en ligne, relancer la migration n'est pas un succès : l'app garde la copie locale et le dit au MJ, qui peut l'exporter ou l'importer comme un nouvel espace | Décision de décembre 2026 | À coder, App et serveur |

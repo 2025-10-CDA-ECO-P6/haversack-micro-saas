@@ -20,7 +20,8 @@ Dernière mise à jour : à compléter.
 | Compteurs d'usage | Stockage du navigateur | Vous utilisez Haversack sans compte | Savoir, plus tard, si le produit est utile | À compléter |
 | Repère de visite | Stockage du navigateur | Vous utilisez Haversack sans compte | Reconnaître une perte de données | Jusqu'à effacement |
 | Repère de connexion, sans donnée secrète | Stockage du navigateur | Un compte s'est connecté ici | Éviter un appel inutile au serveur | À compléter |
-| Accès d'un invité | À compléter, choix technique en attente | Vous rejoignez une partie sans compte | Vous reconnaître pendant la partie | Pendant l'accès |
+| Accès d'un invité | Cookie, illisible par les scripts | Vous rejoignez une partie sans compte | Vous reconnaître pendant la partie | Pendant l'accès |
+| Canal en direct | Cookie, illisible par les scripts | Vous suivez une partie en cours | Recevoir les mises à jour | À compléter |
 
 Si vous choisissez la connexion Google, Google peut déposer ses propres cookies, selon ses règles.
 

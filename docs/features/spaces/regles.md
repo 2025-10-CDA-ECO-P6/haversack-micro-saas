@@ -49,7 +49,7 @@ limites ne valent que pour les espaces en ligne.
 | RB-02-23 | Désarchiver est refusé si l'espace redevenu actif dépasse la limite. Sinon, archiver, créer puis désarchiver suffirait à la contourner. | UC-02 | à coder |
 | R-SPA-08 | Tout geste qui rend un espace actif passe le même contrôle : créer, désarchiver, restaurer, importer depuis le mode local. Deux demandes simultanées ne peuvent pas passer ensemble. | Domaine | à coder |
 | RB-09-21 | Sur un compte gratuit, une session a au plus 4 joueurs ayant un accès, membres et invités confondus. Le cinquième est refusé au moment où il demande son accès. | US-09-01 | à coder |
-| R-SPA-42 | Un compte gratuit garde au plus 500 Mo de fichiers déposés, tous ses espaces compris, corbeille comprise. Le texte des documents ne compte pas. Au-delà, un nouveau fichier est refusé ; rien n'est supprimé. | Décision de décembre 2026 | à coder |
+| R-SPA-42 | Un compte gratuit garde au plus 500 Mo de fichiers déposés, tous ses espaces compris, corbeille comprise. Le texte des documents ne compte pas. Au-delà, un nouveau fichier est refusé ; rien n'est supprimé. Effacer définitivement un document, un espace ou un compte libère la place de ses images. | Décision de décembre 2026 | à coder |
 | R-SPA-09 | Pour RB-09-21, le MJ ne compte pas. Une personne compte une fois, même si elle passe d'invitée à membre. Un accès expiré, révoqué ou retiré ne compte plus. On compte les accès, pas les personnes connectées. | Domaine | à coder |
 
 - Un membre a accès à toutes les sessions : il compte donc dans chacune. Accepter un membre vérifie la
@@ -69,6 +69,12 @@ limites ne valent que pour les espaces en ligne.
 | RB-02-22 | Seul le propriétaire désarchive, à tout moment. Il retrouve l'espace tel qu'il était. | UC-02 | à coder |
 | R-SPA-10 | Un espace archivé se lit, mais ne se modifie pas, pour le MJ comme pour les joueurs. Seules deux écritures restent permises, au propriétaire seul : le désarchiver et le mettre en corbeille. | UC-02, domaine | à coder |
 
+Une session oubliée ne bloque pas longtemps l'archivage ni la suppression : elle se termine d'elle-même
+(R-SES-32, [sessions](../sessions/regles.md)).
+
+À décider : dans un espace archivé, R-SPA-10 empêche aussi de retirer un membre ou de révoquer un lien ou un
+accès invité. Si la limite empêche de désarchiver, il ne reste que la suppression. Faut-il permettre ces gestes ?
+
 ## Supprimer et restaurer
 
 | Règle | Énoncé | Source | État |
@@ -77,10 +83,10 @@ limites ne valent que pour les espaces en ligne.
 | R-SPA-40 | Un espace ne se supprime pas tant qu'une session y est `LIVE` : il faut d'abord la terminer. La suppression du compte, elle, n'attend pas. | Décision de décembre 2026 | à coder |
 | R-SPA-12 | Un espace en corbeille est introuvable pour tous, ses liens compris. Seul son propriétaire le voit, dans la restauration. | Domaine | à coder |
 | R-SPA-13 | Seul le propriétaire restaure l'espace, pendant 30 jours. L'espace reprend l'état qu'il avait, actif ou archivé ; s'il redevient actif, la limite s'applique (R-SPA-08). | Domaine | à coder |
-| R-SPA-14 | Après 30 jours, l'espace et tout son contenu sont effacés : documents, dossiers, sessions, membres, invitations, accès invités. Tout part en une fois, ou rien. Relancer l'effacement est sans risque. | Domaine | à coder |
+| R-SPA-14 | Après 30 jours, l'espace et tout son contenu sont effacés : documents et leurs images, dossiers, sessions, membres, invitations, accès invités. Tout part en une fois, ou rien ; le contenu des fichiers image suit ([Files](../files.md#background-passes)). Relancer l'effacement est sans risque. | Domaine | à coder |
 | R-SPA-15 | Dès que l'effacement a eu lieu, la restauration n'est plus possible. Entre les deux, un seul gagne. | Domaine | à coder |
 | R-SPA-16 | Aucun e-mail n'annonce la suppression. L'écran la confirme et donne la date d'effacement. | Domaine | à coder |
-| R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, corbeille comprise, sans attendre 30 jours. | Décision de décembre 2026 | à coder |
+| R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, images et corbeille comprises, sans attendre 30 jours. | Décision de décembre 2026 | à coder |
 | R-SPA-18 | Quand un compte est supprimé, ses appartenances et ses accès invités dans les espaces des autres sont effacés. Les personnages restent et peuvent être associés à quelqu'un d'autre. | UC-10 | à coder |
 
 L'écran de suppression de compte demande de régler d'abord les espaces qui ont des membres (RB-10-17), mais le
@@ -110,6 +116,7 @@ serveur ne bloque pas. La suppression du compte elle-même suit
 | R-SPA-20 | L'ouverture d'un lien a une limite de débit par adresse, contre les essais en série. | Domaine | à coder |
 | R-SPA-21 | Une invitation `SESSION` vise une seule session, de cet espace. Une invitation `SPACE` n'en vise aucune. | Domaine | à coder |
 | R-SPA-22 | Une invitation ne porte aucun rôle. Elle fait toujours entrer un `PLAYER`. | Domaine | à coder |
+| R-SPA-43 | Un lien de session ne porte pas de personnage : toute la table partage le même. Le MJ associe le personnage à l'arrivée de l'invité. | Décision de décembre 2026 | à coder |
 | R-SPA-23 | Révoquer un lien ne retire pas les accès qu'il a déjà donnés. Retirer un accès ne ferme pas le lien. | US-11-02, domaine | à coder |
 
 ## Gérer les membres
@@ -155,6 +162,7 @@ Un invité est une personne sans appartenance à l'espace, avec ou sans compte.
 | R-SPA-28 | Un accès invité appartient à une seule personne et à une seule session. Le lien se partage, l'accès non : le révoquer ne touche pas les autres invités. | Décision de décembre 2026 | à coder |
 | R-SPA-36 | Seul l'`OWNER` révoque un accès invité. | Décision de décembre 2026 | à coder |
 | R-SPA-38 | Un compte dont l'accès à une session a été révoqué n'en obtient pas d'autre par un lien de cette session. Sans compte, rien ne permet de reconnaître la personne : au moment de révoquer, l'écran propose donc de révoquer aussi le lien. | RB-09-06 | à coder |
+| R-SPA-44 | Un invité sans compte est reconnu par un cookie `HttpOnly` réservé aux invités. Il est révocable aussitôt, et accepté seulement sur les routes ouvertes aux invités ([détail](../../architecture/acces-aux-espaces.md#lappelant)). | Décision de décembre 2026 | à coder |
 | R-SPA-29 | Deux invités peuvent porter le même nom. C'est l'identifiant de l'accès qui les distingue ; l'écran ajoute un court suffixe. | Domaine | à coder |
 | R-SPA-30 | Un espace partagé peut avoir en même temps des membres et des invités. | Domaine | à coder |
 
@@ -179,7 +187,7 @@ Ce que l'invité peut lire est décidé dans
 | RB-09-18 | À la fin de l'accès, expiré ou révoqué, le nom de l'invité n'est plus ni utilisé ni affiché. Il est effacé 90 jours après au plus tard. Ce délai sert seulement à l'exercice de ses droits. | US-09-01 | à coder |
 | RB-09-20 | Au moment de saisir son nom, l'invité lit ce qui est conservé, combien de temps, et ce que deviennent ses données. | US-09-01 | à coder |
 | R-SPA-32 | Cette information est à côté du champ, avec un lien vers la politique de confidentialité. Elle nomme le responsable, le but, la base légale (l'intérêt légitime) et la façon d'exercer ses droits. | RGPD, article 13 | à coder |
-| R-SPA-33 | L'invité atteste avoir au moins 16 ans au moment de donner son nom. | RGPD, article 8 | à coder |
+| R-SPA-33 | L'invité atteste avoir au moins 16 ans au moment de donner son nom. | [Choix de prudence](../../reference/dossier-projet/rgpd/conservation-et-effacement.md#âge) | à coder |
 | R-SPA-34 | Les journaux techniques liés à un invité (adresse IP, horodatages) sont effacés 30 jours après la fin de son accès. | RGPD, article 5 | à coder |
 | R-SPA-35 | L'effacement à 90 jours ne dépend pas de l'espace. Si l'espace est effacé avant, l'accès part avec lui. | RGPD, article 5 | à coder |
 

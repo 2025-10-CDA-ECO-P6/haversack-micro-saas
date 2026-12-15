@@ -50,8 +50,8 @@ compte » et « Créer un compte / Se connecter ». Il choisit la première.
 
 - Aucun formulaire d'inscription, aucun email demandé.
 - Un message court lui explique que les données seront stockées dans le navigateur. Non bloquant.
-- Deux bandeaux non bloquants apparaissent : un bandeau de durabilité et un bandeau de
-  confidentialité (UC-01 règles métier).
+- Un bandeau de confidentialité apparaît toujours, et un bandeau de durabilité si le navigateur ne
+  garantit pas la conservation. Aucun ne bloque (RB-01-14).
 - Les fonctionnalités de partage (UC-08) et d'accès joueur (UC-09) sont visibles mais
   désactivées, avec un appel à l'action vers la création de compte (UC-01 A1, RB-01-06).
 - Il atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode
@@ -72,8 +72,7 @@ numérique par conviction.
 
 - Rémi est en mode local : aucun `User` instancié, aucune donnée envoyée au serveur.
 - Un **espace personnel** (`SpaceType.PERSONAL`) existe déjà comme conteneur par défaut, avec
-  son seul dossier virtuel « Non classés » — Rémi en est le propriétaire.
-- Une session navigateur locale existe.
+  son seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire (RB-01-18).
 
 ### Couture vers l'étape 2
 
@@ -145,7 +144,7 @@ peut ajouter un résumé (`summary`), puis archiver (`ARCHIVED`).
 ### Comportements observables
 
 - Vue session MJ fonctionnelle en mode local — panneaux configurables, notes de session privées
-  MJ, épingles, recherche globale (UC-06 précondition + UC-14 Should Have).
+  MJ, épingles, recherche par titre (UC-06 précondition + UC-14 Should Have).
 - Cycle de vie `Session` : `LIVE → CLOSED → ARCHIVED`.
 - En mode local : pas de vue joueur, pas de partage temps réel — UC-01 règles métier le précise
   explicitement.
@@ -156,7 +155,8 @@ Ce que Rémi a identifié lui-même comme seul usage envisageable du numérique 
 session consultable par les joueurs, si c'est moins de 5 minutes de saisie après la partie »
 (fiche persona §Ce qu'il utiliserait).
 
-La vue session en mode local permet de saisir ce résumé (`summary` en `CLOSED`). Mais la
+La vue session en mode local permet de saisir un résumé (`summary` en `CLOSED`), mais seul le MJ le
+lit. Pour les joueurs, il faut écrire un document et le partager (R-SES-04, UC-08 A4). Et la
 consultation par les joueurs — l'acte de partage — est bloquée en mode local. UC-01 règles
 métier : « Les fonctionnalités de partage (UC-08) et d'accès joueur (UC-09) nécessitent au
 minimum un compte gratuit. » UJ-UC-01 représente explicitement ce moment : « Tenter de partager
@@ -227,5 +227,5 @@ Sonia (§5bis vision produit, libellé exact cité dans le parcours Sonia).
 | C1 | Démarrage sans compte → exploration de l'interface | Entrée → étape 1 | Continue | UC-01 : aucune précondition ; option « Commencer sans compte » disponible à l'écran d'accueil. Friction perceptuelle documentée dans UJ-UC-01 (score 2/5 à l'ouverture). |
 | C2 | Mode local → création de campagne | Étape 1 → étape 2 | Continue | UC-02 : précondition identique en mode local et mode cloud. Aucune restriction. |
 | C3 | Campagne locale → vue session MJ | Étape 2 → étape 3 | Continue | UC-06 précondition : campagne existante + MJ authentifié ou en mode local. Explicitement couvert. |
-| C4 | Vue session MJ → partage du résumé aux joueurs | Étape 3 → partage | Limite assumée | UC-01 règles métier + UJ-UC-01 flux fonctionnel : partage joueurs désactivé en mode local. Bouton visible, non actionnable sans compte. C'est le seul usage envisagé par Rémi — c'est la frontière du périmètre. |
+| C4 | Vue session MJ → partage d'un document de résumé aux joueurs | Étape 3 → partage | Limite assumée | UC-01 règles métier + UJ-UC-01 flux fonctionnel : partage joueurs désactivé en mode local. Bouton visible, non actionnable sans compte. C'est le seul usage envisagé par Rémi — c'est la frontière du périmètre. |
 | C5 | Création de compte → accès au partage | Hors parcours nominal Rémi | Limite assumée | Rémi n'a pas de parcours post-création de compte spécifique documenté. Si Rémi crée malgré tout un compte, il suit le parcours GÉNÉRIQUE de migration locale→cloud (UC-10, déjà instancié de bout en bout par le parcours Thomas). Aucun besoin Rémi-spécifique n'est requis au-delà de ce chemin partagé. Le scénario nominal de Rémi reste le départ sans compte (UJ-UC-01 : « Quitter sans créer de compte » 3/5). **Justification** : Rémi est explicitement hors cible MVP (persona et matrice-de-priorites.md sans ambiguïté). La limite assumée nomme : si Rémi crée un compte, le comportement est défini (UC-10 générique) ; aucun parcours spécialisé Rémi n'est requis, par conception produit, pas par trou de spécification. |

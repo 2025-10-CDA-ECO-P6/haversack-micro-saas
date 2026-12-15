@@ -232,8 +232,8 @@ de priorisation rendrait le périmètre MVP non fiable.
 
 Le MVP est livré en un seul bloc (pas de découpage en deux temps de livraison) : le cloud n'est
 pas différable. Le compte est l'upgrade naturel déclenché par l'intention de partager ou la
-peur de perdre ses données locales. La migration des données locales vers le cloud doit être
-automatique et transparente.
+peur de perdre ses données locales. La migration des données locales vers le cloud se
+lance après une confirmation du MJ, jamais toute seule (RB-10-04, R-LOC-15).
 
 **Critère de sortie** : un MJ en mode local crée un compte, ses données migrent vers le cloud,
 le partage joueurs s'active.

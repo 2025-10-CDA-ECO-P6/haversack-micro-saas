@@ -42,9 +42,9 @@ Aucune route n'existe encore. Elles seront listées ici avec le code, au format 
 
 ## Configure
 
-Aucun réglage n'existe encore. Les règles en demandent cinq, à créer avec le code : le nombre d'espaces et de
-joueurs de l'offre gratuite, la durée de la corbeille, la durée de grâce d'un invité, et le délai
-d'effacement de ses données. Leurs valeurs sont dans [les règles](spaces/regles.md).
+Aucun réglage n'existe encore. Les règles en demandent sept, à créer avec le code : le nombre d'espaces, le
+nombre de joueurs et le volume de fichiers de l'offre gratuite, la durée de la corbeille, la durée de grâce d'un
+invité, le délai d'effacement de son nom et celui de ses journaux. Leurs valeurs sont dans [les règles](spaces/regles.md).
 
 ## Tests
 

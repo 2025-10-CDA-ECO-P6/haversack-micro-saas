@@ -172,6 +172,21 @@ Fonctionnalité: Limite de 3 espaces partagés actifs
     Étant donné un MJ avec un compte gratuit et 2 espaces partagés actifs
     Quand il envoie deux créations au même moment
     Alors une seule réussit
+
+  @R-SPA-42
+  Scénario: Refuser un fichier au-delà de 500 Mo
+    Étant donné un compte gratuit dont les fichiers pèsent 500 Mo, corbeille comprise
+    Quand le MJ ajoute une image à un document
+    Alors l'image est refusée, avec la limite
+    Et aucun fichier ni document n'est supprimé
+    Et il peut encore écrire du texte
+
+  @R-SPA-42 @R-SPA-14
+  Scénario: Effacer définitivement libère la place
+    Étant donné un compte gratuit à la limite de 500 Mo, dont une campagne avec images est en corbeille
+    Quand l'effacement régulier efface cette campagne
+    Alors ses fichiers image n'existent plus
+    Et le MJ peut de nouveau ajouter une image
 ```
 
 ## Archiver et désarchiver
@@ -274,14 +289,14 @@ Fonctionnalité: Corbeille des espaces
   Scénario: Effacer après 30 jours
     Étant donné une campagne supprimée il y a plus de 30 jours
     Quand l'effacement régulier est passé
-    Alors rien ne reste d'elle, ni dans spaces, ni dans library, ni dans sessions
+    Alors rien ne reste d'elle, ni dans spaces, ni dans library, ni dans sessions, ni parmi les fichiers
     Et elle ne peut plus être restaurée
 
   @R-SPA-17 @R-SPA-18
   Scénario: Supprimer son compte efface ses espaces
     Étant donné une personne propriétaire d'une campagne et membre de celle de Thomas
     Quand elle supprime son compte
-    Alors son espace personnel et sa campagne sont effacés sans délai
+    Alors son espace personnel et sa campagne sont effacés sans délai, images comprises
     Et elle n'est plus membre de la campagne de Thomas
     Et son personnage y reste
 ```
@@ -326,6 +341,13 @@ Fonctionnalité: Création d'un lien d'invitation
     Quand il crée un lien depuis la vue session
     Alors ce lien vise cette seule session
     Et aucun accès n'existe tant que personne ne l'a ouvert
+
+  @US-11-01 @R-SPA-43
+  Scénario: Un lien de session ne porte pas de personnage
+    Étant donné un lien de session partagé à toute la table
+    Quand deux invités entrent par ce lien
+    Alors aucun des deux n'a de personnage
+    Et Thomas associe à chacun le sien
 
   @US-11-01 @RB-11-06 @CR-UC11-03
   Scénario: Un membre ouvre un lien d'espace
@@ -420,6 +442,13 @@ Fonctionnalité: Retrait d'un membre
     Quand Julien l'ouvre
     Alors il voit « Ce lien n'est pas utilisable »
     Et il reste REMOVED
+
+  @US-11-03 @R-SPA-01
+  Scénario: Le propriétaire ne se retire pas
+    Étant donné que Thomas est propriétaire de l'espace
+    Quand il tente de se retirer des membres
+    Alors la demande est refusée
+    Et il reste OWNER
 ```
 
 ## US-11-04 — Associer un personnage
@@ -503,6 +532,28 @@ Fonctionnalité: Accès invité
     Alors le premier reçoit 404 dès sa requête suivante
     Et le second garde son accès
 
+  @R-SPA-44
+  Scénario: Le cookie d'un invité ne sert qu'aux routes des invités
+    Étant donné un invité sans compte, entré par un lien de session
+    Quand il lit un document PUBLIC
+    Alors la réponse est 200
+    Quand il appelle une route réservée aux comptes
+    Alors la réponse est 401
+    Et le script de la page ne peut pas lire son cookie
+
+  @R-SPA-33
+  Scénario: Un invité n'atteste pas son âge
+    Étant donné une personne sans compte qui ouvre un lien de session valide
+    Quand elle donne un nom sans attester avoir au moins 16 ans
+    Alors aucun accès n'est créé et son nom n'est pas enregistré
+    Et l'écran dit que l'attestation est nécessaire
+
+  @R-SPA-20
+  Scénario: Trop de liens essayés
+    Étant donné une adresse qui a épuisé son débit d'ouverture de liens
+    Quand elle ouvre un autre lien
+    Alors la demande est refusée, que le lien existe ou non
+
   @R-SPA-31 @RB-09-01
   Scénario: Un accès converti garde son échéance
     Étant donné un invité qui a créé son compte pendant la session
@@ -571,17 +622,20 @@ Fonctionnalité: Accès direct par identifiant
     Quand il tente de créer une invitation pour son espace
     Alors la réponse est 403
 
-  @RB-11-01 @RB-11-07 @RB-11-11 @CR-TRANS-14
+  @RB-11-01 @RB-11-07 @RB-11-11 @R-SPA-44 @CR-TRANS-14
   Plan du scénario: Un invité tente de gérer les accès
-    Étant donné un invité dont l'accès est ACTIVE
+    Étant donné un invité <compte>, dont l'accès est ACTIVE
     Quand il tente de <action>
-    Alors la réponse est 404
+    Alors la réponse est <réponse>
 
     Exemples:
-      | action                  |
-      | créer une invitation    |
-      | révoquer une invitation |
-      | retirer un membre       |
+      | compte      | action                  | réponse |
+      | avec compte | créer une invitation    | 404     |
+      | avec compte | révoquer une invitation | 404     |
+      | avec compte | retirer un membre       | 404     |
+      | sans compte | créer une invitation    | 401     |
+      | sans compte | révoquer une invitation | 401     |
+      | sans compte | retirer un membre       | 401     |
 
   @RB-11-07 @CR-TRANS-14
   Scénario: Viser l'invitation d'un autre espace

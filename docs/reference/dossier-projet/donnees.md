@@ -152,6 +152,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 |---|---|---|---|
 | `UserId`, `LocalSpaceId` | uuid | Oui | Le compte, et l'identifiant de l'espace dans le navigateur |
 | `SpaceId` | uuid | Oui | L'espace créé |
+| `ContentHash` | texte | Oui | L'empreinte du contenu importé, pour voir s'il a changé depuis (R-LOC-39) |
 | `ImportedAt` | date et heure | Oui | Import |
 
 ### Bibliothèque

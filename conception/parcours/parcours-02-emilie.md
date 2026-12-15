@@ -49,7 +49,7 @@ Ouvrir l'outil, commencer immédiatement, sans remplir de formulaire. Elle a une
 ### État laissé
 
 - Mode local actif : aucun `User` instancié, données dans le stockage local du navigateur.
-- Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son seul dossier virtuel « Non classés » — Émilie en est la propriétaire (`MemberRole.OWNER`), et non « MJ » sur cet espace mono-membre (glossaire, `MJ`).
+- Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire : Émilie le devient à la migration (RB-01-18).
 - Une `Campagne` existe, avec ses quatre dossiers système et son dossier virtuel « Non classés ».
 - Une `SessionViewConfig` est créée automatiquement à `SpaceCreated` (glossaire).
 
@@ -75,12 +75,12 @@ Son attente est que ça marche sans rien configurer. Le scénario documenté dan
 
 - Émilie peut renommer un dossier système si elle le souhaite (ex. : « Personnages » → « Liens »). L'opération est en ligne, sans confirmation (UC-05 A1).
 - Si elle ne fait rien, les dossiers par défaut sont disponibles.
-- La `SessionViewConfig` existe mais ses `focusedFolders` ne sont pas encore configurés — la vue session affichera un message d'invitation à configurer les panneaux à la première session (UC-06 §préconditions).
+- La `SessionViewConfig` existe, avec les dossiers de départ dans leur ordre (RB-06-07) — la vue session affichera un message d'invitation à configurer les panneaux à la première session (UC-06 §préconditions).
 
 ### État laissé
 
 - La structure de dossiers est en place — modifiée ou non.
-- La `SessionViewConfig` existe, potentiellement sans panneaux configurés.
+- La `SessionViewConfig` existe, au moins avec les dossiers de départ.
 - Aucun `Document` n'a encore été créé (Émilie ne prépare pas).
 
 ### Couture vers l'étape 3
@@ -104,7 +104,7 @@ Lancer rapidement. Elle ne sélectionne pas de scénario — il n'y en a pas. El
 - Émilie clique « Lancer une session » depuis la vue campagne.
 - Elle saisit un titre (ex. : « Séance 1 »), laisse le champ scénario vide (`scenarioId = null`).
 - La `Session` est créée directement en `LIVE` (UC-06 scénario nominal phase 1).
-- La vue session s'ouvre. Les panneaux sont ceux configurés dans `SessionViewConfig` — s'ils ne sont pas configurés, les dossiers par défaut s'affichent avec un message d'invitation à configurer (UJ-UC-06 §flux fonctionnel).
+- La vue session s'ouvre. Les panneaux sont ceux de `SessionViewConfig` — si Émilie n'y a pas touché, les dossiers de départ s'affichent avec un message d'invitation à configurer (UJ-UC-06 §flux fonctionnel).
 - Émilie ne reconfigure pas les panneaux — elle s'en désintéresse et cherche immédiatement la zone de notes de session.
 
 ### État laissé
@@ -142,7 +142,7 @@ C'est le moment central de son usage. Ses joueurs décident d'interroger un pass
 
 ### Comportement de la note de session (UC-06)
 
-La zone de notes de session est distincte du panneau de création rapide UC-07. Une note de session est un `Document` de type `LIVE_NOTE`, référencée dans `sessionNoteIds`. Visibilité par défaut : `GM_ONLY`. Émilie peut basculer certaines notes en `PUBLIC` pour les rendre visibles aux joueurs — mais en mode local, aucun joueur ne peut accéder à la session (UC-06 règle métier « Mode local et vue joueur »). Ce basculement est donc sans effet pratique pour l'instant.
+La zone de notes de session est distincte du panneau de création rapide UC-07. Une note de session est un `Document` de type `LIVE_NOTE`, référencée dans `sessionNoteIds`. Visibilité par défaut : `GM_ONLY`. Avec un compte, Émilie pourrait rendre certaines notes visibles aux joueurs. En mode local, le partage est visible mais désactivé (RB-01-07), et aucun joueur ne peut accéder à la session.
 
 ### État laissé
 
@@ -204,7 +204,7 @@ Après la session, Émilie retrouve les documents créés à la volée. Certains
 - Émilie peut enrichir le corps d'un document en ajoutant des blocs libres.
 - Elle peut lier des documents entre eux (`DocumentLink`) — ex. : relier le PNJ « Marchand de soie » à un lieu.
 - Elle peut déplacer des documents vers un autre dossier (UC-05 scénario nominal « Déplacer un document »).
-- Elle peut modifier la visibilité d'un document.
+- En mode local, elle ne peut pas partager un document : l'action est désactivée (RB-01-07).
 
 ### État laissé
 
@@ -230,11 +230,11 @@ Elle veut inviter ses joueurs pour la prochaine session. Elle tente de cliquer s
 ### Comportements observables
 
 - Émilie clique sur le CTA « Créer un compte ».
-- Elle renseigne e-mail et mot de passe, saisit le code reçu par e-mail, puis choisit son nom d'affichage. Son compte est créé (tier `FREE`).
+- Elle renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Son compte est créé (tier `FREE`).
 - Le **gate de reconnaissance** lui présente les campagnes locales détectées (titres, volume, date) avec leur historique de session (sessions terminées, notes de session, documents épinglés, résumés).
 - Si une session est encore en `LIVE`, le gate lui signale qu'elle doit être clôturée avant migration — Émilie a déjà clôturé la session à l'étape 5, cette condition est satisfaite.
 - Émilie confirme. La migration démarre, espace par espace, tout-ou-rien.
-- Après migration : ses campagnes et tout leur historique de session sont disponibles en cloud. La `SessionViewConfig` n'est pas reprise — elle sera reconfigurée.
+- Après migration : ses campagnes et tout leur historique de session sont disponibles en cloud. La `SessionViewConfig` n'est pas reprise — elle sera reconfigurée. La copie locale de chaque espace confirmé est effacée, ce que l'écran annonce avant (R-LOC-37).
 
 ### État laissé
 
@@ -262,7 +262,7 @@ Même pratique que l'étape 3-4, mais maintenant avec ses joueurs connectés. El
 ### Comportements observables
 
 - Émilie lance une nouvelle session (`Session` créée en `LIVE`).
-- Depuis la vue session, elle génère un lien de session ponctuel (UC-06 règle métier « Lien de session ponctuel ») — `GuestAccess` de portée `SESSION`.
+- Depuis la vue session, elle génère un lien de session ponctuel (UC-06 règle métier « Lien de session ponctuel »). Chaque personne qui l'ouvre reçoit son propre `GuestAccess` (R-SPA-28).
 - Elle partage ce lien avec ses joueurs (Discord, message).
 - Ses joueurs cliquent sur le lien, saisissent un nom d'affichage, accèdent à la vue session joueur (UC-09).
 - En session, Émilie capture à la volée comme à l'étape 4.
@@ -305,4 +305,4 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-06, UJ-UC-07) — au
 | C6 | Session CLOSED → enrichissement bibliothèque | 5 → 6 | **Continue** | UC-04 précondition = campagne existante + MJ y ayant accès. Satisfait en mode local. Les documents créés à la volée sont accessibles depuis la bibliothèque de contenu. |
 | C7 | Enrichissement bibliothèque → partage joueurs | 6 → 7 | **Continue (documentée)** | UC-08 précondition = MJ authentifié (compte). En mode local, aucun `User` n'est instancié. UC-10 s'intercale. L'intercalation est formalisée : UC-10 (déclencheur « Le MJ tente de partager depuis le mode local » + Contexte : parcours du MJ qui a conduit des sessions en mode local, crée son compte, migre avec tout l'historique puis invite ses joueurs), UJ-UC-01 (flux fonctionnel : tentative de partage → appel à la création de compte) et UJ-UC-10 (« Après la migration — Continuité vers le partage »). |
 | C8 | Migration cloud → session avec joueurs | 7 → 8 | **Continue** | UC-08 et UC-09 préconditions satisfaites après UC-10. L'historique de session migre intégralement (UC-10 règle métier). La `SessionViewConfig` est recréée. |
-| C9 | Capture à la volée → vue joueur (partage) | 4 (mode local) | **Continue (limitation)** | En mode local, les notes basculées en `PUBLIC` ne sont pas visibles par les joueurs — aucun `GuestAccess` ne peut exister (UC-06 règle métier « Mode local et vue joueur », UC-01 règle métier). Cette limitation est documentée dans les deux UC. Elle n'est pas une rupture de spécification mais une limitation portée. |
+| C9 | Capture à la volée → vue joueur (partage) | 4 (mode local) | **Continue (limitation)** | En mode local, le partage est désactivé (RB-01-07) : aucune note ne devient `PUBLIC`, et aucun `GuestAccess` ne peut exister (UC-06 règle métier « Mode local et vue joueur », UC-01 règle métier). Cette limitation est documentée dans les deux UC. Elle n'est pas une rupture de spécification mais une limitation portée. |

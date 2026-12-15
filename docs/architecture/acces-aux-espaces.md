@@ -19,7 +19,7 @@ met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peu
 | Appelant | Ce qui le reconnaît | Ce qu'il reçoit dans l'espace |
 |---|---|---|
 | Membre | un compte et une appartenance `ACTIVE` | son rôle : `OWNER`, `GM` ou `PLAYER` |
-| Invité | un accès invité `ACTIVE`, non expiré, relié à un compte si la personne est connectée (RB-09-03) | une seule session |
+| Invité | un accès invité `ACTIVE`, non expiré : par son compte si la personne est connectée (RB-09-03), sinon par un cookie réservé aux invités (R-SPA-44) | une seule session |
 | Invité converti | un compte relié à un accès invité `CONVERTED` | la même session, jamais le rôle `PLAYER`, tant que son appartenance n'est pas active, et jusqu'à la même échéance |
 | Toute autre personne | aucun des trois | rien |
 
@@ -31,6 +31,9 @@ retirée (`PENDING`, `REMOVED`), un accès expiré ou révoqué (`EXPIRED`, `REV
   ([autorisation](request-pipeline.md#authorisation)).
 - Un accès invité vaut pour une séance, et jusqu'à 24 heures après sa clôture (RB-09-01). Un accès
   durable à l'espace demande un compte (RB-09-11) : le lien d'espace crée un membre, jamais un invité.
+- Le cookie d'invité est prévu, pas codé. Il est `HttpOnly` : le script de la page ne le lit pas. L'accès qu'il
+  désigne est relu à chaque requête, donc une révocation vaut aussitôt. Il n'est accepté que sur les routes
+  ouvertes aux invités ; ailleurs, il est ignoré et l'appelant n'est personne (`401`).
 - Le personnage actif choisi à l'écran ne change aucun droit. Les droits viennent de tous les
   personnages associés à la personne (RB-12-07, RB-11-17).
 
@@ -170,7 +173,8 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 
 - Un invité lit tous les documents `PUBLIC` de l'espace, pas seulement ceux de sa séance. Il
   lui manque l'historique des sessions et les dossiers (RB-12-04).
-- Les blocs, les liens et les étiquettes suivent leur document. Un lien vers un document caché est
+- Les blocs, les images, les liens et les étiquettes suivent leur document. Une image se lit en passant par lui :
+  son droit est vérifié à chaque demande, et retirer le partage coupe l'accès. Un lien vers un document caché est
   absent de la réponse, sans rien qui le signale.
 - Un lien ne relie jamais deux espaces.
 
@@ -211,7 +215,8 @@ restaure ; là, `ISpaceAccess` s'applique, et un espace archivé refuse la resta
   une erreur de type `Forbidden` devient `403`, dans
   `src/Presentation/H.Presentation.Core/Http/Errors/ErrorStatuses.cs`.
 - **`409`** : l'appelant a le droit d'écrire, mais l'état de l'espace s'y oppose.
-- **`401`** : personne n'est identifié.
+- **`401`** : personne n'est identifié. C'est aussi la réponse à un invité sans compte sur une route réservée aux
+  comptes.
 
 Le handler vérifie donc la visibilité avant l'action. Un joueur qui veut modifier un document
 `GM_ONLY` reçoit `404`, pas `403`.
@@ -255,8 +260,11 @@ d'un identifiant absent.
 | Joueur ou invité, modification d'un document `PUBLIC` | `403` |
 | Joueur membre, création d'une invitation | `403` |
 | Joueur membre, action sur une invitation, un accès invité ou un autre membre par son identifiant | `404` |
-| Invité, gestion des invitations ou des membres | `404` |
+| Invité avec compte, gestion des invitations ou des membres | `404` |
+| Invité sans compte, route réservée aux comptes | `401` |
 | MJ, écriture dans un espace archivé, hors désarchivage et mise en corbeille | `409` |
+
+Les autres cas d'un invité supposent une route qui lui est ouverte, ou un invité relié à un compte.
 
 Une écriture sur une ressource invisible répond comme sur une ressource absente : `404` avec un ETag
 précis, `412` avec `If-Match: *`
@@ -265,6 +273,6 @@ précis, `412` avec `If-Match: *`
 
 ## Ce qui reste à décider
 
-- **L'identité technique de l'invité.** `ICurrentUser` ne connaît qu'un compte. Il faut un moyen de
-  reconnaître un invité à chaque requête, et de le refuser sur toutes les routes réservées aux
-  comptes.
+- **Les détails du cookie d'invité.** Son contenu, sa durée, sa défense contre les requêtes venues d'un autre
+  site, et le cas d'une personne invitée à deux sessions dans le même navigateur. `ICurrentUser` ne connaît qu'un
+  compte : la façon de porter un invité jusqu'au use case reste aussi à fixer.

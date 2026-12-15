@@ -28,7 +28,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 | Panneaux de dossiers | Les dossiers mis en avant, documents en résumé | Configurable | MJ |
 | Panneau latéral | Résultats de recherche, ou document ouvert | À la demande | MJ |
 | Action de lien de session | Crée et copie le lien à envoyer aux joueurs | En `LIVE` | MJ |
-| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Pas encore dans la maquette | En `LIVE` et `CLOSED` | MJ |
+| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Avec l'offre gratuite, elle dit aussi quand les quatre places sont prises, et invite à passer à l'offre Pro (RB-09-21). Pas encore dans la maquette | En `LIVE` et `CLOSED` | MJ |
 | Zone de résumé | Le récit de la séance | En `CLOSED` | MJ |
 
 **Actions**

@@ -93,6 +93,19 @@ Fonctionnalité: Se connecter avec une adresse et un mot de passe
     Alors elle est connectée
     Et elle arrive au tableau de bord
 
+  @US-10-02 @R-ACC-05 @RB-11-03
+  Plan du scénario: Se connecter depuis un lien d'espace
+    Étant donné que Lucas a un compte, mais n'est pas connecté
+    Et qu'il a ouvert un lien d'espace valide
+    Quand il se connecte <moyen>
+    Alors il est membre de l'espace
+    Et il arrive dans cet espace, sans rouvrir le lien
+
+    Exemples:
+      | moyen                                |
+      | avec son adresse et son mot de passe |
+      | avec Google                          |
+
   @US-10-02 @R-ACC-02 @CR-UC10-06 @CR-TRANS-10
   Plan du scénario: Un refus ne dit jamais pourquoi
     Étant donné une connexion refusée parce que "<cause>"
@@ -150,8 +163,16 @@ Fonctionnalité: Entrer avec Google
     Étant donné que Thomas n'a ni compte, ni donnée locale
     Quand il choisit "Continuer avec Google" et autorise l'accès
     Alors un compte est créé, sans code ni mot de passe
-    Et il confirme son nom d'affichage, prérempli
+    Et il confirme son nom d'affichage, prérempli, et atteste avoir 16 ans ou plus
     Et il arrive sur la création d'une campagne
+
+  @US-10-03 @R-ACC-15
+  Scénario: Ne pas attester son âge avec Google
+    Étant donné que Thomas vient d'entrer avec Google pour la première fois
+    Quand il valide son nom sans attester avoir 16 ans ou plus
+    Alors son nom n'est pas enregistré
+    Et l'écran dit que l'attestation est nécessaire
+    Et il ne va pas plus loin, même à sa connexion suivante
 
   @US-10-03 @CR-UC10-09
   Scénario: Un compte existe à cette adresse

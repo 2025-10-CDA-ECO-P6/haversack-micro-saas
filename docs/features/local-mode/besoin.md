@@ -166,7 +166,8 @@ n'existe qu'après la saisie du code reçu par e-mail, ou une première connexio
 1. Le compte vient d'être créé. L'application trouve des espaces dans le navigateur.
 2. Elle les montre tous, espace personnel compris : titre, type, sessions terminées, notes, documents
    épinglés, résumés, volume et date.
-3. Elle prévient que la configuration de la vue session sera à refaire.
+3. Elle prévient que la configuration de la vue session sera à refaire, et que la copie sur l'appareil sera
+   effacée dès que l'espace est en ligne. Elle propose d'exporter avant.
 4. Le MJ garde ou décoche chaque espace, puis confirme une seule fois.
 5. Les espaces choisis sont importés l'un après l'autre, chacun en entier ou pas du tout.
 6. Un rapport dit ce qui est migré, et pourquoi le reste ne l'est pas.
@@ -179,7 +180,8 @@ Sans donnée locale, il n'y a pas d'étape de migration : le nouveau compte arri
 - **A1 — Plus tard.** Le MJ ne confirme pas. Rien n'est envoyé, rien n'est effacé. Il reprend la migration
   depuis son tableau de bord ou ses paramètres.
 - **A2 — Session en cours.** L'espace concerné ne peut pas être choisi. Le MJ ouvre la vue session, termine la
-  session et revient. Il peut aussi migrer les autres espaces sans attendre.
+  session et revient. Il peut aussi migrer les autres espaces sans attendre. Une session oubliée se termine
+  d'elle-même à l'ouverture de l'application (R-SES-32).
 - **A3 — Trop d'espaces.** Le compte gratuit garde 3 campagnes ou one-shots actifs en ligne (RB-02-10). Le MJ
   choisit lesquels migrer ; les autres restent sur l'appareil. L'espace personnel ne compte pas.
 
@@ -188,11 +190,12 @@ Sans donnée locale, il n'y a pas d'étape de migration : le nouveau compte arri
 **E5 — Échec ou coupure.** Le réseau tombe, le serveur ne répond pas ou le navigateur se ferme. Un espace
 importé le reste. Un espace en échec est refusé en entier, et ses données locales sont intactes. Le rapport
 donne la raison, espace par espace. La migration reste en attente, et le MJ la reprend quand il veut, sans
-doublon.
+doublon. Si l'espace était déjà arrivé mais a changé depuis sur l'appareil, ou s'il n'existe plus en ligne, rien
+n'est effacé : le MJ l'exporte, ou l'importe comme un nouvel espace (R-LOC-39).
 
 ### Résultat
 
-- Les espaces acceptés sont en ligne, avec tout leur historique de session.
+- Les espaces acceptés sont en ligne, avec tout leur historique de session. Leur copie locale est effacée.
 - Les espaces refusés, décochés ou bloqués sont toujours sur l'appareil.
 
 ## Parcours UJ-UC-01
@@ -264,6 +267,11 @@ définit, et dit le biais qui en découle : on ne mesure que les personnes qui c
 À décider :
 
 - La feature qui reçoit les compteurs côté serveur.
+- Les images dans l'export d'un espace en ligne : voir [library](../library/domaine.md#à-décider).
+- Un espace importé, puis mis en corbeille en ligne : le traiter comme un espace qui n'existe plus (R-LOC-39) ?
+  Proposition : oui, par prudence.
+- Un espace personnel modifié après son import : un compte n'en a qu'un (R-LOC-22), donc « importer comme un
+  nouvel espace » ne s'y applique pas tel quel. D'ici là, il reste sur l'appareil et s'exporte.
 
 ## Après le MVP
 

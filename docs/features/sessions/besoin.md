@@ -43,7 +43,7 @@ L'application n'impose aucune structure : elle se souvient des dossiers choisis 
 
 | Zone | Ce qu'elle apporte |
 |---|---|
-| Panneaux de dossiers | Les documents de chaque dossier choisi, en résumé : titre, type, propriétés utiles |
+| Panneaux de dossiers | Les documents de chaque dossier choisi, en résumé : titre et type |
 | Notes de session | Une saisie libre, toujours à portée |
 | Documents épinglés | Les favoris de la séance, ouverts en lecture rapide |
 | Recherche | Les documents de l'espace par leur titre, ceux de la session en premier (UC-14) |
@@ -64,8 +64,8 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
 - **A2 — Créer un élément.** Le MJ ouvre la création rapide (UC-07).
 - **A3 — Chercher un élément.** Le MJ cherche par titre (UC-14) et peut épingler le résultat.
 - **A4 — Partager en direct.** Le document devient visible des joueurs et s'épingle (UC-08).
-- **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`. Le MJ la rouvre avec ses notes, ses
-  épinglés et ses panneaux.
+- **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`, dans la limite des 24 heures de R-SES-32. Le MJ
+  la rouvre avec ses notes, ses épinglés et ses panneaux.
 - **A6 — Épingler ou retirer.** Le document entre dans les épinglés ou les quitte. Il ne change pas dans
   l'espace.
 - **A7 — Archiver.** Le MJ archive une session terminée. L'application prévient que c'est définitif, puis
@@ -161,7 +161,7 @@ n'était prévu.
 
 ### Alternatives de la création à la volée
 
-- **A1 — PNJ.** Un nom suffit, et les propriétés restent vides.
+- **A1 — PNJ.** Un nom suffit.
 - **A2 — Personnage joueur.** Un nom suffit. Le MJ l'associera à un joueur plus tard (UC-11).
 - **A3 — Note de session.** Elle se rattache à la session, jamais aux épinglés.
 - **A4 — Autre document.** Lieu, faction, objet, élément d'univers : un titre suffit.
@@ -181,7 +181,7 @@ n'était prévu.
 flowchart TD
     A["Créer, depuis la vue session"] --> C{Choix}
     C -->|Note de session| D["Titre"]
-    C -->|PNJ| E["Nom, propriétés vides"]
+    C -->|PNJ| E["Nom seul"]
     C -->|Personnage joueur| F["Nom, sans joueur associé"]
     C -->|Document libre ou autre type| G["Titre"]
     D --> N["Note créée, privée MJ"]
@@ -249,17 +249,18 @@ dit pourquoi le MVP ne partage pas joueur par joueur.
 
 ```mermaid
 flowchart TD
-    A["Le MJ ouvre un document"] --> B{Visibilité}
-    B -->|Privé MJ| C["Partager"]
-    B -->|Partagé| D["Retirer le partage"]
-    B -->|Privé MJ, en vue session| E["Partager en session"]
-    C --> I["Visible par les joueurs<br/>entre les séances aussi"]
-    D --> J["De nouveau privé MJ"]
-    E --> K["Visible par les joueurs"]
-    K -->|"Session LIVE, document durable"| L["Ajouté aux épinglés"]
-    I --> M["Les joueurs le lisent"]
-    K --> M
-    L --> M
+    A["Le MJ choisit un document"] --> B{Depuis où ?}
+    B -->|L'espace| C["Partager, puis confirmer"]
+    B -->|La vue session| D["Partager, sans confirmation"]
+    C --> E["Visible par les joueurs"]
+    D --> E
+    E --> F{"Depuis une session LIVE,<br/>document durable ?"}
+    F -->|Oui| G["Épinglé aussi<br/>les joueurs le voient en direct"]
+    F -->|Non| H["Visible, sans épinglage"]
+    G --> K{Retirer le partage ?}
+    H --> K
+    K -->|Oui| M["De nouveau privé MJ<br/>s'il était épinglé, il le reste"]
+    K -->|Non| N["Le partage dure<br/>entre les séances aussi"]
 ```
 
 ```mermaid
@@ -331,7 +332,8 @@ de membre qui dure.
 
 ```mermaid
 flowchart TD
-    A["Le joueur ouvre le lien"] --> B{Lien utilisable ?}
+    MJ["Le MJ crée un lien, de session ou d'espace,<br/>et l'envoie"] --> A["Le joueur ouvre le lien"]
+    A --> B{Lien utilisable ?}
     B -->|Non| E["Ce lien n'est pas utilisable<br/>Contacter le MJ"]
     B -->|Lien de session| G{Déjà connecté ?}
     B -->|Lien d'espace| L{Connecté à un compte ?}
@@ -339,7 +341,7 @@ flowchart TD
     G -->|Oui| I["Entrée sans saisie de nom<br/>accès relié au compte"]
     H --> T4{"Déjà quatre joueurs,<br/>offre gratuite ?"}
     I --> T4
-    T4 -->|Oui| E
+    T4 -->|Oui| E2["Même message<br/>Le MJ est prévenu"]
     T4 -->|Non| J["Accès personnel à la session,<br/>ou place de membre déjà acquise"]
     J --> K["Vue joueur de la session"]
     L -->|Oui| M["Membre de l'espace<br/>historique compris"]
@@ -390,8 +392,8 @@ l'obtient.
 
 - **A1 — Plusieurs personnages.** Le joueur choisit celui qu'il joue ce soir, et peut en changer à tout
   moment. Ce choix met une fiche en avant ; il ne change ni ses droits, ni les associations du MJ.
-- **A2 — Accès à une seule session.** L'invité voit les documents partagés de l'espace et ceux qui sont
-  épinglés dans sa session, mais pas l'historique. Aucun joueur, même membre, ne parcourt les dossiers du MJ.
+- **A2 — Accès à une seule session.** L'invité voit les documents partagés de l'espace, dont ceux
+  qui sont épinglés dans sa session, mais pas l'historique. Aucun joueur, même membre, ne parcourt les dossiers du MJ.
 - **A3 — Aucun personnage.** Le joueur lit les documents partagés. Un message lui dit que le MJ ne lui a pas
   encore associé de personnage.
 
@@ -408,15 +410,19 @@ Ce qui est couvert ailleurs : l'entrée par un lien (US-09-01 à US-09-04), la c
 
 ```mermaid
 flowchart TD
-    Acces["Le joueur a un accès actif"] --> Portee{Quel accès ?}
-    Portee -->|Une session| SessionSeule["Documents partagés<br/>Épinglés partagés de sa session<br/>Pas d'historique"]
-    Portee -->|Membre| Espace["Documents partagés<br/>Historique des sessions"]
-    SessionSeule --> Perso{Personnage associé ?}
-    Espace --> Perso
-    Perso -->|Aucun| SansFiche["Vue sans fiche"]
-    Perso -->|Un seul| Fiche["Vue avec la fiche"]
-    Perso -->|Plusieurs| Choix["Choix du personnage actif<br/>US-12-02"]
+    Entree["Le joueur entre"] --> Actif{Accès actif ?}
+    Actif -->|Non| Renvoi["Retour à l'entrée par un lien<br/>UC-09"]
+    Actif -->|Oui| Perso{Personnages associés ?}
+    Perso -->|Aucun| SansFiche["Vue sans fiche<br/>avec un message"]
+    Perso -->|Un| Fiche["Fiche affichée<br/>US-12-01"]
+    Perso -->|Plusieurs| Choix["Choix du personnage<br/>US-12-02"]
     Choix --> Fiche
+    Fiche --> Portee{Quel accès ?}
+    SansFiche --> Portee
+    Portee -->|Une session| VueSession["Documents partagés<br/>Épinglés partagés de sa session<br/>Pas d'historique"]
+    Portee -->|Membre| VueMembre["Documents partagés<br/>Historique des sessions"]
+    Fiche --> Change{Changer de personnage ?}
+    Change -->|Oui| Choix
 ```
 
 ```mermaid
@@ -522,7 +528,7 @@ flowchart TD
 | Choisir un scénario | Thomas, Sonia | Le champ semble obligatoire | « Facultatif » écrit sur le champ |
 | Première ouverture | Thomas | Panneaux dans un ordre inattendu | Une invitation à les configurer |
 | Configurer en direct | Émilie, Nadia | L'accès ne se voit pas | Une action dans la barre de la vue |
-| Parcourir un dossier plein | Thomas, Nadia | Résumés trop pauvres | Type et propriétés clés en résumé |
+| Parcourir un dossier plein | Thomas, Nadia | Résumés trop pauvres | Titre et type en résumé, le reste à l'ouverture sur place |
 | Prendre une note | Émilie | Saisie cachée sous les panneaux | Zone de notes toujours visible |
 | Rendre une note visible | Émilie, Thomas | Action cachée dans un menu | Action posée sur la note |
 | Épingler | Tous | Geste peu évident | Action posée sur le document |
@@ -606,7 +612,8 @@ flowchart TD
 | Compléter | Antoine | Élément perdu parmi les autres | Un filtre sur les documents créés en session, à étudier |
 | Créer après la partie | Nadia | Elle ignore que c'est possible | Bouton actif en `CLOSED`, statut affiché |
 
-La note de session et la note durable se ressemblent. L'écran doit dire la différence en clair.
+La note de session et la note durable se ressemblent. L'écran doit dire la différence en clair :
+la zone de notes ne crée que des notes de session (R-SES-34).
 
 ### UJ-UC-08 — Révéler au bon moment
 
@@ -640,21 +647,7 @@ journey
         Voir qu'il est de nouveau privé: 4: Thomas, Nadia
 ```
 
-```mermaid
-flowchart TD
-    A["Le MJ choisit un document"] --> B{Depuis où ?}
-    B -->|L'espace| C["Partager, puis confirmer"]
-    B -->|La vue session| D["Partager, sans confirmation"]
-    C --> E["Visible par les joueurs"]
-    D --> E
-    E --> F{"Depuis une session LIVE,<br/>document durable ?"}
-    F -->|Oui| G["Épinglé aussi<br/>les joueurs le voient en direct"]
-    F -->|Non| H["Visible, sans épinglage"]
-    G --> K{Retirer le partage ?}
-    H --> K
-    K -->|Oui| M["De nouveau privé MJ<br/>s'il était épinglé, il le reste"]
-    K -->|Non| N["Le partage dure"]
-```
+Le déroulement est dessiné avec [les stories du partage](#stories-du-partage).
 
 | Qui | Frein | Réponse |
 |---|---|---|
@@ -695,31 +688,7 @@ journey
         Demander un nouveau lien au MJ: 3: Lucas
 ```
 
-```mermaid
-flowchart TD
-    A["Le MJ crée un lien"] --> B{Lequel ?}
-    B -->|De session| E["Il l'envoie à ses joueurs"]
-    B -->|D'espace| E
-    E --> F["Le joueur l'ouvre"]
-    F --> H{Résultat}
-    H -->|Lien inutilisable| I["Ce lien n'est pas utilisable<br/>Contacter le MJ"]
-    H -->|Lien de session| K{Déjà connecté ?}
-    K -->|Non| L["Saisit un nom"]
-    K -->|Oui| T4{"Déjà quatre joueurs,<br/>offre gratuite ?"}
-    L --> T4
-    T4 -->|Non| N["Vue joueur"]
-    T4 -->|Oui| I2["Même message<br/>Le MJ est prévenu"]
-    H -->|Lien d'espace| O{Un compte ?}
-    O -->|Oui| P["Membre, historique compris"]
-    O -->|Non| Q["Crée un compte, UC-10"]
-    Q --> P
-    N --> S{Crée un compte ?}
-    S -->|Oui| T["L'accès suit le compte"]
-    T --> V{Accord du MJ ?}
-    V -->|Oui| P
-    V -->|Pas encore| W["Garde son accès à la session<br/>même échéance"]
-    S -->|Non| U["Fin 24 h après la session"]
-```
+Le déroulement est dessiné avec [les stories de l'entrée par un lien](#stories-de-lentrée-par-un-lien).
 
 | Qui | Frein | Réponse |
 |---|---|---|
@@ -756,22 +725,7 @@ journey
         Passer à l'autre personnage: 3: Thomas
 ```
 
-```mermaid
-flowchart TD
-    Entree["Le joueur entre"] --> Actif{Accès actif ?}
-    Actif -->|Non| Renvoi["Retour à l'entrée par un lien<br/>UC-09"]
-    Actif -->|Oui| Perso{Personnages associés ?}
-    Perso -->|Aucun| SansFiche["Vue sans fiche<br/>avec un message"]
-    Perso -->|Un| Fiche["Fiche affichée<br/>US-12-01"]
-    Perso -->|Plusieurs| Choix["Choix du personnage<br/>US-12-02"]
-    Choix --> Fiche
-    Fiche --> Portee{Quel accès ?}
-    SansFiche --> Portee
-    Portee -->|Une session| VueSession["Documents partagés<br/>sans historique"]
-    Portee -->|Membre| VueMembre["Documents partagés<br/>et historique"]
-    Fiche --> Change{Changer de personnage ?}
-    Change -->|Oui| Choix
-```
+Le déroulement est dessiné avec [les stories de la consultation](#stories-de-la-consultation).
 
 | Qui | Frein | Réponse |
 |---|---|---|
@@ -782,12 +736,8 @@ flowchart TD
 
 ## À vérifier en entretien
 
-- Le MJ veut-il revoir les notes des sessions passées dans la vue session ? Au MVP, il les cherche.
-- Quel niveau de détail attend-il sur un PNJ en résumé ?
-- Les joueurs viennent-ils d'un téléphone, ou regardent-ils l'écran du MJ ?
-- Les joueurs ratent-ils les nouveaux partages, faute de notification ?
-- Le partage à tout le groupe suffit-il ? Le MJ a-t-il déjà révélé trop tôt ?
-- Les invités voudraient-ils un récapitulatif ?
+Les questions sur la vue session, le partage et l'accès du joueur sont dans
+[l'annexe du guide d'entretien](../../../conception/decouverte/guide-d-entretien.md#annexe--questions-par-use-case).
 
 ## Après le MVP
 

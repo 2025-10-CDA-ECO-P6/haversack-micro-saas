@@ -178,8 +178,8 @@ feature profiles.
 | `InvitationToken` | UUID v4 d'un générateur cryptographique, unique, fixe (R-SPA-19) |
 | `Slug` | Nom court pour les adresses, tiré du nom, unique chez un propriétaire (R-SPA-04) |
 
-Un accès invité n'a pas de jeton dans une adresse. La façon de reconnaître un invité à chaque requête
-[reste à décider](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider).
+Un accès invité n'a pas de jeton dans une adresse. Un invité sans compte est reconnu par un cookie (R-SPA-44),
+dont les [détails restent à décider](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider).
 
 ## États
 
@@ -293,8 +293,8 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 |---|---|---|
 | `ISpaceAccess` | library, sessions, search et le canal temps réel | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
 | Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
-| Espaces existants | library et sessions, pour leurs passages de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, et leur type |
-| Joueurs d'une session | sessions, pour la vue du MJ | Les membres et les invités qui y ont accès, avec nom, état et personnages |
+| Espaces existants | library, pour son passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, et leur type |
+| Joueurs d'une session | sessions, pour la vue du MJ | Les membres et les invités qui y ont accès, avec nom, état et personnages, et si la limite de joueurs est atteinte (RB-09-21) |
 
 ### Demandés
 
@@ -306,9 +306,9 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
 | Quel nom affiche ce compte ? | profiles | Lister les membres |
 | Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
-| Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire |
+| Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire. L'export dit ce que deviennent les images (R-LOC-14) |
 | Importer le contenu d'un espace local | library, sessions | Écrire dans le même commit que l'espace ([migration](../local-mode/domaine.md#import-dun-espace)) |
-| Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille (R-SPA-14) |
+| Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille, fichiers image compris (R-SPA-14) |
 
 Pour l'effacement, plusieurs features répondent à la même demande. Le port est donc déclaré une seule fois, dans
 les ports communs, et chacune l'implémente
@@ -533,7 +533,7 @@ sequenceDiagram
     T->>S: Espaces en corbeille depuis plus de 30 jours ?
     loop Un espace à la fois, une transaction par espace
         T->>V: Effacer le contenu de l'espace (port commun)
-        T->>L: Effacer le contenu de l'espace (port commun)
+        T->>L: Effacer le contenu de l'espace, images comprises (port commun)
         T->>S: Effacer accès, invitations, membres, puis l'espace
         T->>T: Enregistrer tout, ou rien
     end
@@ -649,9 +649,13 @@ erDiagram
         uuid UserId PK "compte, sans clé étrangère"
         uuid LocalSpaceId PK "identifiant donné par le navigateur"
         uuid SpaceId "espace créé"
+        varchar ContentHash "empreinte du contenu importé"
         timestamptz ImportedAt
     }
 ```
+
+La ligne reste quand l'espace est effacé : c'est ce qui évite de croire encore en ligne un espace disparu
+(R-LOC-39). Elle part avec le compte.
 
 Un espace en corbeille garde son nom court, pour revenir tel quel. Une campagne du même nom, créée entre-temps,
 en reçoit un autre.
@@ -659,3 +663,4 @@ en reçoit un autre.
 À décider :
 
 - Les adresses portent l'identifiant de l'espace. Le nom court sert-il encore à quelque chose ?
+- Où est notée l'offre d'un compte, gratuite ou Pro ([modèle de données](../../reference/dossier-projet/donnees.md#à-décider)).

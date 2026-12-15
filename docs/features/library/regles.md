@@ -17,7 +17,8 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | R-LIB-01 | Le titre est obligatoire, non vide, de 500 caractères au plus. Un titre sans aucun bloc suffit | UC-04 E1 | à coder |
 | R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | à coder |
 | R-LIB-37 | Ranger un document de l'espace personnel dans une campagne le copie dans la campagne, en `GM_ONLY`, et met l'original à la corbeille, en un seul enregistrement. Les liens qui sortent de l'espace sont abandonnés. En mode local, sans corbeille, l'original est supprimé | RB-01-19 | à coder |
-| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés » | UC-04, UC-05 A4 | à coder |
+| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41) et une note (R-LIB-08) | UC-04, UC-05 A4 | à coder |
+| R-LIB-41 | Un scénario créé sans choisir de dossier va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est scénario, ou dans « Non classés » s'il n'y en a pas | UC-03 | à coder |
 | RB-04-01 | Un document est créé privé, `GM_ONLY` | US-04-01 | à coder |
 | RB-04-03 | Un document peut être déplacé dans n'importe quel dossier de son espace, seul ou avec d'autres | US-04-01 | à coder |
 | RB-04-04 | Un document peut rester sans type | US-04-01 | à coder |
@@ -48,6 +49,13 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 | R-LIB-12 | Les types de nœuds forment une liste fermée, la même pour le serveur et le navigateur. Le serveur refuse un bloc qui contient un nœud ou un attribut inconnu ; il ne le corrige pas | Sécurité | à coder |
 | R-LIB-13 | L'interface construit ses éléments à partir de l'arbre. Elle n'injecte jamais une chaîne comme du HTML : ni script, ni gestionnaire d'événement ne peut passer | Sécurité | à coder |
 | R-LIB-14 | Un bloc ne porte pas de visibilité. Ce qui est destiné aux joueurs est un document à part | UC-04 | à coder |
+
+## Images
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| R-LIB-42 | L'image d'un document se lit en passant par ce document. À chaque demande, le serveur vérifie que l'appelant peut lire le document, puis envoie l'image depuis l'adresse de l'application. Retirer le partage coupe donc aussi l'accès à l'image | Décision de décembre 2026 | à coder |
+| R-LIB-43 | Effacer définitivement un document, un espace ou un compte efface aussi ses fichiers image, sauf ceux qu'un autre document cite encore : un fichier part avec le dernier document qui le cite. Leur place dans les 500 Mo (R-SPA-42) est alors libérée. En corbeille, une image compte encore | Décision de décembre 2026 | à coder |
 
 ## Scénarios et scènes
 
@@ -142,14 +150,14 @@ codée et testée dès le départ.
 | RB-04-02 | Le MJ peut supprimer un document. Il quitte les listes aussitôt et va à la corbeille | US-04-01 | à coder |
 | R-LIB-28 | Un document en corbeille est introuvable pour tous, sauf pour le MJ dans la corbeille. On ne peut ni le modifier, ni le partager, ni le lier | Décision de décembre 2026 | à coder |
 | R-LIB-29 | Pendant 30 jours, le MJ peut le restaurer. Il retrouve ses liens, son dossier et sa visibilité : un document partagé le redevient, et l'interface le rappelle avant de restaurer | Décision de décembre 2026, RB-08-03 | à coder |
-| R-LIB-30 | Après 30 jours, le document est effacé, avec ses blocs, ses tags et les liens qui partent de lui ou y mènent | Décision de décembre 2026 | à coder |
+| R-LIB-30 | Après 30 jours, le document est effacé, avec ses blocs, ses tags, ses images (R-LIB-43) et les liens qui partent de lui ou y mènent | Décision de décembre 2026 | à coder |
 
 ## Espace archivé, espace ou compte supprimé
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-LIB-31 | Dans un espace archivé, les documents et les dossiers se lisent et rien ne s'y écrit : ni suppression, ni partage, ni restauration d'un document. Seul le propriétaire peut encore désarchiver l'espace ou le mettre en corbeille (R-SPA-10). L'effacement de la corbeille des documents continue | UC-02 | à coder |
-| R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille comprise | UC-02 | à coder |
+| R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille et images comprises | UC-02 | à coder |
 | R-LIB-33 | Quand un compte est supprimé, ses documents `PLAYER_PRIVATE` sont effacés dans tous les espaces, corbeille comprise et quel que soit leur type. Ceux qui se rattachent à un personnage partent aussi ; la fiche du personnage reste | RB-10-18, NFR-CONF-03 | à coder |
 | R-LIB-34 | Ses autres documents, dans l'espace d'une autre personne, restent sans nom d'auteur | RB-10-18, décision de décembre 2026 | à coder |
 | R-LIB-35 | Un document `PLAYER_PRIVATE` n'est jamais rendu anonyme avant d'être effacé : il resterait en base sans que personne puisse le lire ni le supprimer | Domaine | à coder |

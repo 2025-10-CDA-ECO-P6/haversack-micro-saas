@@ -27,12 +27,15 @@ les règles du domaine que les stories n'avaient pas numérotées. Rien n'est co
 | R-SES-33 | Le MJ peut corriger le titre d'une session en `LIVE` et en `CLOSED`. Une session ne se supprime pas au MVP : lancée par erreur, elle se termine, puis s'archive. | Décision de décembre 2026 | à coder |
 | R-SES-01 | Une session n'existe que dans un espace partagé. Un espace personnel n'en a pas. | Domaine | à coder |
 | R-SES-02 | Un espace a au plus une session `LIVE`. En lancer une deuxième est refusé. | Domaine | à coder |
-| R-SES-03 | Seul le MJ lance, conduit, termine et archive une session. | UC-06, domaine | à coder |
+| R-SES-03 | Seul le MJ lance, conduit, termine et archive une session. Seule exception : la fin automatique (R-SES-32). | UC-06, domaine | à coder |
 | R-SES-04 | Le résumé ne s'écrit qu'en `CLOSED`. Il peut rester vide. Seul le MJ le lit : pour les joueurs, il partage un document (UC-08 A4). | UC-06 E3, domaine | à coder |
 | R-SES-05 | Seul le geste du MJ archive une session. Ni un délai, ni l'archivage de l'espace ne le font, et désarchiver l'espace ne change rien non plus. | UC-06 A7, domaine | à coder |
 | R-SES-06 | Dans un espace archivé, une session se lit et refuse toute écriture. Un espace qui a une session `LIVE` ne peut pas être archivé. | UC-02, domaine | à coder |
 
 R-SES-32 protège aussi les invités : leurs accès et leurs données ont une fin, même si le MJ oublie la sienne.
+
+À décider : en mode local, la date de fin notée par R-SES-32, celle de l'ouverture de l'application ou le lancement
+plus 24 heures.
 
 R-SES-05 a deux raisons. L'archivage d'un espace se défait, celui d'une session non : lier les deux figerait
 des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans toucher à ses sessions.
@@ -49,7 +52,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-08 | Un panneau montre un dossier du même espace, jamais « Non classés ». | Domaine | à coder |
 | R-SES-09 | Configurer pendant une session `LIVE` ne l'interrompt pas et ne change pas son état. | US-06-02 | à coder |
 | R-SES-10 | Seul le MJ lit et change la configuration. Pour un joueur ou un invité, elle est introuvable. | AR-03 | à coder |
-| R-SES-11 | Supprimer un dossier retire son panneau. Ses documents sont déplacés, donc ils restent épinglés. | Domaine | à coder |
+| R-SES-11 | Supprimer un dossier retire son panneau. Ses documents sont déplacés, donc ils restent épinglés. | Domaine, corrigé : il les retirait des épinglés | à coder |
 
 ## Panneaux et épinglés
 
@@ -79,6 +82,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | RB-06-14 | Si le réseau tombe, la saisie reste sur l'appareil et part au retour du réseau. | US-06-04 | à coder |
 | R-SES-16 | Une note de session est un document rattaché à une session. Le rattachement est possible en `LIVE` et en `CLOSED`. | Domaine | à coder |
 | R-SES-17 | Elle est rangée dans le dossier qui a le rôle `NOTES`, quel que soit son nom, ou dans « Non classés » si ce dossier n'existe plus. | Domaine | à coder |
+| R-SES-34 | Ce que le MJ saisit dans la zone de notes est une note de session. Pour garder un document durable pendant la partie, il emploie la création à la volée (UC-07). | Décision de décembre 2026 | à coder |
 | R-SES-18 | La zone de notes montre celles de la session ouverte. Les notes des autres sessions se trouvent par la recherche. | US-UC-06 | à coder |
 
 ## Création à la volée
@@ -94,7 +98,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | RB-07-07 | Un document créé après la partie dure autant qu'un autre : l'archivage de la session ne l'efface pas. | US-07-02 | à coder |
 | RB-07-08 | Comme RB-07-05, pour l'ajout après la partie. | US-07-02 | à coder |
 | RB-07-09 | Un raccourci clavier ouvre la création rapide depuis la vue session (NFR-ACC-01). | US-07-01 | à coder |
-| R-SES-19 | Le document va dans le dossier dont c'est le type par défaut (RB-03-13), une note dans celui qui a le rôle `NOTES`. Sinon, « Non classés ». Le nom du dossier ne compte pas (AR-20). | US-07-01 | à coder |
+| R-SES-19 | Le document va dans le premier dossier dont c'est le type par défaut, comme en RB-03-13 ; une note, dans celui qui a le rôle `NOTES`. Sinon, « Non classés ». Le nom du dossier ne compte pas (AR-20). | US-07-01 | à coder |
 
 À décider : la touche du raccourci, avec les exigences d'accessibilité.
 
@@ -112,7 +116,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-20 | Le personnage actif est un choix de l'écran : le serveur ne l'enregistre pas. Les droits viennent de tous les personnages associés, donc un document épinglé reste visible quel que soit ce choix. | US-UC-12 | à coder |
 | RB-06-23 | Le joueur y voit les documents partagés, et la fiche de ses personnages (RB-12-01). Rien d'autre. | US-06-07 | à coder |
 | RB-06-24 | Les notes de session privées MJ n'y figurent pas. | US-06-07 | à coder |
-| RB-12-04 | Un accès à une session donne les documents `PUBLIC` de l'espace et ceux qui sont épinglés dans cette session. Il ne donne aucune autre session. | US-12-01 | à coder |
+| RB-12-04 | Un accès à une session donne les documents `PUBLIC` de l'espace et, parmi les épinglés de cette session, ceux que l'appelant peut lire (R-SES-14). Il ne donne aucune autre session. | US-12-01 | à coder |
 | RB-12-05 | Un membre lit tous les documents `PUBLIC` et toutes les sessions de l'espace. | US-12-01 | à coder |
 | R-SES-21 | Dans la vue joueur, une session montre son titre, son état, ses dates, et ceux de ses épinglés et de ses notes que le joueur peut lire. | UC-12 | à coder |
 | R-SES-22 | Qui a deux accès garde le plus large : la place de membre l'emporte sur l'accès à une session. | US-UC-12 | à coder |

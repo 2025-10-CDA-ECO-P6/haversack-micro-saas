@@ -47,7 +47,7 @@ peut y écrire.
    objets.
 6. Il prépare ce qu'il révélera aux joueurs avec « Ajouter une révélation » : un document à part, lié à la
    scène, privé jusqu'au partage.
-7. Le scénario est enregistré. Il se retrouve dans son dossier et peut servir dans une session.
+7. Le scénario est enregistré. Il se retrouve dans son dossier (R-LIB-41) et peut servir dans une session.
 
 **Alternatives**
 
@@ -88,29 +88,6 @@ flowchart LR
     UC05 --> US0305
     UC04 --> US0307
     US0301 --> US0306
-```
-
-Vue d'ensemble :
-
-```mermaid
-flowchart TD
-    A["Le MJ ouvre son espace"] --> B["Va dans Scénarios"]
-    B --> C["Crée un scénario"]
-    C --> D{"Façon de travailler"}
-    D -->|"D'un seul tenant"| E["Rédige dans les blocs"]
-    D -->|"Structurée"| F["Ajoute des scènes"]
-    F --> G["Écrit chaque scène"]
-    G --> H{"Liens ?"}
-    H -->|"Existants"| I["Lie des documents existants"]
-    H -->|"Nouveaux"| J["Crée un document depuis l'éditeur"]
-    H -->|"Non"| K["Continue"]
-    I --> K
-    J --> K
-    E --> M
-    K --> L["Ajoute une révélation<br/>document lié à la scène, facultatif"]
-    L --> M["Choisit le statut"]
-    M --> N["Enregistre"]
-    N --> O["Scénario disponible dans l'espace"]
 ```
 
 ### Le parcours d'UC-03
@@ -198,7 +175,7 @@ accès.
 1. Le MJ ouvre un espace, puis la bibliothèque, un dossier ou la création rapide.
 2. Il choisit « Créer un document » ou « Créer une note rapide ».
 3. Dans l'éditeur, il saisit un titre. Le type, les propriétés du type, les tags et la visibilité sont
-   facultatifs. Le document est privé par défaut.
+   facultatifs. Le document naît privé ; le partager est un geste de plus.
 4. Il ajoute des blocs : texte, description, liste, checklist, tableau, image, séparateur.
 5. Il lie le document à d'autres documents de l'espace.
 6. Le document est enregistré. On le retrouve par son dossier, la recherche et ses liens.
@@ -245,28 +222,6 @@ flowchart LR
     US0405 --> UC03
     US0401 --> UC05
     UC05 --> US0405
-```
-
-Vue d'ensemble :
-
-```mermaid
-flowchart TD
-    A["Le MJ ouvre son espace"] --> B["Bibliothèque ou dossier"]
-    B --> C{"Mode de création"}
-    C -->|"Complète"| D["Titre, puis type, propriétés,<br/>visibilité et tags facultatifs"]
-    C -->|"Note rapide"| E["Titre généré par l'interface"]
-    D --> F["Rédige les blocs"]
-    E --> F
-    F --> G{"Liens ?"}
-    G -->|"Oui"| H["Lie des documents existants"]
-    G -->|"Non"| I{"Visibilité"}
-    H --> I
-    I -->|"Privé, par défaut"| J["Enregistre"]
-    I -->|"Visible par les joueurs"| J
-    J --> K["Retrouvable par dossier,<br/>recherche et liens"]
-    K --> L{"Plus tard"}
-    L -->|"Visibilité"| M["Partage ou retrait"]
-    L -->|"Suppression"| N["Corbeille, 30 jours"]
 ```
 
 ### Le parcours d'UC-04
@@ -336,6 +291,7 @@ flowchart TD
     P -->|"Modifier"| Q["Titre, blocs, type"]
     P -->|"Visibilité"| R["Partage ou retrait"]
     P -->|"Retrouver"| T["Recherche par titre"]
+    P -->|"Suppression"| U["Corbeille, 30 jours"]
 ```
 
 | Friction | Réponse |
@@ -410,7 +366,7 @@ flowchart LR
     UC04 -->|"un document marqué comme modèle"| US0503
 ```
 
-Vue d'ensemble :
+Vue d'ensemble de toutes les actions :
 
 ```mermaid
 flowchart TD
@@ -464,6 +420,8 @@ journey
         Déplacer un document: 3: Nadia, Thomas
         Retrouver un document au bon endroit: 4: Antoine, Nadia, Thomas
 ```
+
+Les mêmes actions, selon le profil du MJ :
 
 ```mermaid
 flowchart TD
@@ -593,23 +551,6 @@ flowchart LR
 ```
 
 ```mermaid
-flowchart TD
-    Tableau["Tableau de bord"] --> Biblio["Espace personnel<br/>scénarios réutilisables"]
-    Tableau --> Scenario["Scénario dans un espace"]
-    Scenario --> Marquer["US-13-01<br/>Marquer comme réutilisable"]
-    Marquer --> Biblio
-    Biblio --> Choix["Le MJ choisit un scénario"]
-    Choix --> Historique["US-13-03<br/>Historique des parties"]
-    Choix --> Rejouer["US-13-02<br/>Rejouer"]
-    Rejouer --> Contexte{"Espace cible"}
-    Contexte -->|"One-shot ce soir"| OneShot["One-shot créé<br/>en moins de 30 s"]
-    Contexte -->|"Ajouter à une campagne"| Campagne["Campagne existante"]
-    OneShot --> Instance["Copie créée<br/>original intact"]
-    Campagne --> Instance
-    Instance --> Session["Session lancée depuis la copie"]
-```
-
-```mermaid
 journey
     title Rejouer un scénario
     section Sonia rejoue ce soir
@@ -642,13 +583,13 @@ journey
 flowchart TD
     T["Tableau de bord"] --> Lib["Mes scénarios<br/>dans l'espace personnel"]
     T --> Esp["Scénario d'un espace"]
-    Esp --> Marq["Marquer comme réutilisable<br/>copie dans l'espace personnel"]
+    Esp --> Marq["US-13-01<br/>Marquer comme réutilisable<br/>copie dans l'espace personnel"]
     Marq --> Lib
     Lib --> Act{"Action"}
-    Act --> Hist["Historique des parties<br/>lecture seule"]
-    Act --> Rej["Rejouer"]
+    Act --> Hist["US-13-03<br/>Historique des parties<br/>lecture seule"]
+    Act --> Rej["US-13-02<br/>Rejouer"]
     Rej --> Cible{"Espace cible"}
-    Cible -->|"One-shot ce soir"| Cree["Crée un one-shot<br/>nom seul"]
+    Cible -->|"One-shot ce soir"| Cree["Crée un one-shot<br/>nom seul, en moins de 30 s"]
     Cible -->|"Espace archivé"| Refus["Refusé : choisir un espace actif<br/>ou créer un one-shot"]
     Cible -->|"Campagne"| Camp["Choisit une campagne"]
     Cree --> Copie["Copie du scénario, des scènes<br/>et des documents liés"]
@@ -678,6 +619,8 @@ versionner un scénario, l'importer ou l'exporter, partager sa bibliothèque.
 
 - **Après « Marquer comme réutilisable »** : proposer ou non d'archiver l'original resté dans la campagne. À
   poser en entretien.
-- **L'historique des parties** : Sonia note-t-elle vraiment ses variantes ? À poser en entretien avant US-13-03.
+- **L'historique des parties** : la question est dans
+  [l'annexe du guide d'entretien](../../../conception/decouverte/guide-d-entretien.md#annexe--questions-par-use-case),
+  à poser avant US-13-03.
 - **Créer un scénario réutilisable directement dans l'espace personnel** : voir
   [UC-F07](../../../conception/vision/exclusions.md).

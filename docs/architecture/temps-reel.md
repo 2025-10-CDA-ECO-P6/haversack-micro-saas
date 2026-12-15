@@ -17,10 +17,11 @@ décrite dans [l'accès aux espaces](acces-aux-espaces.md).
 ## Ce que le canal transporte
 
 - Il sert seulement pendant une session `LIVE` d'un espace partagé. Il n'existe ni en mode local, ni
-  dans un espace personnel, qui n'ont pas de session.
+  dans un espace personnel, qui n'ont pas de joueurs.
 - Il va du serveur vers les clients. Les actions du MJ passent par l'API, comme toute écriture.
 - Il annonce les changements que les joueurs doivent voir tout de suite : un document partagé ou
   retiré (RB-08-07), une note de session rendue visible (RB-06-13), la fin de la session.
+- Il prévient aussi le MJ qu'un invité est entré, car sa vue montre les joueurs.
 
 **Le message est un signal, pas un contenu.** Il dit « la vue a changé », et le client relit la vue
 par l'API. Le contrôle d'accès du contenu reste ainsi à un seul endroit, et un message perdu ou reçu
@@ -65,12 +66,14 @@ peut l'écrire.
 | Long-polling de SignalR | L'en-tête `Authorization` passe, sans rien ajouter | Déroge au transport retenu. Davantage de requêtes, donc un coût et une limite de débit à surveiller |
 | Ticket à usage unique et de très courte durée | Fonctionne avec tous les transports | Il figure dans l'URL. Le client doit en demander un à chaque reconnexion |
 
-La première issue convient le mieux à SignalR avec SSE, car chaque app appelle l'API par un relais de
-sa propre origine. Le choix reste à faire avec l'identité technique de l'invité. Dans tous les cas, le
-canal n'accepte pas `access_token` dans l'URL.
+**Le choix est la première issue**, prévue et pas encore codée : un cookie `HttpOnly`, limité au canal, de même
+origine que l'app. Elle convient le mieux à SignalR avec SSE, car chaque app appelle l'API par un relais de sa propre
+origine. Contre les requêtes intersites, le serveur contrôle l'origine de chaque ouverture du canal et refuse toute
+autre que la sienne. Si le canal ne s'ouvre pas, la [relecture périodique](#les-messages-perdus) prend le relais. Dans
+tous les cas, le canal n'accepte pas `access_token` dans l'URL.
 
-Le jeton d'un lien d'invitation est autre chose : il sert une fois, à l'entrée, et ne sert jamais à
-ouvrir le canal.
+Le jeton d'un lien d'invitation est autre chose : chaque personne l'emploie une fois, à son entrée, et le même lien
+sert à plusieurs personnes. Il n'ouvre jamais le canal.
 
 ## Qui reçoit quoi
 
@@ -96,7 +99,7 @@ sequenceDiagram
     participant C as Canal temps réel
     participant S as Port ISpaceAccess (spaces)
 
-    J->>C: Ouvrir le canal de la session, jeton hors URL
+    J->>C: Ouvrir le canal de la session, avec son cookie
     C->>S: Accès à l'espace et à la session ?
     alt Pas d'accès
         C-->>J: 404
@@ -193,6 +196,7 @@ Deux points à prévoir :
 |---|---|
 | Connexion d'un non-membre, ou d'un invité à une autre session | `404` |
 | Connexion avec le jeton dans l'URL | Refusée |
+| Connexion demandée depuis une autre origine | Refusée, même avec un cookie valide |
 | Partage d'un document | Chaque joueur connecté reçoit le signal, et sa relecture montre le document |
 | Retrait du partage | Le signal part sans identifiant ni titre, et la relecture ne montre plus le document |
 | Document `GM_ONLY` épinglé | Rien n'est envoyé aux joueurs |
@@ -206,7 +210,6 @@ coût réel d'une longue séance.
 
 ## Ce qui reste à décider
 
-- **Le passage du jeton** : une des issues du [tableau](#le-jeton-et-le-navigateur).
 - **Le repli** : la mesure du coût, le seuil, qui le détecte et comment on revient au canal. Le coût se
   mesure par session concurrente, et le seuil est un réglage de l'API, pas une valeur dans une page.
 - **Les intervalles** : le maintien de la connexion, la relecture de la vue et le passage qui ferme les

@@ -71,6 +71,10 @@ Le canal envoie un signal, jamais un contenu. Il ne sert que pendant une session
 en une seule instance : en ajouter demande un relais commun et l'affinité des connexions
 ([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
 
+Le canal s'ouvrira avec un cookie `HttpOnly` qui ne sert qu'à lui, et le serveur contrôlera l'origine de la demande
+([détail](../../architecture/temps-reel.md)). Un invité sans compte sera reconnu par un autre cookie `HttpOnly`,
+révocable aussitôt ([accès](../../architecture/acces-aux-espaces.md)). Les deux sont prévus.
+
 ### Stockage et limites
 
 Les limites de l'offre gratuite sont dans
@@ -98,8 +102,10 @@ local, seule la capacité de l'appareil limite.
 
 | Point | Où il est décrit |
 |---|---|
-| Comment reconnaître un invité sans compte à chaque requête, et lui ouvrir le canal en direct | [Accès](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider), [temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
 | Comment la feature spaces apprend qu'un compte est né | [Comptes](../../features/accounts/domaine.md#sinscrire-par-e-mail) |
-| Comment un joueur lit l'image d'un document partagé | [Bibliothèque](../../features/library/domaine.md#à-décider) |
+| Comment envoyer une image. La politique du navigateur (`connect-src 'self'`) bloque l'envoi direct vers le stockage : passer par l'API, ou ouvrir la règle | [Bibliothèque](../../features/library/domaine.md#à-décider) |
+| La taille maximale d'un document. Le socle accepte 64 Kio par requête, trop peu pour un long scénario | [Bibliothèque](../../features/library/domaine.md#à-décider) |
+| Quand effacer un compte Google resté sans nom ni attestation d'âge. Proposition : 7 jours | [Comptes](../../features/accounts/regles.md) |
+| Garder un serveur Node.js pour la page d'accueil, ou la produire en fichiers fixes, plus légers à héberger | Le socle la rend par un serveur ([conteneurs](dossier-d-architecture.md#conteneurs)) |
 | Où est notée l'offre d'un compte, gratuite ou Pro | Aucune table ne la porte encore ([modèle de données](donnees.md#à-décider)) |
 | L'hébergeur | [Note de cadrage](note-de-cadrage.md#à-décider) |

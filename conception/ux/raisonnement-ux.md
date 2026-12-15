@@ -19,7 +19,7 @@ vivent dans le zonage, `docs/reference/interface.md`, et dans la page `ecrans.md
 
 ## 1. Méthode
 
-Les 20 écrans du MVP ont été relus sous quatre angles : architecture de l'information et navigation,
+Les 20 écrans dessinés à l'époque ont été relus sous quatre angles : architecture de l'information et navigation,
 questions de design ouvertes, charge informationnelle, adéquation aux sept personas. Pour chaque zone, la
 même question : est-ce utile, pertinent à ce moment, et sans excès d'information ?
 
@@ -178,8 +178,8 @@ Aucun écran n'est surchargé pour un persona donné. La séparation des surface
 2. **Dossiers par défaut entièrement libres** (AR-20) : renommables et supprimables. « Non classés »
    existe toujours, pour qu'aucun document ne reste sans dossier ; il se renomme mais ne se supprime pas.
    C'est la réponse à la première question d'Antoine.
-3. **Export d'espace au MVP**, en version minimale : documents, notes, dossiers et historique des sessions
-   terminées, dans un format JSON ouvert et versionné. Voir la
+3. **Export d'espace au MVP**, en version minimale : tout l'espace, y compris une session en
+   cours et la configuration de la vue session (R-LOC-14), dans un format JSON ouvert et versionné. Voir la
    [matrice](../vision/matrice-de-priorites.md#export-despace-must-have--version-minimale).
 4. **Aperçu de la vue joueur par le MJ : après le MVP.** L'indicateur de partage suffit pour savoir ce que
    les joueurs voient.
@@ -187,7 +187,8 @@ Aucun écran n'est surchargé pour un persona donné. La séparation des surface
    campagne n'en donnent qu'un résumé en lecture seule et un lien.
 6. **Lien d'invitation** (AR-10) : lien ponctuel dans la vue session, lien permanent dans les paramètres.
 7. **Épinglage** : partager un document l'épingle en session `LIVE` seulement. Créer un document à la volée
-   l'épingle aussi en `LIVE` ; en session `CLOSED`, l'épinglage reste manuel.
+   l'épingle aussi en `LIVE` ; une note de session ne s'épingle jamais (RB-06-17) ;
+   en session `CLOSED`, l'épinglage reste manuel.
 8. **Migration vers le compte** : un seul passage pour tous les espaces, chacun décochable. Chaque espace
    passe en entier ou pas du tout. Un seul lot garde l'arrivée simple.
 9. **Compte créé depuis la vue joueur** : l'écran garde le contexte de l'invité, ce n'est pas un formulaire

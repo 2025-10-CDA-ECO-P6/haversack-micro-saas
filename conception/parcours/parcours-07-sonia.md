@@ -82,9 +82,9 @@ pas pour son flux de travail.
 ### État laissé par l'étape 1
 
 - Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son
-  seul dossier virtuel « Non classés » — Sonia en est la propriétaire.
+  seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire (RB-01-18).
 - Un espace de type `ONE_SHOT` existe en mode local avec une `SessionViewConfig` créée
-  automatiquement à `SpaceCreated` (glossaire, `SessionViewConfig`).
+  automatiquement à `SpaceCreated`, avec les dossiers de départ (RB-06-07).
 - Sonia est en mode local, sans `User`.
 
 ### Couture vers l'étape 2
@@ -100,8 +100,9 @@ confirme l'identité des préconditions dans les deux modes. **Couture continue.
 
 ### Ce que Sonia fait
 
-Sonia crée les documents de son scénario — indices, PNJ, atmosphères, une carte ou une lettre
-in-game. Le modèle de blocs libres lui permet de saisir ce contenu sans structure imposée. Elle
+Sonia crée les documents de son scénario — indices, PNJ, atmosphères, une lettre in-game. Une carte
+dessinée attendra son compte : le mode local n'accepte pas d'image (R-LOC-33).
+Le modèle de blocs libres lui permet de saisir ce contenu sans structure imposée. Elle
 peut organiser ses documents dans les dossiers de l'espace de jeu, les renommer à sa façon,
 créer des liens entre eux (`DocumentLink`).
 
@@ -130,7 +131,7 @@ explicitement hors première livraison. Dans le MVP, Sonia stocke et prépare se
 son espace personnel, mais doit manuellement recréer ou dupliquer leur contenu à chaque nouvelle
 table — ou maintenir une campagne de référence et copier le contenu à la main. Aucun mécanisme
 d'instanciation de document réutilisable n'est disponible (UC-13 — scénario réutilisable, Should
-Have post-MVP ; voir glossaire `ScenarioLibrary`).
+Have post-MVP ; voir glossaire « Bibliothèque personnelle »).
 
 ### État laissé par l'étape 2
 
@@ -198,16 +199,18 @@ pour partager des informations avec ses joueurs. **Couture conditionnelle — UC
 
 ### Ce que Sonia fait
 
-Sonia tente de partager une lettre ou une carte in-game avec ses joueurs. Le bouton est visible
+Sonia tente de partager une lettre in-game avec ses joueurs. Le bouton est visible
 mais désactivé (UC-01 RB-01-06). Le CTA lui propose de créer un compte. Elle saisit e-mail et mot de
-passe, puis le code reçu par e-mail, et choisit son nom d'affichage. Le compte est créé en tier `FREE`.
+passe, atteste avoir 16 ans ou plus, saisit le code reçu par e-mail, puis choisit son nom d'affichage.
+Le compte est créé en tier `FREE`.
 
 Le gate de reconnaissance lui présente les données locales détectées (titre de la campagne,
-volume, date). Elle confirme. La campagne est importée dans le cloud.
+volume, date). Elle confirme. La campagne est importée dans le cloud, et sa copie locale effacée : l'écran
+l'annonce avant (R-LOC-37).
 
 ### Comportements observables
 
-- Compte `User` créé (`AccountStatus = ACTIVE`, `AccountTier = FREE`).
+- Compte `User` créé (`AccountTier = FREE`).
 - Campagne importée en cloud, accessible sur plusieurs appareils.
 - Fonctionnalités de partage activées.
 - Maximum 3 campagnes en cloud, 4 joueurs par session (`AccountTier = FREE`).
@@ -222,9 +225,9 @@ un lien de session, saisit un nom d'affichage, accède. Le `GuestAccess` de port
 expire à la fermeture de la session + 24 heures. Sonia n'a pas à gérer une liste de membres.
 **Ce point est couvert par le MVP.**
 
-En revanche, la limite est sur le volume : compte `FREE` = 4 joueurs par session (glossaire §2
-`AccountTier`). Si Sonia anime une table de convention à 6 joueurs, elle dépasse ce seuil.
-Le compte `PRO` est le prérequis.
+En revanche, la limite est sur le volume : compte `FREE` = 4 joueurs par session
+([vision](../vision/vision.md#3-modèle-de-monétisation)). Si Sonia anime une table de convention à 6 joueurs, elle dépasse ce seuil.
+Il faudrait l'offre Pro, vendue après le MVP : d'ici là, le cinquième joueur est refusé (RB-09-21).
 
 ### État laissé par l'étape 4
 
@@ -329,5 +332,5 @@ pas un événement calendaire — c'est une observation à faire sur la cohorte 
 | C4 | Session locale → partage avec les joueurs | Étape 3 → étape 4 | Continue (documentée) | UC-01 règles métier : partage désactivé en mode local. UC-10 s'intercale. La transition est documentée dans UJ-UC-01 (flux fonctionnel, point de conversion « tentative de partage »). |
 | C5 | Compte actif → partage et accès joueur sans compte | Étape 4 → étape 5 | Continue | UC-08 + UC-09 préconditions satisfaites dès qu'un compte `FREE` existe. Le `GuestAccess` de portée `SESSION` couvre les joueurs changeants sans liste de membres. |
 | C6 | One-shot suivant → réutilisation du scénario | Post-étape 5 | Limite assumée | UC-13 hors première livraison (matrice-de-priorites.md §UC-13, vision §5bis). Sonia doit recréer ou dupliquer manuellement. C'est le noyau de sa non-servitude structurelle. Condition de retour tracée dans la vision §5bis et la matrice-de-priorites.md. |
-| C7 | Création d'un scénario directement sans campagne | Création dans l'espace personnel au MVP | Limite assumée (interface dédiée) | La création dans l'espace personnel est au MVP ; seule l'interface de bibliothèque dédiée (UC-F07 résiduel) est Could Have non MVP (exclusions.md §UC-F07). Contournement documenté dans exclusions.md : « campagne "Atelier scénarios" comme conteneur de travail en attendant ». |
-| C8 | Table de convention > 4 joueurs | Étape 5 | Couture documentée | La limite `FREE` à 4 joueurs par session est tracée (glossaire, `AccountTier`). Le parcours de Sonia face à cette limite est documenté : UC-09 E2 et RB-09-21 (accès du 5e joueur refusé à l'octroi, invitation faite au MJ à passer `PRO`). |
+| C7 | Création d'un scénario directement sans campagne | Création dans l'espace personnel au MVP | Limite assumée (interface dédiée) | La création dans l'espace personnel est au MVP ; seule l'interface de bibliothèque dédiée (UC-F07 résiduel) est Could Have non MVP (exclusions.md §UC-F07).  |
+| C8 | Table de convention > 4 joueurs | Étape 5 | Couture documentée | La limite `FREE` à 4 joueurs par session est tracée (vision §3). Le parcours de Sonia face à cette limite est documenté : UC-09 E2 et RB-09-21 (accès du 5e joueur refusé à l'octroi, invitation faite au MJ à passer à Pro, vendu après le MVP). |

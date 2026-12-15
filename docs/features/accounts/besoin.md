@@ -45,13 +45,14 @@ Le compte répond à un besoin concret. Il n'est jamais imposé au démarrage.
 3. Le système trouve ou crée le compte :
    - aucun compte à cette adresse : il en crée un, sans mot de passe ni code ;
    - un compte à cette adresse : il y relie Google et la connecte.
-4. Au premier accès, elle confirme son nom d'affichage, prérempli avec celui de Google.
+4. Au premier accès, elle confirme son nom d'affichage, prérempli avec celui de Google, et
+   atteste avoir 16 ans ou plus (R-ACC-15).
 5. Elle arrive au bon endroit.
 
 ### Se connecter
 
 1. La personne saisit son adresse et son mot de passe.
-2. Le système la connecte et ouvre le tableau de bord.
+2. Le système la connecte et ouvre le tableau de bord, ou l'espace dont elle a ouvert le lien.
 
 ### Où l'on arrive
 
@@ -61,7 +62,8 @@ Le compte répond à un besoin concret. Il n'est jamais imposé au démarrage.
 | Nouveau compte, avec des données locales | La confirmation de migration, puis le tableau de bord |
 | Nouveau compte, depuis un lien d'espace | L'espace qui l'invite (A3) |
 | Nouveau compte, depuis un accès invité | La session qu'elle suivait |
-| Compte existant | Le tableau de bord |
+| Compte existant, depuis un lien d'espace | L'espace qui l'invite, dont elle devient membre (A3) |
+| Compte existant, sinon | Le tableau de bord |
 
 La migration, son échec (E5) et sa reprise sont décrits par la feature local-mode.
 
@@ -71,8 +73,8 @@ La migration, son échec (E5) et sa reprise sont décrits par la feature local-m
   si l'adresse est inconnue. Le lien vaut 15 minutes. Un compte créé avec Google peut s'en servir pour se
   donner un premier mot de passe.
 - **A2, profil** : elle change son nom d'affichage, ou son mot de passe en donnant l'actuel.
-- **A3, joueur invité** : avec un lien d'espace, elle crée son compte et devient membre, car le lien vaut
-  l'accord du MJ. Avec un accès invité de session, elle garde les mêmes droits et devient membre quand
+- **A3, joueur invité** : avec un lien d'espace, elle se connecte ou crée son compte, et devient membre, car
+  le lien vaut l'accord du MJ. Avec un accès invité de session, elle garde les mêmes droits et devient membre quand
   le MJ l'accepte. Ces règles sont dans [spaces](../spaces/regles.md).
 - **A4, suppression du compte** :
   1. Elle ouvre son profil et demande la suppression.
@@ -114,16 +116,18 @@ flowchart TD
     V -->|Oui| N[Compte créé et connecté]
     F -->|Google| G{Compte à cette adresse ?}
     G -->|Non| N
-    G -->|Oui| T[Tableau de bord]
-    N --> D[Nom d'affichage]
+    G -->|Oui| O{Venue d'un<br/>lien d'espace ?}
+    O -->|Non| T[Tableau de bord]
+    O -->|Oui| J[L'espace qui invite]
+    N --> D[Nom d'affichage,<br/>et 16 ans ou plus avec Google]
     D --> S{Situation}
-    S -->|Lien d'espace| J[L'espace qui invite]
+    S -->|Lien d'espace| J
     S -->|Accès invité| SE[La session suivie]
     S -->|Données locales| M[Confirmation de migration]
     S -->|Aucune donnée locale| R[Création d'une campagne]
     M --> T
     L[Connexion] --> W{Identifiants acceptés ?}
-    W -->|Oui| T
+    W -->|Oui| O
     W -->|Non| X[Message unique,<br/>lien « Mot de passe oublié »]
     X --> Y[Demande de lien]
     Y --> Z{Lien utilisé<br/>dans les 15 minutes ?}

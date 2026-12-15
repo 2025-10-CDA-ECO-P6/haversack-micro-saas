@@ -51,7 +51,8 @@ propriétaire ou membre, et il passe de l'un à l'autre.
 - **Archiver** met un espace de côté. Il se lit encore, ne se modifie plus, et ne compte plus dans la limite.
   Il faut d'abord clore la session en cours. Le MJ peut désarchiver à tout moment, si la limite le permet.
 - **Supprimer** met l'espace en corbeille pendant 30 jours. Une suppression par erreur se rattrape donc.
-  Passé ce délai, l'espace est perdu.
+  Passé ce délai, l'espace est perdu, images comprises.
+- **Supprimer son compte** efface aussi ses espaces, aussitôt et sans corbeille (R-SPA-17).
 
 Les règles sont dans [Archiver](regles.md#archiver) et
 [Supprimer et restaurer](regles.md#supprimer-et-restaurer).
@@ -197,7 +198,7 @@ Le lien pour une seule séance se crée depuis la vue session (UC-09).
 - **A2 — Révoquer une invitation** : le lien ne sert plus.
 - **A3 — Retirer un membre** : il perd l'accès tout de suite. Son personnage reste.
 - **A4 — Joueur sans compte** : il entre par un lien de session, comme invité (UC-09). Le MJ lui associe un
-  personnage à son arrivée.
+  personnage à son arrivée : toute la table partage le même lien, qui ne peut donc en viser aucun (R-SPA-43).
 
 **Exceptions**
 
@@ -328,6 +329,7 @@ Ordre conseillé : US-11-01, US-11-02, US-11-03, US-11-04.
 | Offre Pro | Un compte Pro n'est jamais bloqué par la limite d'espaces (RB-02-14, CR-UC02-12) |
 | Transfert de propriété | Donner son espace à un autre membre, par exemple avant de supprimer son compte |
 | Rôle `GM` | Un co-MJ pourra inviter et retirer des joueurs ([UC-F08](../../../conception/vision/exclusions.md#uc-f08--rôle-gm-co-mj)) |
+| Lien d'invité par personnage | Un lien propre à un personnage, pour qu'un joueur sans compte retrouve sa fiche d'une séance à l'autre sans que le MJ la lui associe de nouveau |
 | Invitation par e-mail | Le MJ envoie lui-même son lien au MVP |
 | Notification et journal | Savoir quand un lien sert, et qui a rejoint quand ([matrice](../../../conception/vision/matrice-de-priorites.md#notification-au-mj-à-lutilisation-dune-invitation-uc-11)) |
 | Notes du joueur | Les règles ci-dessous ([matrice](../../../conception/vision/matrice-de-priorites.md#notes-personnelles-joueur)) |

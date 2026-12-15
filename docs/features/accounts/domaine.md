@@ -73,7 +73,7 @@ sequenceDiagram
         A-->>E: Une seule erreur
     else Accepté
         A-->>E: Jeton d'accès court, jeton de renouvellement
-        E-->>P: Tableau de bord
+        E-->>P: Tableau de bord, ou l'espace dont le lien a été ouvert
     end
     loop Quand le jeton d'accès expire
         E->>A: Présente le jeton de renouvellement
@@ -105,10 +105,11 @@ sequenceDiagram
     else Compte prouvé à cette adresse
         A->>A: Relie Google au compte
         A-->>E: Connecté
+        E-->>P: Tableau de bord, ou l'espace dont le lien a été ouvert
     else Aucun compte prouvé
         A->>A: Crée le compte et met fin aux inscriptions en attente
         A-->>E: Connecté, compte créé
-        E-->>P: Confirmer le nom d'affichage
+        E-->>P: Confirmer le nom d'affichage, attester 16 ans ou plus
     end
 ```
 
@@ -185,7 +186,7 @@ sequenceDiagram
 |---|---|---|
 | profiles | Le nom d'affichage | — |
 | [spaces](../spaces/regles.md) | Les espaces dont le compte est propriétaire, corbeille comprise ; ses appartenances et ses accès invités dans les espaces des autres | — |
-| [library](../library/regles.md) | Le contenu des espaces supprimés ; les documents `PLAYER_PRIVATE` dont il est l'auteur, partout | Ses documents `PUBLIC` et `GM_ONLY` dans les espaces des autres ; la fiche de son personnage |
+| [library](../library/regles.md) | Le contenu des espaces supprimés, images comprises ; les documents `PLAYER_PRIVATE` dont il est l'auteur, partout | Ses documents `PUBLIC` et `GM_ONLY` dans les espaces des autres ; la fiche de son personnage |
 | [sessions](../sessions/regles.md) | Les sessions des espaces supprimés | Les sessions des espaces des autres |
 | search | Rien : elle ne possède aucune donnée | — |
 | Fichiers, du template | Les fichiers du compte | — |

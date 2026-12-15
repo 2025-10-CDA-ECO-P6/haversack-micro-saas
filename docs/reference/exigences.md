@@ -133,7 +133,8 @@ laisse pas ses données à l'utilisateur.
 sauvegarde en ligne demandent un compte et une connexion.
 
 - Réseau coupé avant l'ouverture, le MJ crée une campagne, des documents et des dossiers. Aucune erreur,
-  aucune fonction de préparation grisée.
+  aucune fonction de préparation grisée. Seule exception, annoncée à l'écran : l'image, qui demande un compte
+  (R-LOC-33).
 - Il lance une session sur une campagne déjà préparée : panneaux, documents, notes et création à la volée
   répondent, sans gel dû au réseau.
 - Dans un lieu sans réseau, le comportement est le même qu'avec une connexion.
@@ -178,7 +179,8 @@ volontaire par l'utilisateur est hors portée.
 - Stockage plein : un message dit que l'enregistrement a échoué, que l'existant est intact, et propose une
   action.
 - L'action proposée est concrète : créer un compte pour migrer, ou exporter.
-- Aucune perte possible dans le périmètre de l'application n'arrive sans message affiché avant.
+- Aucune perte possible dans le périmètre de l'application n'arrive sans message affiché avant. Cela vaut pour la
+  copie locale d'un espace importé, effacée une fois l'import confirmé (R-LOC-37).
 - L'alerte n'arrête ni l'action en cours ni l'interface.
 
 Liens : UC-01 (A3, E1) ; US-01-06 ; RB-01-05, RB-01-12, RB-01-13, RB-01-14.

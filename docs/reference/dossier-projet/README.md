@@ -21,6 +21,21 @@ fonctions propres à Haversack sont conçues, pas encore codées.
 | **Prévu** | C'est décidé, mais rien n'est codé |
 | **À décider** | Personne n'a encore tranché |
 
+## Pas encore fait
+
+| Ce qui manque | Où c'est expliqué |
+|---|---|
+| Le code des features propres à Haversack | [Jalons](note-de-cadrage.md#jalons) |
+| Les entretiens avec des MJ et des joueurs | [Plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md) |
+| La charte graphique : logo, couleurs, composants | [Identité visuelle](../interface.md#identité-visuelle) |
+| Les maquettes en haute fidélité | [Conception UX](conception-ux.md#ce-qui-nest-pas-fait) |
+| La veille, technique et sécurité | Aucune page. La sécurité dit seulement de [suivre les alertes](securite.md#owasp-top-10) |
+| Le modèle physique des données de Haversack. Celui du socle existe | [Modèle physique](donnees.md#modèle-physique) |
+| L'avis du juriste | [Validation juridique](rgpd/cadrage-validation-pre-lancement-eu.md) |
+| Un test d'intrusion ou un audit externe | [Limites de la sécurité](securite.md#limites) |
+| Les sauvegardes, la procédure en cas de violation, l'adresse de signalement | [Dettes connues](securite.md#dettes-connues) |
+| L'hébergeur, les dates, le budget | [À décider](note-de-cadrage.md#à-décider) |
+
 ## Quelle question, quelle page
 
 | Question | Page |

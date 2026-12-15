@@ -209,7 +209,7 @@ Fonctionnalité: Migration des données locales vers un compte
     Quand il tente de la migrer aussi
     Alors le serveur la refuse et indique la limite du compte
 
-  @US-01-05 @RB-01-11 @R-LOC-17 @R-LOC-27 @R-LOC-29 @CR-UC01-11 @CR-TRANS-03
+  @US-01-05 @RB-01-11 @R-LOC-17 @R-LOC-23 @R-LOC-24 @R-LOC-25 @R-LOC-27 @R-LOC-29 @CR-UC01-11 @CR-TRANS-03
   Plan du scénario: Un espace est refusé
     Étant donné que le MJ a confirmé la migration de deux espaces
     Et que l'un d'eux contient <défaut>
@@ -222,7 +222,6 @@ Fonctionnalité: Migration des données locales vers un compte
 
     Exemples:
       | défaut                                    |
-      | deux documents au même nom technique      |
       | des propriétés de document invalides      |
       | un type de document inconnu               |
       | un lien vers un document absent           |
@@ -234,6 +233,51 @@ Fonctionnalité: Migration des données locales vers un compte
     Et que le réseau tombe après l'import du premier, avant la réponse du serveur
     Quand le MJ relance la migration
     Alors chacun des deux espaces existe une seule fois en ligne
+
+  @US-01-05 @R-LOC-39 @R-LOC-26
+  Plan du scénario: Un espace déjà importé n'est pas effacé à tort
+    Étant donné un espace importé, dont la réponse du serveur s'est perdue
+    Et que, depuis, <changement>
+    Quand le MJ relance la migration
+    Alors la copie locale est intacte
+    Et le rapport dit pourquoi l'espace n'est pas traité comme migré
+    Et le MJ peut l'exporter ou l'importer comme un nouvel espace
+
+    Exemples:
+      | changement                                          |
+      | son contenu a changé sur l'appareil                 |
+      | l'espace en ligne a été effacé définitivement       |
+
+  @US-01-05 @R-LOC-37 @R-LOC-06
+  Scénario: La copie locale est effacée après l'import
+    Étant donné que la liste des espaces trouvés est affichée
+    Et qu'elle annonce l'effacement de la copie locale et propose d'exporter avant
+    Quand le MJ migre tous ses espaces et que le serveur les confirme
+    Alors aucun de ces espaces n'est encore lisible dans le navigateur
+    Quand il se déconnecte et rouvre l'application
+    Alors l'accueil s'affiche, sans parler de données introuvables
+
+  @US-01-05 @R-LOC-36
+  Scénario: Deux documents de même titre sont importés
+    Étant donné un espace local avec deux documents de même type, tous deux intitulés « Taverne »
+    Quand le MJ migre cet espace
+    Alors les deux documents sont en ligne
+    Et leurs noms techniques sont différents
+
+  @US-01-05 @R-LOC-35
+  Scénario: Un espace trop lourd reste sur l'appareil
+    Étant donné un espace local de plus de 10 Mio
+    Quand le MJ tente de le migrer
+    Alors l'espace est refusé et le rapport donne la limite de 10 Mio
+    Et il est intact sur l'appareil et s'exporte toujours
+
+  @US-01-05 @R-LOC-38 @RB-02-13
+  Scénario: Un espace archivé arrive archivé
+    Étant donné un compte gratuit qui a 3 espaces partagés actifs
+    Et une campagne archivée sur l'appareil
+    Quand le MJ migre cette campagne
+    Alors elle est en ligne, archivée
+    Et les 3 espaces actifs ne changent pas
 
   @US-01-05 @R-LOC-22
   Scénario: L'espace personnel rejoint celui du compte
@@ -305,6 +349,7 @@ Fonctionnalité: Export d'un espace
     Quand il exporte une campagne depuis les paramètres
     Alors un fichier au même format est enregistré sur son poste
     Et il contient toutes les données de la campagne, sauf les documents privés d'autres personnes
+    Et l'export dit ce que deviennent les images de la campagne
 
   @US-01-07 @RB-01-16 @CR-TRANS-14
   Scénario: On n'exporte pas l'espace d'une autre personne
@@ -341,6 +386,43 @@ Fonctionnalité: Capture dans l'espace personnel
     Quand il range ce document dans la campagne
     Alors le document est dans la campagne, en GM_ONLY
     Et il n'est plus dans l'espace personnel
+
+  @US-01-09 @R-LOC-08
+  Scénario: Un document sans titre est refusé
+    Étant donné que le MJ est en mode local
+    Quand il enregistre un document sans titre
+    Alors l'enregistrement est refusé et le titre est demandé
+```
+
+## Supprimer et ajouter une image en mode local
+
+Ces scénarios viennent des règles ; aucune story ne les porte.
+
+```gherkin
+# language: fr
+Fonctionnalité: Limites du mode local
+
+  @R-LOC-34
+  Plan du scénario: Supprimer efface aussitôt
+    Étant donné que le MJ est en mode local
+    Quand il demande à supprimer <élément>
+    Alors l'écran dit que l'effacement est immédiat et sans corbeille
+    Et rien n'est effacé avant sa confirmation
+    Quand il confirme
+    Alors <élément> n'existe plus et aucune restauration n'est proposée
+
+    Exemples:
+      | élément       |
+      | un document   |
+      | une campagne  |
+
+  @R-LOC-33
+  Scénario: Une image demande un compte
+    Étant donné que le MJ est en mode local
+    Quand il veut ajouter une image à un document
+    Alors l'image est refusée
+    Et l'éditeur propose de créer un compte
+    Et le document est inchangé
 ```
 
 Copier un document au lieu de le déplacer relève des scénarios réutilisables (UC-13), après le MVP.

@@ -65,7 +65,7 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 | Ne rien envoyer à l'API de Haversack | L'API est relayée sur la même origine : la politique ne la bloque pas | Un test qui échoue au premier appel à `/api/` (R-LOC-03) |
 | Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si un compte s'est déjà connecté ici (R-LOC-03) |
 | S'ouvrir sans réseau | Rien : l'app se charge depuis le serveur | Un service worker (R-LOC-04) |
-| Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Sans effet au MVP : [pas d'image en mode local](local-mode/domaine.md#limites-du-mode-local-au-mvp) |
+| Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Rien : [pas d'image en mode local](local-mode/domaine.md#limites-du-mode-local-au-mvp), et en ligne l'image viendra de l'adresse de l'application |
 | Interface en français, prête pour une autre langue | Aucun outil de traduction installé | Un choix commun à toute l'app (NFR-I18N-02) |
 
 ## Configure

@@ -36,6 +36,9 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 - Supprimer un dossier vide → il disparaît. S'il contient des documents, une surface de confirmation donne
   leur nombre et demande leur destination, sans choix fait d'avance (UC-05 E2, E3)
 - Déplacer un ou plusieurs documents → ils quittent le dossier pour le dossier choisi (UC-05, AR-11)
+- Ranger un document de l'espace personnel dans une campagne → l'écran dit que les liens vers d'autres documents
+  seront abandonnés, puis le document est copié dans la campagne, privé MJ, et l'original part à la corbeille
+  (R-LIB-37)
 - Supprimer un document → il part à la corbeille, d'où on peut le restaurer pendant 30 jours (UC-04 A7)
 
 **États**
@@ -43,7 +46,7 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 - Vide : le dossier n'a pas de document ; une invite propose d'en créer un, avec un titre seul.
 - Chargé : la liste montre le titre et le type de chaque document.
 - Erreur : sans réseau, une notification non bloquante le signale. Les dossiers et les documents déjà
-  chargés restent lisibles ([NFR-OFF-04](../../reference/exigences.md#nfr-off-04--perte-de-réseau-pendant-une-session-en-ligne)).
+  chargés restent lisibles ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
 
 **Accessibilité** : l'ajout et le déplacement d'un document sont annoncés sans déplacer le focus
 (NFR-ACC-02). Tout se fait au clavier (NFR-ACC-01). Ordre de lecture : dossiers, puis documents.
@@ -80,13 +83,16 @@ Rester sans type est un choix normal, pas un document incomplet.
 
 - Saisir un titre → le document existe, en brouillon et privé (UC-04 E1)
 - Choisir un type → ses propriétés apparaissent ; les blocs ne changent pas (UC-04 A2)
+- Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
+  perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, description, liste, checklist,
   tableau, image et séparateur (UC-04)
 - Monter, descendre ou supprimer un bloc, à la souris ou au clavier → l'ordre change, et le changement est
   annoncé (NFR-ACC-01, NFR-ACC-02)
 - Ajouter ou retirer un tag → le document le porte ou non (UC-04)
 - Lier un document, en cherchant son titre → il apparaît dans les documents liés (UC-04)
-- Changer de dossier → le document quitte l'ancien (UC-05)
+- Changer de dossier → le document quitte l'ancien (UC-05). Depuis l'espace personnel, le ranger dans une campagne
+  suit la [navigation par dossiers](#navigation-par-dossiers) (R-LIB-37)
 - Utiliser comme modèle → le document devient proposé dans les réglages des dossiers (UC-05)
 - Supprimer → le document part à la corbeille, et l'éditeur se ferme (UC-04 A7)
 
@@ -114,8 +120,8 @@ annoncés sans déplacer le focus (NFR-ACC-02). Ordre de lecture : titre, conten
   indépendants (AR-12).
 - Dans un espace personnel, le partage est absent : il n'y a pas de joueurs.
 
-**Mode local** : écrire, typer, ranger et lier marchent sans compte. Le partage y est désactivé :
-il demande un compte, et une invite contextuelle le dit (RB-01-06, AR-13).
+**Mode local** : écrire, typer, ranger et lier marchent sans compte. Le partage et l'image y sont désactivés : ils
+demandent un compte, et une invite contextuelle le dit (RB-01-06, R-LOC-33, AR-13).
 
 **Après le MVP** : la zone « Référencé par », sous les documents liés, repliée, en lecture seule (AR-11,
 US-04-06) ; les types personnalisés.

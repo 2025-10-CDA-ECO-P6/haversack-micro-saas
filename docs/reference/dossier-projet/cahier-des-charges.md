@@ -44,8 +44,31 @@ Chaque feature a ses pages : le besoin, les règles, les critères d'acceptation
 | Comptes | UC-10 | [besoin](../../features/accounts/besoin.md) | [règles](../../features/accounts/regles.md) |
 | Recherche | UC-14 | [besoin](../../features/search/besoin.md) | [règles](../../features/search/regles.md) |
 
-Ce qui est indispensable, important ou reporté est dans
-[la matrice de priorités](../../../conception/vision/matrice-de-priorites.md).
+### Les cas d'utilisation
+
+Priorités lues dans [la matrice](../../../conception/vision/matrice-de-priorites.md). « Indispensable » : le produit
+ne sort pas sans. « Important » : prévu au MVP, mais coupé en premier si le temps manque.
+
+| Cas | Nom | Ce que la personne obtient | Priorité |
+|---|---|---|---|
+| UC-01 | Mode local sans compte | Le MJ prépare et mène sa partie dans son navigateur, sans s'inscrire | Indispensable |
+| UC-02 | Créer un espace | Le MJ ouvre une campagne ou un one-shot, prêt à recevoir du contenu | Indispensable |
+| UC-03 | Structurer un scénario | Le MJ découpe son histoire en scènes et y relie ses documents | Indispensable |
+| UC-04 | Gérer les documents | Le MJ écrit, relie, range, retrouve et supprime ses documents | Indispensable |
+| UC-05 | Organiser par dossiers | Le MJ range son contenu à sa façon | Dossiers : indispensable. Types et modèles de dossier : important |
+| UC-06 | Vue session | Le MJ mène la partie avec ce qui lui sert sous la main | Indispensable |
+| UC-07 | Créer à la volée | Le MJ note une idée ou crée un personnage sans quitter la partie | Indispensable |
+| UC-08 | Partager aux joueurs | Le MJ montre un document à tous les joueurs de l'espace, et peut le retirer | Indispensable |
+| UC-09 | Entrer par un lien | Un joueur rejoint la session sans créer de compte | Indispensable |
+| UC-10 | Compte et passage en ligne | Le MJ crée un compte et y envoie ses espaces locaux | Indispensable |
+| UC-11 | Gérer les membres | Le MJ invite, accepte et retire les joueurs d'un espace | Important |
+| UC-12 | Vue du joueur | Le joueur lit sa fiche et ce qui est partagé | Important |
+| UC-13 | Scénario réutilisable | Le MJ rejoue un scénario avec un autre groupe | Important, hors de la première livraison |
+| UC-14 | Rechercher | Le MJ ou le joueur retrouve un document par son titre | Important |
+| UC-15 | Gel des espaces | Un compte qui quitte l'offre Pro garde ses espaces en trop, en lecture seule | Après le MVP |
+
+S'y ajoutent trois éléments indispensables sans cas à eux : l'espace personnel, l'export d'un espace et la mesure
+d'usage qui vérifie les hypothèses.
 
 ## Carte des features
 
@@ -115,15 +138,49 @@ que d'autres documents existent. La liste des écrans et les arbitrages sont dan
 
 ## Offres et limites
 
-Trois offres : locale, gratuite et Pro. Leur contenu et leurs valeurs sont dans
-[la vision](../../../conception/vision/vision.md#3-modèle-de-monétisation). Le MVP applique les limites de
-l'offre gratuite ; le paiement vient après. Les limites ne touchent jamais le mode local.
+Valeurs lues dans [la vision](../../../conception/vision/vision.md#3-modèle-de-monétisation) ; l'absence d'image sans
+compte, dans [les règles du mode local](../../features/local-mode/regles.md).
+
+| Offre | Pour entrer | Ce qu'elle permet | Limites |
+|---|---|---|---|
+| Locale | Rien | Préparer, mener une session, créer à la volée | La place du navigateur, environ 50 à 100 Mo ; un seul appareil ; pas de partage ni d'image |
+| Gratuite | Une adresse et un mot de passe, ou Google | Tout ce qui précède en ligne, le partage, plusieurs appareils | 3 espaces partagés actifs, 4 joueurs par session, 500 Mo de fichiers |
+| Pro, environ 7 € par mois | Un abonnement | Espaces et joueurs sans limite | 5 Go de fichiers ou plus |
+
+Le MVP applique les limites de l'offre gratuite ; la vente de Pro vient après. L'espace personnel ne compte pas
+dans les trois espaces. Les limites du compte ne touchent jamais le mode local.
+
+## Exigences de qualité
+
+Énoncés, raisons et critères dans [les exigences](../exigences.md). Une ligne de ce tableau n'en est que le titre.
+
+| Exigence | Ce qu'elle demande |
+|---|---|
+| NFR-PERF-01 | En session, le MJ retrouve un document sans pause perceptible à table |
+| NFR-PERF-02 | L'application est utilisable dès l'ouverture |
+| NFR-PERF-03 | Créer, épingler ou partager en session ne gèle pas l'écran |
+| NFR-PERF-04 | Les résultats de recherche suivent la frappe |
+| NFR-OFF-01 | Le mode local marche entièrement sans réseau |
+| NFR-OFF-02 | Les données locales se retrouvent intactes à l'ouverture suivante |
+| NFR-OFF-03 | Un risque de perte est annoncé avant, avec une action pour l'éviter |
+| NFR-OFF-04 | Une coupure pendant une session en ligne ne fait rien perdre |
+| NFR-OFF-05 | Une coupure pendant la préparation en ligne ne fait rien perdre |
+| NFR-CONF-01 | Un joueur ne voit jamais ce que le MJ garde privé ; seule exception, la fiche de son personnage |
+| NFR-CONF-02 | En mode local, rien ne quitte l'appareil sans une action explicite |
+| NFR-CONF-03 | Supprimer son compte supprime réellement ses données personnelles |
+| NFR-CONF-04 | Le mode local dit que toute personne utilisant l'appareil peut lire les données |
+| NFR-ACC-01 | Tout se fait au clavier |
+| NFR-ACC-02 | Un lecteur d'écran suffit pour utiliser l'application |
+| NFR-ACC-03 | L'écran reste lisible en faible éclairage |
+| NFR-ACC-04 | Le texte se lit à la distance d'un écran posé sur la table |
+| NFR-I18N-01 | L'interface est en français |
+| NFR-I18N-02 | Une langue s'ajoute sans refaire l'application |
+| NFR-I18N-03 | Le contenu s'écrit dans toutes les langues |
 
 ## Contraintes
 
 | Contrainte | Page qui fait foi |
 |---|---|
-| Performance perçue, hors connexion, accessibilité, langue | [Exigences](../exigences.md) |
 | Protection des données et des accès | [Sécurité](securite.md) |
 | Données personnelles | [Registre des traitements](rgpd/registre-des-traitements.md), [conservation et effacement](rgpd/conservation-et-effacement.md) |
 | Architecture et technologies | [Architecture](../../architecture/README.md) |

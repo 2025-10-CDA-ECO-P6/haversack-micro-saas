@@ -43,6 +43,7 @@ flowchart LR
         UC08(["Partager une information"])
         UC09(["Entrer par un lien"])
         UC12(["Consulter ce qui est partagé"])
+        UC14(["Rechercher"])
     end
 
     MJ --> UC01
@@ -52,6 +53,7 @@ flowchart LR
     MJ --> UC06
     MJ --> UC07
     MJ --> UC08
+    MJ --> UC14
     Joueur --> UC09
     Joueur --> UC12
     Joueur --> UC14
@@ -110,6 +112,7 @@ flowchart LR
     MJ --> UC08
     Joueur --> UC09
     Joueur --> UC12
+    Joueur --> UC14
     Joueur --> UC10
     Facturation --> UC15
 
@@ -189,6 +192,7 @@ flowchart LR
         DIRECT(["Documents partagés,<br/>mis à jour en direct"])
         FICHE(["Fiche de son personnage"])
         HIST(["Historique des sessions"])
+        UC14(["UC-14<br/>Rechercher"])
     end
 
     Membre --> UC09

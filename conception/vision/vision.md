@@ -108,7 +108,7 @@ par défaut, y compris dès le mode local, pour accueillir ce contenu.
 La campagne est une façon d'organiser et d'utiliser une partie de ce contenu — pas sa condition
 d'existence. Ce choix est cohérent avec « Système de document générique » (tout est Document)
 et avec le différenciant « friction d'entrée nulle » : le MJ capture une idée immédiatement,
-sans créer de structure d'abord. **
+sans créer de structure d'abord.
 
 **Deux contextes de jeu de premier ordre — horizon produit.** Haversack reconnaît deux modes d'utilisation
 distincts qui ne partagent pas les mêmes besoins :
@@ -231,7 +231,8 @@ Le MVP ne teste donc que le passage du local au gratuit, pas la conversion payan
 - Gratuit → Pro : le MJ a plus de 3 espaces `CAMPAIGN`/`ONE_SHOT` actifs.
 
 **Ce qui ne force pas l'upgrade :**
-- Le mode local ne présente aucun watermark ni limitation visible des fonctionnalités de préparation.
+- Le mode local ne présente aucun watermark ni limitation visible des fonctionnalités de préparation, sauf
+  l'image, qui demande un compte.
 - Les fonctionnalités de partage sont visibles depuis le mode local mais déclenchent une invite
   à créer un compte — elles n'affichent pas d'erreur mystérieuse.
 
@@ -411,7 +412,7 @@ Le système de document de Haversack est conçu pour évoluer progressivement sa
 
 ```
 Maintenant — Document libre (blocs)
-  └── + Type optionnel → propriétés structurées (Nom, Rôle, PV…)
+  └── + Type optionnel → propriétés structurées (au MVP, pour le scénario seulement)
 
 Post-MVP — Relations typées entre documents
   └── Ce PNJ appartient à cette Faction

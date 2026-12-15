@@ -24,6 +24,7 @@ classDiagram
         +texte summary
         +horodatage startedAt
         +horodatage closedAt
+        +booléen closedAutomatically
         +Start(spaceId, title, scenarioId)$
         +Close()
         +Archive()
@@ -411,6 +412,7 @@ erDiagram
         text Summary
         timestamptz StartedAt
         timestamptz ClosedAt
+        bool ClosedAutomatically
         timestamptz CreatedAt
         timestamptz UpdatedAt
         uuid CreatedById "compte"
@@ -437,7 +439,7 @@ erDiagram
 
 | Table | À savoir |
 |---|---|
-| `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02) |
+| `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02). `ClosedAutomatically` permet de dire au MJ que la session s'est terminée d'elle-même (R-SES-32) |
 | `SessionPinnedDocuments` | Un document y figure une fois par session (R-SES-13). Index sur `DocumentId`, pour oublier un document effacé |
 | `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans library |
 | `SessionViewConfigs` | Une ligne par espace partagé (R-SES-07) |

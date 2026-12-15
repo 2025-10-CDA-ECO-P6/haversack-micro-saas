@@ -50,7 +50,7 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Espace partagé | `CAMPAIGN` ou `ONE_SHOT` | Un espace qui peut accueillir des joueurs, même s'il n'en a pas encore. Le terme à employer dans une règle. |
 | Espace de jeu | — | La même chose, dans un texte courant. Jamais à l'écran (AR-05). |
 | Actif, archivé, gelé | `ACTIVE`, `ARCHIVED`, `FROZEN` | Un espace archivé ou gelé se lit sans se modifier. Le MJ archive et désarchive ; le gel suit un retour à l'offre gratuite, après le MVP (UC-15). Un espace personnel reste toujours actif. |
-| Corbeille | `TRASHED` | L'état d'un espace ou d'un document supprimé, restaurable pendant 30 jours. Il est effacé ensuite. |
+| Corbeille | `TRASHED` | L'état d'un espace ou d'un document supprimé, restaurable pendant 30 jours. Il est effacé ensuite. Elle n'existe qu'en ligne : en mode local, supprimer efface aussitôt. |
 | Export d'espace | — | Un fichier JSON ouvert qui contient tout un espace, avec ou sans compte. |
 
 À l'écran ([AR-05](interface.md#ar-05--mots-campagne-et-espace-personnel)), on écrit « campagne » et « Espace personnel ».
@@ -82,7 +82,8 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Révélation | `REVEAL` | Un document préparé pour être dévoilé aux joueurs. Il reste privé jusqu'au partage. |
 | Personnage joueur | `PLAYER_CHARACTER` | La fiche d'un personnage : un document comme un autre, que le MJ associe à un joueur. |
 | Personnage actif | — | Parmi les personnages d'un joueur, celui que sa vue met en avant. Un choix d'affichage, sans effet sur les droits. |
-| Scénario réutilisable | `isReusable` | Un document dont on peut créer des copies. Après le MVP (UC-13). |
+| Modèle | `isReusable` | Un document dont on peut créer des copies. Au MVP, il sert de modèle à un dossier du même espace. |
+| Scénario réutilisable | `isReusable` | Un scénario modèle, dont on lance des copies dans d'autres espaces. Après le MVP (UC-13). |
 | Instance | `sourceDocumentId` | Une copie d'un scénario réutilisable. Elle ne suit plus l'original. |
 | Bibliothèque personnelle | — | Les scénarios réutilisables de l'espace personnel : une vue, pas un conteneur. |
 
@@ -149,3 +150,6 @@ Un identifiant ne change jamais et ne se réutilise pas.
 | NFR-XXX-NN | Une exigence de qualité | [Exigences](exigences.md) |
 | AR-NN | Un choix d'interface | [Interface](interface.md) |
 | H1 à H5 | Une hypothèse que le MVP met à l'épreuve | [Vision](../../conception/vision/vision.md#23-ce-que-le-mvp-doit-démontrer) |
+
+Une règle dont la source est « Décision de décembre 2026 » n'a pas d'ancien identifiant : qui l'a choisie, et pourquoi, est
+dans [les décisions](../../conception/decisions-produit.md).

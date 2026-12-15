@@ -53,17 +53,20 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 |---|---|---|---|
 | Espaces trouvés | Liste à cocher : titre, type, sessions terminées, notes, épinglés, résumés, volume, date | Toujours visible | MJ |
 | Places disponibles | Dit combien de campagnes et one-shots le compte peut encore recevoir | Si le choix est limité | MJ |
-| Avertissement | La configuration de la vue session n'est pas reprise et sera à refaire | Toujours visible, non bloquant | MJ |
+| Avertissement | La configuration de la vue session n'est pas reprise et sera à refaire. La copie sur l'appareil est effacée dès que l'espace est en ligne (R-LOC-37) | Toujours visible, non bloquant | MJ |
 | Confirmation | Rappelle le nombre d'espaces choisis et lance la migration | Toujours visible | MJ |
 | Rapport | Le résultat de chaque espace, avec la raison d'un refus | Après la migration | MJ |
 
 **Actions**
 
 - Décocher un espace → il reste sur l'appareil (UC-10)
+- Exporter un espace avant de confirmer → un fichier est enregistré sur le poste (RB-01-16)
 - Ouvrir un espace bloqué pour terminer sa session → vue session, puis retour ici (R-LOC-28)
 - Confirmer → les espaces cochés partent l'un après l'autre, avec une progression par espace (UC-10)
 - Plus tard → tableau de bord ; rien n'est envoyé ni effacé
 - Après un refus, réessayer → seuls les espaces refusés repartent (UC-10 E5)
+- Espace déjà importé mais modifié depuis, ou disparu en ligne → l'exporter, ou l'importer comme un nouvel espace
+  (R-LOC-39)
 - Terminer → tableau de bord
 
 **États**
@@ -75,7 +78,7 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 - Rien à envoyer : la confirmation est inactive tant qu'aucun espace n'est coché.
 - Migration en cours : quitter l'écran n'annule rien ; le tableau de bord rappelle ce qui reste.
 - Terminé : le rapport distingue les espaces en ligne et les espaces refusés, et rappelle que ces derniers sont
-  intacts sur l'appareil.
+  intacts sur l'appareil, et que la copie locale des premiers est effacée.
 
 **Accessibilité** : la progression et l'arrivée du rapport sont annoncées sans déplacer le focus
 (NFR-ACC-02). Le motif d'un espace désactivé se lit avec son titre. Ordre de lecture : espaces, avertissement,
@@ -144,6 +147,7 @@ Les pages font foi.
   retour.
 - **Accueil** : « Reprendre mon travail » mène au tableau de bord local, sans compteur d'espaces. Le parcours
   UJ-UC-01 souhaitait le dernier espace ouvert.
+- **Gate de migration** : il manque l'annonce de l'effacement local et l'export avant de confirmer (R-LOC-37).
 - **Gate de migration** : il manque les places disponibles, la progression, l'accès à l'espace bloqué et le
   détail de l'historique (notes, épinglés, résumés).
 - **Gate de migration** : la maquette montre un espace refusé parce qu'une session était en cours. Cet espace ne

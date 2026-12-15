@@ -180,6 +180,7 @@ stockage, pour que le format reste stable. Elle a deux usages (R-LOC-14) :
       "id": "<identifiant local>",
       "type": "CAMPAIGN",
       "name": "Les Cendres de Kar-Thol",
+      "status": "ACTIVE",
       "folders": [],
       "documents": [],
       "documentLinks": [],
@@ -200,6 +201,7 @@ stockage, pour que le format reste stable. Elle a deux usages (R-LOC-14) :
 | Identifiants | Remplacés. Ils servent à relier les éléments du fichier entre eux |
 | Propriétaire, auteur, dates de création et de modification | Ignorés s'ils sont là, attribués par le serveur |
 | Type d'un document, propriétés, visibilité | Revalidés par le domaine |
+| Statut de l'espace | `ACTIVE` ou `ARCHIVED` seulement. Un espace archivé arrive archivé (R-LOC-38) |
 | Statut de session | `CLOSED` ou `ARCHIVED` seulement |
 | Dates et titre de session, résumé | Repris : sans eux, l'historique n'a plus de sens. Les dates doivent être cohérentes |
 | Contenu des blocs | Revalidé nœud par nœud, contre la liste fermée des types (R-LOC-10) |
@@ -219,11 +221,12 @@ stateDiagram-v2
     Envoi --> Refuse : raison donnée
     Envoi --> Envoi : réponse perdue, nouvel essai
     Refuse --> Local : le MJ corrige
-    EnLigne --> [*]
+    EnLigne --> [*] : copie locale effacée
 ```
 
 - Pendant l'envoi, l'espace est en lecture seule sur l'appareil. Il le reste tant que la réponse n'est pas
-  connue. Sans cela, une modification faite après un import réussi mais sans réponse serait perdue.
+  connue. Sans cela, une modification faite après un import réussi mais sans réponse serait perdue. L'empreinte du
+  registre (R-LOC-39) est le second filet, si ce verrou a manqué.
 - L'état d'envoi est enregistré dans `app_state`, pour survivre à la fermeture du navigateur.
 
 ## Import d'un espace
@@ -258,7 +261,7 @@ sequenceDiagram
         App->>API: importer, confirmation et Idempotency-Key
         API->>I: compte connecté, contenu reçu
         I->>I: confirmation, version, limite du compte
-        I->>I: déjà importé ? sinon créer l'espace
+        I->>I: déjà importé ? comparer l'empreinte, sinon créer l'espace
         I->>L: dossiers, documents, liens
         L-->>I: correspondance des identifiants, ou refus
         I->>S: sessions, notes, épinglés
@@ -266,7 +269,7 @@ sequenceDiagram
         alt tout est valide
             I->>I: un seul commit, registre compris
             I-->>App: espace en ligne
-            App->>App: marquer l'espace migré
+            App->>App: effacer la copie locale
         else au moins un refus
             I-->>App: toutes les raisons, rien n'est écrit
             App->>App: garder l'espace intact
@@ -297,12 +300,22 @@ Deux protections se complètent :
 - L'en-tête [`Idempotency-Key`](../../architecture/http-api.md#idempotency-key) du template, une valeur par
   espace et par contenu. Une requête renvoyée à l'identique reçoit la première réponse, pendant 24 heures par
   défaut.
-- Un registre des imports dans spaces : le compte, l'identifiant local de l'espace, l'espace créé. Il est
-  unique par compte et par identifiant local, et s'écrit dans le même commit que l'espace. Il couvre ce que
-  l'en-tête ne couvre pas : un arrêt du serveur entre le commit et la réponse, ou une reprise des jours plus tard.
+- Un registre des imports dans spaces : le compte, l'identifiant local de l'espace, l'espace créé et
+  l'empreinte du contenu importé. Il est unique par compte et par identifiant local, et s'écrit dans le même
+  commit que l'espace. Il couvre ce que l'en-tête ne couvre pas : un arrêt du serveur entre le commit et la réponse, ou une reprise des jours plus tard.
 
-Un espace déjà au registre répond comme un succès, avec l'espace existant. Cet identifiant local remplace
-l'identifiant de lot : une requête par espace n'a plus besoin de lot.
+Pour un espace déjà au registre, le serveur compare (R-LOC-39) :
+
+| Ce que le serveur trouve | Réponse | Copie locale |
+|---|---|---|
+| Même empreinte, espace présent en ligne | Un succès, avec l'espace existant | Effacée |
+| Empreinte différente | « Déjà importé, modifié depuis » ; rien n'est écrit | Gardée |
+| L'espace importé n'existe plus | « Déjà importé, plus en ligne » ; rien n'est écrit | Gardée |
+
+L'empreinte se calcule sans `exportedAt` ni `appVersion`, qui changent d'un envoi à l'autre. Importer comme un
+nouvel espace demande un nouvel identifiant local, car le registre est unique par identifiant ; la limite du
+compte s'applique alors. Cet identifiant local remplace l'identifiant de lot : une requête par espace n'a plus
+besoin de lot.
 
 ### Événements
 

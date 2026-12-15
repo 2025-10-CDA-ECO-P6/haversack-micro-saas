@@ -89,7 +89,7 @@ Le classement suit la méthode STRIDE. « — » : pas de menace notable retenue
 | S1 | Mot de passe volé ou deviné | — | Nier une connexion | Adresse révélée | Verrouiller le compte d'autrui | Jeton falsifié |
 | S2 | Adresse non prouvée par le fournisseur | Réponse rejouée | — | Adresse révélée | Fournisseur indisponible | Liaison au compte d'autrui |
 | S3 | Session volée | Champ d'autorité falsifié | Nier un partage | Contenu caché, existence révélée | Requêtes en masse | Joueur qui agit en MJ |
-| S4 | Lien ou jeton d'invité volé | — | — | Signal reçu après révocation | Connexions en masse | Invité hors de sa session |
+| S4 | Lien ou cookie d'invité volé | — | — | Signal reçu après révocation | Connexions en masse | Invité hors de sa session |
 | S5 | Autre personne devant l'écran | Données modifiées sur place | — | Lecture directe | Navigateur qui efface | Script injecté |
 | S6 | Import des données d'autrui | Auteur ou propriétaire falsifié | — | — | Import énorme | Contenu actif dans un bloc |
 | S8 | — | Compteurs faussés | — | Contenu dans une mesure | — | — |
@@ -102,6 +102,9 @@ Le classement suit la méthode STRIDE. « — » : pas de menace notable retenue
 | Un joueur change l'identifiant dans une requête | L'accès et la visibilité sont dans la requête à la base. Réponse `404` ([accès aux espaces](../../architecture/acces-aux-espaces.md)) | Mécanisme fait, décision par espace prévue |
 | Un joueur découvre qu'un document caché existe | Un lien caché est absent, les totaux l'ignorent ([listes](../../architecture/acces-aux-espaces.md#les-listes)) | Prévu |
 | Un invité transmet son lien à toute la table voisine | Le MJ voit chaque accès et peut en révoquer un seul, fermer le lien ou limiter ses utilisations ([règles](../../features/spaces/regles.md#accès-invité)) | Prévu |
+| Quelqu'un récupère un jeton dans une adresse ou un journal | Invité et canal en direct : un cookie `HttpOnly` chacun, réservé à son usage. Aucun jeton du canal dans l'adresse ([temps réel](../../architecture/temps-reel.md#le-jeton-et-le-navigateur)) | Prévu |
+| Un autre site ouvre le canal avec le cookie de la personne | Le serveur contrôle l'origine de chaque ouverture | Prévu |
+| Un joueur garde l'adresse d'une image après le retrait du partage | L'image passe par le document : le droit est vérifié à chaque demande | Prévu |
 | Un robot essaie des liens d'invitation | Jeton impossible à deviner, limite de débit, réponse unique | Prévu |
 | Un membre retiré garde une page ouverte | Le droit est relu à chaque envoi et à chaque lecture ([temps réel](../../architecture/temps-reel.md#la-fermeture)) | Prévu |
 | Un attaquant s'inscrit avec l'adresse d'autrui | Le compte naît après la preuve de l'adresse ([inscription](../../features/accounts.md#registration-and-email-confirmation)) | Fait |
@@ -171,7 +174,6 @@ Tout ce tableau est fait. Les valeurs sont dans [la configuration](../configurat
 | Verrouillage utilisé contre une personne | Son compte reste fermé | Lacune du socle |
 | Journal de sécurité modifiable par l'application | Il ne prouve rien contre elle | Lacune du socle |
 | Aucune sauvegarde fournie | Perte possible de toutes les données | À mettre en place avant l'ouverture |
-| Jeton du canal d'un invité | Le moyen de l'envoyer hors de l'URL n'est pas choisi | [À décider](../../architecture/temps-reel.md#le-jeton-et-le-navigateur) |
 | Adresse de signalement d'une faille | [La section prévue](../../../SECURITY.md#reporting-a-vulnerability) est vide | À remplir avant l'ouverture |
 | Violation de données | Aucune procédure. Le RGPD demande une notification sous 72 heures dans certains cas | À écrire avant l'ouverture |
 

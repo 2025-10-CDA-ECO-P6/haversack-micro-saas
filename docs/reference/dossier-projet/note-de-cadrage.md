@@ -97,7 +97,8 @@ terrain.
 
 ## Risques principaux
 
-Le niveau croise la probabilité et l'impact. Il n'est donné que pour les risques réellement cotés ; les autres sont
+Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faible jusqu'à 2, moyen jusqu'à 4, élevé de
+6 à 9, très élevé à partir de 12. Il n'est donné que pour les risques réellement cotés ; les autres sont
 à évaluer.
 
 | Risque | Niveau | Réponse |
@@ -110,7 +111,7 @@ Le niveau croise la probabilité et l'impact. Il n'est donné que pour les risqu
 | Le joueur se contente mal d'une vue en lecture seule (H4) | Non coté | Mesure du partage et entretiens |
 | Le one-shot reste servi comme une campagne | Non coté | Choix assumé au MVP ; la création accélérée vient après |
 | Un navigateur efface les données locales | Très élevé | Demande de conservation, bandeau, export ([règles](../../features/local-mode/regles.md)) |
-| Un secret du MJ arrive chez un joueur | Non coté | [Sécurité](securite.md) et [stratégie de test](strategie-de-test.md) |
+| Un secret du MJ arrive chez un joueur, par un contrôle d'accès oublié | Élevé | [Sécurité](securite.md) et [stratégie de test](strategie-de-test.md) |
 | La validation juridique arrive tard | Non coté | Saisir le juriste dès J2, en parallèle du code |
 | Le coût de l'offre gratuite est inconnu | Non coté | La méthode de calcul est dans la [note business](../../../conception/vision/note-business.md) ; les chiffres demandent une mesure |
 | Une seule personne porte tout | Non coté | Pratiques écrites, contrôles automatiques, périmètre coupé d'abord dans l'important |
