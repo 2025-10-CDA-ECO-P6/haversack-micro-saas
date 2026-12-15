@@ -187,7 +187,7 @@ Le dossier se prépare sur Haversack, encore en conception. L'examen est prévu 
 | C2. Contribuer au cadrage | 12 | Axes, budget, conditions, deux options, questionnaire vide, plan à adapter | Réponses au questionnaire, charge, échange daté avec les parties prenantes |
 | C3. Élaborer un référentiel | 12 | Six pratiques avec source, test et priorité ; indicateur ; objectifs non couverts | Accord sur les pratiques, échéances, partage |
 | C4. Optimiser et tester | 6 | **Rien.** Aucune pratique n'est encore appliquée au titre de la démarche | Code, tests, blocages notés, mise à jour du référentiel |
-| C5. Évaluer avec un outil | 11 | Stratégie, choix d'outil, un relevé du squelette | Outil intégré au projet, mesure d'un vrai parcours, causes, progrès, conformité mise à jour |
+| C5. Évaluer avec un outil | 11 | Stratégie, choix d'outil, outil intégré au projet, deux relevés du squelette | Mesure d'un vrai parcours, causes, progrès, conformité mise à jour |
 
 Sur 51 critères, 30 peuvent se préparer sans code, 6 demandent en plus une autre personne, et 15 attendent du code : tout
 C4 et neuf critères de C5. « Se préparer » ne veut pas dire « acquis » : seul le jury en décide. L'accessibilité des

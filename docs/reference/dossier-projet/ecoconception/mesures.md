@@ -33,11 +33,29 @@ sert de point de départ technique, pas de résultat du produit. Aucun progrès 
 
 La dernière colonne vient d'une compression faite à part. Elle dit ce qu'on peut attendre, pas ce qui est servi.
 
+## Second relevé, avec l'outil du projet
+
+Le même jour, cinq passes par page et par profil. Le fichier complet est
+`src/Web/packages/browser-smoke/measurements/2026-12-15T2232-35c30e0.json`.
+
+| Page | Profil | Requêtes | Transféré | Éléments | Chargement, médiane et extrêmes |
+|---|---|---|---|---|---|
+| App | Ordinateur | 4 | 97,6 ko | 47 | 41 ms (38 à 78) |
+| App | Lent | 4 | 97,6 ko | 47 | 1,39 s (1,39 à 1,40) |
+| Landing | Ordinateur | 4 | 297,8 ko | 48 | 41 ms (39 à 42) |
+| Landing | Lent | 4 | 297,8 ko | 48 | **4,50 s** (4,50 à 4,51) |
+
+- Le profil lent ralentit le processeur quatre fois et limite le réseau à 512 kbit/s, sans délai de réponse ajouté. Un vrai
+  réseau lent serait donc plus lent encore.
+- Requêtes, octets et éléments sont identiques dans les cinq passes, et égaux au premier relevé, fait avec un autre outil.
+- Le commit est celui de l'outil. Les images mesurées datent de 11 h 13 ; les deux apps n'ont pas changé depuis.
+- Sur un réseau lent, la Landing met trois fois plus de temps que l'App, pour la même page.
+
 ## Lecture
 
 | Indicateur | Ce qu'il dit | Partie du service | Phase | Importance |
 |---|---|---|---|---|
-| Transféré | La Landing envoie trois fois plus que l'App, pour la même page | Réseau | Usage | Faible en CO₂ ([estimation](analyse-du-cycle-de-vie.md#points-chauds-par-priorité)), sensible à 512 kbit/s : environ 4,7 s contre 1,5 s, par calcul |
+| Transféré | La Landing envoie trois fois plus que l'App, pour la même page | Réseau | Usage | Faible en CO₂ ([estimation](analyse-du-cycle-de-vie.md#points-chauds-par-priorité)), sensible à 512 kbit/s : 4,5 s contre 1,4 s, [mesuré](#second-relevé-avec-loutil-du-projet) |
 | Requêtes | Même nombre, très bas | Réseau et serveur | Usage | Ne dit rien du produit : aucune donnée n'est chargée |
 | Éléments | Page presque vide | Terminal | Usage | Non significatif |
 | EcoIndex | 1,1 point d'écart seulement entre les deux | Les trois | Note globale | Ne voit presque pas le défaut. Un « A » ici ne prouve rien |
@@ -77,7 +95,9 @@ pèsent le plus : un bon résultat ici ne suffit donc pas.
 
 Aucun outil ne mesure toute l'empreinte. Le lien entre les octets et les impacts se fait dans l'analyse.
 
-**État** : l'outil n'est pas intégré. La chaîne pilote déjà Chromium, mais ne compte encore ni octets ni éléments.
+**État** : l'outil est intégré. À chaque passage, la chaîne pèse le premier chargement de chaque app et refuse un dépassement
+([fonctionnement](../../../guides/testing.md#the-browser-smoke)). Il ne sait pas encore jouer un parcours : les écrans
+n'existent pas.
 
 ## Relevés suivants
 
@@ -86,6 +106,8 @@ Une ligne par campagne. **Ne jamais remplacer une ancienne ligne.**
 | Date | Commit | Parcours et profil | Requêtes | Transféré | Éléments | Pratiques validées | Écart et cause |
 |---|---|---|---|---|---|---|---|
 | 15 décembre 2026 | Non noté | Landing, page d'exemple, une passe | 4 | 297,8 ko | 48 | 0 sur 6 | Premier relevé |
+| 15 décembre 2026 | `35c30e0` | Landing, page d'exemple, cinq passes, deux profils | 4 | 297,8 ko | 48 | 0 sur 6 | Aucun : même page, autre outil |
+| 15 décembre 2026 | `35c30e0` | App, page d'exemple, cinq passes, deux profils | 4 | 97,6 ko | 47 | 0 sur 6 | Premier relevé daté d'un commit |
 | À faire | | UF1, avant optimisation | | | | | |
 | À faire | | UF1, après optimisation | | | | | |
 
@@ -94,12 +116,11 @@ navigateur change, refaire l'ancien relevé.
 
 ## Pas encore mesuré
 
-Le processeur, la mémoire, l'énergie, l'API, la seconde visite, le réseau lent, un appareil ancien, la vue session et la vue
+Le processeur, la mémoire, l'énergie, l'API, la seconde visite, un vrai réseau lent, un appareil ancien, la vue session et la vue
 du joueur.
 
 ## Premiers axes d'amélioration
 
 1. Compresser la Landing, puis refaire le même relevé, en cinq passes.
-2. Intégrer le relevé à la CI avant le premier écran du produit.
-3. Mesurer UF1 **avant** de l'optimiser. Si le parcours est déjà léger, le gain sera petit : le dire, et montrer que le
+2. Mesurer UF1 **avant** de l'optimiser. Si le parcours est déjà léger, le gain sera petit : le dire, et montrer que le
    budget est tenu.

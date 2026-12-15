@@ -458,7 +458,7 @@ Seuils de départ, acceptés le 15 décembre 2026 et à revoir avec les premiers
 
 | Identifiant | Exigence | Contrôle prévu | Aujourd'hui |
 |---|---|---|---|
-| NFR-ECO-01 Poids | Les limites O3a et O3b du [budget](dossier-projet/ecoconception.md#budget-environnemental) | Navigateur automatisé, en CI | App : sous la limite. Landing : au-dessus |
+| NFR-ECO-01 Poids | Les limites O3a et O3b du [budget](dossier-projet/ecoconception.md#budget-environnemental) | Navigateur automatisé, en CI | Premier chargement contrôlé. App : sous la limite. Landing : au-dessus, exception notée |
 | NFR-ECO-02 Compression | Toute réponse HTML, CSS, JavaScript ou JSON de plus de 1 ko est compressée, sauf exception de sécurité écrite | Test HTTP sur chaque app et sur l'API | App : oui pour son JavaScript. Landing : non. API : non vérifié |
 | NFR-ECO-03 Seconde visite | Sans nouvelle version, 30 ko au plus et aucun JavaScript retéléchargé | Deux visites de suite | À mesurer |
 | NFR-ECO-04 Session calme | Sans partage, la vue du joueur fait au plus 60 requêtes par heure, et aucune quand l'onglet est caché | Horloge simulée | À coder |

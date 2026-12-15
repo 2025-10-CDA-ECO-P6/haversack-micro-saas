@@ -66,7 +66,7 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 
 ### Les tickets
 
-#### T1 — Mesurer une page automatiquement
+#### T1 — Mesurer une page automatiquement — fait
 
 - **Résultat** : une commande ouvre une page et note requêtes, octets et éléments, en cinq passes.
 - **Contenu** : le script Playwright et son fichier de relevé ; un contrôle en CI du budget de premier chargement
