@@ -18,6 +18,8 @@ public sealed class DocumentationCitationTests
         "docs/_page-templates/",
     ];
 
+    private static readonly string[] _linkedFolders = ["docs/", "conception/"];
+
     private const string _toolPage = "docs/reference/cli.md";
 
     private static readonly string[] _alsoSkipped = ["plans", "code-templates"];
@@ -144,12 +146,12 @@ public sealed class DocumentationCitationTests
     }
 
     [Fact]
-    public void EveryLinkTheRootPagesAndAgentFilesHold_Resolves()
+    public void EveryLinkTheDocumentationHolds_Resolves()
     {
         var broken = new List<string>();
         int checkedLinks = 0;
 
-        foreach (string page in CitingPages())
+        foreach (string page in LinkingPages())
         {
             foreach (Match link in _link.Matches(File.ReadAllText(page)))
             {
@@ -169,9 +171,9 @@ public sealed class DocumentationCitationTests
             }
         }
 
-        checkedLinks.ShouldBeGreaterThan(0, "the agent files link the pages they rely on; a scan that checks none is broken.");
+        checkedLinks.ShouldBeGreaterThan(0, "the pages link one another; a scan that checks none is broken.");
         broken.ShouldBeEmpty(
-            "A root page or an AGENTS.md links a file or a heading that does not exist. Point the link "
+            "A page links a file or a heading that does not exist. Point the link "
             + "at the page as it is now, and the anchor at one of its headings.");
     }
 
@@ -333,6 +335,12 @@ public sealed class DocumentationCitationTests
             .Select(name => Path.Combine(ProjectReferenceGraph.RepositoryRoot, name))
             .Where(File.Exists)
             .Concat(MarkdownPages().Where(page => Path.GetFileName(page) == _agentFileName))
+            .Distinct(StringComparer.Ordinal)];
+
+    private static List<string> LinkingPages() =>
+        [.. CitingPages()
+            .Concat(MarkdownPages().Where(page => _linkedFolders.Any(folder => Relative(page).StartsWith(folder, StringComparison.Ordinal))
+                && !_pagesWithoutCitations.Any(prefix => Relative(page).StartsWith(prefix, StringComparison.Ordinal))))
             .Distinct(StringComparer.Ordinal)];
 
     private static List<string> PathCitingPages() =>
