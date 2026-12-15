@@ -1,0 +1,258 @@
+---
+type: reference
+title: Dossier d'architecture
+description: La forme du système en quatre vues, du plus large au plus fin, avec ses échanges, son déploiement et ce qui reste à construire.
+---
+
+# Dossier d'architecture
+
+Quatre vues : le système et ce qui l'entoure, ce qui tourne, ce que contient l'API, où tout cela s'exécute. Dans
+les schémas, un cadre en pointillés n'est pas encore codé.
+
+## Les choix qui donnent sa forme au système
+
+| Choix | Écarté | État |
+|---|---|---|
+| Une seule API, découpée en features étanches | Un service par feature : plusieurs déploiements pour une petite équipe | Fait pour le socle |
+| Quatre couches, le domaine au centre | Un projet unique, où rien n'empêche une dépendance à l'envers | Fait, tenu par des tests |
+| Angular pour l'application et pour la page d'accueil publique | Deux technologies web à entretenir | Fait, pages à écrire |
+| Le mode local garde les données dans le navigateur, avec des contrôles simples | Réécrire tout le domaine en TypeScript ; ou commencer par le compte | Prévu |
+| On passe du local au compte une fois par espace, dans un seul sens | Synchroniser en continu, avec des conflits à résoudre | Prévu |
+| Tout contenu est un document | Une classe et une table par sorte de contenu | Prévu |
+| L'accès se décide à un seul endroit | Une vérification écrite à la main dans chaque route | Prévu |
+| Un événement part après l'enregistrement, et un passage régulier rattrape les pertes | Un bus de messages à exploiter | Fait |
+
+Les choix du socle et leurs raisons sont dans [l'architecture](../../architecture/README.md#the-stack). Les
+décisions propres à Haversack auront chacune leur page dans [les décisions](../../decisions/README.md).
+
+## Contexte
+
+```mermaid
+flowchart TD
+    SOLO["MJ sans compte"]
+    MJ["MJ avec un compte"]
+    JOUEUR["Joueur membre"]
+    INVITE["Joueur invité"]
+
+    HAVERSACK(["Haversack"])
+
+    GOOGLE["Google<br/>identité"]
+    MAIL["Relais d'e-mail"]
+    FACT["Système de facturation<br/>après le MVP"]
+
+    SOLO --> HAVERSACK
+    MJ --> HAVERSACK
+    JOUEUR --> HAVERSACK
+    INVITE --> HAVERSACK
+    HAVERSACK -->|"vérifier une identité"| GOOGLE
+    HAVERSACK -->|"code, lien, avis"| MAIL
+    FACT -.->|"changement d'offre"| HAVERSACK
+
+    classDef prevu stroke-dasharray: 5 5
+    class FACT prevu
+```
+
+Google est pris en charge par le socle, et reste à régler. Discord viendra après le MVP. Ce que fait chaque
+acteur est dans [les cas d'utilisation](cas-d-utilisation.md).
+
+## Conteneurs
+
+```mermaid
+flowchart LR
+    subgraph NAV["Navigateur"]
+        APP["App<br/>Angular"]
+        IDB[("Stockage local<br/>IndexedDB")]
+        LANDV["Page d'accueil publique"]
+    end
+    subgraph SRV["Serveur"]
+        RELAIS["Relais de l'App<br/>nginx"]
+        LAND["Landing<br/>Angular, rendue par Node.js"]
+        API["API et tâches de fond<br/>ASP.NET Core"]
+        RT["Canal en direct<br/>SignalR"]
+        DB[("PostgreSQL")]
+        OBJ[("Stockage de fichiers S3")]
+    end
+    GOOGLE["Google"]
+    MAIL["Relais d'e-mail"]
+
+    APP <--> IDB
+    APP -->|"même origine"| RELAIS
+    LANDV --> LAND
+    RELAIS --> API
+    RELAIS --> RT
+    LAND --> API
+    API --> RT
+    API --> DB
+    API --> OBJ
+    API --> GOOGLE
+    API --> MAIL
+
+    classDef prevu stroke-dasharray: 5 5
+    class IDB,RT prevu
+```
+
+| Conteneur | Rôle | État |
+|---|---|---|
+| App | L'application du MJ et la surface du joueur | Structure faite, écrans à écrire |
+| Landing | La page publique | Structure faite, contenu à écrire |
+| API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/background-jobs.md)) | Socle fait, features à écrire |
+| Canal en direct | Prévenir les joueurs connectés. Il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
+| PostgreSQL | Toutes les données en ligne | Fait |
+| Stockage de fichiers | Les fichiers déposés. Le navigateur peut y envoyer un fichier directement, par une adresse signée ([Files](../../features/files.md)) | Fait |
+| Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/local-mode/domaine.md#stockage-du-navigateur)) |
+
+Les frontières de confiance entre ces blocs sont dessinées dans
+[la sécurité](securite.md#flux-de-données-et-frontières-de-confiance).
+
+## Dans l'API
+
+Chaque feature traverse les quatre couches. Elle a son dossier dans chacune et ses tables dans son schéma.
+
+```mermaid
+flowchart TB
+    subgraph P["Présentation"]
+        CTRL["Routes HTTP"]
+        JOBS["Tâches de fond"]
+        HUB["Canal en direct"]
+    end
+    subgraph A["Application"]
+        UC["Cas d'usage"]
+        PORTS["Ports"]
+        REACT["Réactions aux événements"]
+    end
+    subgraph D["Domaine"]
+        AGG["Agrégats et règles"]
+        EVT["Événements"]
+    end
+    subgraph I["Infrastructure"]
+        PERS["Persistance"]
+        AUTH["Comptes"]
+        STO["Fichiers"]
+        MEL["E-mail"]
+    end
+
+    CTRL --> UC
+    JOBS --> UC
+    HUB --> PORTS
+    UC --> AGG
+    UC --> PORTS
+    AGG --> EVT
+    EVT -.->|"après l'enregistrement"| REACT
+    REACT --> PORTS
+    PERS -.->|"réalise"| PORTS
+    AUTH -.->|"réalise"| PORTS
+    STO -.->|"réalise"| PORTS
+    MEL -.->|"réalise"| PORTS
+
+    classDef prevu stroke-dasharray: 5 5
+    class HUB prevu
+```
+
+Le détail des projets et le trajet d'une requête sont dans
+[l'architecture du code](../../architecture/README.md#how-a-request-travels).
+
+## Les features et leurs échanges
+
+La [carte des features](cahier-des-charges.md#carte-des-features) montre qui dépend de qui. Voici le détail. Tout
+est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui possède la donnée.
+
+### Ports
+
+| Feature qui répond | Question ou action | Feature qui demande |
+|---|---|---|
+| [spaces](../../features/spaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
+| spaces | Quels espaces cet appelant peut-il ouvrir ? | Une feature qui lit sur plusieurs espaces |
+| spaces | Quels invités a cette session ? | sessions |
+| spaces | Quels espaces existent encore ? | library, pour rattraper un événement perdu |
+| [library](../../features/library/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
+| library | Lire les documents visibles, les dossiers, vérifier un scénario | sessions |
+| library | Créer ou partager un document, avec l'épinglage, en une fois | sessions |
+| library | Chercher par titre parmi les documents visibles | search |
+| [sessions](../../features/sessions/domaine.md#les-échanges) | Une session est-elle en cours dans cet espace ? Cette session existe-t-elle, et quand s'est-elle terminée ? | spaces |
+| sessions | Quels documents sont liés à cette session ? | search |
+| library, sessions | Écrire le contenu d'un espace importé ([import](../../features/local-mode/domaine.md#import-dun-espace)) | spaces |
+| library, sessions | Effacer tout le contenu d'un espace, par un port commun | spaces |
+| [profiles](../../features/accounts/domaine.md#la-feature-profiles) | Quels noms affichent ces comptes ? | spaces, library |
+| Comptes, du socle | Quels comptes existent encore ? | spaces |
+
+### Événements
+
+```mermaid
+flowchart LR
+    ACC["Comptes"]
+    PRO["profiles"]
+    SPA["spaces"]
+    LIB["library"]
+    SES["sessions"]
+    RT["Canal en direct"]
+
+    ACC -->|"UserAccountDeleted"| PRO
+    ACC -->|"UserAccountDeleted"| SPA
+    ACC -->|"UserAccountDeleted"| LIB
+    SPA -->|"SpaceCreated"| LIB
+    LIB -->|"InitialFoldersCreated, FolderDeleted, DocumentsPurged"| SES
+    LIB -->|"DocumentVisibilityChanged, DocumentTrashed, DocumentRestored"| SES
+    SES -->|"SessionClosed"| SPA
+    SES -->|"SessionClosed, DocumentPinned, DocumentUnpinned"| RT
+    SPA -->|"GuestAccessCreated, pour la vue du MJ"| RT
+    SPA -->|"accès retiré, expiré ou révoqué, espace en corbeille, personnage associé"| RT
+    SES -->|"signal : la vue a changé"| RT
+```
+
+Seul `UserAccountDeleted` existe dans le code. Un événement sans destinataire n'est pas dessiné. Ce qui se
+passe quand un événement se perd est dans la page de domaine de chaque feature.
+
+## Déploiement
+
+Le guide existe, aucun environnement n'est ouvert. L'hébergeur
+[reste à choisir](note-de-cadrage.md#à-décider).
+
+```mermaid
+flowchart TB
+    NAV["Navigateurs"]
+    TLS["Proxy HTTPS de l'hébergeur"]
+    subgraph PROD["Serveur de production"]
+        WAPP["Image App"]
+        WLAND["Image Landing<br/>une instance"]
+        API["Image API<br/>une instance au MVP"]
+    end
+    subgraph DATA["Services de données"]
+        DB[("PostgreSQL")]
+        OBJ[("Stockage S3")]
+    end
+    SECRETS["Coffre de secrets"]
+    MIG["Migrations<br/>à chaque version, avant l'API"]
+    EXT["Google, relais d'e-mail"]
+    SUIVI["Suivi OpenTelemetry"]
+
+    NAV --> TLS
+    TLS --> WAPP
+    TLS --> WLAND
+    NAV -->|"adresse signée"| OBJ
+    WAPP --> API
+    WLAND --> API
+    API --> DB
+    API --> OBJ
+    API --> EXT
+    API --> SUIVI
+    SECRETS --> API
+    MIG --> DB
+```
+
+- **Les images** viennent d'un même commit. Elles tournent sans droits d'administration
+  ([l'image](../../guides/deployment.md#the-image)).
+- **Les migrations** s'appliquent avant l'API, avec un compte de base de données à part
+  ([détail](../../guides/deployment.md#migrations-at-release)).
+- **HTTPS** s'arrête au proxy placé devant ([détail](../../guides/deployment.md#behind-a-proxy)).
+- **Plusieurs instances** de l'API demandent des réglages ([liste](../../guides/deployment.md#several-instances)),
+  et un relais pour le canal en direct
+  ([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
+- **Sur une machine de développement**, `docker-compose.yml` lance tout, avec des services de remplacement. Ce
+  n'est pas un modèle de production.
+
+## Ce que ces vues ne disent pas
+
+- L'hébergeur, les sauvegardes et leur durée : à décider.
+- La charge attendue : aucun chiffre n'est fixé.
+- Les points techniques ouverts sont réunis dans
+  [les spécifications techniques](specifications-techniques.md#à-décider).

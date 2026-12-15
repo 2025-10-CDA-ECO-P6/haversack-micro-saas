@@ -145,4 +145,5 @@ Les règles des notes du joueur attendent la fonction, [après le MVP](besoin.md
 
 - **Une session oubliée en `LIVE`.** Rien ne la termine. Ses accès invités n'expirent donc jamais, et aucune
   autre session ne peut commencer. Faut-il un rappel au MJ, ou une clôture après un délai ?
+  La durée promise aux invités pour leurs données en dépend : une clôture automatique est la proposition.
 - **Une session lancée par erreur.** Aucun besoin ne dit si le MJ peut la supprimer, ou corriger son titre.

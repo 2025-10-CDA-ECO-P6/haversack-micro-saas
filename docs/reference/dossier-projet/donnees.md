@@ -1,0 +1,284 @@
+---
+type: reference
+title: Modèle de données
+description: Les données de Haversack et leurs liens, du modèle conceptuel au dictionnaire, avec l'état de la base réelle.
+---
+
+# Modèle de données
+
+| Niveau | Répond à | Où |
+|---|---|---|
+| Conceptuel (MCD) | Quelles informations, et quels liens ? | [Ici](#modèle-conceptuel) |
+| Logique (MLD) | Quelles tables ? | [Dans chaque feature](#modèle-logique) |
+| Dictionnaire | Que veut dire chaque donnée ? | [Ici](#dictionnaire) |
+| Physique (MPD) | Que contient vraiment la base ? | [Ici](#modèle-physique) |
+
+Les tables des comptes et des fichiers existent. Celles de Haversack sont prévues.
+
+## Modèle conceptuel
+
+Les liens sont ceux du métier. Entre deux features, la base ne les vérifie pas : elle ne garde qu'un
+identifiant ([pourquoi](../../architecture/persistence-model.md#one-database-a-schema-per-feature)).
+
+```mermaid
+erDiagram
+    COMPTE ||--o| PROFIL : "se nomme"
+    COMPTE ||--|{ ESPACE : "possède"
+    COMPTE ||--o{ APPARTENANCE : "a"
+    ESPACE ||--|{ APPARTENANCE : "réunit"
+    ESPACE ||--o{ INVITATION : "s'ouvre par"
+    ESPACE ||--o{ ACCES_INVITE : "accueille"
+    SESSION |o--o{ INVITATION : "peut être visée par"
+    SESSION ||--o{ ACCES_INVITE : "est ouverte à"
+    COMPTE |o--o{ ACCES_INVITE : "peut détenir"
+    APPARTENANCE |o--o{ DOCUMENT : "joue le personnage"
+    ACCES_INVITE |o--o| DOCUMENT : "joue le personnage"
+
+    ESPACE ||--|{ DOSSIER : "contient"
+    DOSSIER ||--o{ DOCUMENT : "range"
+    TYPE_DE_DOCUMENT |o--o{ DOCUMENT : "décrit"
+    TYPE_DE_DOCUMENT |o--o{ DOSSIER : "est proposé par"
+    DOCUMENT |o--o{ DOSSIER : "sert de modèle à"
+    DOCUMENT ||--o{ BLOC : "se compose de"
+    DOCUMENT }o--o{ DOCUMENT : "cite, dans un ordre"
+    DOCUMENT }o--o{ TAG : "porte"
+    COMPTE |o--o{ DOCUMENT : "écrit"
+
+    ESPACE ||--o{ SESSION : "accueille"
+    DOCUMENT |o--o{ SESSION : "est le scénario de"
+    SESSION }o--o{ DOCUMENT : "épingle"
+    SESSION |o--o{ DOCUMENT : "rattache comme note"
+    ESPACE ||--o| VUE_SESSION : "règle"
+    VUE_SESSION }o--o{ DOSSIER : "met en avant, dans un ordre"
+```
+
+À savoir pour le lire :
+
+- Un compte possède toujours un espace personnel, d'où « au moins un » espace. Cet espace n'a ni invité, ni
+  session, ni vue session.
+- Un scénario, une scène, un PNJ, une fiche de personnage et une note de session sont des documents. Leur type
+  les distingue.
+- Un personnage n'est joué que par une personne à la fois.
+- En mode local, les mêmes données existent sans compte, appartenance, invitation ni accès invité. Leur
+  stockage est décrit dans [le mode local](../../features/local-mode/domaine.md#stockage-du-navigateur).
+
+## Modèle logique
+
+| Schéma de base | Tables | État | Page |
+|---|---|---|---|
+| spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Prévu | [Espaces](../../features/spaces/domaine.md#données) |
+| library | Dossiers, types, documents, blocs, liens, tags | Prévu | [Bibliothèque](../../features/library/domaine.md#données) |
+| sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
+| profiles | Profils | Prévu | [Comptes](../../features/accounts/domaine.md#données) |
+| identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/persistence-model.md#one-database-a-schema-per-feature) |
+| files | Fichiers déposés | Fait | [Files](../../features/files.md) |
+| platform | Clés contre les doublons | Fait | [HTTP API](../../architecture/http-api.md#idempotency-key) |
+
+La recherche n'a pas de table.
+
+## Dictionnaire
+
+Les noms sont ceux des modèles logiques. « Oui » dans la colonne **Obl.** veut dire obligatoire. Les mots sont
+dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans la page de chaque feature.
+
+### Espaces
+
+**`Spaces`** : un espace.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `OwnerId` | uuid | Oui | Compte propriétaire |
+| `Name` | texte, 200 | Oui | Nom donné par le MJ |
+| `Description` | texte | Non | Présentation |
+| `GameSystem` | texte | Non | Système de jeu. Vide : générique |
+| `Slug` | texte, 100 | Oui | Nom court, unique chez un propriétaire |
+| `Type` | liste | Oui | `CAMPAIGN`, `ONE_SHOT`, `PERSONAL` |
+| `Status` | liste | Oui | `ACTIVE`, `ARCHIVED`, `TRASHED` ; `FROZEN` après le MVP |
+| `TrashedAt` | date et heure | Non | Mise en corbeille |
+| `StatusBeforeTrash` | liste | Non | État à retrouver à la restauration |
+| `CreatedAt`, `UpdatedAt` | date et heure | Oui | Création, dernière modification |
+
+**`SpaceMemberships`** : un compte dans un espace.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `SpaceId`, `UserId` | uuid | Oui | L'espace et le compte. Ensemble, ils identifient la ligne |
+| `Role` | liste | Oui | `OWNER`, `PLAYER` ; `GM` après le MVP |
+| `Status` | liste | Oui | `PENDING`, `ACTIVE`, `REMOVED` |
+| `JoinedAt` | date et heure | Oui | Entrée |
+| `RemovedAt` | date et heure | Non | Retrait |
+
+**`MembershipCharacters`** : un personnage joué par un membre.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `SpaceId`, `UserId` | uuid | Oui | Le membre |
+| `CharacterId` | uuid | Oui | Le document de type personnage |
+
+**`Invitations`** : un lien à envoyer.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `SpaceId` | uuid | Oui | Espace concerné |
+| `Token` | uuid | Oui | Secret contenu dans le lien |
+| `Type` | liste | Oui | `LINK` ; `EMAIL` après le MVP |
+| `Scope` | liste | Oui | `SPACE` : devenir membre. `SESSION` : entrer dans une séance |
+| `SessionId` | uuid | Selon la portée | Séance visée, avec `SESSION` seulement |
+| `ExpiresAt` | date et heure | Non | Fin de validité |
+| `MaxUses` | entier | Non | Utilisations permises. Vide : sans limite |
+| `UsedCount` | entier | Oui | Utilisations faites |
+| `RevokedAt` | date et heure | Non | Annulation par le propriétaire |
+| `CreatedAt` | date et heure | Oui | Création |
+
+**`GuestAccesses`** : l'accès d'une personne non membre à une session.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `SpaceId`, `SessionId` | uuid | Oui | Espace et session ouverts |
+| `UserId` | uuid | Non | Compte, si la personne en a un |
+| `DisplayName` | texte, 100 | Sans compte | Nom saisi à l'entrée |
+| `CharacterId` | uuid | Non | Personnage joué |
+| `Status` | liste | Oui | `ACTIVE`, `EXPIRED`, `REVOKED`, `CONVERTED` |
+| `ExpiresAt` | date et heure | Non | Fin prévue. Vide tant que la session dure |
+| `EndedAt` | date et heure | Non | Fin réelle |
+| `CreatedAt` | date et heure | Oui | Entrée |
+
+**`SpaceImports`** : la trace d'un espace venu du navigateur, pour ne pas l'importer deux fois.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `UserId`, `LocalSpaceId` | uuid | Oui | Le compte, et l'identifiant de l'espace dans le navigateur |
+| `SpaceId` | uuid | Oui | L'espace créé |
+| `ImportedAt` | date et heure | Oui | Import |
+
+### Bibliothèque
+
+**`Folders`** : un dossier.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `SpaceId` | uuid | Oui | Espace |
+| `Name` | texte, 200 | Oui | Nom |
+| `Order` | entier | Oui | Place dans la liste |
+| `IsSystem` | oui ou non | Oui | Créé avec l'espace |
+| `IsVirtual` | oui ou non | Oui | Vrai pour « Non classés » seulement |
+| `Role` | liste | Non | `NOTES` : reçoit les notes rapides |
+| `DefaultTypeId` | uuid | Non | Type proposé à la création |
+| `TemplateId` | uuid | Non | Document qui sert de modèle |
+
+`Folders` et `Documents` portent aussi des dates et des auteurs de suivi, et une version, fournis par le socle.
+
+**`DocumentTypes`** : un type fourni.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `Slug` | texte, 50 | Oui | Nom technique, unique |
+| `Name` | texte, 100 | Oui | Nom |
+| `PropertiesSchema` | JSON | Non | Propriétés permises |
+
+**`Documents`** : un contenu.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `SpaceId` | uuid | Oui | Espace |
+| `FolderId` | uuid | Oui | Dossier qui le range |
+| `TypeId` | uuid | Non | Type |
+| `Title` | texte, 500 | Oui | Titre |
+| `Slug` | texte, 300 | Oui | Titre court, pour l'adresse de la page |
+| `Properties` | JSON | Non | Propriétés du type |
+| `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE` |
+| `State` | liste | Oui | `ACTIVE`, `TRASHED` |
+| `TrashedAt` | date et heure | Non | Mise en corbeille |
+| `IsReusable` | oui ou non | Oui | Sert de modèle |
+| `AuthorId` | uuid | Non | Compte auteur. Vide après sa suppression |
+
+**`DocumentBlocks`** : un morceau de contenu.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `DocumentId` | uuid | Oui | Document |
+| `Order` | entier | Oui | Place |
+| `Type` | liste | Oui | `TEXT`, `TABLE`, `IMAGE`, `DIVIDER` |
+| `Content` | JSON | Oui | Contenu, en arbre de nœuds |
+
+**`DocumentLinks`** : une citation. **`DocumentTags`** : une étiquette.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `SourceId`, `TargetId` | uuid | Oui | Le document qui cite, le document cité |
+| `Order` | entier | Oui | Place de la citation. Pour un scénario, l'ordre des scènes |
+| `DocumentId`, `Value` | uuid ; texte, 50 | Oui | Le document, et l'étiquette posée |
+
+### Sessions
+
+**`Sessions`** : une séance.
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `Id` | uuid | Oui | Identifiant |
+| `SpaceId` | uuid | Oui | Espace |
+| `Title` | texte, 300 | Oui | Titre |
+| `Status` | liste | Oui | `LIVE`, `CLOSED`, `ARCHIVED` |
+| `ScenarioId` | uuid | Non | Scénario joué |
+| `Summary` | texte | Non | Résumé écrit après la séance |
+| `StartedAt` | date et heure | Oui | Début |
+| `ClosedAt` | date et heure | Non | Fin |
+| `CreatedAt`, `UpdatedAt` | date et heure | Oui | Création, dernière modification |
+| `CreatedById` | uuid | Oui | Compte qui l'a lancée |
+
+**Tables de liaison et de réglage.**
+
+| Table | Donnée | Type | Sens |
+|---|---|---|---|
+| `SessionPinnedDocuments` | `SessionId`, `DocumentId` | uuid | Un document gardé sous la main |
+| `SessionLiveNotes` | `SessionId`, `DocumentId` | uuid | Une note rattachée à la séance |
+| `SessionViewConfigs` | `Id`, `SpaceId` | uuid | La vue d'un espace, une seule par espace |
+| `SessionViewConfigs` | `UpdatedAt` | date et heure | Dernière modification |
+| `SessionViewFolders` | `SessionViewConfigId`, `FolderId` | uuid | Un dossier mis en avant |
+| `SessionViewFolders` | `Order` | entier | Ordre des panneaux |
+
+### Comptes et profils
+
+| Donnée | Type | Obl. | Sens | État |
+|---|---|---|---|---|
+| Profil : `OwnerId` | uuid | Oui | Le compte | Prévu |
+| Profil : `DisplayName` | texte, 100 | Oui | Nom montré aux autres | Prévu |
+| Profil : `CreatedAt`, `LastModifiedAt` | date et heure | Création seule | Création, dernière modification | Prévu |
+| Compte : adresse | texte | Oui | Identifie la personne à la connexion | Fait |
+| Compte : empreinte du mot de passe | texte | Non | Vide avec Google seul | Fait |
+| Inscription en attente : adresse, empreinte du mot de passe, langue | texte | Oui | Effacée environ un jour après le dernier code | Fait |
+| Compte : langue | texte | Non | Langue des e-mails | Fait |
+
+Les tables du compte appartiennent au socle : leurs colonnes exactes sont dans ses migrations.
+
+### Données personnelles
+
+| Donnée | Pourquoi |
+|---|---|
+| Adresse, nom d'affichage, nom d'un invité | Désignent une personne |
+| `OwnerId`, `UserId`, `AuthorId`, `CreatedById` | Relient une ligne à un compte |
+| Titres, contenus, propriétés, étiquettes, résumés | Texte libre : le MJ peut y parler de quelqu'un |
+
+Les durées et l'effacement sont dans
+[conservation et effacement](rgpd/conservation-et-effacement.md).
+
+## Modèle physique
+
+**Fait.** La première migration crée les schémas `identity`, `files` et `platform`. Leur forme exacte est dans
+`src/Infrastructure/H.Infrastructure.Auth/Migrations` et
+`src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
+
+**Prévu.** Le modèle physique de Haversack sera tiré de la vraie base après les premières migrations de ses
+features. Le dessiner avant donnerait une seconde version, qui divergerait.
+
+## À décider
+
+Aucune table ne note l'offre d'un compte, gratuite ou Pro. Au MVP, tous les comptes sont gratuits ; la
+question se posera avec l'offre Pro.

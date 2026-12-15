@@ -1,0 +1,67 @@
+---
+type: reference
+title: Dossier de projet
+description: La carte du dossier, pour trouver quelle page répond à quelle question sur le projet, la sécurité, les tests et les données personnelles.
+---
+
+# Dossier de projet
+
+Haversack aide le maître du jeu à préparer ses parties de jeu de rôle, à les mener et à montrer aux joueurs ce
+qu'il choisit. Ce dossier présente le projet à une personne qui le découvre : un jury, un juriste, un
+partenaire. Chaque page résume un sujet et renvoie à la page qui fait foi.
+
+**État du projet.** Le socle technique existe : comptes, sessions de connexion, fichiers, tâches de fond. Les
+fonctions propres à Haversack sont conçues, pas encore codées.
+
+## Trois mots à distinguer
+
+| Mot | Sens |
+|---|---|
+| **Fait** | Le code existe, avec ses tests. La page citée le décrit |
+| **Prévu** | C'est décidé, mais rien n'est codé |
+| **À décider** | Personne n'a encore tranché |
+
+## Quelle question, quelle page
+
+| Question | Page |
+|---|---|
+| Pourquoi ce projet, pour qui, en quelles étapes ? | [Note de cadrage](note-de-cadrage.md) |
+| Que doit faire le produit ? | [Cahier des charges](cahier-des-charges.md) |
+| Qui fait quoi ? | [Diagrammes de cas d'utilisation](cas-d-utilisation.md) |
+| Comment l'interface a-t-elle été conçue ? | [Conception UX](conception-ux.md) |
+| Avec quelles technologies et sous quelles contraintes ? | [Spécifications techniques](specifications-techniques.md) |
+| Quelle forme a le système ? | [Dossier d'architecture](dossier-d-architecture.md) |
+| Comment chaque partie fonctionne-t-elle ? | [Conception détaillée](conception-detaillee.md) |
+| Quelles données, et quels liens entre elles ? | [Modèle de données](donnees.md) |
+| Comment sait-on que cela marche ? | [Stratégie de test et de recette](strategie-de-test.md) |
+| Qu'est-ce qui menace le produit, et qu'est-ce qui le protège ? | [Sécurité](securite.md) |
+| Que fait-on pour l'environnement ? | [Écoconception](ecoconception.md) |
+
+## Données personnelles
+
+| Question | Page |
+|---|---|
+| Quelles données, pour quoi faire, sur quelle base ? | [Registre des traitements](rgpd/registre-des-traitements.md) |
+| Combien de temps, et comment sont-elles effacées ? | [Conservation et effacement](rgpd/conservation-et-effacement.md) |
+| Quels risques pour les personnes ? | [Analyse d'impact](rgpd/analyse-d-impact.md) |
+| Comment un invité sans compte exerce-t-il ses droits ? | [Procédure pour les droits des invités](rgpd/procedure-droits-invites.md) |
+| Que doit valider un juriste avant l'ouverture ? | [Validation juridique avant l'ouverture](rgpd/cadrage-validation-pre-lancement-eu.md) |
+| Quel contrat si Haversack est sous-traitant ? | [Plan de l'accord de sous-traitance](rgpd/dpa-skeleton.md) |
+
+Textes destinés au public. Ce sont des brouillons : aucun ne se publie avant l'avis d'un juriste.
+
+- [Politique de confidentialité](rgpd/public/politique-confidentialite.md)
+- [Politique relative aux cookies](rgpd/public/politique-cookies.md)
+- [Conditions générales d'utilisation](rgpd/public/cgu.md)
+- [Mentions légales](rgpd/public/mentions-legales.md)
+
+## Ailleurs dans le dépôt
+
+| Sujet | Page |
+|---|---|
+| Vision, personas, parcours, maquettes | [Conception](../../../conception/README.md) |
+| Le vocabulaire | [Glossaire](../glossaire.md) |
+| Les exigences de qualité | [Exigences](../exigences.md) |
+| Les écrans et la navigation | [Interface](../interface.md) |
+| L'architecture du code | [Architecture](../../architecture/README.md) |
+| Les choix techniques et leurs raisons | [Décisions](../../decisions/README.md) |

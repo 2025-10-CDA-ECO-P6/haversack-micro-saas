@@ -1,0 +1,114 @@
+---
+type: reference
+title: Conservation et effacement
+description: Combien de temps chaque donnée personnelle est gardée, ce qui se passe à la suppression d'un compte, et comment les droits s'exercent.
+---
+
+# Conservation et effacement
+
+**Conformité conçue, non certifiée.** Les choix suivent une lecture du RGPD faite pendant la conception. Un
+juriste doit les valider avant l'ouverture au public.
+
+## Durées
+
+| Donnée | Durée | Ce qui l'efface | État |
+|---|---|---|---|
+| Inscription non confirmée | Code valable 15 minutes, inscription 1 heure, effacée environ un jour après le dernier code | Tâche de fond | Fait |
+| Compte et moyens de connexion | Vie du compte | Suppression du compte | Fait |
+| Nom d'affichage | Vie du compte | Suppression du compte | Prévu |
+| Espace ou document en corbeille | 30 jours | Tâche de fond | Prévu |
+| Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Prévu |
+| Nom d'un invité | Usage jusqu'à la fin de l'accès, effacé 90 jours après au plus | Tâche de fond | Prévu |
+| Journaux techniques d'un invité | 30 jours au plus après la fin de l'accès | Tâche de fond | Prévu |
+| Journal de sécurité | 90 jours, réglable | Tâche de fond | Fait |
+| Sauvegardes | 30 jours | Rotation | À décider avec l'hébergement |
+| Mesures d'usage | À décider | À décider | Prévu |
+| Données du mode local | La personne décide | Elle-même, ou son navigateur | Prévu |
+
+**Session jamais terminée.** Les durées d'un invité partent de la fin de son accès, donc de la clôture de la
+session. Une session oubliée n'a pas de fin, et ses données d'invités n'en auraient pas non plus. Une clôture
+automatique est à décider avant l'ouverture au public
+([sessions](../../../features/sessions/regles.md#ce-qui-reste-à-décider)).
+
+**Sauvegardes.** Le socle n'en fait aucune. La durée de 30 jours est l'objectif. Une donnée effacée peut donc
+rester dans une sauvegarde pendant ce temps. Après une restauration, les effacements faits depuis la
+sauvegarde doivent être rejoués : la procédure est à écrire.
+
+**Journaux ordinaires.** Ils ne contiennent ni adresse e-mail, ni adresse IP, ni contenu de requête
+([journal des requêtes](../../../architecture/request-pipeline.md#request-logging)). Aucun journal ne doit
+relier un compte à son adresse. Leur durée se fixe au déploiement.
+
+## Supprimer son compte
+
+La suppression est immédiate et définitive. Les règles sont dans
+[la feature accounts](../../../features/accounts/regles.md#suppression-du-compte), le détail de chaque feature
+dans [son domaine](../../../features/accounts/domaine.md#ce-que-chaque-feature-fait).
+
+| Donnée | Sort | Raison |
+|---|---|---|
+| Compte, sessions, nom, fichiers | Supprimés | Plus aucun but |
+| Espace personnel | Supprimé | Personne d'autre n'y a accès |
+| Espaces partagés dont la personne est propriétaire | Supprimés | Le contenu appartient à l'espace, et l'espace à son propriétaire |
+| Documents `PLAYER_PRIVATE` écrits par la personne | Supprimés partout | Elle seule les lisait |
+| Après le MVP, contributions `PUBLIC` et `GM_ONLY` dans les espaces des autres | Gardées, auteur affiché « Compte supprimé » | Intérêt légitime des autres membres, à valider |
+| Journal de sécurité | Gardé jusqu'à 90 jours, sans adresse e-mail | Enquête en cas d'attaque |
+
+- L'écran demande d'abord de régler les espaces qui ont d'autres membres. Le serveur ne bloque pas : la
+  suppression est un droit.
+- Chaque feature efface à l'annonce de la suppression. Un balayage régulier rattrape une annonce perdue. Un
+  court délai est donc possible.
+- Un texte gardé peut encore désigner son auteur par son contenu. Effacer le nom ne suffit pas toujours à
+  rendre un texte anonyme.
+
+## Ce qui est gardé malgré une demande
+
+Au MVP, personne n'écrit dans l'espace d'un autre : la question se pose quand les notes des joueurs ou le rôle
+de co-MJ arrivent. Les contributions partagées restent alors pour que les autres membres gardent une campagne complète. Cette position
+s'appuie sur l'intérêt légitime. Le juriste doit peser :
+
+- le besoin des autres membres ;
+- ce que la personne pouvait attendre en écrivant dans l'espace d'un autre ;
+- le risque qu'un texte la désigne encore.
+
+Si l'équilibre n'est pas retenu, il faudra offrir l'effacement de ces textes à la demande.
+
+## Les droits
+
+| Droit | Titulaire d'un compte | Invité |
+|---|---|---|
+| Information (art. 13) | Politique de confidentialité, et rappel à l'inscription | À côté du champ de nom ([règles](../../../features/spaces/regles.md#données-personnelles-des-invités)) |
+| Accès (art. 15) | Ses pages et l'export de ses espaces ; le reste sur demande | [Procédure](procedure-droits-invites.md) |
+| Rectification (art. 16) | Dans l'application | Procédure |
+| Effacement (art. 17) | Suppression du compte | Procédure |
+| Limitation (art. 18) | Sur demande, à préciser | Sur demande, à préciser |
+| Portabilité (art. 20) | L'export couvre un espace. Un export de toutes les données du compte vient après le MVP, à valider | Sans objet pressenti, la base étant l'intérêt légitime |
+| Opposition (art. 21) | Sur demande, pour ce qui repose sur l'intérêt légitime | Procédure |
+
+**Délai.** Une réponse est due sous un mois. Une demande complexe permet deux mois de plus, à condition de
+prévenir la personne pendant le premier mois (art. 12). La suppression d'un compte est immédiate.
+
+**Confirmation.** Un e-mail confirme la suppression. Il part avant elle, car aucune adresse n'est gardée
+ensuite. Si l'envoi échoue, la suppression a lieu quand même.
+
+## Âge
+
+L'âge minimal est de 16 ans. Il est attesté à l'inscription et avant de donner un nom d'invité. Rien ne le
+vérifie. C'est un choix de prudence, pas une règle de la loi : l'article 8 fixe un âge (16 ans, 15 en France)
+seulement pour un traitement fondé sur le consentement, et les nôtres reposent surtout sur le contrat et
+l'intérêt légitime. À décider : où placer l'attestation avec Google,
+et s'il faut en garder une preuve.
+
+## Contenu qui parle d'autres personnes
+
+Un MJ peut écrire sur ses joueurs. Pour ce contenu, Haversack se voit comme sous-traitant du MJ. Cette
+position, et son application à l'espace personnel, sont à valider. Le contrat est préparé dans
+[le plan de l'accord](dpa-skeleton.md).
+
+## Points ouverts
+
+- La base légale de chaque traitement et la mise en balance des intérêts.
+- Les dates qui font foi si un document change d'espace juste avant une suppression. L'effacement étant
+  immédiat, l'écart est faible : c'est l'espace où le document se trouve au moment de l'effacement qui compte.
+- Le sort des sauvegardes.
+- Les cas où le délai de réponse est prolongé.
+- La durée des mesures d'usage.

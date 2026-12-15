@@ -10,3 +10,7 @@ edit the pages, then run it again.
 - [Interface](interface.md) - Comment les écrans s'enchaînent, ce qu'ils partagent, et où vit chaque arbitrage d'interface AR.
 - [Project layout](project-layout.md) - Where a file goes in this project and what it is called.
 - [Project tool](cli.md) - What the project tool, dotnet cleanarch, offers this project, command by command, the options each takes and when it is refused.
+
+## Folders
+
+- [Dossier de projet](dossier-projet/index.md) - La carte du dossier, pour trouver quelle page répond à quelle question sur le projet, la sécurité, les tests et les données personnelles.

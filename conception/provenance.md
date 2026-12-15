@@ -2,6 +2,7 @@
 
 Où est parti chaque contenu de l'ancien corpus. Source : tag `archive/corpus-2026-10-09`, commit
 `c5f1e25`. Les anciens chemins n'existent plus dans ce dépôt.
+
 ## Écarts constatés à l'écriture
 
 Les tableaux donnent le plan. Là où l'écriture s'en est écartée, cette liste fait foi.
@@ -19,6 +20,12 @@ Les tableaux donnent le plan. Là où l'écriture s'en est écartée, cette list
 | Compte supprimé et documents « non partagés » | Critère abandonné : seuls les `PLAYER_PRIVATE` sont supprimés, les autres perdent leur auteur |
 | Événements du domaine | Seuls restent ceux qu'une feature écoute ou que sa page justifie |
 | AR-05 | Dans `docs/reference/interface.md` |
+| Noms de tables et de colonnes | En `PascalCase`, comme celles du template |
+| Ports et événements entre features | Carte dans `docs/reference/dossier-projet/dossier-d-architecture.md` |
+| Dossier projet | L'accueil est `README.md`, car `docs-index` écrit `index.md`. L'écoconception a une page courte, qui dit qu'aucune démarche n'est engagée |
+| `tools/VerifCorpus/` | Non porté : `DocumentationCitationTests` contrôle déjà les liens, les ancres et les chemins |
+| `tools/VerifCouvertureRecette/`, `tools/Tests/` | Remplacés par `AcceptanceCoverageTests` : chaque règle RB a un scénario. L'ancien outil lisait un plan de travail qui n'existe plus |
+| `docs-site/` | Réécrit en anglais, sans `titres-sections.txt` : les titres viennent des pages |
 
 ## Lire la table
 
@@ -84,12 +91,12 @@ avec un lien, pour le jury.
 
 | Source (ligne) | Schéma | Devenir | Page |
 |---|---|---|---|
-| `docs/besoin/cas-d-utilisation/diagrammes.md` (39) | 1. Vue simplifiée | repris | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` |
-| `docs/besoin/cas-d-utilisation/diagrammes.md` (80) | 2. Vue globale | repris | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` |
-| `docs/besoin/cas-d-utilisation/diagrammes.md` (147) | 3. Vue centrée MJ | repris | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` |
-| `docs/besoin/cas-d-utilisation/diagrammes.md` (201) | 4. Vue centrée joueur | repris | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` |
-| `docs/besoin/cas-d-utilisation/diagrammes.md` (233) | 5. Parcours campagne vs one-shot | repris | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` |
-| `docs/besoin/stories/README.md` (55) | Dépendances entre use cases | repris | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` |
+| `docs/besoin/cas-d-utilisation/diagrammes.md` (39) | 1. Vue simplifiée | repris | `docs/reference/dossier-projet/cas-d-utilisation.md` |
+| `docs/besoin/cas-d-utilisation/diagrammes.md` (80) | 2. Vue globale | repris | `docs/reference/dossier-projet/cas-d-utilisation.md` |
+| `docs/besoin/cas-d-utilisation/diagrammes.md` (147) | 3. Vue centrée MJ | repris | `docs/reference/dossier-projet/cas-d-utilisation.md` |
+| `docs/besoin/cas-d-utilisation/diagrammes.md` (201) | 4. Vue centrée joueur | repris | `docs/reference/dossier-projet/cas-d-utilisation.md` |
+| `docs/besoin/cas-d-utilisation/diagrammes.md` (233) | 5. Parcours campagne vs one-shot | repris | `docs/reference/dossier-projet/cas-d-utilisation.md` |
+| `docs/besoin/stories/README.md` (55) | Dépendances entre use cases | repris | `docs/reference/dossier-projet/cas-d-utilisation.md` |
 | `docs/besoin/parcours-utilisateur/UJ-UC-01-mode-local-sans-compte.md` (23) | Carte d'expérience | repris | `docs/features/local-mode/besoin.md` |
 | `docs/besoin/parcours-utilisateur/UJ-UC-01-mode-local-sans-compte.md` (55) | Flux fonctionnel | repris | `docs/features/local-mode/besoin.md` |
 | `docs/besoin/parcours-utilisateur/UJ-UC-02-creer-espace-jeu.md` (25) | Carte d'expérience | repris | `docs/features/spaces/besoin.md` |
@@ -206,10 +213,10 @@ avec un lien, pour le jury.
 | `docs/reference/conception-detaillee.md` (919) | 10.1 — UC-06 : machine d'états de session | redessiné : en vrai diagramme d’états | `docs/features/sessions/domaine.md` |
 | `docs/reference/conception-detaillee.md` (956) | 10.2 — UC-07 : création à la volée — routage PinDocument/AttachNote | fondu : dans création à la volée | `docs/features/sessions/domaine.md` |
 | `docs/reference/conception-detaillee.md` (999) | 10.3 — UC-06 : tableau de bord configurable | fondu : dans initialiser et configurer la vue | `docs/features/sessions/domaine.md` |
-| `docs/reference/dossier-architecture.md` (107) | 4. Contexte du système | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-architecture.md` |
-| `docs/reference/dossier-architecture.md` (158) | 5. Conteneurs | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-architecture.md` |
-| `docs/reference/dossier-architecture.md` (219) | 6. Composants | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-architecture.md` |
-| `docs/reference/dossier-architecture.md` (269) | 7. Déploiement | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-architecture.md` |
+| `docs/reference/dossier-architecture.md` (107) | 4. Contexte du système | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-d-architecture.md` |
+| `docs/reference/dossier-architecture.md` (158) | 5. Conteneurs | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-d-architecture.md` |
+| `docs/reference/dossier-architecture.md` (219) | 6. Composants | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-d-architecture.md` |
+| `docs/reference/dossier-architecture.md` (269) | 7. Déploiement | redessiné : avec les conteneurs et features réels | `docs/reference/dossier-projet/dossier-d-architecture.md` |
 
 ## Identifiants abandonnés
 
@@ -283,7 +290,7 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | `parcours-utilisateur/README.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Comment lire un user journey | `conception/parcours/README.md` | fondu |
 | ″ | § Personas de référence | voir `conception/decouverte/personas/README.md` | doublon |
-| ″ | § Tableau de correspondance | voir `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` | doublon |
+| ″ | § Tableau de correspondance | voir `docs/reference/dossier-projet/cas-d-utilisation.md` | doublon |
 | ″ | § Synthèse des points de friction, § Synthèse des opportunités UX majeures | `conception/ux/` | déplacé |
 | ″ | § Liens | — | supprimé |
 | `parcours-utilisateur/UJ-UC-01-mode-local-sans-compte.md` | tout | `docs/features/local-mode/besoin.md` | fondu |
@@ -312,8 +319,8 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | `parcours-utilisateur/bout-en-bout/parcours-07-sonia.md` | tout | `conception/parcours/parcours-07-sonia.md` | déplacé |
 | `cas-d-utilisation/README.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Deux piliers produit | `conception/vision/vision.md` § 2.2 | doublon |
-| ″ | § Must Have, § Should Have, § Post-MVP, § Vision long terme | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` | fondu |
-| `cas-d-utilisation/diagrammes.md` | tout | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` | déplacé |
+| ″ | § Must Have, § Should Have, § Post-MVP, § Vision long terme | `docs/reference/dossier-projet/cas-d-utilisation.md` | fondu |
+| `cas-d-utilisation/diagrammes.md` | tout | `docs/reference/dossier-projet/cas-d-utilisation.md` | déplacé |
 | `cas-d-utilisation/UC-01-mode-local-sans-compte.md` | tout | `docs/features/local-mode/` | éclaté |
 | ″ | § Modèle d'accès et de monétisation (Mode local / Compte gratuit / Compte Pro) | `conception/vision/vision.md` § 3 | fondu |
 | ″ | § Espace personnel en mode local | `docs/features/local-mode/besoin.md` | fondu |
@@ -406,9 +413,9 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | ″ | § Critères, § Questions (SOUS-SPÉCIFIÉ), § Renvois | — | supprimé |
 | `stories/README.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Personas de référence | voir `conception/decouverte/personas/README.md` | doublon |
-| ″ | § Correspondance UC — Epics et Journeys | voir `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` § Index | doublon |
+| ″ | § Correspondance UC — Epics et Journeys | voir `docs/reference/dossier-projet/cas-d-utilisation.md` § Index | doublon |
 | ″ | § Vue MoSCoW globale | voir `conception/vision/matrice-de-priorites.md` | doublon |
-| ″ | § Dépendances entre use cases | `docs/reference/dossier-projet/diagrammes-cas-d-utilisation.md` | déplacé |
+| ″ | § Dépendances entre use cases | `docs/reference/dossier-projet/cas-d-utilisation.md` | déplacé |
 | ″ | § Décisions transversales | `docs/features/<feature>/regles.md` | réduit |
 | ″ | § Statut des scénarios Gherkin | — | archivé |
 | ″ | § Ordre de livraison recommandé, § Documents source | — | archivé |
@@ -1044,13 +1051,13 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 |---|---|---|---|
 | `README.md` | tout | `docs/architecture/README.md` | template |
 | `fondations.md` | tout | voir les lignes suivantes | éclaté |
-| ″ | § Pourquoi DDD, § Ce que DDD n'est pas | `docs/reference/dossier-projet/dossier-architecture.md` § Choix et justification | réduit |
+| ″ | § Pourquoi DDD, § Ce que DDD n'est pas | `docs/reference/dossier-projet/dossier-d-architecture.md` § Choix et justification | réduit |
 | ″ | § Entité, § Value Object, § Agrégat, § Domain Event, § Repository | `docs/architecture/domain-and-results.md` ; `docs/architecture/ports-and-adapters.md` | template |
 | ″ | § Les Id typés | — | ADR |
 | `stack.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Vue d'ensemble, § Backend, § Base de données, § Architecture globale (Pourquoi, Limitations) | `docs/architecture/README.md` § The stack | template |
 | ″ | § Landing page (SSR/prerender), § Application web (SPA) | `docs/features/web-frontend.md` | réduit |
-| ″ | § Architecture globale › Ce qu'elle permet dans le futur (PWA, Tauri, Capacitor, MAUI) | `docs/reference/dossier-projet/dossier-architecture.md` | réduit |
+| ″ | § Architecture globale › Ce qu'elle permet dans le futur (PWA, Tauri, Capacitor, MAUI) | `docs/reference/dossier-projet/dossier-d-architecture.md` | réduit |
 | `structure-projets.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § 1 à § 6 (principe, granularité, SharedKernel, promotion des BC, test d'architecture en CI) | `docs/architecture/layers-and-projects.md` ; `docs/architecture/modules-and-boundaries.md` ; `docs/reference/project-layout.md` ; `tests/Architecture` | template |
 | ″ | § 7 › Le mode local, › Accès au store (un service par agrégat), › Projection dérivée du serveur, › Format de sérialisation unique | `docs/features/local-mode/domaine.md` | déplacé |
@@ -1222,13 +1229,13 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | ″ | § 10.4 Diffusion temps réel | `docs/architecture/temps-reel.md` | fondu |
 | ″ | § 11 Points ouverts, renvoi juridique, limites | `docs/reference/dossier-projet/rgpd/` ; `docs/reference/dossier-projet/strategie-de-test.md` § Limites ; issue | éclaté |
 | ″ | § 12 Traçabilité, § 13 Sources | — | archivé |
-| `dossier-architecture.md` | tout | `docs/reference/dossier-projet/dossier-architecture.md` | éclaté |
-| ″ | § Historique, § 1 Métadonnées, § 2 Légende des statuts | `docs/reference/dossier-projet/dossier-architecture.md` | réduit |
-| ″ | § 3 Choix et justification | `docs/reference/dossier-projet/dossier-architecture.md` | réduit |
-| ″ | § 4 Contexte, § 5 Conteneurs | `docs/reference/dossier-projet/dossier-architecture.md` | déplacé |
-| ″ | § 6 Composants (Core, 4 BC, couche Application) | `docs/reference/dossier-projet/dossier-architecture.md` | réduit |
-| ″ | § 7 Déploiement | `docs/reference/dossier-projet/dossier-architecture.md` § Déploiement ; `docs/guides/deployment.md` | réduit |
-| ″ | § 8 Limites cartographiques | `docs/reference/dossier-projet/dossier-architecture.md` | déplacé |
+| `dossier-architecture.md` | tout | `docs/reference/dossier-projet/dossier-d-architecture.md` | éclaté |
+| ″ | § Historique, § 1 Métadonnées, § 2 Légende des statuts | `docs/reference/dossier-projet/dossier-d-architecture.md` | réduit |
+| ″ | § 3 Choix et justification | `docs/reference/dossier-projet/dossier-d-architecture.md` | réduit |
+| ″ | § 4 Contexte, § 5 Conteneurs | `docs/reference/dossier-projet/dossier-d-architecture.md` | déplacé |
+| ″ | § 6 Composants (Core, 4 BC, couche Application) | `docs/reference/dossier-projet/dossier-d-architecture.md` | réduit |
+| ″ | § 7 Déploiement | `docs/reference/dossier-projet/dossier-d-architecture.md` § Déploiement ; `docs/guides/deployment.md` | réduit |
+| ″ | § 8 Limites cartographiques | `docs/reference/dossier-projet/dossier-d-architecture.md` | déplacé |
 | ″ | § 9 Traçabilité | — | archivé |
 
 ### Projet

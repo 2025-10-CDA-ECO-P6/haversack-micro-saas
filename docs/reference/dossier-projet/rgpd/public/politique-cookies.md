@@ -1,0 +1,45 @@
+---
+type: reference
+title: Politique relative aux cookies
+description: Le brouillon du texte qui dit au public ce que Haversack enregistre dans son navigateur, et pourquoi.
+---
+
+# Politique relative aux cookies
+
+> **Brouillon, non validé par un juriste. Ne pas publier.** À revérifier sur le service réel, outil du
+> navigateur ouvert, avant toute publication.
+
+Dernière mise à jour : à compléter.
+
+## Ce que nous enregistrons dans votre navigateur
+
+| Élément | Type | Quand | Pourquoi | Durée |
+|---|---|---|---|---|
+| `refresh_token` | Cookie, illisible par les scripts | Vous vous connectez à un compte | Vous garder connecté | 7 jours, renouvelés quand vous utilisez le service |
+| Vos espaces et vos documents | Stockage du navigateur (IndexedDB) | Vous utilisez Haversack sans compte | Garder votre travail | Jusqu'à ce que vous, ou votre navigateur, l'effaciez |
+| Compteurs d'usage | Stockage du navigateur | Vous utilisez Haversack sans compte | Savoir, plus tard, si le produit est utile | À compléter |
+| Repère de visite | Stockage du navigateur | Vous utilisez Haversack sans compte | Reconnaître une perte de données | Jusqu'à effacement |
+| Repère de connexion, sans donnée secrète | Stockage du navigateur | Un compte s'est connecté ici | Éviter un appel inutile au serveur | À compléter |
+| Accès d'un invité | À compléter, choix technique en attente | Vous rejoignez une partie sans compte | Vous reconnaître pendant la partie | Pendant l'accès |
+
+Si vous choisissez la connexion Google, Google peut déposer ses propres cookies, selon ses règles.
+
+## Ce que nous n'utilisons pas
+
+Pas de cookie publicitaire, pas d'outil de mesure externe, pas de suivi d'un site à l'autre.
+
+## Votre accord
+
+Les éléments nécessaires au service ne demandent en principe pas d'accord. Le cas des compteurs d'usage est à
+valider par un juriste. Si un accord est nécessaire, il sera demandé avant tout enregistrement.
+
+## Les effacer
+
+Vous pouvez tout effacer depuis les réglages de votre navigateur.
+
+**Attention** : sans compte, effacer les données du site supprime aussi vos espaces et vos documents, sans
+retour possible. Exportez-les d'abord.
+
+## Contact
+
+Adresse à compléter. Voir aussi la [politique de confidentialité](politique-confidentialite.md).
