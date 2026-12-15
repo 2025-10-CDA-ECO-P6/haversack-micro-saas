@@ -211,7 +211,7 @@ Un profil est un nom relié à un compte. Il n'a pas d'état à protéger au-del
 | Enregistrer son nom | Le titulaire | Crée ou remplace le nom |
 
 **Port offert** : donner le nom de plusieurs comptes à partir de leurs identifiants. spaces s'en sert pour
-la liste des membres, library pour l'auteur d'un document. Un compte sans profil est rendu sans nom.
+la liste des membres. Un compte sans profil est rendu sans nom.
 L'appelant du port a déjà vérifié l'accès à l'espace (R-ACC-09).
 
 **Événement reçu** : `UserAccountDeleted`, qui supprime le profil.
@@ -246,10 +246,10 @@ erDiagram
         timestamptz created_at
     }
     PROFILE {
-        uuid owner_id PK
-        varchar display_name "100 caractères au plus"
-        timestamptz created_at
-        timestamptz last_modified_at
+        uuid OwnerId PK
+        varchar DisplayName "100 caractères au plus"
+        timestamptz CreatedAt
+        timestamptz LastModifiedAt
     }
 ```
 

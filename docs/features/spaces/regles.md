@@ -72,7 +72,7 @@ limites ne valent que pour les espaces en ligne.
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| R-SPA-11 | Seul le propriétaire supprime un espace partagé. L'espace passe en corbeille (`Trashed`) pendant 30 jours. | Domaine, décision de décembre 2026 | à coder |
+| R-SPA-11 | Seul le propriétaire supprime un espace partagé. L'espace passe en corbeille (`TRASHED`) pendant 30 jours. | Domaine, décision de décembre 2026 | à coder |
 | R-SPA-12 | Un espace en corbeille est introuvable pour tous, ses liens compris. Seul son propriétaire le voit, dans la restauration. | Domaine | à coder |
 | R-SPA-13 | Seul le propriétaire restaure l'espace, pendant 30 jours. L'espace reprend l'état qu'il avait, actif ou archivé ; s'il redevient actif, la limite s'applique (R-SPA-08). | Domaine | à coder |
 | R-SPA-14 | Après 30 jours, l'espace et tout son contenu sont effacés : documents, dossiers, sessions, membres, invitations, accès invités. Tout part en une fois, ou rien. Relancer l'effacement est sans risque. | Domaine | à coder |

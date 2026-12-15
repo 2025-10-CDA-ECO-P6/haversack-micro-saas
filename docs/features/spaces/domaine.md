@@ -293,7 +293,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 |---|---|---|
 | `ISpaceAccess` | library, sessions, search et le canal temps réel | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
 | Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
-| Création d'un espace importé | La migration depuis le mode local | Créé, ou refusé par la limite |
+| Espaces existants | library et sessions, pour leurs passages de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, et leur type |
 | Invités d'une session | sessions, pour la vue du MJ | Les accès, avec nom, état et personnage |
 
 ### Demandés
@@ -306,6 +306,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
 | Quel nom affiche ce compte ? | profiles | Lister les membres |
 | Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
+| Importer le contenu d'un espace local | library, sessions | Écrire dans le même commit que l'espace ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille (R-SPA-14) |
 
 Pour l'effacement, plusieurs features répondent à la même demande. Le port est donc déclaré une seule fois, dans
@@ -554,78 +555,78 @@ document sont de simples identifiants, sans clé étrangère : le template inter
 
 ```mermaid
 erDiagram
-    spaces ||--|{ space_memberships : "a pour membres"
-    spaces ||--o{ invitations : "a pour liens"
-    spaces ||--o{ guest_accesses : "accueille"
-    space_memberships ||--o{ membership_characters : "joue"
+    Spaces ||--|{ SpaceMemberships : "a pour membres"
+    Spaces ||--o{ Invitations : "a pour liens"
+    Spaces ||--o{ GuestAccesses : "accueille"
+    SpaceMemberships ||--o{ MembershipCharacters : "joue"
 
-    spaces {
-        uuid id PK
-        uuid owner_id "compte, sans clé étrangère"
-        varchar name "200"
-        text description "facultatif"
-        text game_system "facultatif"
-        varchar slug "100"
-        varchar type "CAMPAIGN, ONE_SHOT, PERSONAL"
-        varchar status "ACTIVE, ARCHIVED, FROZEN, TRASHED"
-        timestamptz trashed_at "facultatif"
-        varchar status_before_trash "facultatif"
-        timestamptz created_at
-        timestamptz updated_at
+    Spaces {
+        uuid Id PK
+        uuid OwnerId "compte, sans clé étrangère"
+        varchar Name "200"
+        text Description "facultatif"
+        text GameSystem "facultatif"
+        varchar Slug "100"
+        varchar Type "CAMPAIGN, ONE_SHOT, PERSONAL"
+        varchar Status "ACTIVE, ARCHIVED, FROZEN, TRASHED"
+        timestamptz TrashedAt "facultatif"
+        varchar StatusBeforeTrash "facultatif"
+        timestamptz CreatedAt
+        timestamptz UpdatedAt
     }
-    space_memberships {
-        uuid space_id PK, FK
-        uuid user_id PK "compte, sans clé étrangère"
-        varchar role "OWNER, GM, PLAYER"
-        varchar status "PENDING, ACTIVE, REMOVED"
-        timestamptz joined_at
-        timestamptz removed_at "facultatif"
+    SpaceMemberships {
+        uuid SpaceId PK, FK
+        uuid UserId PK "compte, sans clé étrangère"
+        varchar Role "OWNER, GM, PLAYER"
+        varchar Status "PENDING, ACTIVE, REMOVED"
+        timestamptz JoinedAt
+        timestamptz RemovedAt "facultatif"
     }
-    membership_characters {
-        uuid space_id PK, FK
-        uuid user_id PK, FK
-        uuid character_id PK "document, sans clé étrangère"
+    MembershipCharacters {
+        uuid SpaceId PK, FK
+        uuid UserId PK, FK
+        uuid CharacterId PK "document, sans clé étrangère"
     }
-    invitations {
-        uuid id PK
-        uuid space_id FK
-        uuid token UK
-        varchar type "LINK, EMAIL"
-        varchar scope "SPACE, SESSION"
-        uuid session_id "si SESSION, sans clé étrangère"
-        timestamptz expires_at "facultatif"
-        int max_uses "vide si illimité"
-        int used_count "0 au départ"
-        timestamptz revoked_at "facultatif"
-        timestamptz created_at
+    Invitations {
+        uuid Id PK
+        uuid SpaceId FK
+        uuid Token UK
+        varchar Type "LINK, EMAIL"
+        varchar Scope "SPACE, SESSION"
+        uuid SessionId "si SESSION, sans clé étrangère"
+        timestamptz ExpiresAt "facultatif"
+        int MaxUses "vide si illimité"
+        int UsedCount "0 au départ"
+        timestamptz RevokedAt "facultatif"
+        timestamptz CreatedAt
     }
-    guest_accesses {
-        uuid id PK
-        uuid space_id FK
-        uuid session_id "sans clé étrangère"
-        uuid user_id "facultatif, sans clé étrangère"
-        varchar display_name "100, vide si compte"
-        uuid character_id "facultatif, sans clé étrangère"
-        varchar status "ACTIVE, EXPIRED, REVOKED, CONVERTED"
-        timestamptz expires_at "vide tant que la session dure"
-        timestamptz ended_at "facultatif"
-        timestamptz created_at
+    GuestAccesses {
+        uuid Id PK
+        uuid SpaceId FK
+        uuid SessionId "sans clé étrangère"
+        uuid UserId "facultatif, sans clé étrangère"
+        varchar DisplayName "100, vide si compte"
+        uuid CharacterId "facultatif, sans clé étrangère"
+        varchar Status "ACTIVE, EXPIRED, REVOKED, CONVERTED"
+        timestamptz ExpiresAt "vide tant que la session dure"
+        timestamptz EndedAt "facultatif"
+        timestamptz CreatedAt
     }
 ```
 
 | Contrainte | Tient |
 |---|---|
-| `spaces` : `owner_id` et `slug` uniques ensemble | R-SPA-04 |
-| `spaces` : `owner_id` unique quand le type est `PERSONAL` | R-SPA-05 |
-| `space_memberships` : clé `space_id` et `user_id` | R-SPA-24 |
-| `space_memberships` : un seul `OWNER` par espace | RB-02-02 |
-| `membership_characters` : `character_id` unique | RB-11-18, entre membres |
-| `guest_accesses` : `character_id` unique parmi les accès en cours | R-SPA-27, entre invités |
-| `guest_accesses` : `session_id` et `user_id` uniques ensemble parmi les accès en cours | Un seul accès par compte et par session |
-| `invitations` : `token` unique | R-SPA-19 |
-| `invitations` : `session_id` rempli si, et seulement si, la portée est `SESSION` | R-SPA-21 |
+| `Spaces` : `OwnerId` et `Slug` uniques ensemble | R-SPA-04 |
+| `Spaces` : `OwnerId` unique quand le type est `PERSONAL` | R-SPA-05 |
+| `SpaceMemberships` : clé `SpaceId` et `UserId` | R-SPA-24 |
+| `SpaceMemberships` : un seul `OWNER` par espace | RB-02-02 |
+| `MembershipCharacters` : `CharacterId` unique | RB-11-18, entre membres |
+| `GuestAccesses` : `CharacterId` unique parmi les accès en cours | R-SPA-27, entre invités |
+| `GuestAccesses` : `SessionId` et `UserId` uniques ensemble parmi les accès en cours | Un seul accès par compte et par session |
+| `Invitations` : `Token` unique | R-SPA-19 |
+| `Invitations` : `SessionId` rempli si, et seulement si, la portée est `SESSION` | R-SPA-21 |
 
-- `membership_characters` désigne un membre par ses deux colonnes, `space_id` et `user_id` : `user_id` seul
+- `MembershipCharacters` désigne un membre par ses deux colonnes, `SpaceId` et `UserId` : `UserId` seul
   n'est pas unique. Retirer un membre efface ses lignes ici, ce qui libère ses personnages.
 - Aucun index ne couvre l'exclusivité entre un membre et un invité. Le code la vérifie dans la même
   transaction, en verrouillant l'espace.
@@ -633,6 +634,18 @@ erDiagram
   l'une, par espace pour l'autre. Une lecture suivie d'une écriture ne suffit pas.
 - La version qui protège une écriture est celle du
   [template](../../architecture/persistence-model.md#concurrency).
+
+L'import d'un espace local garde une trace, pour ne jamais créer deux fois le même espace :
+
+```mermaid
+erDiagram
+    SpaceImports {
+        uuid UserId PK "compte, sans clé étrangère"
+        uuid LocalSpaceId PK "identifiant donné par le navigateur"
+        uuid SpaceId "espace créé"
+        timestamptz ImportedAt
+    }
+```
 
 À décider :
 

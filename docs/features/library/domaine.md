@@ -135,8 +135,8 @@ classDiagram
     }
     class DocumentState {
         <<énumération>>
-        Active
-        Trashed
+        ACTIVE
+        TRASHED
     }
     class BlockType {
         <<énumération>>
@@ -228,7 +228,7 @@ stateDiagram-v2
 ```
 
 La visibilité et la corbeille sont deux dimensions séparées : un document en corbeille garde sa visibilité.
-`Trashed` est un état du domaine, que chaque requête filtre, et non un drapeau de suppression
+`TRASHED` est un état du domaine, que chaque requête filtre, et non un drapeau de suppression
 ([supprimer retire les lignes](../../architecture/persistence-model.md#deleting-removes-rows)). L'effacement,
 lui, retire vraiment les lignes.
 
@@ -274,6 +274,7 @@ Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'
 | Lister et vérifier les dossiers | sessions, pour la vue du MJ | Les dossiers de l'espace, et les documents de l'un d'eux. Réservé au MJ |
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
 | Chercher par titre | search | Les documents que ce lecteur voit |
+| Importer le contenu d'un espace local | espaces, pour la [migration](../local-mode/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
 | Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers et liens sont effacés |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
 
@@ -356,7 +357,7 @@ sequenceDiagram
     MJ->>L: Modifier les blocs, les tags, les liens
     L->>DB: Enregistrer, si la version lue est toujours la bonne
     MJ->>L: Supprimer
-    L->>DB: État Trashed, réglage des dossiers vidé si c'était un modèle
+    L->>DB: État TRASHED, réglage des dossiers vidé si c'était un modèle
     alt Restauré avant 30 jours
         MJ->>L: Restaurer
         L->>DB: État Active, même dossier, même visibilité
@@ -478,7 +479,7 @@ erDiagram
         varchar Slug "300"
         jsonb Properties "nullable"
         varchar Visibility "GM_ONLY par défaut"
-        varchar State "Active ou Trashed"
+        varchar State "ACTIVE ou TRASHED"
         timestamptz TrashedAt "nullable"
         bool IsReusable
         uuid AuthorId "nullable, sans clé étrangère"
@@ -507,10 +508,10 @@ template.
 | Index | Sert à |
 |---|---|
 | `Documents` : unique sur `SpaceId`, `TypeId`, `Slug`, valeurs nulles comparées entre elles (`NULLS NOT DISTINCT`) | R-LIB-06, documents sans type compris |
-| `Documents` : `FolderId`, lignes `Active` | Ouvrir un dossier |
-| `Documents` : `SpaceId`, `TypeId`, lignes `Active` | Lister les scénarios ou les fiches de personnage d'un espace |
-| `Documents` : `Title` en trigrammes, lignes `Active` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
-| `Documents` : `TrashedAt`, lignes `Trashed` | Vider la corbeille |
+| `Documents` : `FolderId`, lignes `ACTIVE` | Ouvrir un dossier |
+| `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
+| `Documents` : `Title` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
+| `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
 | `DocumentBlocks` : `DocumentId`, `Order` | Lire un document |
 | `DocumentLinks` : `TargetId` | Effacer les liens vers un document, puis « Référencé par » |

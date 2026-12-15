@@ -50,7 +50,7 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Espace partagé | `CAMPAIGN` ou `ONE_SHOT` | Un espace qui peut accueillir des joueurs, même s'il n'en a pas encore. Le terme à employer dans une règle. |
 | Espace de jeu | — | La même chose, dans un texte courant. Jamais à l'écran (AR-05). |
 | Actif, archivé, gelé | `ACTIVE`, `ARCHIVED`, `FROZEN` | Un espace archivé ou gelé se lit sans se modifier. Le MJ archive et désarchive ; le gel suit un retour à l'offre gratuite, après le MVP (UC-15). Un espace personnel reste toujours actif. |
-| Corbeille | `Trashed` | L'état d'un espace ou d'un document supprimé, restaurable pendant 30 jours. Il est effacé ensuite. |
+| Corbeille | `TRASHED` | L'état d'un espace ou d'un document supprimé, restaurable pendant 30 jours. Il est effacé ensuite. |
 | Export d'espace | — | Un fichier JSON ouvert qui contient tout un espace, avec ou sans compte. |
 
 À l'écran ([AR-05](interface.md#ar-05--mots-campagne-et-espace-personnel)), on écrit « campagne » et « Espace personnel ».
@@ -124,7 +124,7 @@ pendant la session : un document épinglé n'est pas partagé pour autant (AR-12
 | « espace de jeu » à l'écran | « campagne » | AR-05 |
 | `ScenarioLibrary` | « bibliothèque personnelle » | Elle n'existe pas comme objet |
 | `CAMPAIGN` pour la portée d'une invitation | `SPACE` | `CAMPAIGN` est un type d'espace |
-| `isDeleted`, `SoftDelete` | `Trashed` | La corbeille est un état, pas un drapeau posé sur la ligne |
+| `isDeleted`, `SoftDelete` | `TRASHED` | La corbeille est un état, pas un drapeau posé sur la ligne |
 
 ## Écrire un nom dans la documentation
 

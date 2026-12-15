@@ -35,7 +35,6 @@ erDiagram
     spaces ||--o{ documents : contient
     spaces ||--o{ sessions : contient
     spaces ||--o| session_view_configs : configure
-    folders ||--o{ folders : "est parent de"
     folders ||--o{ documents : range
     documents ||--o{ document_blocks : "se compose de"
     documents ||--o{ document_links : "est source de"
@@ -56,7 +55,6 @@ erDiagram
     folders {
         uuid id PK
         uuid space_id FK
-        uuid parent_folder_id FK
         string name
         int order
     }
@@ -275,7 +273,7 @@ rend la liste complète.
 ### Ordre de création
 
 1. L'espace, ou l'espace personnel du compte.
-2. Les dossiers, du parent vers l'enfant. « Non classés » et les dossiers de départ se rapprochent de ceux que
+2. Les dossiers. « Non classés » et les dossiers de départ se rapprochent de ceux que
    crée la feature, pour ne pas les avoir en double.
 3. Les documents et leurs blocs.
 4. Les liens entre documents, une fois tous les documents créés.

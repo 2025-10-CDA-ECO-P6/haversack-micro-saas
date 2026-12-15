@@ -129,6 +129,7 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage de l'espace (R-SES-06) |
 | Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
 | Quels documents sont liés à la session ? | search | Les classer en premier |
+| Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer le contenu d'un espace, par le port commun à toutes les features | spaces | Vider la corbeille dans une seule transaction (R-SES-28) |
 
 ### Événements émis
@@ -387,50 +388,50 @@ Un schéma propre à la feature, sans clé étrangère vers une autre, ni vers l
 
 ```mermaid
 erDiagram
-    sessions ||--o{ session_pinned_documents : "épingle"
-    sessions ||--o{ session_live_notes : "rattache"
-    session_view_configs ||--o{ session_view_folders : "met en avant"
+    Sessions ||--o{ SessionPinnedDocuments : "épingle"
+    Sessions ||--o{ SessionLiveNotes : "rattache"
+    SessionViewConfigs ||--o{ SessionViewFolders : "met en avant"
 
-    sessions {
-        uuid id PK
-        uuid space_id "espace, feature spaces"
-        varchar title
-        varchar status
-        uuid scenario_id "document, feature library"
-        text summary
-        timestamptz started_at
-        timestamptz closed_at
-        timestamptz created_at
-        timestamptz updated_at
-        uuid created_by_id "compte"
+    Sessions {
+        uuid Id PK
+        uuid SpaceId "espace, feature spaces"
+        varchar Title
+        varchar Status
+        uuid ScenarioId "document, feature library"
+        text Summary
+        timestamptz StartedAt
+        timestamptz ClosedAt
+        timestamptz CreatedAt
+        timestamptz UpdatedAt
+        uuid CreatedById "compte"
     }
-    session_pinned_documents {
-        uuid session_id PK, FK
-        uuid document_id PK "document, feature library"
+    SessionPinnedDocuments {
+        uuid SessionId PK, FK
+        uuid DocumentId PK "document, feature library"
     }
-    session_live_notes {
-        uuid session_id PK, FK
-        uuid document_id PK "document, feature library"
+    SessionLiveNotes {
+        uuid SessionId PK, FK
+        uuid DocumentId PK "document, feature library"
     }
-    session_view_configs {
-        uuid id PK
-        uuid space_id UK "espace, feature spaces"
-        timestamptz updated_at
+    SessionViewConfigs {
+        uuid Id PK
+        uuid SpaceId UK "espace, feature spaces"
+        timestamptz UpdatedAt
     }
-    session_view_folders {
-        uuid session_view_config_id PK, FK
-        uuid folder_id PK "dossier, feature library"
-        int position
+    SessionViewFolders {
+        uuid SessionViewConfigId PK, FK
+        uuid FolderId PK "dossier, feature library"
+        int Order
     }
 ```
 
 | Table | À savoir |
 |---|---|
-| `sessions` | Titre de 300 caractères au plus. `scenario_id`, `summary` et `closed_at` peuvent être vides. `space_id` est unique parmi les lignes `LIVE` (R-SES-02) |
-| `session_pinned_documents` | Un document y figure une fois par session (R-SES-13). Index sur `document_id`, pour oublier un document effacé |
-| `session_live_notes` | Même forme. Le contenu et la visibilité de la note sont dans library |
-| `session_view_configs` | Une ligne par espace partagé (R-SES-07) |
-| `session_view_folders` | `position` donne l'ordre des panneaux |
+| `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02) |
+| `SessionPinnedDocuments` | Un document y figure une fois par session (R-SES-13). Index sur `DocumentId`, pour oublier un document effacé |
+| `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans library |
+| `SessionViewConfigs` | Une ligne par espace partagé (R-SES-07) |
+| `SessionViewFolders` | `Order` donne l'ordre des panneaux |
 
 Effacer une session ou une configuration efface ses lignes dépendantes. Le résumé est le seul texte libre de
 la feature, avec le titre.
