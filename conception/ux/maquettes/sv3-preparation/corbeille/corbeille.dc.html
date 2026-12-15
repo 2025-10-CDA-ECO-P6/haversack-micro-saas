@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#2b2620;-webkit-font-smoothing:antialiased}
+</style>
+</helmet>
+
+<!-- TITRE -->
+<div style="position:absolute;left:40px;top:0;width:1100px">
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <span style="font:700 24px 'Hanken Grotesk';color:#2b2620;letter-spacing:-.01em">Corbeille</span>
+    <span style="font:400 12px 'Spline Sans Mono',monospace;color:#a39a86">deux endroits, une même durée : 30 jours</span>
+  </div>
+  <div style="margin-top:6px;font:400 11px 'Spline Sans Mono',monospace;color:#9a917f">Sources : UC-02 · UC-04 A7 · R-SPA-11 à 16 · R-SPA-08 · RB-02-13 · R-LIB-28 à 31   ·   espaces au tableau de bord, documents dans les dossiers</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:150px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Laptop · grand écran · espaces supprimés</div>
+
+<!-- Tableau de bord — corbeille ouverte -->
+<div style="position:absolute;left:40px;top:200px;width:1180px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tableau de bord — corbeille ouverte</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">compte gratuit</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:640px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Haversack</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a;white-space:nowrap"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+      </div>
+      <div style="flex:1;padding:18px;display:flex;flex-direction:column;gap:13px">
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 13px;background:#f7f4ee;border:1px solid #d3ccbe;border-radius:7px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#7a9264;flex-shrink:0"></span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#46403a;flex:1">« Les Brumes d'Ivoire » est dans la corbeille. Vous pouvez restaurer cette campagne jusqu'au 14 janvier 2027.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <span style="font:700 19px 'Hanken Grotesk';color:#2b2620;flex:1">Mes espaces</span>
+          <span style="display:inline-flex;align-items:center;height:30px;padding:0 12px;background:#fff;border:1px solid #d3ccbe;border-radius:6px;font:600 13px 'Hanken Grotesk';color:#3a342c;white-space:nowrap">2 / 3</span>
+          <button style="height:30px;padding:0 15px;border:none;border-radius:6px;background:#2b2620;color:#fbfaf6;font:600 12.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">+ Nouvelle campagne</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px">
+          <div style="position:relative;background:#f7f4ee;border:1.5px dashed #c9c2b4;border-radius:8px;padding:13px 14px;display:flex;flex-direction:column;gap:7px">
+            <div style="position:absolute;top:12px;right:13px"><span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px dashed #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">hors quota</span></div>
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#7a7264">toujours là</span>
+            <span style="font:700 15px 'Hanken Grotesk';color:#2b2620">Espace personnel</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#6b6456">Vos notes et contenus, hors campagne</span>
+            <span style="font:600 12px 'Hanken Grotesk';color:#5c554a">Ouvrir ›</span>
+          </div>
+          <div style="position:relative;background:#fff;border:1px solid #ddd6c8;border-radius:8px;padding:13px 14px;display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#7a7264">campagne</span>
+            <span style="font:700 15px 'Hanken Grotesk';color:#2b2620">Les Cendres de Kar-Thol</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#6b6456">4 joueurs · 12 sessions</span>
+            <span style="font:600 12px 'Hanken Grotesk';color:#5c554a">Ouvrir l'espace ›</span>
+          </div>
+          <div style="position:relative;background:#fff;border:1px solid #ddd6c8;border-radius:8px;padding:13px 14px;display:flex;flex-direction:column;gap:7px">
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#7a7264">campagne</span>
+            <span style="font:700 15px 'Hanken Grotesk';color:#2b2620">Le Murmure des Profondeurs</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#6b6456">3 joueurs · 7 sessions</span>
+            <span style="font:600 12px 'Hanken Grotesk';color:#5c554a">Ouvrir l'espace ›</span>
+          </div>
+        </div>
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">espaces archivés — repliés (AR-22)</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#fff;border:1px solid #ddd6c8;border-radius:7px">
+          <span style="font:600 12.5px 'Hanken Grotesk';color:#46403a">Espaces archivés</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">1</span>
+            <span style="font:600 13px 'Hanken Grotesk';color:#6b6456">▸</span>
+          </div>
+        </div>
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">corbeille — visible s'il y a au moins un espace supprimé</span>
+        <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:8px;overflow:hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#fff;border-bottom:1px solid #ece6d9">
+            <span style="font:600 12.5px 'Hanken Grotesk';color:#46403a">Corbeille</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">2</span>
+              <span style="font:600 13px 'Hanken Grotesk';color:#6b6456">▾</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">La Nuit du Corbeau</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">one-shot · était archivé</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Sera effacé le 28 décembre 2026<br>dans 13 jours</span>
+            <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">Les Brumes d'Ivoire</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">campagne · était active</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Sera effacé le 14 janvier 2027<br>dans 30 jours</span>
+            <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+        </div>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86;margin-top:auto">un espace en corbeille ne compte pas dans « 2 / 3 » (RB-02-13)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Erreur — restaurer au-delà de la limite -->
+<div style="position:absolute;left:1300px;top:200px;width:600px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Erreur — restaurer au-delà de la limite</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:430px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Haversack</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="display:inline-flex;align-items:center;height:30px;padding:0 12px;background:#fff;border:1px solid #d3ccbe;border-radius:6px;font:600 13px 'Hanken Grotesk';color:#3a342c;white-space:nowrap">3 / 3</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a;white-space:nowrap"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+        </div>
+      </div>
+      <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:11px">
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">message non bloquant</span>
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:#f4ebe4;border:1px solid #d8c0b0;border-radius:7px">
+          <span style="width:16px;height:16px;border-radius:50%;border:1.5px solid #a8775a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:600 10px 'Hanken Grotesk';color:#a8775a">!</span>
+          <div style="display:flex;flex-direction:column;gap:5px;flex:1">
+            <span style="font:400 12px/1.45 'Hanken Grotesk';color:#7a5240">« Les Brumes d'Ivoire » ne peut pas être restaurée : vous avez déjà 3 espaces actifs.</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Archivez ou supprimez un espace, ou passez à Pro.</span>
+            <span style="font:600 11.5px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:flex-start">Voir l'offre Pro</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:8px;overflow:hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#fff;border-bottom:1px solid #ece6d9">
+            <span style="font:600 12.5px 'Hanken Grotesk';color:#46403a">Corbeille</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">2</span>
+              <span style="font:600 13px 'Hanken Grotesk';color:#6b6456">▾</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">La Nuit du Corbeau</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">one-shot · était archivé</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Sera effacé le 28 décembre 2026<br>dans 13 jours</span>
+            <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">Les Brumes d'Ivoire</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">campagne · était active</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Sera effacé le 14 janvier 2027<br>dans 30 jours</span>
+            <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+        </div>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86;margin-top:auto">« La Nuit du Corbeau » revient archivé : il se restaure même à 3 / 3 (R-SPA-13)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- État vide — rien de supprimé -->
+<div style="position:absolute;left:1300px;top:690px;width:600px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">État vide — rien de supprimé</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:110px;display:flex;flex-direction:column">
+      <div style="padding:16px;display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#fff;border:1px solid #ddd6c8;border-radius:7px">
+          <span style="font:600 12.5px 'Hanken Grotesk';color:#46403a">Espaces archivés</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">1</span>
+            <span style="font:600 13px 'Hanken Grotesk';color:#6b6456">▸</span>
+          </div>
+        </div>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">aucune ligne « Corbeille » : elle n'apparaît qu'avec un espace supprimé</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST-ITS -->
+<div style="position:absolute;left:1960px;top:172px;font:500 10px 'Spline Sans Mono',monospace;letter-spacing:.06em;color:#b3aa96;text-transform:uppercase">pourquoi</div>
+<div style="position:absolute;left:1960px;top:202px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-1deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-SPA-12</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Un espace en corbeille est <b>introuvable pour tous</b>, liens compris. Seul son propriétaire le voit, ici.</div>
+</div>
+<div style="position:absolute;left:1960px;top:342px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.8deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-SPA-13 · R-SPA-08</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Il revient <b>dans l'état qu'il avait</b>. S'il redevient actif, la limite s'applique, comme à la création.</div>
+</div>
+<div style="position:absolute;left:1960px;top:482px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-SPA-16</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Aucun e-mail n'annonce la suppression. L'écran la confirme et donne la <b>date d'effacement</b>.</div>
+</div>
+<div style="position:absolute;left:1960px;top:622px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-SPA-14</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Après 30 jours, tout part en une fois. Aucun bouton « vider la corbeille » : la règle ne prévoit que l'attente.</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:900px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Laptop · grand écran · documents supprimés</div>
+
+<!-- Navigation par dossiers — corbeille ouverte -->
+<div style="position:absolute;left:40px;top:950px;width:1180px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Navigation par dossiers — corbeille ouverte</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">à la demande</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:480px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">‹ vue campagne</span>
+          <span style="font:700 14px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+        </div>
+        <div style="flex:1;max-width:360px">
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;background:#fff;border:1px solid #d3ccbe;border-radius:6px"><span style="width:12px;height:12px;border:1.5px solid #a39a86;border-radius:50%"></span><span style="font:400 12.5px 'Hanken Grotesk';color:#8a8275">Rechercher un titre…</span></div>
+        </div>
+        <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a;white-space:nowrap"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+      </div>
+      <div style="flex:1;display:flex;gap:12px;padding:14px">
+        <div style="display:flex;flex-direction:column;gap:8px;width:280px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de navigation par dossiers</span>
+          <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:8px;overflow:hidden;flex:1">
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="font:500 13px 'Hanken Grotesk';color:#46403a;flex:1">Personnages</span>
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">12</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="font:500 13px 'Hanken Grotesk';color:#46403a;flex:1">Joueurs</span>
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">4</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="font:500 13px 'Hanken Grotesk';color:#46403a;flex:1">Scénarios</span>
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">3</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="font:500 13px 'Hanken Grotesk';color:#46403a;flex:1">Notes</span>
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">5</span>
+            </div>
+            <div style="margin-top:auto;display:flex;align-items:center;gap:9px;padding:12px 13px;border-top:1px solid #ddd6c8;background:#efe9de;box-shadow:inset 3px 0 0 #2b2620">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620;flex:1">Corbeille</span>
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">3</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">corbeille — documents supprimés</span>
+          <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:8px;overflow:hidden;flex:1">
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="font:600 13.5px 'Hanken Grotesk';color:#2b2620;flex:1">Corbeille</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">3 documents</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span>
+              <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font:500 13px 'Hanken Grotesk';color:#2b2620">Garde Tomar</span>
+                </div>
+                <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Dossier Personnages</span>
+              </div>
+              <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Il reste 2 jours</span>
+              <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+              <span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span>
+              <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font:500 13px 'Hanken Grotesk';color:#2b2620">La Forge noire</span>
+                  <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px solid #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Était visible par les joueurs</span>
+                </div>
+                <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Dossier Scénarios</span>
+              </div>
+              <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Il reste 16 jours</span>
+              <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 13px">
+              <span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:18px;padding:0 5px;border:1px dashed #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">—</span>
+              <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font:500 13px 'Hanken Grotesk';color:#2b2620">Idées pour la suite</span>
+                </div>
+                <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Dossier Notes</span>
+              </div>
+              <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Il reste 29 jours</span>
+              <button style="height:32px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+            </div>
+            <div style="margin-top:auto;padding:11px 13px;border-top:1px dashed #e4ded0">
+              <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Un document est effacé 30 jours après sa suppression. Pour le lire ou le modifier, restaurez-le.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Restaurer un document partagé -->
+<div style="position:absolute;left:1300px;top:950px;width:600px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Restaurer un document partagé</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:170px;display:flex;flex-direction:column">
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">rappel avant de restaurer (R-LIB-29)</span>
+        <div style="background:#fff;border:1px solid #ddd6c8;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <span style="font:700 14px 'Hanken Grotesk';color:#2b2620">Restaurer « La Forge noire » ?</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Ce document était visible par les joueurs. Ils le verront de nouveau dès que vous l'aurez restauré.</span>
+          <div style="display:flex;align-items:center;gap:9px;justify-content:flex-end">
+            <button style="height:34px;padding:0 12px;border:1px solid #cdc6b8;border-radius:6px;background:#fff;color:#5c554a;font:600 11.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Annuler</button>
+            <button style="height:34px;padding:0 15px;border:none;border-radius:6px;background:#2b2620;color:#fbfaf6;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- État vide -->
+<div style="position:absolute;left:1300px;top:1210px;width:280px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">État vide</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:220px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px;text-align:center">
+        <span style="font:700 15px 'Hanken Grotesk';color:#2b2620">La corbeille est vide</span>
+        <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Un document supprimé reste ici 30 jours.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Espace archivé -->
+<div style="position:absolute;left:1620px;top:1210px;width:280px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Espace archivé</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:220px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:14px">
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 13px;background:#f7f4ee;border:1px solid #d3ccbe;border-radius:7px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#7a9264;flex-shrink:0"></span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#46403a;flex:1">Campagne archivée : rien ne se restaure.</span>
+        </div>
+        <div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;padding:11px;display:flex;flex-direction:column;gap:6px">
+          <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">Garde Tomar</span>
+          <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Il reste 2 jours</span>
+          <button disabled style="height:32px;padding:0 14px;border:1px solid #cdc6b8;border-radius:6px;background:#efe9de;color:#8a8275;font:600 12px 'Hanken Grotesk';cursor:not-allowed;white-space:nowrap;align-self:flex-start">Restaurer</button>
+        </div>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86;margin-top:auto">le délai court toujours (R-LIB-31)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST-ITS -->
+<div style="position:absolute;left:1960px;top:950px;font:500 10px 'Spline Sans Mono',monospace;letter-spacing:.06em;color:#b3aa96;text-transform:uppercase">pourquoi</div>
+<div style="position:absolute;left:1960px;top:980px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-1deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-LIB-28</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">En corbeille, un document est introuvable ailleurs. On ne peut ni le modifier, ni le partager, ni le lier.</div>
+</div>
+<div style="position:absolute;left:1960px;top:1110px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.8deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-LIB-29</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Restauré, il retrouve <b>ses liens, son dossier et sa visibilité</b>. S'il était partagé, on le rappelle avant.</div>
+</div>
+<div style="position:absolute;left:1960px;top:1250px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">RB-05-09</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Si son dossier a été supprimé entre-temps, le document suit <b>la destination choisie</b> pour les autres.</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:1500px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Tablette · forme repliée (AR-07)</div>
+
+<!-- Tablette — espaces supprimés -->
+<div style="position:absolute;left:40px;top:1550px;width:720px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — espaces supprimés</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:330px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Haversack</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="display:inline-flex;align-items:center;height:30px;padding:0 12px;background:#fff;border:1px solid #d3ccbe;border-radius:6px;font:600 13px 'Hanken Grotesk';color:#3a342c;white-space:nowrap">2 / 3</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a;white-space:nowrap"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+        </div>
+      </div>
+      <div style="flex:1;padding:15px;display:flex;flex-direction:column;gap:11px">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Mes espaces</span>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">cartes des espaces, en colonne</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#fff;border:1px solid #ddd6c8;border-radius:7px">
+          <span style="font:600 12.5px 'Hanken Grotesk';color:#46403a">Espaces archivés</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">1</span>
+            <span style="font:600 13px 'Hanken Grotesk';color:#6b6456">▸</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:8px;overflow:hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#fff;border-bottom:1px solid #ece6d9">
+            <span style="font:600 12.5px 'Hanken Grotesk';color:#46403a">Corbeille</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">2</span>
+              <span style="font:600 13px 'Hanken Grotesk';color:#6b6456">▾</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">La Nuit du Corbeau</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">one-shot · était archivé</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Sera effacé le 28 décembre 2026<br>dans 13 jours</span>
+            <button style="height:36px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px">
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <span style="font:600 13px 'Hanken Grotesk';color:#2b2620">Les Brumes d'Ivoire</span>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">campagne · était active</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Sera effacé le 14 janvier 2027<br>dans 30 jours</span>
+            <button style="height:36px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tablette — documents supprimés -->
+<div style="position:absolute;left:800px;top:1550px;width:720px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — documents supprimés</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:330px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font:500 13px 'Hanken Grotesk';color:#6b6456">‹</span>
+          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+        </div>
+        <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a;white-space:nowrap"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+      </div>
+      <div style="flex:1;padding:14px;display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px solid #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Personnages 12</span>
+          <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px solid #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Joueurs 4</span>
+          <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px solid #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Scénarios 3</span>
+          <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px solid #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Notes 5</span>
+          <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;background:#2b2620;color:#fbfaf6;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Corbeille 3</span>
+        </div>
+        <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:8px;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+            <span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span>
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font:500 13px 'Hanken Grotesk';color:#2b2620">Garde Tomar</span>
+              </div>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Dossier Personnages</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Il reste 2 jours</span>
+            <button style="height:36px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid #f1ece1">
+            <span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span>
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font:500 13px 'Hanken Grotesk';color:#2b2620">La Forge noire</span>
+                <span style="display:inline-flex;align-items:center;height:22px;padding:0 10px;border:1px solid #cdc6b8;background:#f7f4ee;color:#5c554a;border-radius:11px;font:500 10.5px 'Hanken Grotesk';white-space:nowrap">Était visible par les joueurs</span>
+              </div>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Dossier Scénarios</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Il reste 16 jours</span>
+            <button style="height:36px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px 13px">
+            <span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:18px;padding:0 5px;border:1px dashed #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">—</span>
+            <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font:500 13px 'Hanken Grotesk';color:#2b2620">Idées pour la suite</span>
+              </div>
+              <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Dossier Notes</span>
+            </div>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#46403a;text-align:right">Il reste 29 jours</span>
+            <button style="height:36px;padding:0 14px;border:1.5px solid #2b2620;border-radius:6px;background:transparent;color:#2b2620;font:600 12px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Restaurer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 2240, &quot;height&quot;: 1780 }
+}"></script>
+</body>
+</html>

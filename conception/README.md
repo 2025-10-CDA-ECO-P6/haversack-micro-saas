@@ -13,7 +13,7 @@ Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
 | Dossier | Contenu |
 |---|---|
 | `vision/` | [Vision](vision/vision.md), [priorités](vision/matrice-de-priorites.md), [exclusions](vision/exclusions.md), [note business](vision/note-business.md) |
-| `decouverte/` | [Personas](decouverte/personas/README.md), [guide d'entretien](decouverte/guide-d-entretien.md) |
+| `decouverte/` | [Personas](decouverte/personas/README.md), [guide d'entretien](decouverte/guide-d-entretien.md), [plan de recrutement](decouverte/plan-de-recrutement.md) |
 | `parcours/` | [Parcours de bout en bout](parcours/README.md), un par persona |
 | `ux/` | [Raisonnement](ux/raisonnement-ux.md), [gabarit de fiche d'écran](ux/gabarit-ecran.md), [maquettes](ux/maquettes/README.md) |
 

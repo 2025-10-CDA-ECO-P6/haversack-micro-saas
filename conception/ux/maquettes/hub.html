@@ -436,7 +436,7 @@ main {
     <strong>Hub wireframes MVP</strong>
   </div>
   <p class="header-desc">
-    20 écrans répartis en 6 surfaces. Les 20 wireframes sont produits — cliquer une carte ouvre le wireframe interactif.
+    25 écrans répartis en 6 surfaces. Les 25 wireframes sont produits — cliquer une carte ouvre le wireframe interactif.
   </p>
   <div class="header-links">
     <a href="./README.md">README</a>
@@ -451,7 +451,9 @@ main {
     <ul class="nav-list">
       <li><a href="#sv1">Accueil non authentifié</a></li>
       <li><a href="#sv1">Inscription</a></li>
+      <li><a href="#sv1">Saisie du code</a></li>
       <li><a href="#sv1">Connexion</a></li>
+      <li><a href="#sv1">Nouveau mot de passe</a></li>
       <li><a href="#sv1">Profil utilisateur</a></li>
       <li><a href="#sv1">Suppression de compte</a></li>
       <li><a href="#sv1">Gate de migration</a></li>
@@ -471,10 +473,12 @@ main {
     <ul class="nav-list">
       <li><a href="#sv3">Vue campagne</a></li>
       <li><a href="#sv3">Navigation par dossiers</a></li>
+      <li><a href="#sv3">Corbeille</a></li>
       <li><a href="#sv3">Recherche en préparation</a></li>
       <li><a href="#sv3">Éditeur de document</a></li>
       <li><a href="#sv3">Éditeur de scénario</a></li>
       <li><a href="#sv3">Paramètres de campagne</a></li>
+      <li><a href="#sv3">Membres d'un espace</a></li>
     </ul>
   </div>
 
@@ -498,6 +502,7 @@ main {
     <ul class="nav-list">
       <li><a href="#sv5">Accès par lien</a></li>
       <li><a href="#sv5">Vue joueur</a></li>
+      <li><a href="#sv5">Recherche du joueur</a></li>
       <li><a href="#sv5">Page d'erreur d'accès</a></li>
     </ul>
   </div>
@@ -547,10 +552,22 @@ main {
         <span class="card-name">Inscription</span>
       </a>
 
+      <a class="card" href="./sv1-transversaux/saisie-code/saisie-code.dc.html">
+        <span class="card-badge"><span class="badge badge-ok">présent</span></span>
+        <span class="card-slug">saisie-code</span>
+        <span class="card-name">Saisie du code reçu par e-mail</span>
+      </a>
+
       <a class="card" href="./sv1-transversaux/connexion/connexion.dc.html">
         <span class="card-badge"><span class="badge badge-ok">présent</span></span>
         <span class="card-slug">connexion</span>
         <span class="card-name">Connexion</span>
+      </a>
+
+      <a class="card" href="./sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html">
+        <span class="card-badge"><span class="badge badge-ok">présent</span></span>
+        <span class="card-slug">nouveau-mot-de-passe</span>
+        <span class="card-name">Nouveau mot de passe</span>
       </a>
 
       <a class="card" href="./sv1-transversaux/profil/profil.dc.html">
@@ -618,6 +635,12 @@ main {
         <span class="card-name">Navigation par dossiers</span>
       </a>
 
+      <a class="card" href="./sv3-preparation/corbeille/corbeille.dc.html">
+        <span class="card-badge"><span class="badge badge-ok">présent</span></span>
+        <span class="card-slug">corbeille</span>
+        <span class="card-name">Corbeille — espaces et documents</span>
+      </a>
+
       <a class="card" href="./sv3-preparation/recherche-preparation/recherche-preparation.dc.html">
         <span class="card-badge"><span class="badge badge-ok">présent</span></span>
         <span class="card-slug">recherche-preparation</span>
@@ -641,6 +664,12 @@ main {
         <span class="card-badge"><span class="badge badge-ok">présent</span></span>
         <span class="card-slug">parametres-campagne</span>
         <span class="card-name">Paramètres de campagne</span>
+      </a>
+
+      <a class="card" href="./sv3-preparation/membres/membres.dc.html">
+        <span class="card-badge"><span class="badge badge-ok">présent</span></span>
+        <span class="card-slug">membres</span>
+        <span class="card-name">Membres d'un espace</span>
       </a>
 
     </div>
@@ -710,6 +739,12 @@ main {
         <span class="card-name">Vue joueur post-accès</span>
       </a>
 
+      <a class="card" href="./sv5-joueur/recherche-joueur/recherche-joueur.dc.html">
+        <span class="card-badge"><span class="badge badge-ok">présent</span></span>
+        <span class="card-slug">recherche-joueur</span>
+        <span class="card-name">Recherche du joueur</span>
+      </a>
+
       <a class="card" href="./sv5-joueur/erreur-acces/erreur-acces.dc.html">
         <span class="card-badge"><span class="badge badge-ok">présent</span></span>
         <span class="card-slug">erreur-acces</span>
@@ -768,6 +803,8 @@ main {
         <div class="flow-lane">
           <a class="flow-node" href="./sv1-transversaux/inscription/inscription.dc.html">Inscription</a>
           <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv1-transversaux/saisie-code/saisie-code.dc.html">Saisie du code</a>
+          <span class="flow-arrow">→</span>
           <span class="flow-label">sans données locales</span>
           <span class="flow-arrow">→</span>
           <a class="flow-node" href="./sv2-entree-espace/creation-espace/creation-espace.dc.html">Création espace</a>
@@ -775,6 +812,8 @@ main {
 
         <div class="flow-lane">
           <a class="flow-node" href="./sv1-transversaux/inscription/inscription.dc.html">Inscription</a>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv1-transversaux/saisie-code/saisie-code.dc.html">Saisie du code</a>
           <span class="flow-arrow">→</span>
           <span class="flow-label">données locales présentes</span>
           <span class="flow-arrow">→</span>
@@ -787,6 +826,16 @@ main {
           <a class="flow-node" href="./sv1-transversaux/connexion/connexion.dc.html">Connexion</a>
           <span class="flow-arrow">→</span>
           <a class="flow-node" href="./sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html">Tableau de bord</a>
+        </div>
+
+        <div class="flow-lane">
+          <a class="flow-node" href="./sv1-transversaux/connexion/connexion.dc.html">Connexion</a>
+          <span class="flow-arrow">→</span>
+          <span class="flow-label">mot de passe oublié, lien reçu</span>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html">Nouveau mot de passe</a>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv1-transversaux/connexion/connexion.dc.html">Connexion</a>
         </div>
 
         <div class="flow-lane">
@@ -835,6 +884,14 @@ main {
           <a class="flow-node" href="./sv1-transversaux/profil/profil.dc.html">Profil</a>
         </div>
 
+        <div class="flow-lane">
+          <a class="flow-node" href="./sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html">Tableau de bord</a>
+          <span class="flow-arrow">→</span>
+          <span class="flow-label">espaces supprimés</span>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv3-preparation/corbeille/corbeille.dc.html">Corbeille</a>
+        </div>
+
       </div>
     </div>
 
@@ -852,6 +909,14 @@ main {
         </div>
 
         <div class="flow-lane">
+          <a class="flow-node" href="./sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html">Navigation dossiers</a>
+          <span class="flow-arrow">→</span>
+          <span class="flow-label">documents supprimés</span>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv3-preparation/corbeille/corbeille.dc.html">Corbeille</a>
+        </div>
+
+        <div class="flow-lane">
           <a class="flow-node" href="./sv3-preparation/vue-campagne/vue-campagne.dc.html">Vue campagne</a>
           <span class="flow-arrow">→</span>
           <a class="flow-node" href="./sv3-preparation/editeur-scenario/editeur-scenario.dc.html">Éditeur scénario</a>
@@ -861,6 +926,8 @@ main {
           <a class="flow-node" href="./sv3-preparation/vue-campagne/vue-campagne.dc.html">Vue campagne</a>
           <span class="flow-arrow">→</span>
           <a class="flow-node" href="./sv3-preparation/parametres-campagne/parametres-campagne.dc.html">Paramètres campagne</a>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv3-preparation/membres/membres.dc.html">Membres</a>
         </div>
 
         <div class="flow-lane">
@@ -918,6 +985,12 @@ main {
           <a class="flow-node" href="./sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html">Accès par lien + nom</a>
           <span class="flow-arrow">→</span>
           <a class="flow-node" href="./sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html">Vue joueur</a>
+        </div>
+
+        <div class="flow-lane">
+          <a class="flow-node" href="./sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html">Vue joueur</a>
+          <span class="flow-arrow">→</span>
+          <a class="flow-node" href="./sv5-joueur/recherche-joueur/recherche-joueur.dc.html">Recherche du joueur</a>
         </div>
 
         <div class="flow-lane">

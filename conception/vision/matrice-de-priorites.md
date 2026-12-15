@@ -338,9 +338,7 @@ reste une déclaration sans preuve.
 
 **Limite de l'instrument, à ne pas taire.** Ce choix implique que les MJ qui ne créent jamais de compte ne transmettent jamais leurs compteurs. L'activation préparation, qui porte précisément sur un usage **sans compte**, n'est donc observée que chez ceux qui convertissent — un biais en faveur des convertis, qui affecte H1 et rend H5 partiellement circulaire. Cette limite est portée par `vision.md §2.3` et doit être rappelée à toute lecture des résultats.
 
-**Capture de contact non bloquante en mode local** : l'application peut proposer au MJ en mode local de laisser une adresse de contact (pour un suivi de validation produit ultérieur). Cette proposition est toujours refusable sans conséquence — elle ne bloque ni l'accès ni le fonctionnement.
-
-**Mécanisme — tranché** : la proposition est affichée **une seule fois**, **après** que le MJ a atteint l'activation préparation — donc à quelqu'un qui a déjà trouvé de la valeur, et non à l'entrée, ce qui contredirait le différenciant « friction d'entrée nulle ». **Un refus, ou une absence de réponse, vaut refus définitif** : la proposition ne revient jamais. L'adresse, si elle est donnée, part avec les compteurs à la création de compte, ne sert qu'au suivi de validation, et reste effaçable sur demande.
+**Aucune adresse de contact en mode local** (décembre 2026) : elle ne serait partie qu'avec un compte, qui a déjà une adresse vérifiée, et n'aurait donc touché aucune personne de plus. Les personnes à interroger se trouvent par le [plan de recrutement](../decouverte/plan-de-recrutement.md).
 
 ---
 

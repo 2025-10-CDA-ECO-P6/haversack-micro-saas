@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#2b2620;-webkit-font-smoothing:antialiased}
+</style>
+</helmet>
+
+<!-- TITRE -->
+<div style="position:absolute;left:40px;top:0;width:1100px">
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <span style="font:700 24px 'Hanken Grotesk';color:#2b2620;letter-spacing:-.01em">Nouveau mot de passe</span>
+    <span style="font:400 12px 'Spline Sans Mono',monospace;color:#a39a86">page ouverte par le lien reçu par e-mail (UC-10 A1)</span>
+  </div>
+  <div style="margin-top:6px;font:400 11px 'Spline Sans Mono',monospace;color:#9a917f">Sources : UC-10 A1 · US-10-04 · RB-10-10 · RB-10-12   ·   mène à la connexion</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:150px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Laptop · grand écran</div>
+
+<!-- Choix du mot de passe -->
+<div style="position:absolute;left:40px;top:200px;width:520px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Choix du mot de passe</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:430px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <span style="font:700 20px 'Hanken Grotesk';color:#2b2620">Choisissez un nouveau mot de passe</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Il remplacera l'ancien. Tous vos appareils seront déconnectés.</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">NOUVEAU MOT DE PASSE</span>
+          <div style="height:40px;background:#fff;border:1.5px solid #2b2620;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 12.5px 'Hanken Grotesk';color:#2b2620"><span>&nbsp;</span><span style="font:600 11.5px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620">Montrer</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <span style="font:600 11.5px 'Hanken Grotesk';color:#46403a">Votre mot de passe doit contenir :</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">12 caractères au moins</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">une majuscule</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">une minuscule</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">un chiffre</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">un caractère spécial, comme ! ou ?</span>
+          </div>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;margin-top:4px">Changer le mot de passe</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mot de passe trop faible -->
+<div style="position:absolute;left:600px;top:200px;width:400px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Mot de passe trop faible</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:430px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Choisissez un nouveau mot de passe</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Il remplacera l'ancien. Tous vos appareils seront déconnectés.</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:#f4ebe4;border:1px solid #d8c0b0;border-radius:7px">
+          <span style="width:16px;height:16px;border-radius:50%;border:1.5px solid #a8775a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:600 10px 'Hanken Grotesk';color:#a8775a">!</span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#7a5240;flex:1">Ce mot de passe est trop faible. Complétez-le : votre lien sert encore.</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">NOUVEAU MOT DE PASSE</span>
+          <div style="height:40px;background:#fff;border:1px solid #c79a7e;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 12.5px 'Hanken Grotesk';color:#2b2620"><span>tempete2026</span><span style="font:600 11.5px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620">Masquer</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <span style="font:600 11.5px 'Hanken Grotesk';color:#46403a">Votre mot de passe doit contenir :</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#a8775a;width:10px;text-align:center">!</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#7a5240">12 caractères au moins — <b>à compléter</b></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#a8775a;width:10px;text-align:center">!</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#7a5240">une majuscule — <b>à compléter</b></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">une minuscule</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">un chiffre</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#a8775a;width:10px;text-align:center">!</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#7a5240">un caractère spécial, comme ! ou ? — <b>à compléter</b></span>
+          </div>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;margin-top:4px">Changer le mot de passe</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lien refusé -->
+<div style="position:absolute;left:1040px;top:200px;width:400px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Lien refusé</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:430px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px;justify-content:center">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Ce lien n'est plus utilisable</span>
+        <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Votre mot de passe n'a pas changé. Demandez un autre lien : il arrivera par e-mail.</span>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Recevoir un autre lien</button>
+        <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:center">Retour à la connexion</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST-ITS -->
+<div style="position:absolute;left:1480px;top:172px;font:500 10px 'Spline Sans Mono',monospace;letter-spacing:.06em;color:#b3aa96;text-transform:uppercase">pourquoi</div>
+<div style="position:absolute;left:1480px;top:202px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-1deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">US-10-04 · sessions fermées</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Changer le mot de passe <b>ferme toutes les sessions</b>. On le dit avant de valider, puis on revient à la connexion.</div>
+</div>
+<div style="position:absolute;left:1480px;top:352px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.8deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">RB-10-12</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Un essai refusé <b>n'use pas le lien</b>. Il vaut 15 minutes, et tous les liens déjà envoyés cessent de valoir après un changement.</div>
+</div>
+<div style="position:absolute;left:1480px;top:502px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">un champ, pas deux</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">« Montrer » permet de se relire. Les règles sont visibles <b>avant</b> la saisie, pas seulement après un refus.</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:780px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Tablette · forme repliée (AR-07)</div>
+
+<!-- Tablette — choix du mot de passe -->
+<div style="position:absolute;left:40px;top:830px;width:440px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — choix du mot de passe</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:400px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <span style="font:700 18px 'Hanken Grotesk';color:#2b2620">Choisissez un nouveau mot de passe</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Il remplacera l'ancien. Tous vos appareils seront déconnectés.</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">NOUVEAU MOT DE PASSE</span>
+          <div style="height:40px;background:#fff;border:1px solid #d3ccbe;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 12.5px 'Hanken Grotesk';color:#2b2620"><span>••••••••••••••</span><span style="font:600 11.5px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620">Montrer</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <span style="font:600 11.5px 'Hanken Grotesk';color:#46403a">Votre mot de passe doit contenir :</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">12 caractères au moins</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">une majuscule</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">une minuscule</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">un chiffre</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font:600 12px 'Hanken Grotesk';color:#6b6456;width:10px;text-align:center">–</span>
+            <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">un caractère spécial, comme ! ou ?</span>
+          </div>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;margin-top:4px">Changer le mot de passe</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tablette — lien refusé -->
+<div style="position:absolute;left:520px;top:830px;width:440px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — lien refusé</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:400px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px;justify-content:center">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Ce lien n'est plus utilisable</span>
+        <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Votre mot de passe n'a pas changé. Demandez un autre lien : il arrivera par e-mail.</span>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Recevoir un autre lien</button>
+        <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:center">Retour à la connexion</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 1680, &quot;height&quot;: 600 }
+}"></script>
+</body>
+</html>

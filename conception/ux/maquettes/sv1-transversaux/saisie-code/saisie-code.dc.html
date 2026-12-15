@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#2b2620;-webkit-font-smoothing:antialiased}
+</style>
+</helmet>
+
+<!-- TITRE -->
+<div style="position:absolute;left:40px;top:0;width:1100px">
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <span style="font:700 24px 'Hanken Grotesk';color:#2b2620;letter-spacing:-.01em">Saisie du code</span>
+    <span style="font:400 12px 'Spline Sans Mono',monospace;color:#a39a86">prouver son adresse avec le code reçu par e-mail (UC-10)</span>
+  </div>
+  <div style="margin-top:6px;font:400 11px 'Spline Sans Mono',monospace;color:#9a917f">Sources : UC-10 · US-10-01 · R-ACC-01 · NFR-ACC-02   ·   vient après l'inscription, mène au choix du nom</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:150px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Laptop · grand écran</div>
+
+<!-- En attente du code -->
+<div style="position:absolute;left:40px;top:200px;width:480px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">En attente du code</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:500px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">rappel de l'adresse</span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:700 20px 'Hanken Grotesk';color:#2b2620">Saisissez le code reçu</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Ouvrez la boîte de <b>thomas@exemple.fr</b>, et regardez aussi dans le courrier indésirable.</span>
+          <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:flex-start">Corriger l'adresse</span>
+        </div>
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">saisie du code</span>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">CODE À HUIT CHIFFRES</span>
+            <div style="height:50px;background:#fff;border:1.5px solid #2b2620;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 20px 'Spline Sans Mono',monospace;color:#2b2620;letter-spacing:.18em"><span>&nbsp;</span></div>
+          </div>
+          <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Vous pouvez coller le code en une fois.</span>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Valider</button>
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">renvoi</span>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;border-top:1px solid #ddd6c8">
+          <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Vous n'avez rien reçu ? Vous pouvez demander trois autres codes au plus.</span>
+          <button style="height:36px;padding:0 12px;border:1px solid #cdc6b8;border-radius:6px;background:#fff;color:#5c554a;font:600 11.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;align-self:flex-start">Demander un autre code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Code refusé -->
+<div style="position:absolute;left:560px;top:200px;width:400px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Code refusé</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:500px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Saisissez le code reçu</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Ouvrez la boîte de <b>thomas@exemple.fr</b>, et regardez aussi dans le courrier indésirable.</span>
+          <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:flex-start">Corriger l'adresse</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:#f4ebe4;border:1px solid #d8c0b0;border-radius:7px">
+          <span style="width:16px;height:16px;border-radius:50%;border:1.5px solid #a8775a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:600 10px 'Hanken Grotesk';color:#a8775a">!</span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#7a5240;flex:1">Ce code ne convient pas. Saisissez-le de nouveau, ou demandez un autre code.</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">CODE À HUIT CHIFFRES</span>
+            <div style="height:50px;background:#fff;border:1px solid #c79a7e;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 20px 'Spline Sans Mono',monospace;color:#2b2620;letter-spacing:.18em"><span>48271935</span></div>
+          </div>
+          <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Vous pouvez coller le code en une fois.</span>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Valider</button>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">un seul message : ni « faux », ni « expiré », ni « déjà utilisé »</span>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;border-top:1px solid #ddd6c8">
+          <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Vous n'avez rien reçu ? Vous pouvez demander trois autres codes au plus.</span>
+          <button style="height:36px;padding:0 12px;border:1px solid #cdc6b8;border-radius:6px;background:#fff;color:#5c554a;font:600 11.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;align-self:flex-start">Demander un autre code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nouveau code demandé -->
+<div style="position:absolute;left:1000px;top:200px;width:400px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Nouveau code demandé</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:500px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Saisissez le code reçu</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Ouvrez la boîte de <b>thomas@exemple.fr</b>, et regardez aussi dans le courrier indésirable.</span>
+          <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:flex-start">Corriger l'adresse</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;padding:10px 13px;background:#f7f4ee;border:1px solid #d3ccbe;border-radius:7px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#7a9264;flex-shrink:0"></span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#46403a;flex:1">Nouvelle demande enregistrée. L'ancien code ne vaut plus.</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">CODE À HUIT CHIFFRES</span>
+            <div style="height:50px;background:#fff;border:1.5px solid #2b2620;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 20px 'Spline Sans Mono',monospace;color:#2b2620;letter-spacing:.18em"><span>&nbsp;</span></div>
+          </div>
+          <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Vous pouvez coller le code en une fois.</span>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Valider</button>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">le message est annoncé, le curseur ne bouge pas (NFR-ACC-02)</span>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;border-top:1px solid #ddd6c8">
+          <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Vous n'avez rien reçu ? Vous pouvez demander deux autres codes au plus.</span>
+          <button style="height:36px;padding:0 12px;border:1px solid #cdc6b8;border-radius:6px;background:#fff;color:#5c554a;font:600 11.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;align-self:flex-start">Demander un autre code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Plus d'essai ni de renvoi -->
+<div style="position:absolute;left:1440px;top:200px;width:400px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Plus d'essai ni de renvoi</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:500px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px;justify-content:center">
+        <span style="font:700 17px 'Hanken Grotesk';color:#2b2620">Recommencez l'inscription</span>
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:#f4ebe4;border:1px solid #d8c0b0;border-radius:7px">
+          <span style="width:16px;height:16px;border-radius:50%;border:1.5px solid #a8775a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:600 10px 'Hanken Grotesk';color:#a8775a">!</span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#7a5240;flex:1">Vous avez utilisé tous les essais et tous les renvois.</span>
+        </div>
+        <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Aucun compte n'a été créé. Vous pouvez reprendre l'inscription depuis le début.</span>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Recommencer l'inscription</button>
+        <span style="font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">ni champ ni renvoi : il ne reste qu'une action utile</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST-ITS -->
+<div style="position:absolute;left:1880px;top:172px;font:500 10px 'Spline Sans Mono',monospace;letter-spacing:.06em;color:#b3aa96;text-transform:uppercase">pourquoi</div>
+<div style="position:absolute;left:1880px;top:202px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-1deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-ACC-01</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320"><b>Aucun compte n'existe</b> avant la preuve de l'adresse. Le bon code crée le compte, connecte la personne et mène au choix du nom.</div>
+</div>
+<div style="position:absolute;left:1880px;top:352px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.8deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">UC-10 · non-divulgation</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">L'écran ne dit jamais si l'adresse était déjà connue. Il invite à <b>ouvrir la boîte</b> ; seul l'e-mail dit la suite à son titulaire.</div>
+</div>
+<div style="position:absolute;left:1880px;top:502px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">NFR-ACC-02</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320"><b>Un seul champ</b>, et non huit cases : il se colle, se relit et se corrige d'un bloc. Le refus et le nouveau code sont annoncés.</div>
+</div>
+<div style="position:absolute;left:1880px;top:652px;width:248px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">renvoi</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Un nouveau code <b>remplace</b> l'ancien. Trois renvois au plus ; ensuite, on recommence l'inscription.</div>
+</div>
+
+<!-- ============ BANDE ============ -->
+<div style="position:absolute;left:40px;top:800px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Tablette · forme repliée (AR-07)</div>
+
+<!-- Tablette — en attente du code -->
+<div style="position:absolute;left:40px;top:850px;width:440px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — en attente du code</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:470px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:700 18px 'Hanken Grotesk';color:#2b2620">Saisissez le code reçu</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Ouvrez la boîte de <b>thomas@exemple.fr</b>, et regardez aussi dans le courrier indésirable.</span>
+          <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:flex-start">Corriger l'adresse</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">CODE À HUIT CHIFFRES</span>
+            <div style="height:50px;background:#fff;border:1.5px solid #2b2620;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 20px 'Spline Sans Mono',monospace;color:#2b2620;letter-spacing:.18em"><span>&nbsp;</span></div>
+          </div>
+          <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Vous pouvez coller le code en une fois.</span>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Valider</button>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;border-top:1px solid #ddd6c8">
+          <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Vous n'avez rien reçu ? Vous pouvez demander trois autres codes au plus.</span>
+          <button style="height:36px;padding:0 12px;border:1px solid #cdc6b8;border-radius:6px;background:#fff;color:#5c554a;font:600 11.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;align-self:flex-start">Demander un autre code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tablette — code refusé -->
+<div style="position:absolute;left:520px;top:850px;width:440px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap"><span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — code refusé</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span></div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:470px;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:26px 28px;gap:15px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font:700 18px 'Hanken Grotesk';color:#2b2620">Saisissez le code reçu</span>
+          <span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5c554a">Ouvrez la boîte de <b>thomas@exemple.fr</b>, et regardez aussi dans le courrier indésirable.</span>
+          <span style="font:600 12px 'Hanken Grotesk';color:#2b2620;border-bottom:1px solid #2b2620;padding-bottom:1px;white-space:nowrap;align-self:flex-start">Corriger l'adresse</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:#f4ebe4;border:1px solid #d8c0b0;border-radius:7px">
+          <span style="width:16px;height:16px;border-radius:50%;border:1.5px solid #a8775a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:600 10px 'Hanken Grotesk';color:#a8775a">!</span>
+          <span style="font:400 12px/1.45 'Hanken Grotesk';color:#7a5240;flex:1">Ce code ne convient pas. Saisissez-le de nouveau, ou demandez un autre code.</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;letter-spacing:.04em">CODE À HUIT CHIFFRES</span>
+            <div style="height:50px;background:#fff;border:1px solid #c79a7e;border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 20px 'Spline Sans Mono',monospace;color:#2b2620;letter-spacing:.18em"><span>48271935</span></div>
+          </div>
+          <span style="font:400 11.5px/1.5 'Hanken Grotesk';color:#6b6456">Vous pouvez coller le code en une fois.</span>
+        </div>
+        <button style="height:44px;padding:0 15px;border:none;border-radius:8px;background:#2b2620;color:#fbfaf6;font:600 13.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap">Valider</button>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;border-top:1px solid #ddd6c8">
+          <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">Vous n'avez rien reçu ? Vous pouvez demander trois autres codes au plus.</span>
+          <button style="height:36px;padding:0 12px;border:1px solid #cdc6b8;border-radius:6px;background:#fff;color:#5c554a;font:600 11.5px 'Hanken Grotesk';cursor:pointer;white-space:nowrap;align-self:flex-start">Demander un autre code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 2080, &quot;height&quot;: 620 }
+}"></script>
+</body>
+</html>
