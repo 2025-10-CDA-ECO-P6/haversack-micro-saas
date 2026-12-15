@@ -17,6 +17,7 @@ edit the pages, then run it again.
 
 ## Folders
 
+- [Accounts](accounts/index.md)
 - [Library](library/index.md)
 - [Search](search/index.md)
 - [Sessions](sessions/index.md)

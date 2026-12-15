@@ -8,7 +8,8 @@ description: How an account lives in this project, from its creation to its dele
 
 How an account lives in this project, from its creation to its deletion. How a caller signs in is
 in [Authentication](authentication.md); every route named here is in the
-[API reference](../reference/api.md).
+[API reference](../reference/api.md). What the product asks of an account, in French, starts
+at [its need](accounts/besoin.md).
 
 ## Registration and email confirmation
 
