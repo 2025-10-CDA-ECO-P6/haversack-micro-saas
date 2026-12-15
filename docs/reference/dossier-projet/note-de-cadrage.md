@@ -64,7 +64,8 @@ Les personas sont décrits dans [leur page](../../../conception/decouverte/perso
 
 ```mermaid
 flowchart LR
-    J0["J0<br/>Socle"] --> J1["J1<br/>Mode local"]
+    J0["J0<br/>Socle"] --> T["Première tranche<br/>en ligne"]
+    T --> J1["J1<br/>Mode local"]
     J1 --> J2["J2<br/>En ligne et migration"]
     J2 --> DM{"Décision<br/>marché"}
     DM --> J3["J3<br/>Partage et temps réel"]
@@ -76,6 +77,7 @@ flowchart LR
 | Jalon | Ce qu'il apporte | Terminé quand | État |
 |---|---|---|---|
 | J0, socle | Le projet, ses contrôles automatiques, les comptes et les sessions de connexion | Le projet se construit, et un test refuse une dépendance interdite entre features | Atteint |
+| Première tranche | Se connecter, ouvrir une campagne, écrire un document, le retrouver et le modifier. Elle valide toute la chaîne avant de l'élargir ([tickets](../../../conception/backlog.md)) | Un test de bout en bout joue le parcours, mesuré avant et après optimisation | Pas commencée |
 | J1, mode local | Préparer et mener une partie sans compte, dans le navigateur | Tout le périmètre local marche sans appel à l'API ; la conservation est demandée et son refus affiché ; un espace s'exporte | Pas commencé |
 | J2, en ligne et migration | Enregistrer en ligne, importer les données locales, supprimer son compte | Un export local s'importe de bout en bout, et le rejouer ne crée pas de doublon ; toute lecture passe par le contrôle d'accès ; un espace s'efface en entier | Pas commencé |
 | J3, partage et temps réel | Inviter, partager, mettre à jour la vue du joueur en direct | Un invité révoqué ne reçoit plus rien et sa connexion se ferme ; aucun jeton n'apparaît dans une URL ni dans un journal | Pas commencé |

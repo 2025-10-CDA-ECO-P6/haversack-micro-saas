@@ -1,12 +1,13 @@
 ---
 type: reference
 title: Écoconception
-description: Le cadrage de la démarche d'écoconception, encore proposée, avec ses objectifs, ses parties prenantes, son budget et ce qui reste à décider.
+description: Le cadrage de la démarche d'écoconception, engagée sans résultat à ce jour, avec ses objectifs, ses parties prenantes, son budget et ce qui reste à décider.
 ---
 
 # Écoconception
 
-**La démarche est proposée, pas engagée.** Le porteur du projet n'a encore validé ni les objectifs, ni les seuils.
+**La démarche est engagée, sans résultat à ce jour.** Le porteur du projet a accepté les objectifs et les seuils de
+départ le 15 décembre 2026. Aucune pratique n'est encore appliquée.
 Aucune réduction n'est démontrée. Le produit n'est pas « écoconçu » et cette page ne permet pas de l'affirmer.
 
 | Mot employé ici | Sens |
@@ -29,7 +30,7 @@ Aucune réduction n'est démontrée. Le produit n'est pas « écoconçu » et ce
 
 ```mermaid
 flowchart LR
-    A["Analyser<br/>estimation faite"] --> B["Cadrer<br/>proposé"]
+    A["Analyser<br/>estimation faite"] --> B["Cadrer<br/>objectifs acceptés"]
     B --> C["Choisir les pratiques<br/>proposé"]
     C --> D["Coder et tester<br/>à faire"]
     D --> E["Mesurer<br/>squelette seulement"]
@@ -66,9 +67,9 @@ qu'elle. L'axe 5 peut gêner un MJ qui veut garder l'historique de sa campagne :
 
 ## Budget environnemental
 
-**Proposé.** Un budget fixe une limite, puis note ce qui est dépensé.
+**Accepté comme point de départ.** Un budget fixe une limite, puis note ce qui est dépensé.
 
-| Objectif | Limite proposée | Dépense connue | Nature |
+| Objectif | Limite | Dépense connue | Nature |
 |---|---|---|---|
 | O1. Durée de vie du matériel | Le produit marche sur un ordinateur dont le processeur a dix ans | Inconnue | À faire : essai sur un appareil réel |
 | O2. Machines de production | 21 kg CO₂e par an, soit une machine moyenne. C'est la moitié d'une variante à deux machines, 41 kg | 3 à 63 kg selon la taille et le nombre | Estimé. Rien n'est hébergé |
@@ -81,29 +82,14 @@ qu'elle. L'axe 5 peut gêner un MJ qui veut garder l'historique de sa campagne :
 Aucune limite n'est donnée en CO₂e par geste : la durée d'un geste est encore une hypothèse. La fixer après la première
 mesure du parcours.
 
-### Exigences proposées
-
-Ces exigences ne sont **pas** dans [les exigences du produit](../exigences.md). Elles y entreront si le porteur les
-valide. Les seuils sont à revoir avec les premiers écrans.
-
-| Identifiant | Exigence proposée | Contrôle prévu | Aujourd'hui |
-|---|---|---|---|
-| NFR-ECO-01 Poids | Les limites O3a et O3b | Navigateur automatisé, en CI | App : sous la limite. Landing : au-dessus |
-| NFR-ECO-02 Compression | Toute réponse HTML, CSS, JavaScript ou JSON de plus de 1 ko est compressée, sauf exception de sécurité écrite | Test HTTP sur chaque app et sur l'API | App : oui pour son JavaScript. Landing : non. API : non vérifié |
-| NFR-ECO-03 Seconde visite | Sans nouvelle version, 30 ko au plus et aucun JavaScript retéléchargé | Deux visites de suite | À mesurer |
-| NFR-ECO-04 Session calme | Sans partage, la vue du joueur fait au plus 60 requêtes par heure, et aucune quand l'onglet est caché | Horloge simulée | À coder |
-| NFR-ECO-05 Images | Au plus 300 ko et deux fois la largeur affichée ; l'original seulement à la demande | Test avec une image de 10 MiB | À coder |
-| NFR-ECO-06 Matériel | Les parcours indispensables marchent avec un processeur de dix ans, un navigateur de deux ans, et à 512 kbit/s | Essai à la main, matériel noté ; débit simulé | À essayer |
-| NFR-ECO-07 Tiers et polices | Aucune requête vers un autre domaine, sauf la connexion Google choisie et un dépôt de fichier s'il va droit au stockage. Au plus deux fichiers de police, 100 ko en tout | Navigateur automatisé | Vrai sur la page d'exemple |
-| NFR-ECO-08 Fin de vie | L'objectif O5 | Revue du tableau des durées, puis tests | Non tenu |
-
-NFR-ECO-01 remplacerait la ligne « Poids et vitesse du front » des [cibles mesurables](../exigences.md#cibles-mesurables).
+Les huit exigences NFR-ECO qui en découlent sont dans [les exigences](../exigences.md#écoconception), acceptées le
+15 décembre 2026. Les seuils se revoient avec les premiers écrans.
 
 ## Parties prenantes et maturité
 
 | Partie | Ce qu'on attend d'elle | État |
 |---|---|---|
-| Porteur du projet | Valider le périmètre, les objectifs et les seuils | À faire |
+| Porteur du projet | Valider le périmètre, les objectifs et les seuils | Objectifs et seuils acceptés le 15 décembre 2026 |
 | Référent en écoconception | Tenir ces pages à jour et mener les revues | À nommer. Une seule personne réalise le projet : elle aurait les deux rôles |
 | Maîtres du jeu et joueurs | Dire quel matériel ils utilisent et ce qu'ils veulent conserver | À interroger, avec leur accord |
 | Personne extérieure qui connaît le développement | Relire l'analyse et les priorités | À trouver |
@@ -196,7 +182,7 @@ Le dossier se prépare sur Haversack, encore en conception. L'examen est prévu 
 | Compétence | Critères | Ce qui existe ici | Ce qui manque |
 |---|---|---|---|
 | C1. Conduire une analyse du cycle de vie simplifiée | 10 | Méthode, unités, calcul par phase et par composant, marges | Valider les hypothèses, remplacer le découpage par composant par des mesures, partager les résultats |
-| C2. Contribuer au cadrage | 12 | Axes, budget, conditions, deux options, questionnaire vide, plan à adapter | Réponses au questionnaire, charge, accord du porteur, échange daté avec les parties prenantes |
+| C2. Contribuer au cadrage | 12 | Axes, budget, conditions, deux options, questionnaire vide, plan à adapter | Réponses au questionnaire, charge, échange daté avec les parties prenantes |
 | C3. Élaborer un référentiel | 12 | Six pratiques avec source, test et priorité ; indicateur ; objectifs non couverts | Accord sur les pratiques, échéances, partage |
 | C4. Optimiser et tester | 6 | **Rien.** Aucune pratique n'est encore appliquée au titre de la démarche | Code, tests, blocages notés, mise à jour du référentiel |
 | C5. Évaluer avec un outil | 11 | Stratégie, choix d'outil, un relevé du squelette | Outil intégré au projet, mesure d'un vrai parcours, causes, progrès, conformité mise à jour |
@@ -215,8 +201,9 @@ Trois points de méthode, d'après ce que le porteur a retenu de sa formation :
 
 ## À décider
 
-- Engager ou non la démarche, et nommer le référent.
-- Valider, changer ou refuser les objectifs et les exigences NFR-ECO.
+- Nommer le référent en écoconception.
+- Que faire de P2, P3 et P6, que [la première tranche](../../../conception/backlog.md#un-écart-à-traiter-pour-la-certification)
+  ne peut pas appliquer ?
 - La date exacte de l'examen, et celle du rendu du rapport.
 - Reconfirmer que cinq à sept pratiques, toutes appliquées, suffisent pour la certification.
 - La fin de vie des sessions et des comptes inactifs.

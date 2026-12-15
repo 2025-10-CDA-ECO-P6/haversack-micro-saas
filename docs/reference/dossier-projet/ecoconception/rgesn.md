@@ -39,7 +39,7 @@ la simplicité ou la confidentialité.
 | 1.2 | Prioritaire | Cibles, besoins et attentes réelles | Oui | Partiel | Personas et parcours écrits ; les entretiens restent à mener : [Plan de recrutement, « Deux groupes, deux moments »](../../../../conception/decouverte/plan-de-recrutement.md#deux-groupes-deux-moments) |
 | 1.3 | Recommandé | Référent en écoconception | Oui | Absent | Une seule personne réalise le projet. Référent à nommer : [parties prenantes](../ecoconception.md#parties-prenantes-et-maturité) |
 | 1.4 | Prioritaire | Revues régulières de la démarche | Oui | Absent | Rythme de revue proposé, aucune revue faite : [mesures, « Stratégie »](mesures.md#stratégie) |
-| 1.5 | Prioritaire | Objectifs de réduction des impacts | Oui | Partiel | Budget [proposé](../ecoconception.md#budget-environnemental), pas encore accepté |
+| 1.5 | Prioritaire | Objectifs de réduction des impacts | Oui | Partiel | [Budget](../ecoconception.md#budget-environnemental) accepté le 15 décembre 2026, rien de réduit à ce jour |
 | 1.6 | Recommandé | Collecte de données raisonnée | Oui | Prévu | Pour le RGPD, pas pour l'empreinte : [Conservation et effacement, « Durées »](../rgpd/conservation-et-effacement.md#durées), [Registre des traitements, « Traitements »](../rgpd/registre-des-traitements.md#traitements) |
 | 1.7 | Modéré | Chiffrement adapté au besoin | Oui | Partiel | [Sécurité, « OWASP Top 10 »](../securite.md#owasp-top-10) ; HTTPS et disques attendent l'hébergement |
 | 1.8 | Recommandé | Efforts d'open source | Oui | Absent | [Haversack, « Licence »](../../../../README.md#licence) : pas de licence. Sans elle, un dépôt public n'est pas réutilisable |
@@ -50,8 +50,8 @@ la simplicité ou la confidentialité.
 
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
-| 2.1 | Prioritaire | Liste des profils de matériels | Oui | Absent | [AR-07](../../interface.md#ar-07--forme-cible-des-écrans) donne des tailles d'écran, pas un matériel minimal. Proposition : [NFR-ECO-06](../ecoconception.md#exigences-proposées) |
-| 2.2 | Prioritaire | Utilisable sur d'anciens terminaux (processeur de dix ans ou plus) | Oui | Absent | Aucune exigence validée. Proposition : [NFR-ECO-06](../ecoconception.md#exigences-proposées) |
+| 2.1 | Prioritaire | Liste des profils de matériels | Oui | Absent | [AR-07](../../interface.md#ar-07--forme-cible-des-écrans) donne des tailles d'écran, pas un matériel minimal. Il est dans [NFR-ECO-06](../../exigences.md#écoconception) |
+| 2.2 | Prioritaire | Utilisable sur d'anciens terminaux (processeur de dix ans ou plus) | Oui | Absent | Exigence acceptée, jamais essayée : [NFR-ECO-06](../../exigences.md#écoconception) |
 | 2.3 | Recommandé | Bas débit ou hors connexion | Oui | Prévu | Hors connexion : [Exigences non fonctionnelles, « NFR-OFF-01 — Utilisation intégrale sans connexion en mode local »](../../exigences.md#nfr-off-01--utilisation-intégrale-sans-connexion-en-mode-local), [Mode local : règles, « Rien ne sort du navigateur »](../../../features/local-mode/regles.md#rien-ne-sort-du-navigateur). Le mode en ligne n'a pas d'essai à 512 kbit/s |
 | 2.4 | Prioritaire | Anciens navigateurs (jusqu'à deux ans) | Oui | Absent | Aucune liste décidée. Angular vise par défaut « baseline widely available » : c'est un réglage de l'outil, pas une décision. Voir [la veille](veille.md#relevé-du-15-décembre-2026) |
 | 2.5 | Prioritaire | Adaptation aux types d'écran | Oui | Partiel | [Interface, « AR-07 — Forme cible des écrans »](../../interface.md#ar-07--forme-cible-des-écrans) : ordinateur et tablette ; téléphone hors MVP |

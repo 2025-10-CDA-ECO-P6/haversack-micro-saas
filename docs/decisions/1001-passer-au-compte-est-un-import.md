@@ -2,12 +2,12 @@
 type: decision
 title: 1001. Passer au compte est un import
 description: Pourquoi un espace local rejoint le compte une seule fois, en entier et dans un seul sens, au lieu d'être synchronisé.
-status: Proposed
+status: Accepted
 ---
 
 # 1001. Passer au compte est un import
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

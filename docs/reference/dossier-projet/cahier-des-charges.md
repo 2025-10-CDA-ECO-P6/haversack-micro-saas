@@ -176,6 +176,14 @@ dans les trois espaces. Les limites du compte ne touchent jamais le mode local.
 | NFR-I18N-01 | L'interface est en français |
 | NFR-I18N-02 | Une langue s'ajoute sans refaire l'application |
 | NFR-I18N-03 | Le contenu s'écrit dans toutes les langues |
+| NFR-ECO-01 | Une page reste légère, sous un budget fixé |
+| NFR-ECO-02 | Les textes envoyés sont compressés |
+| NFR-ECO-03 | Une seconde visite ne retélécharge pas l'application |
+| NFR-ECO-04 | Une session calme ne sollicite presque pas le réseau |
+| NFR-ECO-05 | Une image est envoyée à la taille utile |
+| NFR-ECO-06 | L'essentiel marche sur un ordinateur de dix ans et un réseau lent |
+| NFR-ECO-07 | Aucun service tiers inutile, peu de polices |
+| NFR-ECO-08 | Chaque donnée a une fin de vie |
 
 ## Contraintes
 

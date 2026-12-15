@@ -2,12 +2,12 @@
 type: decision
 title: 1004. L'accès passe par l'espace
 description: Pourquoi le droit de lire une ressource vient de l'accès à son espace, décidé à un seul endroit, et pourquoi une image passe par son document.
-status: Proposed
+status: Accepted
 ---
 
 # 1004. L'accès passe par l'espace
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

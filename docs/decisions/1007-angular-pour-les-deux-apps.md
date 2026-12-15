@@ -2,12 +2,12 @@
 type: decision
 title: 1007. Angular pour les deux apps
 description: Pourquoi l'application et la page publique sont écrites avec Angular, et non avec Blazor ou deux technologies différentes.
-status: Proposed
+status: Accepted
 ---
 
 # 1007. Angular pour les deux apps
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

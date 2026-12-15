@@ -2,12 +2,12 @@
 type: decision
 title: 1005. Le temps réel n'envoie qu'un signal
 description: Pourquoi le canal de la session dit seulement que la vue a changé, par SignalR et SSE, et s'ouvre avec un cookie.
-status: Proposed
+status: Accepted
 ---
 
 # 1005. Le temps réel n'envoie qu'un signal
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

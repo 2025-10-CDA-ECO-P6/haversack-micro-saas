@@ -1,13 +1,13 @@
 ---
 type: reference
 title: Exigences non fonctionnelles
-description: Ce que l'utilisateur doit ressentir ou pouvoir vérifier partout dans le produit, en performance, hors connexion, confidentialité, accessibilité et langue.
+description: Ce que l'utilisateur doit ressentir ou pouvoir vérifier partout dans le produit, en performance, hors connexion, confidentialité, accessibilité, langue et écoconception.
 ---
 
 # Exigences non fonctionnelles
 
-Vingt exigences valent pour toutes les features. Chacune se constate en utilisant le produit, sans
-connaître son code. Une règle propre à une feature est citée ici par son identifiant (UC, US, RB) et vit
+Vingt-huit exigences valent pour toutes les features. Les vingt premières se constatent en utilisant le produit, sans
+connaître son code ; les huit d'écoconception se mesurent. Une règle propre à une feature est citée ici par son identifiant (UC, US, RB) et vit
 dans cette feature.
 
 Elles couvrent les priorités Must Have et Should Have de la
@@ -20,6 +20,7 @@ Elles couvrent les priorités Must Have et Should Have de la
 | [Confidentialité](#confidentialité) | NFR-CONF-01 à 04 |
 | [Accessibilité](#accessibilité) | NFR-ACC-01 à 04 |
 | [Langue](#langue) | NFR-I18N-01 à 03 |
+| [Écoconception](#écoconception) | NFR-ECO-01 à 08 |
 
 ## Cibles mesurables
 
@@ -27,7 +28,7 @@ Elles couvrent les priorités Must Have et Should Have de la
 |---|---|
 | Accessibilité | WCAG 2.1 niveau AA guide la réalisation. Ce n'est pas un critère de recette : les critères ci-dessous le sont |
 | Performance | Aucun seuil en millisecondes n'est fixé. La recette est une observation notée pour chaque exigence |
-| Poids et vitesse du front | Un même budget doit valoir pour l'App et pour la Landing. À décider. En attendant, `src/Web/apps/App/angular.json` et `src/Web/apps/Landing/angular.json` gardent les seuils d'Angular : alerte à 500 kB, erreur à 1 MB |
+| Poids et vitesse du front | NFR-ECO-01 : 250 ko et 15 requêtes au premier chargement, pour l'App comme pour la Landing. Aucun contrôle ne l'applique encore : `src/Web/apps/App/angular.json` et `src/Web/apps/Landing/angular.json` gardent les seuils d'Angular : alerte à 500 kB, erreur à 1 MB |
 | Stockage en mode local | Aucun quota du produit : seule la capacité de l'appareil limite |
 
 Les limites des offres sont dans la [vision](../../conception/vision/vision.md#3-modèle-de-monétisation).
@@ -449,3 +450,19 @@ verticale est hors MVP. L'outil ne corrige pas l'orthographe.
 
 Liens : UC-03, UC-04, UC-06, UC-07, UC-08, UC-14 ; US-UC-03, US-UC-04, US-UC-06, US-UC-07, US-UC-08,
 US-UC-14.
+
+## Écoconception
+
+Seuils de départ, acceptés le 15 décembre 2026 et à revoir avec les premiers écrans. Les raisons sont dans
+[le cadrage](dossier-projet/ecoconception.md).
+
+| Identifiant | Exigence | Contrôle prévu | Aujourd'hui |
+|---|---|---|---|
+| NFR-ECO-01 Poids | Les limites O3a et O3b du [budget](dossier-projet/ecoconception.md#budget-environnemental) | Navigateur automatisé, en CI | App : sous la limite. Landing : au-dessus |
+| NFR-ECO-02 Compression | Toute réponse HTML, CSS, JavaScript ou JSON de plus de 1 ko est compressée, sauf exception de sécurité écrite | Test HTTP sur chaque app et sur l'API | App : oui pour son JavaScript. Landing : non. API : non vérifié |
+| NFR-ECO-03 Seconde visite | Sans nouvelle version, 30 ko au plus et aucun JavaScript retéléchargé | Deux visites de suite | À mesurer |
+| NFR-ECO-04 Session calme | Sans partage, la vue du joueur fait au plus 60 requêtes par heure, et aucune quand l'onglet est caché | Horloge simulée | À coder |
+| NFR-ECO-05 Images | Au plus 300 ko et deux fois la largeur affichée ; l'original seulement à la demande | Test avec une image de 10 MiB | À coder |
+| NFR-ECO-06 Matériel | Les parcours indispensables marchent avec un processeur de dix ans, un navigateur de deux ans, et à 512 kbit/s | Essai à la main, matériel noté ; débit simulé | À essayer |
+| NFR-ECO-07 Tiers et polices | Aucune requête vers un autre domaine, sauf la connexion Google choisie et un dépôt de fichier s'il va droit au stockage. Au plus deux fichiers de police, 100 ko en tout | Navigateur automatisé | Vrai sur la page d'exemple |
+| NFR-ECO-08 Fin de vie | L'objectif O5 du même budget | Revue du tableau des durées, puis tests | Non tenu |

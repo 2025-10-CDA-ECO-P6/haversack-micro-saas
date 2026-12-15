@@ -2,12 +2,12 @@
 type: decision
 title: 1003. Un seul espace pour ranger
 description: Pourquoi l'espace personnel, la campagne et le one-shot sont un même objet, l'espace, et pourquoi tout contenu en a un.
-status: Proposed
+status: Accepted
 ---
 
 # 1003. Un seul espace pour ranger
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

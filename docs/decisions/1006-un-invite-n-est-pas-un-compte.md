@@ -2,12 +2,12 @@
 type: decision
 title: 1006. Un invité n'est pas un compte
 description: Pourquoi une personne qui joue une seule fois est reconnue par un accès et un cookie à elle, sans compte caché.
-status: Proposed
+status: Accepted
 ---
 
 # 1006. Un invité n'est pas un compte
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 

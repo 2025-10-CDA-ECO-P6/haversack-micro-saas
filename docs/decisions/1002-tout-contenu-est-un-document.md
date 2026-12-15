@@ -2,12 +2,12 @@
 type: decision
 title: 1002. Tout contenu est un document
 description: Pourquoi un scénario, une scène, un personnage ou une note sont un même objet, avec un type facultatif, et non des classes séparées.
-status: Proposed
+status: Accepted
 ---
 
 # 1002. Tout contenu est un document
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 
