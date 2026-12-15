@@ -29,3 +29,9 @@ section, the second answers the folder's address.
   depend on its "modern" template.
 - The project is not in the solution: its packages never reach a host, and `dotnet cleanarch check` does not
   build it. The workflow `docs-site.yml` does, on every pull request that touches a page.
+
+## Publish
+
+Publishing is done by hand: run the `Documentation site` workflow on `main` from the Actions tab. A pull request
+builds the site and checks its links, and publishes nothing. The pages hold the business note and the privacy
+file: read them as a stranger would before the first publication.
