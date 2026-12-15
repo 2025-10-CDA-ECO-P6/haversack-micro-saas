@@ -92,6 +92,14 @@ Fonctionnalité: Création d'une campagne
     Alors la campagne est créée avec ces informations
     Et les quatre dossiers et « Non classés » y sont
 
+  @US-02-01 @RB-10-03
+  Scénario: Être MJ ici et joueur ailleurs
+    Étant donné une personne propriétaire de la campagne "Les Brumes"
+    Et membre PLAYER de la campagne "Le Phare" d'un autre MJ
+    Quand elle ouvre chacune des deux campagnes
+    Alors elle conduit "Les Brumes" avec la surface du MJ
+    Et elle voit seulement la vue joueur dans "Le Phare"
+
   @US-02-01 @RB-02-06
   Scénario: Créer un one-shot par le même formulaire
     Étant donné un MJ connecté qui n'a pas atteint sa limite

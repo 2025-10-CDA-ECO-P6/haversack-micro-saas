@@ -260,7 +260,7 @@ l'effet est obtenu si l'événement se perd.
 
 | Événement | Quand | Qui réagit | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | Un espace est créé | library crée les dossiers ; sessions crée la configuration de la vue, sauf pour `PERSONAL` | Un passage régulier complète l'espace |
+| `SpaceCreated` | Un espace est créé | library crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL` | Un passage régulier complète l'espace |
 | `MemberJoined` | Un membre est ajouté, en attente ou actif | Personne au MVP | Sans effet |
 | `MemberActivated` | Un membre devient actif | Personne au MVP | L'accès est lu en base |
 | `MemberRemoved` | Un membre est retiré | Le canal temps réel ferme sa connexion | Le contrôle à chaque envoi la ferme |
@@ -334,7 +334,7 @@ sequenceDiagram
             S-->>MJ: Espace créé
             S--)L: SpaceCreated
             L->>L: Créer les 4 dossiers et Non classés
-            S--)V: SpaceCreated
+            L--)V: Dossiers de départ créés
             V->>V: Créer la configuration de la vue session
         end
     else Espace personnel

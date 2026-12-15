@@ -1,0 +1,761 @@
+---
+type: feature
+title: "Bibliothèque : acceptation"
+description: Les scénarios qui prouvent que documents, scénarios, dossiers et visibilité se comportent comme prévu.
+---
+
+# Bibliothèque : acceptation
+
+Aucun de ces scénarios n'est encore un test. Chacun porte sa story, ses [règles](regles.md) et son cas de
+recette. Les scénarios du partage pendant une séance (UC-08) sont dans la feature sessions. Ceux d'UC-13 et
+de US-04-06 attendent [après le MVP](besoin.md#après-le-mvp).
+
+## UC-03 — Structurer un scénario
+
+### US-03-01 — Créer un scénario dans un espace
+
+En tant que MJ, je veux créer un scénario dans mon espace, afin de disposer d'un document de préparation
+rattaché à cet espace.
+
+```gherkin
+@US-03-01 @RB-03-01 @RB-03-02 @CR-UC03-01
+Scénario: Créer un scénario avec un titre seul
+  Étant donné que le MJ est dans le dossier Scénarios de son espace
+  Quand il crée un scénario en saisissant uniquement un titre
+  Alors le scénario est créé
+  Et il apparaît dans la liste des scénarios de l'espace
+
+@US-03-01 @RB-03-01 @CR-UC03-02
+Scénario: Le titre est le seul champ obligatoire
+  Étant donné que le MJ est dans le formulaire de création de scénario
+  Quand il valide sans remplir le résumé, le contexte ni l'objectif narratif
+  Alors le scénario est créé sans erreur
+
+@US-03-01 @RB-03-02 @CR-UC03-03
+Scénario: Un scénario improvisé est utilisable aussitôt
+  Étant donné que le MJ crée un scénario avec un titre seul
+  Quand la création est confirmée
+  Alors le scénario s'ouvre et se modifie sans autre réglage
+
+@US-03-01 @RB-03-01 @R-LIB-01 @CR-UC03-21
+Scénario: Un scénario sans titre est refusé
+  Étant donné que le MJ est dans le formulaire de création de scénario
+  Quand il valide sans titre
+  Alors la création est refusée
+  Et un message indique que le titre est obligatoire
+```
+
+### US-03-02 — Ajouter et ordonner des scènes dans un scénario
+
+En tant que MJ, je veux ajouter des scènes à mon scénario et les ordonner, afin de structurer ma séance en
+étapes distinctes.
+
+```gherkin
+@US-03-02 @RB-03-03 @R-LIB-16 @CR-UC03-04
+Scénario: Ajouter une scène à un scénario existant
+  Étant donné que le MJ est dans l'éditeur d'un scénario
+  Quand il ajoute une scène
+  Alors une nouvelle scène est créée et liée au scénario
+  Et elle apparaît à la place attendue
+
+@US-03-02 @RB-03-03 @CR-UC03-05
+Scénario: Les scènes respectent leur ordre
+  Étant donné un scénario avec plusieurs scènes ordonnées
+  Quand le MJ ouvre le scénario
+  Alors les scènes s'affichent dans cet ordre
+
+@US-03-02 @RB-03-03
+Scénario: Déplacer une scène
+  Étant donné un scénario avec les scènes "Arrivée", "La Forge" et "Confrontation"
+  Quand le MJ fait monter "Confrontation" d'une place
+  Alors les scènes sont, dans l'ordre, "Arrivée", "Confrontation" et "La Forge"
+  Et cet ordre est le même à la prochaine ouverture
+
+@US-03-02 @CR-UC03-06
+Scénario: Modifier le titre et le contenu d'une scène
+  Étant donné que le MJ est dans l'éditeur d'une scène
+  Quand il modifie son titre et son contenu
+  Alors les modifications sont enregistrées et visibles depuis le scénario
+
+@US-03-02 @RB-03-04 @CR-UC03-07
+Scénario: Retirer une scène du scénario
+  Étant donné un scénario contenant une scène
+  Quand le MJ retire cette scène du scénario
+  Alors le lien entre le scénario et la scène est supprimé
+  Et la scène existe toujours dans l'espace
+
+@US-03-02 @RB-03-05 @CR-UC03-08
+Scénario: Un scénario peut n'avoir aucune scène
+  Étant donné un scénario sans aucune scène
+  Quand le MJ ouvre ce scénario
+  Alors il est valide et modifiable
+```
+
+### US-03-03 — Écrire un scénario libre sans découpage en scènes
+
+En tant que MJ, je veux écrire mon scénario d'un seul tenant, sans scènes, afin de préparer librement sans
+contrainte de structure.
+
+```gherkin
+@US-03-03 @RB-03-06 @CR-UC03-09
+Scénario: Écrire un scénario sans scènes
+  Étant donné que le MJ a créé un scénario
+  Quand il écrit dans les blocs du scénario sans ajouter de scène
+  Alors le scénario est valide et accessible dans l'espace
+
+@US-03-03 @RB-03-07 @CR-UC03-10
+Scénario: Ajouter des scènes après coup
+  Étant donné un scénario sans scène qui contient déjà du texte
+  Quand le MJ y ajoute des scènes
+  Alors les scènes sont ajoutées
+  Et le texte existant n'a pas changé
+```
+
+### US-03-04 — Distinguer le contenu privé du contenu partageable dans une scène
+
+En tant que MJ, je veux ajouter des révélations pour les joueurs à une scène sans y mêler mes notes privées,
+afin de préparer le contenu partageable depuis l'éditeur de scène.
+
+```gherkin
+@US-03-04 @RB-03-09 @R-LIB-15 @CR-UC03-11
+Scénario: Ajouter une révélation depuis l'éditeur de scène
+  Étant donné que le MJ modifie une scène de son scénario
+  Quand il choisit "Ajouter une révélation"
+  Alors un document de type REVEAL, lié à la scène et GM_ONLY, est créé
+  Et il apparaît dans la section "Révélations joueurs"
+  Et le MJ peut y écrire ce qui est destiné aux joueurs
+
+@US-03-04 @RB-03-08 @RB-03-09 @CR-UC03-12
+Scénario: Le privé et le partageable restent séparés
+  Étant donné une scène GM_ONLY avec des notes privées
+  Et une révélation liée à cette scène, partagée avec les joueurs
+  Quand un joueur consulte les documents de l'espace
+  Alors il voit la révélation
+  Et il ne voit ni la scène, ni son titre, ni le lien qui les relie
+```
+
+### US-03-05 — Lier des documents existants à un scénario ou une scène
+
+En tant que MJ, je veux lier des PNJ, des lieux ou des notes existants à mon scénario ou à une scène, afin de
+centraliser les références sans dupliquer le contenu.
+
+```gherkin
+@US-03-05 @R-LIB-18 @CR-UC03-13
+Scénario: Lier un document existant à un scénario
+  Étant donné que le MJ est dans l'éditeur d'un scénario
+  Quand il cherche un document de l'espace et le choisit
+  Alors ce document apparaît dans les documents liés du scénario
+
+@US-03-05 @R-LIB-18 @CR-UC03-14
+Scénario: Lier un document existant à une scène
+  Étant donné que le MJ est dans l'éditeur d'une scène
+  Quand il cherche un document de l'espace et le choisit
+  Alors ce document apparaît dans les documents liés de la scène
+
+@US-03-05 @R-LIB-16 @RB-03-04
+Scénario: Une scène partagée entre deux scénarios
+  Étant donné une scène "La Forge" du scénario "Acte 1"
+  Et que le MJ la lie aussi au scénario "Acte 2"
+  Quand il la retire de "Acte 1"
+  Alors "La Forge" reste une scène de "Acte 2"
+
+@US-03-05 @R-LIB-19 @CR-UC03-15
+Scénario: Retirer un lien sans supprimer le document cité
+  Étant donné un scénario lié à un PNJ
+  Quand le MJ retire ce lien depuis l'éditeur
+  Alors le lien est supprimé
+  Et le PNJ reste accessible dans l'espace
+```
+
+### US-03-06 — Gérer le statut d'un scénario
+
+En tant que MJ, je veux donner un statut à mon scénario (brouillon, prêt, joué, archivé), afin de suivre
+l'état de ma préparation.
+
+```gherkin
+@US-03-06 @RB-03-10 @CR-UC03-17
+Scénario: Choisir le statut d'un scénario
+  Étant donné que le MJ a ouvert un scénario
+  Quand il choisit un statut parmi brouillon, prêt, joué et archivé
+  Alors le statut est enregistré et visible dans la liste des scénarios
+
+@US-03-06 @RB-03-11 @CR-UC03-18
+Scénario: Un scénario commence en brouillon
+  Étant donné que le MJ crée un scénario sans choisir de statut
+  Quand le scénario est créé
+  Alors son statut est "brouillon"
+
+@US-03-06 @RB-03-10 @CR-UC03-19
+Scénario: Filtrer les scénarios par statut
+  Étant donné que le MJ consulte la liste des scénarios de son espace
+  Quand il filtre sur le statut "prêt"
+  Alors seuls les scénarios prêts sont affichés
+```
+
+### US-03-07 — Créer un document depuis l'éditeur de scénario
+
+En tant que MJ, je veux créer un PNJ ou une note depuis l'éditeur de mon scénario, afin de capturer un élément
+sans quitter ma préparation.
+
+```gherkin
+@US-03-07 @RB-03-12 @RB-03-13 @CR-UC03-20
+Scénario: Créer un PNJ depuis l'éditeur
+  Étant donné que le MJ est dans l'éditeur d'un scénario ou d'une scène
+  Et que le dossier Personnages a le type par défaut PNJ
+  Quand il crée un PNJ depuis l'éditeur
+  Alors le PNJ est créé et lié au scénario ou à la scène en cours
+  Et il se trouve dans le dossier Personnages
+
+@US-03-07 @RB-03-13
+Scénario: Créer un document dont aucun dossier ne porte le type
+  Étant donné un scénario rangé dans le dossier Scénarios
+  Et qu'aucun dossier n'a le type par défaut lieu
+  Quand le MJ crée un lieu depuis l'éditeur du scénario
+  Alors le lieu se trouve dans le dossier Scénarios
+```
+
+## UC-04 — Gérer les documents d'un espace
+
+### US-04-01 — Créer et modifier un document d'espace
+
+En tant que MJ, je veux créer un document dans mon espace, y écrire librement en blocs et le modifier à tout
+moment, afin de représenter mes éléments sans structure imposée.
+
+```gherkin
+@US-04-01 @RB-04-01 @RB-04-04 @R-LIB-01 @CR-UC04-03 @CR-TRANS-05
+Scénario: Créer un document avec un titre seul
+  Étant donné que le MJ est dans la bibliothèque, un dossier ou un raccourci de création
+  Quand il crée un document en saisissant uniquement un titre
+  Alors le document est créé, sans type, sans propriété et sans tag
+  Et sa visibilité est GM_ONLY
+
+@US-04-01 @R-LIB-01 @CR-UC04-19
+Scénario: Un document sans titre est refusé
+  Étant donné que le MJ crée un document
+  Quand il valide avec un titre vide ou fait d'espaces
+  Alors la création est refusée
+  Et un message indique que le titre est obligatoire
+
+@US-04-01 @R-LIB-01 @CR-UC04-19
+Scénario: Un titre sans contenu est un brouillon valide
+  Étant donné que le MJ saisit un titre sans ajouter de bloc
+  Quand il enregistre
+  Alors le document est créé
+
+@US-04-01 @RB-04-04 @RB-04-05 @CR-UC04-04
+Scénario: Changer le type garde le contenu
+  Étant donné un document sans type qui contient trois blocs
+  Quand le MJ lui donne le type PNJ, puis retire ce type
+  Alors le document contient toujours les trois mêmes blocs
+
+@US-04-01 @RB-04-05 @CR-UC04-05
+Scénario: Modifier un document existant
+  Étant donné un scénario existant
+  Quand le MJ modifie son titre, ses blocs, ses propriétés et ses tags
+  Alors les modifications sont enregistrées sur le même document
+
+@US-04-01 @R-LIB-04
+Scénario: Une propriété inconnue du type est refusée
+  Étant donné un document de type SCENARIO
+  Quand une écriture lui donne une propriété que ce type ne connaît pas
+  Alors l'écriture est refusée
+  Et le document n'a pas changé
+
+@US-04-01 @R-LIB-06
+Scénario: Deux documents peuvent avoir le même titre
+  Étant donné un document "Le garde" sans type
+  Quand le MJ crée un autre document "Le garde" sans type
+  Alors les deux documents existent
+  Et leurs slugs sont différents
+
+@US-04-01 @R-LIB-03
+Scénario: Un document sans dossier choisi va dans Non classés
+  Étant donné que le MJ crée un document sans choisir de dossier
+  Quand le document est créé
+  Alors il se trouve dans le dossier "Non classés" de l'espace
+
+@US-04-01 @RB-04-03 @CR-UC04-02
+Scénario: Déplacer un document vers un autre dossier
+  Étant donné un document dans un dossier
+  Quand le MJ le déplace vers un autre dossier de l'espace
+  Alors le document apparaît dans le dossier cible
+  Et il n'apparaît plus dans le dossier d'origine
+
+@US-04-01 @RB-04-02 @R-LIB-28 @CR-UC04-01
+Scénario: Supprimer un document
+  Étant donné un document visible dans l'espace
+  Quand le MJ le supprime
+  Alors le document quitte la bibliothèque, les listes et les documents liés
+  Et il apparaît dans la corbeille de l'espace
+
+@US-04-01 @R-LIB-29
+Scénario: Restaurer un document supprimé
+  Étant donné un document PUBLIC supprimé depuis 29 jours
+  Quand le MJ le restaure
+  Alors le document revient dans son dossier, avec ses liens
+  Et les joueurs le voient de nouveau
+
+@US-04-01 @R-LIB-29 @RB-05-09
+Scénario: Restaurer un document dont le dossier a été supprimé
+  Étant donné un document en corbeille, rangé dans le dossier "Indices"
+  Et que le MJ a supprimé "Indices" en laissant ses documents dans "Non classés"
+  Quand il restaure le document
+  Alors le document se trouve dans "Non classés"
+
+@US-04-01 @R-LIB-30
+Scénario: La corbeille s'efface après 30 jours
+  Étant donné un document supprimé depuis plus de 30 jours
+  Quand le passage d'effacement s'exécute
+  Alors le document, ses blocs, ses tags et ses liens n'existent plus
+  Et les documents qui le citaient existent toujours
+```
+
+### US-04-02 — Créer une note rapide sans configuration
+
+En tant que MJ, je veux créer une note sans remplir de formulaire, afin de capturer une idée sans interrompre
+le jeu.
+
+```gherkin
+@US-04-02 @R-LIB-07 @CR-UC04-06 @CR-UC04-07
+Scénario: Créer une note sans rien remplir
+  Étant donné que le MJ ouvre la création rapide d'une note
+  Quand il valide sans titre
+  Alors la note est créée
+  Et l'interface lui a donné un titre non vide, tiré de la date ou du début du texte
+
+@US-04-02 @R-LIB-08 @R-LIB-23 @CR-UC04-08
+Scénario: La note rapide va dans le dossier Notes
+  Étant donné un espace partagé dont le dossier Notes a été renommé "Rumeurs"
+  Quand le MJ crée une note rapide sans choisir de dossier
+  Alors la note se trouve dans "Rumeurs"
+
+@US-04-02 @R-LIB-08
+Scénario: La note rapide sans dossier Notes
+  Étant donné un espace personnel, ou un espace dont le dossier Notes a été supprimé
+  Quand le MJ crée une note rapide sans choisir de dossier
+  Alors la note se trouve dans "Non classés"
+  Et le dossier Notes n'est pas recréé
+
+@US-04-02 @CR-UC04-09 @CR-UC04-10
+Scénario: La note rapide est un document comme un autre
+  Étant donné que le MJ a créé une note rapide
+  Quand il la recherche, la modifie, la lie et la renomme
+  Alors chaque action se passe comme pour tout autre document
+
+@US-04-02
+Scénario: La note rapide se crée depuis la bibliothèque et depuis la vue session
+  Étant donné que le MJ veut capturer une note
+  Quand il lance la création depuis la bibliothèque ou depuis la vue session
+  Alors la note est créée de la même façon
+```
+
+### US-04-03 — Contrôler la visibilité d'un document
+
+En tant que MJ, je veux choisir si un document est privé ou visible par tous les membres de mon espace, afin
+de partager certains éléments en gardant mes notes pour moi.
+
+```gherkin
+@US-04-03 @RB-08-01 @RB-08-02 @RB-08-04 @CR-UC04-11
+Scénario: Partager un document
+  Étant donné un document GM_ONLY d'un espace partagé
+  Quand le MJ le partage
+  Alors sa visibilité est PUBLIC
+  Et tous les membres de l'espace et ses invités actifs peuvent le lire
+
+@US-04-03 @RB-08-06 @RB-08-07 @CR-UC04-12
+Scénario: Retirer le partage
+  Étant donné un document PUBLIC
+  Quand le MJ retire le partage
+  Alors sa visibilité est GM_ONLY
+  Et les joueurs ne peuvent plus le lire
+
+@US-04-03 @RB-06-09 @CR-UC04-13
+Scénario: Un joueur ne voit pas un document privé
+  Étant donné un document GM_ONLY
+  Quand un joueur consulte les documents de l'espace
+  Alors le document n'apparaît pas
+  Et aucun total ni compteur ne tient compte de lui
+
+@US-04-03 @RB-08-03
+Scénario: Un partage dure entre les séances
+  Étant donné un document partagé pendant une séance maintenant terminée
+  Quand un joueur membre ouvre l'espace une semaine plus tard
+  Alors il lit le document
+
+@US-04-03 @R-LIB-27
+Scénario: Rien ne se partage dans l'espace personnel
+  Étant donné un document de l'espace personnel
+  Quand son propriétaire demande à le partager
+  Alors la demande est refusée
+  Et le document reste GM_ONLY
+```
+
+### US-04-04 — Taguer un document
+
+En tant que MJ, je veux associer librement des tags à mes documents, afin de les organiser selon mes propres
+catégories, sans dépendre des dossiers, des types ou des liens.
+
+```gherkin
+@US-04-04 @R-LIB-09 @CR-UC04-14
+Scénario: Ajouter un tag à un document
+  Étant donné un document
+  Quand le MJ lui ajoute un tag
+  Alors le document porte ce tag
+
+@US-04-04 @R-LIB-09 @CR-UC04-14
+Scénario: Retirer un tag d'un document
+  Étant donné un document qui porte un tag
+  Quand le MJ retire ce tag
+  Alors le document ne le porte plus
+
+@US-04-04 @R-LIB-09 @CR-UC04-15
+Scénario: Un document sans tag est complet
+  Étant donné un document sans tag
+  Quand le MJ le consulte ou le modifie
+  Alors le document s'utilise normalement
+
+@US-04-04 @R-LIB-10
+Scénario: La casse ne crée pas de second tag
+  Étant donné un document qui porte le tag "pnj"
+  Quand le MJ ajoute le tag "PNJ"
+  Alors le document porte toujours un seul tag, "pnj"
+```
+
+### US-04-05 — Lier un document à d'autres éléments d'espace
+
+En tant que MJ, je veux lier mes documents entre eux, afin de passer d'un PNJ à ses scènes et à ses notes sans
+dupliquer le contenu.
+
+```gherkin
+@US-04-05 @R-LIB-18 @CR-UC04-16
+Scénario: Lier un document existant depuis un document
+  Étant donné que le MJ consulte un document
+  Quand il cherche un autre document de l'espace et le choisit
+  Alors ce document apparaît dans les documents liés
+
+@US-04-05 @R-LIB-19 @CR-UC04-17
+Scénario: Retirer un lien garde le document cité
+  Étant donné un document lié à un autre
+  Quand le MJ retire ce lien
+  Alors le lien est supprimé
+  Et l'autre document reste accessible
+
+@US-04-05 @R-LIB-18
+Scénario: Lier un document à plusieurs autres
+  Étant donné un document
+  Quand le MJ le lie à plusieurs documents
+  Alors tous ces liens sont visibles depuis son éditeur
+
+@US-04-05 @R-LIB-17
+Scénario: Aucun lien entre deux espaces
+  Étant donné deux espaces du même MJ
+  Quand une requête lie un document du premier à un document du second
+  Alors la requête est refusée
+  Et aucun lien n'est créé
+```
+
+## UC-05 — Organiser par dossiers
+
+### Les dossiers à la création d'un espace
+
+```gherkin
+@RB-02-03 @R-LIB-21 @R-LIB-24
+Scénario: Les dossiers de départ d'un espace partagé
+  Étant donné que le MJ crée une campagne ou un one-shot
+  Quand l'espace est prêt
+  Alors il contient Personnages, Joueurs, Scénarios, Notes et "Non classés"
+  Et les trois premiers proposent le type PNJ, personnage joueur et scénario
+  Et "Non classés", vide, n'est pas affiché
+
+@RB-02-20 @R-LIB-21 @R-LIB-22
+Scénario: Le dossier de départ d'un espace personnel
+  Étant donné un espace personnel qui vient d'être créé
+  Quand son propriétaire l'ouvre
+  Alors "Non classés" est son seul dossier
+  Et il est affiché, même vide
+
+@R-LIB-22
+Scénario: Non classés s'efface quand un autre dossier existe
+  Étant donné un espace personnel dont "Non classés" est vide
+  Quand son propriétaire crée le dossier "Idées"
+  Alors "Non classés" n'est plus affiché
+  Et il réapparaît dès qu'un document y est placé
+```
+
+### US-05-01 — Créer un dossier dans un espace
+
+En tant que MJ, je veux créer un dossier nommé dans mon espace, afin de regrouper mes documents par thème.
+
+```gherkin
+@US-05-01 @RB-05-01 @RB-05-02 @RB-05-12 @CR-UC05-01
+Scénario: Créer un dossier avec un nom valide
+  Étant donné que le MJ dispose d'un espace
+  Quand il crée un dossier "Factions"
+  Alors le dossier "Factions" existe dans l'espace
+  Et il apparaît en dernier dans l'ordre des dossiers
+
+@US-05-01 @RB-05-03
+Scénario: Un dossier ne se crée pas dans un autre
+  Étant donné un MJ dans le dossier "Scénarios"
+  Quand il crée un dossier
+  Alors le nouveau dossier est au même niveau que "Scénarios"
+  Et aucun écran ne propose de le ranger dans un autre dossier
+
+@US-05-01 @RB-05-01 @CR-UC05-02
+Scénario: Créer un dossier sans nom est refusé
+  Étant donné que le MJ dispose d'un espace
+  Quand il valide la création d'un dossier avec un nom vide
+  Alors la création est refusée
+  Et un message d'erreur est affiché
+```
+
+### US-05-02 — Renommer un dossier (y compris système)
+
+En tant que MJ, je veux renommer n'importe quel dossier de mon espace, afin d'adapter les noms à mon système
+de jeu.
+
+```gherkin
+@US-05-02 @RB-05-04 @CR-UC05-03
+Scénario: Renommer un dossier de départ
+  Étant donné un espace qui a le dossier de départ "Personnages"
+  Quand le MJ le renomme "Factions"
+  Alors le dossier s'appelle "Factions" dans la navigation
+  Et il reste reconnu comme un dossier de départ
+  Et ses documents n'ont pas changé
+
+@US-05-02 @RB-05-13 @CR-UC05-04
+Scénario: Renommer avec un nom vide est refusé
+  Étant donné un dossier "Notes"
+  Quand le MJ valide un nom vide
+  Alors le renommage est refusé
+  Et un message d'erreur est affiché
+
+@US-05-02 @RB-05-05
+Scénario: Renommer Non classés ne change pas son rôle
+  Étant donné que le MJ a renommé "Non classés" en "À trier"
+  Quand il crée un document sans choisir de dossier
+  Alors le document se trouve dans "À trier"
+  Et "À trier" ne propose pas de suppression
+```
+
+### US-05-03 — Associer un template par défaut à un dossier
+
+En tant que MJ, je veux associer un modèle à un dossier, afin que tout nouveau document de ce dossier parte
+d'une structure prête.
+
+```gherkin
+@US-05-03 @RB-05-06 @R-LIB-25 @CR-UC05-05
+Scénario: Associer un modèle à un dossier
+  Étant donné un dossier "Factions" sans modèle
+  Et un document "Fiche Faction" du même espace, marqué comme modèle
+  Quand le MJ choisit "Fiche Faction" comme modèle du dossier
+  Alors le modèle du dossier "Factions" est "Fiche Faction"
+
+@US-05-03 @R-LIB-26 @CR-UC05-06
+Scénario: Créer un document dans un dossier qui a un modèle
+  Étant donné un dossier "Factions" dont le modèle est "Fiche Faction"
+  Quand le MJ crée un document dans ce dossier
+  Alors le document contient une copie des blocs, des propriétés et des liens du modèle
+  Et modifier l'un ne change pas l'autre
+  Et le document est GM_ONLY et n'est pas un modèle
+
+@US-05-03 @R-LIB-26
+Scénario: Créer un document dans un dossier sans modèle
+  Étant donné un dossier sans modèle
+  Quand le MJ crée un document dans ce dossier
+  Alors le document est vide
+
+@US-05-03 @RB-05-07
+Scénario: Changer de modèle laisse les documents en l'état
+  Étant donné un dossier avec un modèle et trois documents
+  Quand le MJ change ou retire le modèle
+  Alors les trois documents n'ont pas changé
+
+@US-05-03 @RB-05-08 @CR-UC05-07
+Scénario: Supprimer un modèle utilisé par un dossier
+  Étant donné un dossier "Factions" qui a un modèle
+  Quand le MJ supprime ce modèle
+  Alors le dossier "Factions" n'a plus de modèle, sans erreur
+  Et les documents du dossier n'ont pas changé
+```
+
+### US-05-04 — Supprimer un dossier
+
+En tant que MJ, je veux supprimer un dossier dont je n'ai plus besoin, afin de garder une structure lisible.
+
+```gherkin
+@US-05-04 @CR-UC05-08
+Scénario: Supprimer un dossier vide
+  Étant donné un dossier "Indices" vide
+  Quand le MJ le supprime
+  Alors le dossier n'existe plus
+  Et il disparaît de la navigation
+
+@US-05-04 @RB-05-09 @CR-UC05-09
+Scénario: Supprimer un dossier en laissant ses documents dans Non classés
+  Étant donné un dossier "Indices" qui contient 3 documents
+  Quand le MJ le supprime et choisit "Laisser dans Non classés"
+  Alors le dossier n'existe plus
+  Et les 3 documents se trouvent dans "Non classés"
+
+@US-05-04 @RB-05-09 @CR-UC05-10
+Scénario: Supprimer un dossier en déplaçant ses documents
+  Étant donné un dossier "Indices" qui contient 3 documents
+  Quand le MJ le supprime et choisit de les déplacer vers "Notes"
+  Alors le dossier n'existe plus
+  Et les 3 documents se trouvent dans "Notes"
+
+@US-05-04 @RB-05-09
+Scénario: Supprimer un dossier non vide sans choisir est refusé
+  Étant donné un dossier "Indices" qui contient 3 documents
+  Quand une suppression arrive sans dire où vont les documents
+  Alors elle est refusée
+  Et le dossier et ses documents n'ont pas changé
+
+@US-05-04 @RB-05-10 @CR-UC05-11
+Scénario: Supprimer un dossier de départ
+  Étant donné que le dossier de départ "Scénarios" existe
+  Quand le MJ le supprime
+  Alors il est supprimé comme tout autre dossier
+
+@US-05-04 @RB-05-11
+Scénario: Non classés ne se supprime pas
+  Étant donné le dossier "Non classés" d'un espace
+  Quand une requête demande sa suppression
+  Alors elle est refusée
+  Et le dossier existe toujours
+```
+
+### US-05-05 — Réordonner les dossiers
+
+En tant que MJ, je veux changer l'ordre d'affichage de mes dossiers, afin de mettre en avant ceux que
+j'utilise le plus.
+
+```gherkin
+@US-05-05 @RB-05-12 @CR-UC05-12
+Scénario: Réordonner les dossiers
+  Étant donné un espace dont les dossiers ont un ordre
+  Quand le MJ change cet ordre
+  Alors le nouvel ordre est enregistré
+  Et la navigation le suit à la prochaine ouverture
+  Et "Non classés" n'apparaît pas parmi les dossiers à ordonner
+```
+
+## Accès, isolation et contenu sûr
+
+Ces scénarios sont la part de la feature dans
+[les cas d'accès direct par identifiant](../../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant).
+« Introuvable » veut dire `404`, avec la même réponse entière que pour un identifiant absent.
+
+```gherkin
+@UC-04 @RB-06-09 @CR-UC04-20 @CR-UC04-21 @CR-TRANS-07
+Plan du Scénario: Un joueur demande un document qu'il ne voit pas
+  Étant donné un document <visibilite> de l'espace
+  Quand <appelant> demande ce document par son identifiant
+  Alors la réponse est introuvable
+  Et elle est identique à celle d'un identifiant qui n'existe pas
+
+  Exemples:
+    | visibilite                                   | appelant                |
+    | GM_ONLY                                      | un joueur membre        |
+    | GM_ONLY, épinglé dans la session en cours    | un invité               |
+    | PLAYER_PRIVATE d'un autre joueur             | un joueur membre        |
+    | PLAYER_PRIVATE d'un joueur                   | le MJ                   |
+    | GM_ONLY, fiche d'un personnage d'autrui      | un joueur membre        |
+    | PUBLIC, en corbeille                         | un joueur membre        |
+
+@UC-04 @RB-12-01
+Plan du Scénario: Un joueur lit la fiche de son personnage
+  Étant donné la fiche <visibilite> du personnage associé à <appelant>
+  Quand il demande cette fiche
+  Alors il la lit
+
+  Exemples:
+    | visibilite | appelant         |
+    | GM_ONLY    | un joueur membre |
+    | GM_ONLY    | un invité        |
+    | PUBLIC     | un invité        |
+
+@UC-04 @RB-08-01
+Scénario: Un joueur ne modifie pas un document partagé
+  Étant donné un document PUBLIC
+  Quand un joueur membre ou un invité tente de le modifier, de le supprimer ou d'en retirer le partage
+  Alors la réponse est 403
+  Et le document n'a pas changé
+
+@UC-04 @RB-08-01
+Scénario: Un joueur ne partage pas un document privé
+  Étant donné un document GM_ONLY
+  Quand un joueur tente de le partager
+  Alors la réponse est introuvable
+  Et le document reste GM_ONLY
+
+@UC-04 @R-LIB-02
+Scénario: Un document demandé par la route d'un autre espace
+  Étant donné un membre de deux espaces
+  Et un document PUBLIC du premier
+  Quand il demande ce document par la route du second
+  Alors la réponse est introuvable
+
+@UC-04
+Scénario: Une personne extérieure à l'espace
+  Étant donné un compte sans accès à l'espace
+  Quand il demande un document ou un dossier de cet espace
+  Alors la réponse est introuvable
+
+@UC-05 @R-LIB-36
+Plan du Scénario: Un joueur ne voit pas les dossiers
+  Étant donné un dossier qui contient des documents PUBLIC
+  Quand <appelant> demande les dossiers de l'espace, ou ce dossier par son identifiant
+  Alors la réponse est introuvable
+
+  Exemples:
+    | appelant         |
+    | un joueur membre |
+    | un invité        |
+
+@UC-05 @R-LIB-36
+Scénario: Un document partagé ne révèle pas son dossier
+  Étant donné un document PUBLIC rangé dans le dossier "Traîtres"
+  Quand un joueur membre ou un invité lit ce document
+  Alors la réponse ne contient ni le dossier, ni son nom
+
+@UC-04 @R-LIB-20
+Scénario: Un lien vers un document caché ne se voit pas
+  Étant donné un document PUBLIC qui cite un document GM_ONLY
+  Quand un joueur lit le document PUBLIC
+  Alors la réponse ne contient ni ce lien, ni son nombre, ni son titre
+
+@UC-04 @R-LIB-31
+Scénario: Un espace archivé se lit sans se modifier
+  Étant donné un espace archivé
+  Quand le MJ lit un document, puis tente de le modifier, de le supprimer ou de le partager
+  Alors la lecture réussit
+  Et chaque écriture répond 409
+  Et les mêmes écritures réussissent après que le propriétaire a désarchivé l'espace
+
+@UC-04 @R-LIB-12 @R-LIB-13
+Scénario: Un contenu inconnu est refusé
+  Étant donné un document du MJ
+  Quand une requête y enregistre un bloc avec un nœud ou un attribut hors de la liste permise
+  Alors la requête est refusée
+  Et le document n'a pas changé
+  Et un texte qui ressemble à une balise script s'affiche comme du texte
+
+@UC-04 @R-LIB-33 @R-LIB-34 @R-LIB-35
+Scénario: Supprimer un compte efface ses documents privés
+  Étant donné un joueur auteur d'un document PLAYER_PRIVATE dans la campagne d'une autre personne
+  Et d'un document PUBLIC dans cette même campagne
+  Quand son compte est supprimé et que le passage d'effacement s'est exécuté
+  Alors le document PLAYER_PRIVATE n'existe plus en base
+  Et le document PUBLIC existe, sans auteur
+  Et un joueur associé plus tard au même personnage ne retrouve aucun document privé
+
+@UC-04 @R-LIB-32
+Scénario: Effacer un espace efface son contenu
+  Étant donné un espace supprimé dont le délai de corbeille est passé
+  Quand l'espace est effacé et que le passage de rattrapage s'est exécuté
+  Alors il ne reste ni document, ni dossier, ni lien de cet espace
+```
+
+Un document `PLAYER_PRIVATE` ne peut pas naître par l'interface au MVP : ces tests le créent directement.

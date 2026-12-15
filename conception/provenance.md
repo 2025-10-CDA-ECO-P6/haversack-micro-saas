@@ -4,6 +4,25 @@ Où est parti chaque contenu de l'ancien corpus. Source : tag `archive/corpus-20
 `c5f1e25`. Les anciens chemins n'existent plus dans ce dépôt.
 
 
+
+## Écarts constatés à l'écriture
+
+Les tableaux donnent le plan. Là où l'écriture s'en est écartée, cette liste fait foi.
+
+| Sujet | Ce qui a changé |
+|---|---|
+| Schémas | Les flux et les parcours repris ont été adaptés aux décisions de décembre 2026. « Vue d'ensemble » et « Flux fonctionnel » d'un même UC ne font qu'un schéma |
+| RB-06-23, RB-06-24, RB-08-08b, RB-08-08c, RB-12-04, RB-12-05 | Dans `sessions/regles.md` |
+| RB-06-08, RB-06-09 | Dans `library/regles.md` |
+| Règles RB-09 du MVP | Dans `spaces/regles.md`. Leurs scénarios sont dans sessions |
+| RB-10-03 | Dans `spaces/regles.md`, qui possède les rôles |
+| RB-10-10, RB-10-12, RB-10-17, RB-10-18, CR-UC10-07, 10, 18, 20, 25, 27 | Corrigés selon le template ou les décisions de décembre 2026 |
+| UC-10 étapes 5 à 7 et E5, CR-UC10-01 et CR-UC10-11 pour la migration | Dans `local-mode/` ; accounts n'en garde qu'un résumé |
+| `migration_batch_id` | Remplacé par la clé d'idempotence du template et un registre par espace |
+| Compte supprimé et documents « non partagés » | Critère abandonné : seuls les `PLAYER_PRIVATE` sont supprimés, les autres perdent leur auteur |
+| Événements du domaine | Seuls restent ceux qu'une feature écoute ou que sa page justifie |
+| AR-05 | Dans `docs/reference/interface.md` |
+
 ## Lire la table
 
 | Traitement | Sens |
@@ -204,6 +223,8 @@ lot, et un contrôle vérifie que chaque identifiant du corpus est soit dans la 
 |---|---|
 | RB-01-03, RB-02-11 | Déjà retirés dans le corpus |
 | RB-10-01, 02, 05, 06, 07, 08, 11, 13, 15 | Inscription, connexion, réinitialisation et mot de passe : tenus par le template |
+| CR-UC10-19 | Suppression refusée si l'adresse n'est pas confirmée : un compte n'existe plus sans adresse prouvée |
+| RB-10-18d | Partie de RB-10-18, qui porte désormais toute la règle |
 | CR-UC01-04, CR-UC02-11 | Leur règle est retirée |
 | CR-UC10-03, 19 | Contraires au template : réponse uniforme à l'inscription, compte créé après vérification de l'adresse |
 | TB, EP, LOT, PO, F-xx, C-xx, B1.x et autres codes de suivi | Méthode et constats du corpus, jamais définis dans la doc |
@@ -224,7 +245,7 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | US | Récit, notes de conception, schémas, dépendances | `besoin.md`, identifiant US conservé |
 | US | Règles RB | `regles.md` de la feature qui modifie la donnée |
 | US | Critères et Gherkin | `acceptation.md` |
-| US | Stories repoussées | `besoin.md` § Hors MVP |
+| US | Stories repoussées | `besoin.md` § Après le MVP |
 | Parcours UJ | Schémas, frictions, opportunités ; texte réduit | `besoin.md` § Parcours |
 | NFR | Énoncé, raison, portée, critères | `docs/reference/exigences.md` |
 | Fiche d'écran | Intention, zones, actions, états | `ecrans.md` de la feature |
@@ -282,7 +303,7 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | ″ | § Après la migration — Continuité vers le partage | `conception/parcours/README.md` | fondu |
 | `parcours-utilisateur/UJ-UC-11-gerer-membres-espace-partage.md` | tout | `docs/features/spaces/besoin.md` | fondu |
 | `parcours-utilisateur/UJ-UC-12-consulter-espace-joueur.md` | tout | `docs/features/sessions/besoin.md` | fondu |
-| `parcours-utilisateur/UJ-UC-13-scenario-reutilisable.md` | tout | `docs/features/library/besoin.md` § Hors MVP | fondu |
+| `parcours-utilisateur/UJ-UC-13-scenario-reutilisable.md` | tout | `docs/features/library/besoin.md` § Après le MVP | fondu |
 | `parcours-utilisateur/UJ-UC-14-recherche.md` | tout | `docs/features/search/besoin.md` | fondu |
 | `parcours-utilisateur/bout-en-bout/README.md` | tout | `conception/parcours/README.md` | fondu |
 | `parcours-utilisateur/bout-en-bout/parcours-01-thomas.md` | tout | `conception/parcours/parcours-01-thomas.md` | déplacé |
@@ -300,11 +321,11 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | ″ | § Modèle d'accès et de monétisation (Mode local / Compte gratuit / Compte Pro) | `conception/vision/vision.md` § 3 | fondu |
 | ″ | § Espace personnel en mode local | `docs/features/local-mode/besoin.md` | fondu |
 | ″ | § A4a Export | `docs/features/local-mode/besoin.md` | fondu |
-| ″ | § A4b Réimport (post-MVP) | `docs/features/local-mode/besoin.md` § Hors MVP | réduit |
+| ″ | § A4b Réimport (post-MVP) | `docs/features/local-mode/besoin.md` § Après le MVP | réduit |
 | ″ | § Décisions liées | — | supprimé |
 | `cas-d-utilisation/UC-02-creer-espace-jeu.md` | tout | `docs/features/spaces/` | éclaté |
 | ″ | § Contexte › Ontologie des types d'espace | `docs/features/spaces/domaine.md` | déplacé |
-| ″ | § Scénario alternatif A1 — one-shot express | `docs/features/spaces/besoin.md` § Hors MVP | réduit |
+| ″ | § Scénario alternatif A1 — one-shot express | `docs/features/spaces/besoin.md` § Après le MVP | réduit |
 | ″ | § Règles métier — dossiers système créés à la création, renommables, supprimables ; « Non classés » non supprimable | `docs/features/library/regles.md` | fondu |
 | ″ | § Règles métier — propriétaire unique, archivage réversible, désarchivage soumis au quota (RB-02-22, RB-02-23), pas d'archivage avec session LIVE | `docs/features/spaces/regles.md` | fondu |
 | `cas-d-utilisation/UC-03-structurer-scenario.md` | tout | `docs/features/library/` | déplacé |
@@ -377,14 +398,14 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | ″ | § Critères — personnage actif | `docs/features/sessions/acceptation.md` | fondu |
 | ″ | § Frontière avec UC-06, § Relations | `docs/features/sessions/besoin.md` | fondu |
 | ″ | § Décisions (issues des questions ouvertes) | voir US-UC-12 § Décisions | doublon |
-| `cas-d-utilisation/UC-13-scenario-reutilisable.md` | tout | `docs/features/library/besoin.md` § Hors MVP | éclaté |
+| `cas-d-utilisation/UC-13-scenario-reutilisable.md` | tout | `docs/features/library/besoin.md` § Après le MVP | éclaté |
 | ″ | § A3 Espace one-shot léger | `docs/features/library/besoin.md` | fondu |
-| ″ | § Données manipulées (source, instance, entrée d'historique) | `docs/features/library/domaine.md` § Hors MVP | déplacé |
+| ″ | § Données manipulées (source, instance, entrée d'historique) | `docs/features/library/domaine.md` § Après le MVP | déplacé |
 | ″ | § Décision d'architecture — Statut source vs instance | `docs/features/library/domaine.md` | réduit |
 | `cas-d-utilisation/UC-14-recherche.md` | tout | `docs/features/search/` | déplacé |
-| `cas-d-utilisation/UC-15-gel-espaces-downgrade-tier.md` | tout | `docs/features/spaces/besoin.md` § Hors MVP | éclaté |
-| ″ | § Acteurs à § Postconditions (SOUS-SPÉCIFIÉ) | `docs/features/spaces/besoin.md` § Hors MVP | déplacé |
-| ″ | § Règles métier RB-15-01 à RB-15-06 | `docs/features/spaces/besoin.md` § Hors MVP | déplacé |
+| `cas-d-utilisation/UC-15-gel-espaces-downgrade-tier.md` | tout | `docs/features/spaces/besoin.md` § Après le MVP | éclaté |
+| ″ | § Acteurs à § Postconditions (SOUS-SPÉCIFIÉ) | `docs/features/spaces/besoin.md` § Après le MVP | déplacé |
+| ″ | § Règles métier RB-15-01 à RB-15-06 | `docs/features/spaces/besoin.md` § Après le MVP | déplacé |
 | ″ | § Critères, § Questions (SOUS-SPÉCIFIÉ), § Renvois | — | supprimé |
 | `stories/README.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Personas de référence | voir `conception/decouverte/personas/README.md` | doublon |
@@ -395,22 +416,22 @@ Sections communes, routées une fois pour toutes ; les tables qui suivent ne dé
 | ″ | § Statut des scénarios Gherkin | — | archivé |
 | ″ | § Ordre de livraison recommandé, § Documents source | — | archivé |
 | `stories/US-UC-01-mode-local-sans-compte.md` | tout | `docs/features/local-mode/` | déplacé |
-| ″ | § Stories repoussées (US-01-03, US-01-08) | `docs/features/local-mode/besoin.md` § Hors MVP | réduit |
+| ″ | § Stories repoussées (US-01-03, US-01-08) | `docs/features/local-mode/besoin.md` § Après le MVP | réduit |
 | `stories/US-UC-02-creer-espace-jeu.md` | tout | `docs/features/spaces/` | éclaté |
 | ″ | US-00 Espace personnel par défaut | `docs/features/spaces/besoin.md` ; `docs/features/spaces/acceptation.md` ; `docs/features/spaces/regles.md` ; `docs/features/library/regles.md` | éclaté |
 | ″ | US-02-01 Créer une campagne | `docs/features/spaces/besoin.md` ; `docs/features/spaces/acceptation.md` ; `docs/features/spaces/regles.md` ; `docs/features/library/regles.md` | éclaté |
 | ″ | US-02-02 One-shot express | `docs/features/spaces/besoin.md` ; `docs/features/spaces/regles.md` | éclaté |
 | ″ | US-02-03 Limite d'espaces | `docs/features/spaces/besoin.md` ; `docs/features/spaces/acceptation.md` ; `docs/features/spaces/regles.md` | éclaté |
-| ″ | US-02-04 One-shot depuis un scénario de bibliothèque | `docs/features/spaces/besoin.md` § Hors MVP | déplacé |
+| ″ | US-02-04 One-shot depuis un scénario de bibliothèque | `docs/features/spaces/besoin.md` § Après le MVP | déplacé |
 | ″ | § Questions ouvertes — CLOSES | — | supprimé |
 | `stories/US-UC-03-structurer-scenario.md` | tout | `docs/features/library/` | déplacé |
 | `stories/US-UC-04-gerer-documents-espace.md` | tout | `docs/features/library/` | déplacé |
-| ″ | § Stories exclues (dont US-04-06 Backlinks) | `docs/features/library/besoin.md` § Hors MVP | réduit |
+| ″ | § Stories exclues (dont US-04-06 Backlinks) | `docs/features/library/besoin.md` § Après le MVP | réduit |
 | `stories/US-UC-05-organiser-contenu-dossiers.md` | tout | `docs/features/library/` | déplacé |
 | `stories/US-UC-06-vue-session.md` | tout | `docs/features/sessions/` | éclaté |
 | ″ | US-06-01 à 06, 09, 10 | `docs/features/sessions/besoin.md` ; `docs/features/sessions/acceptation.md` ; `docs/features/sessions/regles.md` | éclaté |
 | ″ | US-06-07 Vue joueur pendant une session LIVE | `docs/features/sessions/besoin.md` ; `docs/features/sessions/acceptation.md` ; `docs/features/sessions/regles.md` ; `docs/features/library/regles.md` | éclaté |
-| ″ | § Stories exclues (US-06-08, RB-06-26 à 28) | `docs/features/sessions/besoin.md` § Hors MVP | réduit |
+| ″ | § Stories exclues (US-06-08, RB-06-26 à 28) | `docs/features/sessions/besoin.md` § Après le MVP | réduit |
 | `stories/US-UC-07-creation-volee-session.md` | tout | `docs/features/sessions/` | déplacé |
 | `stories/US-UC-08-partager-information.md` | tout | `docs/features/sessions/` ; `docs/features/library/` | éclaté |
 | ″ | US-08-01, US-08-02 | `docs/features/sessions/besoin.md` ; `docs/features/sessions/acceptation.md` ; `docs/features/library/regles.md` | éclaté |
