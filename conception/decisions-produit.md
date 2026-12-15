@@ -77,3 +77,13 @@ Validés le 15 décembre. Les solutions écartées et leurs raisons iront dans l
 | Reconnaître un invité sans compte | Un cookie `HttpOnly` réservé aux invités, révocable aussitôt | R-SPA-44 |
 | Ouvrir le temps réel sans jeton dans l'adresse | Un cookie `HttpOnly` limité au canal, avec contrôle de l'origine | [Temps réel](../docs/architecture/temps-reel.md#le-jeton-et-le-navigateur) |
 | Montrer l'image d'un document partagé | Passer par le document : le serveur vérifie le droit, puis envoie l'image | R-LIB-42 |
+
+## À revoir
+
+Trois choix posent un problème vu après coup. Les règles restent telles quelles tant que le porteur n'a pas répondu.
+
+| Choix | Problème | Proposition |
+|---|---|---|
+| Fin automatique 24 heures après le **lancement** (R-SES-32) | Une partie jouée sur un week-end est coupée, sans retour possible | Compter 24 heures depuis la dernière action du MJ |
+| Espaces effacés avec le compte (RB-10-17, R-SPA-17) | La campagne disparaît aussi pour les joueurs, sans délai ni message, alors qu'un espace supprimé seul attend 30 jours | Garder la règle et prévenir les membres par e-mail. Autre voie : bloquer tant que l'espace a des membres |
+| 4 joueurs par session (RB-09-21) | [Thomas](decouverte/personas/persona-01-thomas.md), le persona principal, en a six, et Pro n'est vendu qu'après le MVP | Passer à 6 pendant le MVP |

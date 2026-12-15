@@ -309,7 +309,7 @@ An app rendered on the server (`--web-rendering ssr`, or `--rendering ssr` of `c
 Angular's and React Router's) has no `nginx.conf`: its image runs the built server on Node, as the
 unprivileged `node` user on port 8080, and its server, Angular's `server.ts` or React Router's
 `server/app.ts`, does what nginx does for the others, through the relay of
-`@haversack/api-client/server`. Each page is rendered for its request with a fresh nonce, which
+`@haversack/api-client/server`, except that it compresses nothing. Each page is rendered for its request with a fresh nonce, which
 its Content-Security-Policy names in `script-src` and the framework writes on every script it adds:
 Angular through `CSP_NONCE`, React Router through `<ServerRouter nonce>`. No other inline script
 runs, but for the ones Angular's build writes into the page template, its event-dispatch contract,

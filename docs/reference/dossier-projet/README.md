@@ -29,7 +29,7 @@ fonctions propres à Haversack sont conçues, pas encore codées.
 | Les entretiens avec des MJ et des joueurs | [Plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md) |
 | La charte graphique : logo, couleurs, composants | [Identité visuelle](../interface.md#identité-visuelle) |
 | Les maquettes en haute fidélité | [Conception UX](conception-ux.md#ce-qui-nest-pas-fait) |
-| La veille, technique et sécurité | Aucune page. La sécurité dit seulement de [suivre les alertes](securite.md#owasp-top-10) |
+| La veille | Un premier relevé existe pour [l'écoconception](ecoconception/veille.md). Rien sur la technique en général ni sur la sécurité, qui dit seulement de [suivre les alertes](securite.md#owasp-top-10) |
 | Le modèle physique des données de Haversack. Celui du socle existe | [Modèle physique](donnees.md#modèle-physique) |
 | L'avis du juriste | [Validation juridique](rgpd/cadrage-validation-pre-lancement-eu.md) |
 | Un test d'intrusion ou un audit externe | [Limites de la sécurité](securite.md#limites) |

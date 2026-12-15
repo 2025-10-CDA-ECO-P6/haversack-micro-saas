@@ -14,8 +14,9 @@ edit the pages, then run it again.
 - [Spécifications techniques](specifications-techniques.md) - Les technologies, les contraintes techniques et leur état d'avancement, avec la page qui détaille chacune.
 - [Stratégie de test et de recette](strategie-de-test.md) - Ce que le projet vérifie d'abord, avec quels tests, sur quelles données, qui valide, et quand la recette est terminée.
 - [Sécurité](securite.md) - Les biens à protéger, les menaces, les cas d'abus, les protections faites et prévues, et les limites connues de la sécurité du produit.
-- [Écoconception](ecoconception.md) - Ce que le projet fait et ne fait pas pour réduire son empreinte, sans démarche ni mesure engagée à ce jour.
+- [Écoconception](ecoconception.md) - Le cadrage de la démarche d'écoconception, encore proposée, avec ses objectifs, ses parties prenantes, son budget et ce qui reste à décider.
 
 ## Folders
 
+- [Ecoconception](ecoconception/index.md)
 - [Rgpd](rgpd/index.md)
