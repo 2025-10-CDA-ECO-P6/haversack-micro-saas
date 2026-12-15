@@ -12,7 +12,7 @@ internal sealed partial class WorkingCopy(string root, string destination, strin
 
     private static readonly string[] _published = ["docs", "conception"];
 
-    private static readonly string[] _unpublished = ["docs/plans/", "docs/_page-templates/", "docs/reference/dossier-projet/rgpd/public/"];
+    private static readonly string[] _unpublished = ["docs/plans/", "docs/_page-templates/", "docs/reference/dossier-projet/rgpd/public/", "conception/decouverte/entretiens/comptes-rendus/"];
 
     private int _rewritten;
 

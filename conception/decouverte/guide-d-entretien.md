@@ -14,8 +14,7 @@
 - [4. Hypothèses critiques](#4-hypothèses-critiques)
 - [5. Questions prioritaires](#5-questions-prioritaires)
 - [6. Anti-patterns](#6-anti-patterns)
-- [7. Modèle de compte rendu](#7-modèle-de-compte-rendu)
-- [8. Résultats](#8-résultats)
+- [7. Compte rendu et résultats](#7-compte-rendu-et-résultats)
 - [Annexe — Questions par use case](#annexe--questions-par-use-case)
 
 ---
@@ -132,7 +131,7 @@ Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalit�
 
 Piliers critiques — Hypothèses et questions structurantes.
 
-Les cinq hypothèses du MVP (H1 à H5, vision §2.3) doivent être validées par cette campagne d'entretiens ; leur statut se suit en §8.2. Cette section détaille les deux piliers que portent H1 (préparation sans friction) et H2 (vue session) : pour chacun, l'hypothèse exacte, les questions à poser, et le signal attendu en réponse.
+Les cinq hypothèses du MVP (H1 à H5, vision §2.3) doivent être validées par cette campagne d'entretiens ; leur statut se suit dans [les résultats](entretiens/README.md#synthèse-des-hypothèses-de-la-vision). Cette section détaille les deux piliers que portent H1 (préparation sans friction) et H2 (vue session) : pour chacun, l'hypothèse exacte, les questions à poser, et le signal attendu en réponse.
 
 ### Pilier 1 — Préparation sans friction
 
@@ -223,207 +222,10 @@ Les premières personnes disponibles (amis, famille) ont tendance à valider pou
 
 ---
 
-## 7. Modèle de compte rendu
+## 7. Compte rendu et résultats
 
-Utiliser ce template pour chaque interview réalisé. Stocker les fichiers dans `conception/decouverte/entretiens/YYYY-MM-DD-[prénom-profil].md`.
-
-```markdown
-# Interview — [Prénom ou pseudonyme] — [Date]
-
-## Profil
-
-- Profil : [MJ débutant / MJ expérimenté / MJ convention / Joueur régulier / Joueur occasionnel]
-- Expérience JDR : [durée, systèmes joués]
-- Outils actuels : [liste]
-- Contexte de jeu : [campagne longue / one-shot / convention / mixte]
-- Durée de l'entretien :
-
-## Résumé (3-5 phrases)
-
-[Ce que cette personne fait réellement, ce qui la freine, ce qui la motive.]
-
-## Comportements clés observés
-
-- [Comportement 1 — ancré dans un exemple concret de l'entretien]
-- [Comportement 2]
-- [Comportement 3]
-
-## Verbatims marquants
-
-> "[Citation exacte]" — contexte : [ce qui a été demandé]
-
-> "[Citation exacte]" — contexte : [ce qui a été demandé]
-
-## Hypothèses validées
-
-| Hypothèse | Statut | Justification |
-|---|---|---|
-| [Hypothèse issue du top 10] | Validée / Invalidée / Non tranchée | [Ce que l'interviewé a dit] |
-
-## Angles morts révélés
-
-[Besoins ou comportements non anticipés dans les use cases. Référencer les UC concernés si possible.]
-
-## Questions restées sans réponse
-
-[Ce qu'on n'a pas réussi à explorer dans cet entretien.]
-
-## Actions suggérées
-
-- [ ] [Ajustement de conception ou de priorisation à considérer]
-- [ ] [UC ou user story à revoir]
-```
-
----
-
-## 8. Résultats
-
-Cette section centralise les résultats de la campagne de validation des hypothèses pré-MVP. À remplir à mesure que les entretiens sont menés.
-
-**État au 2026-10-07** : aucun entretien terrain n'a eu lieu. Aucun compte-rendu n'existe, `conception/decouverte/entretiens/` n'existe pas encore, et les hypothèses H1 à H5 restent non validées par le terrain.
-
-#### 8.1 Suivi des entretiens réalisés
-
-*(à remplir en terrain)*
-
-| Date | Profil | Prénom / pseudonyme | Fichier de compte-rendu | Notes rapides |
-|---|---|---|---|---|
-| [YYYY-MM-DD] | [MJ débutant / MJ expérimenté / MJ convention / Joueur régulier / Joueur occasionnel] | [Prénom] | `conception/decouverte/entretiens/YYYY-MM-DD-[prénom-profil].md` | [Remarque d'orientation initiale, si pertinent] |
-| | | | | |
-| | | | | |
-
-**Objectif de quota** : 15 entretiens cibles (3 MJ débutant + 4 MJ expérimenté + 3 MJ convention + 3 joueur régulier + 2 joueur occasionnel).
-
----
-
-**8.2 Synthèse des hypothèses de la vision**
-
-Évaluation du statut des 5 hypothèses du MVP ([vision.md §2.3](../vision/vision.md)).
-
-*(à remplir en terrain)*
-
-### H1 — Préparation sans friction
-
-**Énoncé** : Un MJ peut créer une campagne structurée et y retrouver ses informations sans friction d'onboarding — pas de compte obligatoire au démarrage.
-
-**Statut** : Validée / Invalidée / Non tranchée
-
-**Justification croisée** : [Synthèse des patterns observés + nombre de MJ validant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
-
-**Actions** : [Décisions de conception à reconsidérer]
-
----
-
-### H2 — Vue session avec valeur réelle
-
-**Énoncé** : La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche, accès au contenu préparé, création à la volée.
-
-**Statut** : Validée / Invalidée / Non tranchée
-
-**Justification croisée** : [Synthèse des patterns observés + nombre de MJ validant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
-
-**Actions** : [Décisions de conception à reconsidérer]
-
----
-
-### H3 — Partage fluide avec les joueurs
-
-**Énoncé** : Le partage d'informations aux joueurs est plus fluide que les solutions actuelles (Discord, Google Docs, papier).
-
-**Statut** : Validée / Invalidée / Non tranchée
-
-**Justification croisée** : [Synthèse des patterns observés + nombre de MJ/joueurs validant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
-
-**Actions** : [Décisions de conception à reconsidérer]
-
----
-
-### H4 — Accès joueur sans compte
-
-**Énoncé** : L'accès joueur sans compte n'est pas un frein à l'adoption du groupe entier.
-
-**Statut** : Validée / Invalidée / Non tranchée
-
-**Justification croisée** : [Synthèse des patterns observés + nombre de joueurs acceptant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
-
-**Actions** : [Décisions de conception à reconsidérer]
-
----
-
-### H5 — Conversion naturelle vers le compte cloud
-
-**Énoncé** : La conversion du mode local vers un compte cloud se produit naturellement quand le besoin de partage ou de cloud apparaît.
-
-**Statut** : Validée / Invalidée / Non tranchée
-
-**Justification croisée** : [Synthèse des patterns observés + déclencheurs identifiés]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
-
-**Actions** : [Décisions de conception à reconsidérer]
-
----
-
-#### 8.3 Angles morts révélés
-
-*(à remplir en terrain)*
-
-Besoins ou comportements non anticipés dans les use cases ou la vision, mais qui ont émergé lors des entretiens. Référencer les UC ou sections de vision concernés.
-
-| Angle mort | Fréquence | Profils affectés | Implication potentielle |
-|---|---|---|---|
-| [Comportement / besoin inattendu] | [N entretiens] | [MJ débutant / expérimenté / joueur…] | [Risque pour le MVP ou opportunité de pivot] |
-| | | | |
-| | | | |
-
----
-
-#### 8.4 Décisions de conception à reconsidérer
-
-*(à remplir en terrain)*
-
-Sur la base des entretiens, indiquer les points de la conception actuellement documentée (vision, use cases) qui demandent un réajustement — pas un changement complet, mais une inflexion.
-
-| Élément à reconsidérer | Raison (issue de quel entretien) | Recommandation |
-|---|---|---|
-| [Exemple : "L'obligation de choisir Campagne vs One-shot au démarrage"] | [Profil affecté, pattern observé] | [Option A / Option B / Garder tel quel avec ajustement UX] |
-| | | |
-| | | |
-
----
-
-#### 8.5 Conclusion de la campagne
-
-*(à remplir en terrain)*
-
-**Date de clôture** : [YYYY-MM-DD]
-
-**Synthèse générale** : [2-4 phrases récapitulant les principaux apprentissages et le signal go/no-go pour le MVP.]
-
-**Signaux pour la priorisation MVP** :
-- Hypothèses validées : [liste]
-- Hypothèses à affiner : [liste]
-- Hypothèses invalides ou en tension : [liste]
-
-**Recommandations pour l'équipe de développement** : [Points clés de priorisation, de design ou d'architecture découlant directement des entretiens.]
+Copier [le modèle de compte rendu](entretiens/modele-de-compte-rendu.md) pour chaque entretien, puis reporter
+l'essentiel, sans nom, dans [les résultats](entretiens/README.md).
 
 ---
 
@@ -516,6 +318,7 @@ Questions relevées en rédigeant chaque use case, à glisser dans les entretien
 - Sonia trace-t-elle vraiment les variantes entre runs, ou se contente-t-elle de relancer sans notes ?
 - Le "catalogue de scénarios" est-il mieux organisé dans une vue dédiée de l'espace personnel ou au niveau du dashboard ?
 - Faut-il un mécanisme de "diff" entre instance et source pour savoir ce qui a été changé ?
+- Après avoir copié un scénario dans ses réutilisables, que fait le MJ de l'original resté dans la campagne ?
 
 ### UC-14 — Recherche
 

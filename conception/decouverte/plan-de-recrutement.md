@@ -47,7 +47,7 @@ est la prochaine. Une personne sans partie récente n'est pas retenue.
 | 2 et 3 | Mener 8 entretiens, faire le compte rendu le jour même | 8 comptes rendus |
 | 3 | Relire les 8 ensemble, revoir les questions qui n'apprennent rien | Une page de constats |
 | 4 à 6 | Mener les 7 autres, en visant les profils manquants | Les quotas sont atteints |
-| 6 | Écrire la synthèse par hypothèse, et corriger les personas | Le § 8 du guide est rempli |
+| 6 | Écrire la synthèse par hypothèse, et corriger les personas | [Les résultats](entretiens/README.md) sont remplis |
 
 **Si la semaine 2 commence avec moins de trois rendez-vous**, ajouter un canal. Ne pas baisser les critères.
 

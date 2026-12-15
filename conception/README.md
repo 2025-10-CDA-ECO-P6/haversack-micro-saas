@@ -13,10 +13,11 @@ Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
 | Dossier | Contenu |
 |---|---|
 | `vision/` | [Vision](vision/vision.md), [priorités](vision/matrice-de-priorites.md), [exclusions](vision/exclusions.md), [note business](vision/note-business.md) |
-| `decouverte/` | [Personas](decouverte/personas/README.md), [guide d'entretien](decouverte/guide-d-entretien.md), [plan de recrutement](decouverte/plan-de-recrutement.md) |
+| `decouverte/` | [Personas](decouverte/personas/README.md), [guide d'entretien](decouverte/guide-d-entretien.md), [plan de recrutement](decouverte/plan-de-recrutement.md), [résultats des entretiens](decouverte/entretiens/README.md) |
 | `parcours/` | [Parcours de bout en bout](parcours/README.md), un par persona |
 | `ux/` | [Raisonnement](ux/raisonnement-ux.md), [gabarit de fiche d'écran](ux/gabarit-ecran.md), [maquettes](ux/maquettes/README.md) |
 
+[Les décisions de décembre 2026](decisions-produit.md) disent qui a choisi quoi, et pourquoi.
 [La provenance](provenance.md) dit où est parti chaque contenu de l'ancien corpus.
 
 ## Où trouver un identifiant

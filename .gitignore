@@ -81,6 +81,9 @@ artifacts/
 
 # Planning and repository-building notes, kept local
 docs/plans/
+
+# Interview reports hold a person's words: the repository is public, they stay on this machine
+conception/decouverte/entretiens/comptes-rendus/
 docs/guide_architecture_pour_agent.md
 
 # ASP.NET Scaffolding
