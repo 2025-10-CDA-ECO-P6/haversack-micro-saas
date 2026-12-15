@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "lint": "eslint .",
+    "measure": "node src/measure.ts",
     "smoke": "playwright test",
     "test": "vitest run"
   },

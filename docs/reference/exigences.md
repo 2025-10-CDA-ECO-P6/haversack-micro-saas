@@ -28,7 +28,7 @@ Elles couvrent les priorités Must Have et Should Have de la
 |---|---|
 | Accessibilité | WCAG 2.1 niveau AA guide la réalisation. Ce n'est pas un critère de recette : les critères ci-dessous le sont |
 | Performance | Aucun seuil en millisecondes n'est fixé. La recette est une observation notée pour chaque exigence |
-| Poids et vitesse du front | NFR-ECO-01 : 250 ko et 15 requêtes au premier chargement, pour l'App comme pour la Landing. Aucun contrôle ne l'applique encore : `src/Web/apps/App/angular.json` et `src/Web/apps/Landing/angular.json` gardent les seuils d'Angular : alerte à 500 kB, erreur à 1 MB |
+| Poids et vitesse du front | NFR-ECO-01 : 250 ko et 15 requêtes au premier chargement, pour l'App comme pour la Landing. Contrôlé en CI par `src/Web/packages/browser-smoke`, avec une exception notée pour la Landing. À la construction, `src/Web/apps/App/angular.json` et `src/Web/apps/Landing/angular.json` gardent les seuils d'Angular : alerte à 500 kB, erreur à 1 MB |
 | Stockage en mode local | Aucun quota du produit : seule la capacité de l'appareil limite |
 
 Les limites des offres sont dans la [vision](../../conception/vision/vision.md#3-modèle-de-monétisation).

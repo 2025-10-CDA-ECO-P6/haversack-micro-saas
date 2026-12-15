@@ -24,7 +24,7 @@ Those tools are rows of [the stack](../architecture/README.md#the-stack).
 | Contract | the surface a client relies on: routes, statuses, problem `code`s, the OpenAPI document, every response member on the wire | internals | `tests/Integration/H.Api.IntegrationTests/OpenApi/`, the error-code tests, one wire read per feature |
 | End-to-end | the stack as shipped composes and works: the Compose file, the images, the migrations at start-up, the mail path, the object store, the web relay | anything a lower type can prove | `tests/EndToEnd/H.EndToEnd.Tests`, over HTTP against the Compose stack |
 | Load smoke | nothing comes apart under concurrency | a gate; it never fails a build | `tests/Load/smoke.js`, a k6 script against a running stack |
-| Browser smoke | what a browser blocks or breaks in each served web app: a Content-Security-Policy violation, a console error, an uncaught exception, a relay call that fails | what a lower type can prove; a flow or a screen's content | `src/Web/packages/browser-smoke`, Playwright in Chromium against the Compose stack |
+| Browser smoke | what a browser blocks or breaks in each served web app: a Content-Security-Policy violation, a console error, an uncaught exception, a relay call that fails, a first load over its budget | what a lower type can prove; a flow or a screen's content | `src/Web/packages/browser-smoke`, Playwright in Chromium against the Compose stack |
 
 Unit and architecture tests need nothing and run in seconds.
 The integration and contract tests need Docker and run in minutes.
@@ -209,13 +209,23 @@ After the end-to-end suite, `end-to-end` drives every web app in Chromium, throu
 `pnpm --filter "*browser-smoke" smoke` in `src/Web`. The package reads the apps `cleanarch.json` records
 and each one's port from `WEB_<APP>_HOST_PORT`, in the environment and then in `.env.example`, so an app
 added later is driven without an edit. It opens each app on `127.0.0.1`, or on the host `STACK_HOST`
-names, which Chromium then treats as a secure origin, as it treats the loopback. For each app, one
+names, which Chromium then treats as a secure origin, as it treats the loopback. For each app, a first
 test:
 
 - loads `/`, which answers with a success status and renders text;
 - fails on any `securitypolicyviolation` the page raises, any console error and any uncaught exception;
 - calls `/api/v1/relay-check` from the page and expects the API's problem answer, `route.notFound` or
   `auth.required`, so the relay and the page's `connect-src` are both held.
+
+A second test weighs the first load of `/` with an empty cache, and fails over the requests or the
+kilobytes `src/Web/packages/browser-smoke/page-budget.json` allows. An app known to be over names its
+own limit there, with the reason; once it is back under the budget of every app, the test fails until
+that line is removed, so the exception cannot outlive its cause.
+
+`pnpm --filter "*browser-smoke" measure` takes the same weight five times per app, on a desktop and
+on a slow profile (processor slowed four times, 512 kbit/s), and writes one file per run under the
+package's `measurements` folder, with the commit, the browser and every pass. It weighs the stack that
+runs: build its images from the commit first. It is no gate, and CI does not run it.
 
 A page rendered on the server is driven the same way, at the port of its Node server. The smoke
 needs the stack, so `pnpm test` leaves it out; `pnpm test` runs the unit tests of how the apps and

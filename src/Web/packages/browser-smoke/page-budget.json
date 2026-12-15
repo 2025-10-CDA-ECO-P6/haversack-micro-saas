@@ -1,0 +1,10 @@
+{
+  "firstLoad": { "requests": 15, "kilobytes": 250 },
+  "knownOverruns": [
+    {
+      "app": "Landing",
+      "kilobytes": 300,
+      "reason": "Its server sends its scripts uncompressed; ticket T8 of conception/backlog.md compresses them."
+    }
+  ]
+}

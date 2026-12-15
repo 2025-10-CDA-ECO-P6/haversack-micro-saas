@@ -69,9 +69,11 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 ### P4 — Un budget par écran, contrôlé en CI
 
 - **Condition de réussite** : chaque écran d'un parcours mesuré reste sous son budget de poids, de requêtes et d'éléments.
-- **Aujourd'hui** : seul le seuil par défaut d'Angular existe, de 500 kB puis 1 MB.
-- **Mise en œuvre** : étendre `src/Web/packages/browser-smoke`, qui pilote déjà un navigateur, et garder le relevé.
-- **Test** : le contrôle lui-même. Baisser une fois le budget sous la valeur réelle, pour le voir échouer.
+- **Aujourd'hui** : le premier chargement de chaque app a un budget, contrôlé en CI
+  (`src/Web/packages/browser-smoke/page-budget.json`). La Landing le dépasse : ce dépassement est noté avec sa raison et
+  sa propre limite, 300 ko. Il reste à donner un budget à chaque écran, et à compter les éléments.
+- **Mise en œuvre** : ajouter l'écran au contrôle en même temps qu'il est codé.
+- **Test** : le contrôle lui-même. Vu échouer le 15 décembre 2026 sur la Landing, sans sa limite à part.
 
 ### P5 — Fonctionner sur un matériel ancien et un réseau lent
 

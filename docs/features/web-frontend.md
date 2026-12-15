@@ -82,7 +82,8 @@ its origin in `Cors:AllowedOrigins`, and gets no cookie-based session from the A
 `src/Web/packages/browser-smoke` opens each app `cleanarch.json` records in Chromium, at the port
 `WEB_<APP>_HOST_PORT` gives it, and fails when the page does not load, when the browser reports a
 Content-Security-Policy violation, a console error or an uncaught exception, or when a call from the
-page through `/api/` does not reach the API. An app added later is driven without an edit. It needs
+page through `/api/` does not reach the API. It also holds the weight of each first load to a budget
+([testing](../guides/testing.md#the-browser-smoke)). An app added later is driven without an edit. It needs
 the Compose stack and Chromium, so it is not part of `pnpm test`: `dotnet cleanarch end-to-end`
 runs it after the end-to-end suite, and [testing](../guides/testing.md) says how to install the browser.
 
