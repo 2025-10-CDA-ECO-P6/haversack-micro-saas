@@ -36,7 +36,7 @@ La structure des deux apps existe, leurs écrans restent à écrire. La chaîne 
 ## Consequences
 
 - Une seule technologie web à connaître.
-- Les contrôles du mode local s'écrivent en TypeScript, à part du domaine ([1000](1000-le-mode-local-n-a-pas-le-domaine.md)).
+- Les contrôles du mode local s'écrivent en TypeScript, à part du domaine ([1000](1000-sans-compte-l-app-marche-sans-serveur.md)).
 - La page publique demande un service de plus en production. Elle n'est pas compressée aujourd'hui
   ([mesures](../reference/dossier-projet/ecoconception/mesures.md#lecture)).
 

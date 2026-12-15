@@ -1,13 +1,13 @@
 ---
 type: decision
-title: 1000. Le mode local n'a pas le domaine
-description: Pourquoi le navigateur garde les données sans compte avec des contrôles simples, et laisse les règles du métier au serveur.
-status: Proposed
+title: 1000. Sans compte, l'app marche sans serveur
+description: Pourquoi l'app sans compte fonctionne entièrement dans le navigateur, avec des contrôles simples, et laisse au serveur la vérification complète.
+status: Accepted
 ---
 
-# 1000. Le mode local n'a pas le domaine
+# 1000. Sans compte, l'app marche sans serveur
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 
@@ -17,7 +17,9 @@ faut dire où ces règles s'exécutent quand il n'y a pas de serveur.
 
 ## Decision
 
-- Sans compte, le navigateur **enregistre et relit** des données dans IndexedDB. Il ne porte pas le domaine.
+- Sans compte, **l'app marche entièrement dans le navigateur** : préparer, chercher, mener une session, exporter. Elle
+  n'appelle jamais le serveur, qui ne sert qu'à la partie en ligne.
+- Les données vivent dans IndexedDB. Le navigateur ne porte pas une copie du domaine.
 - Ses contrôles sont simples, comme un titre rempli ou une structure de blocs lisible. Il n'en invente aucun que le
   serveur n'a pas.
 - Le domaine C# reste la seule autorité. Tout ce qui vient du navigateur est revalidé à l'import
@@ -29,7 +31,10 @@ les tests d'import qui refusent un contenu invalide. Le détail est dans
 
 ## Alternatives considered
 
-- **Réécrire le domaine en TypeScript.** Deux versions des mêmes règles, dans deux langages, finiraient par diverger. Une
+- **Appliquer dans le navigateur toutes les règles utiles à un MJ seul.** L'app ne laisserait passer aucun état
+  incohérent. Mais ces règles seraient écrites deux fois, et des cas de test communs devraient les garder égales. C'est
+  l'étape suivante si les contrôles simples ne suffisent pas.
+- **Réécrire tout le domaine en TypeScript.** Deux versions des mêmes règles, dans deux langages, finiraient par diverger. Une
   personne seule ne peut pas les tenir égales.
 - **Exécuter le domaine C# dans le navigateur, avec Blazor WebAssembly.** Cela éviterait la copie, mais impose le choix du
   front ([1007](1007-angular-pour-les-deux-apps.md)).
@@ -46,4 +51,5 @@ les tests d'import qui refusent un contenu invalide. Le détail est dans
 
 ## Revisit when
 
-Les refus à l'import deviennent fréquents, ou une règle du métier devient indispensable sans compte.
+Des imports sont refusés à cause d'un état que l'app a laissé passer, ou un MJ sans compte se retrouve avec des données
+incohérentes. Ajouter alors les règles qui manquent, avec des cas de test joués des deux côtés.
