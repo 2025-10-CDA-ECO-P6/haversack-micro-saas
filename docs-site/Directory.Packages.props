@@ -1,0 +1,15 @@
+<Project>
+
+  <Import Project="../Directory.Packages.props" />
+
+  <!-- The site's packages never reach a host, and DocFX brings its own versions of what the product pins. -->
+  <PropertyGroup>
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Documentation site">
+    <PackageVersion Include="AngleSharp" Version="1.11.1" />
+    <PackageVersion Include="Docfx.App" Version="2.82.0" />
+  </ItemGroup>
+
+</Project>

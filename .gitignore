@@ -390,3 +390,7 @@ FodyWeavers.xsd
 
 # Agent worktrees: a second checkout nested in this one, which every tool walking the tree reads again.
 .claude/worktrees/
+
+# Documentation site: the working copy and the built pages
+docs-site/_work/
+docs-site/_site/

@@ -1,0 +1,23 @@
+{
+  "build": {
+    "content": [
+      { "files": ["**/*.md", "**/toc.yml"], "src": "_work" }
+    ],
+    "resource": [
+      { "files": ["**/*.html", "**/*.js", "**/*.css", "**/*.svg", "**/*.png"], "src": "_work" }
+    ],
+    "output": "_site",
+    "template": ["default", "modern", "modele-fr"],
+    "markdownEngineProperties": {
+      "markdigExtensions": ["tasklists", "emphasisextras"]
+    },
+    "globalMetadata": {
+      "_appTitle": "Haversack — documentation",
+      "_appName": "Haversack",
+      "_lang": "fr",
+      "_enableSearch": true,
+      "_disableContribution": true,
+      "_repoUrl": "https://github.com/Pierre-MarieMarchio/haversack"
+    }
+  }
+}
