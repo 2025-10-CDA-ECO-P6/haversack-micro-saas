@@ -1,0 +1,38 @@
+# Conception
+
+L'amont du produit : pour qui est Haversack, ce qu'il choisit de faire, et pourquoi l'interface est ainsi.
+Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
+
+## Lire dans cet ordre
+
+1. [La vision](vision/vision.md) : le problème, le positionnement, les hypothèses, les offres.
+2. [La matrice de priorités](vision/matrice-de-priorites.md) : ce qui est au MVP, et ce qui attend.
+3. [Les personas](decouverte/personas/README.md), puis [les parcours](parcours/README.md) de chacun.
+4. [Le raisonnement UX](ux/raisonnement-ux.md), et [les maquettes](ux/maquettes/README.md).
+
+| Dossier | Contenu |
+|---|---|
+| `vision/` | [Vision](vision/vision.md), [priorités](vision/matrice-de-priorites.md), [exclusions](vision/exclusions.md), [note business](vision/note-business.md) |
+| `decouverte/` | [Personas](decouverte/personas/README.md), [guide d'entretien](decouverte/guide-d-entretien.md) |
+| `parcours/` | [Parcours de bout en bout](parcours/README.md), un par persona |
+| `ux/` | [Raisonnement](ux/raisonnement-ux.md), [gabarit de fiche d'écran](ux/gabarit-ecran.md), [maquettes](ux/maquettes/README.md) |
+
+[La provenance](provenance.md) dit où est parti chaque contenu de l'ancien corpus.
+
+## Où trouver un identifiant
+
+Ces pages citent les cas d'utilisation (UC), leurs stories (US), leurs parcours (UJ) et leurs règles (RB)
+par leur identifiant. Chacun se trouve dans le dossier de sa feature.
+
+| Feature, dans `docs/features/` | Cas d'utilisation |
+|---|---|
+| `local-mode` | UC-01 mode local |
+| `spaces` | UC-02 espace de jeu, UC-11 membres, UC-15 gel des espaces |
+| `library` | UC-03 scénario, UC-04 documents, UC-05 dossiers, UC-13 scénario réutilisable |
+| `sessions` | UC-06 vue session, UC-07 création à la volée, UC-08 partage, UC-09 accès joueur, UC-12 vue joueur |
+| `accounts` | UC-10 compte |
+| `search` | UC-14 recherche |
+
+Une règle (RB) est dans la feature qui modifie la donnée, qui n'est pas toujours celle de son UC. Les
+arbitrages d'interface (AR) sont dans `docs/reference/interface.md`, les exigences (NFR) dans
+`docs/reference/exigences.md`.

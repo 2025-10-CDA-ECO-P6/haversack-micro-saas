@@ -1,0 +1,45 @@
+# Maquettes
+
+Les 20 écrans du MVP en basse fidélité. Ouvrir [le hub](hub.html) dans un navigateur pour passer d'un
+écran à l'autre. Une maquette charge React et ses polices depuis Internet : il faut être en ligne.
+
+| Écran | Cas d'utilisation | Feature |
+|---|---|---|
+| [Vue session MJ](sv-session/vue-session-mj/vue-session-mj.dc.html) | UC-06, 07, 08, 14 | sessions |
+| [Création rapide](sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | UC-07 | sessions |
+| [Accueil](sv1-transversaux/accueil/accueil.dc.html) | UC-01, 10 | local-mode |
+| [Inscription](sv1-transversaux/inscription/inscription.dc.html) | UC-10 | accounts |
+| [Connexion](sv1-transversaux/connexion/connexion.dc.html) | UC-10 | accounts |
+| [Profil](sv1-transversaux/profil/profil.dc.html) | UC-10 | accounts |
+| [Suppression de compte](sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | UC-10 | accounts |
+| [Migration vers le compte](sv1-transversaux/gate-migration/gate-migration.dc.html) | UC-10, 01 | local-mode |
+| [Tableau de bord](sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | UC-02 | spaces |
+| [Création d'un espace](sv2-entree-espace/creation-espace/creation-espace.dc.html) | UC-02 | spaces |
+| [Vue campagne](sv3-preparation/vue-campagne/vue-campagne.dc.html) | UC-02 à 06, 08, 11 | spaces |
+| [Paramètres de campagne](sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | UC-02, 06, 11 | spaces |
+| [Navigation par dossiers](sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | UC-05 | library |
+| [Éditeur de document](sv3-preparation/editeur-document/editeur-document.dc.html) | UC-04, 07 | library |
+| [Éditeur de scénario](sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | UC-03 | library |
+| [Espace personnel](sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | UC-01, 04 | spaces |
+| [Recherche en préparation](sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | UC-14 | search |
+| [Accès par lien](sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | UC-09 | sessions |
+| [Vue joueur](sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | UC-12, 06 | sessions |
+| [Erreur d'accès](sv5-joueur/erreur-acces/erreur-acces.dc.html) | UC-09 | sessions |
+
+## Ce que les maquettes montrent et qui a changé
+
+Elles datent d'avant le nouveau socle. Quand une maquette et la page `ecrans.md` de sa feature
+divergent, la page fait foi. Connu à ce jour :
+
+- **Inscription** : un code reçu par e-mail confirme l'adresse avant l'ouverture du compte ; la maquette ne
+  montre pas cette étape. La réponse est la même pour une adresse déjà connue, alors que la maquette
+  affiche « Cette adresse est déjà associée à un compte ».
+- **Fournisseur externe** : la maquette le laisse ouvert. C'est Google au MVP, Discord ensuite.
+- **Suppression de compte** : la maquette bloque tant qu'un espace a des membres. L'écran demande de régler
+  ces espaces d'abord, mais le serveur ne bloque pas.
+
+## Modifier une maquette
+
+`support.js` est un fichier généré, partagé par toutes : ne pas le modifier. Ne pas exporter l'outil de
+design par-dessus ce dossier : ses exports décalent les noms. Vérifier chaque export par son contenu, puis
+le renommer et faire pointer son script vers `../../support.js`.
