@@ -10,6 +10,7 @@ edit the pages, then run it again.
 - [Email](email.md) - How this project sends mail, and how it picks the language a mail is written in.
 - [Espaces](spaces.md) - Ce que la feature spaces apportera, créer un espace, y inviter des joueurs et décider qui entre, et où lire son détail.
 - [Files](files.md) - How this project stores the files its users upload, checks them before anyone reads them, and serves them back.
+- [Mode local](local-mode.md) - Utiliser Haversack sans compte, avec les données dans le navigateur, puis les migrer vers un compte.
 - [Observability](observability.md) - How to see what this project is doing through its logs, metrics, traces and health probes.
 - [Recherche](search.md) - Retrouver un document d'un espace par son titre, en préparation comme en session.
 - [Sessions](sessions.md) - Comment un MJ conduira une séance de jeu, et ce que ses joueurs en verront.
@@ -19,6 +20,7 @@ edit the pages, then run it again.
 
 - [Accounts](accounts/index.md)
 - [Library](library/index.md)
+- [Local mode](local-mode/index.md)
 - [Search](search/index.md)
 - [Sessions](sessions/index.md)
 - [Spaces](spaces/index.md)

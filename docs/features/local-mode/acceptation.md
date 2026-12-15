@@ -1,0 +1,357 @@
+---
+type: feature
+title: "Mode local : acceptation"
+description: Les scénarios de recette du mode local et de la migration vers un compte, story par story.
+---
+
+# Mode local : acceptation
+
+Aucun scénario n'est automatisé. Chaque étiquette renvoie à une story, à une [règle](regles.md) ou à un cas de
+recette. CR-UC01-04 n'existe plus : il supposait une limite du nombre d'espaces en mode local.
+
+## US-01-01 — Démarrer sans compte
+
+En tant que MJ, je veux commencer à utiliser Haversack sans créer de compte, afin de découvrir la valeur de
+l'outil avant de m'engager.
+
+```gherkin
+# language: fr
+Fonctionnalité: Démarrage sans compte
+
+  @US-01-01 @RB-01-02 @CR-UC01-01
+  Scénario: Le MJ choisit de commencer sans compte
+    Étant donné que le MJ ouvre l'application pour la première fois
+    Et que l'accueil propose les deux chemins sans en mettre un en avant
+    Quand il choisit « Commencer sans compte »
+    Alors un message court dit que les données restent dans ce navigateur
+    Et un lien vers la FAQ est disponible
+    Et le MJ arrive dans son espace personnel
+
+  @US-01-01 @CR-UC01-02
+  Scénario: Le message de démarrage ne bloque pas
+    Étant donné que le MJ vient de choisir « Commencer sans compte » pour la première fois
+    Quand le message sur le stockage s'affiche
+    Alors il peut créer du contenu sans y répondre
+
+  @US-01-01 @RB-01-01 @R-LOC-01 @R-LOC-03 @CR-UC01-03 @CR-TRANS-02
+  Scénario: Le MJ crée une campagne en mode local
+    Étant donné que le MJ est en mode local
+    Et qu'il a déjà créé trois campagnes
+    Quand il crée une quatrième campagne et y ajoute du contenu
+    Alors la campagne et son contenu sont disponibles
+    Et aucune requête n'est envoyée à l'API, démarrage compris
+
+  @US-01-01 @RB-01-15 @CR-UC01-20 @CR-TRANS-02
+  Scénario: Aucun secret n'est gardé
+    Étant donné que le MJ utilise l'application en mode local
+    Quand on inspecte tout le stockage du navigateur
+    Alors on n'y trouve ni jeton, ni secret, ni identifiant de connexion
+
+  @US-01-01 @RB-01-14
+  Scénario: Le bandeau de confidentialité est toujours affiché
+    Étant donné que le MJ est en mode local
+    Et que le navigateur a garanti la conservation des données
+    Quand il ouvre une page de préparation
+    Alors le bandeau de confidentialité est affiché
+    Et le bandeau de durabilité ne l'est pas
+    Et le MJ peut travailler sans y répondre
+
+  @US-01-01 @R-LOC-10 @R-LOC-13
+  Scénario: Un contenu piégé ne s'exécute pas
+    Étant donné qu'un bloc contient le texte « <script>alert(1)</script> »
+    Quand le MJ ouvre le document
+    Alors le texte s'affiche tel quel
+    Et aucun script ne s'exécute
+```
+
+## US-01-02 — Retrouver ses données
+
+En tant que MJ, je veux retrouver mes campagnes et mes contenus après avoir fermé le navigateur, afin de ne
+pas perdre mon travail de préparation.
+
+```gherkin
+# language: fr
+Fonctionnalité: Conservation des données locales
+
+  @US-01-02 @RB-01-04 @CR-UC01-05
+  Scénario: Retour après fermeture du navigateur
+    Étant donné que le MJ a créé du contenu en mode local
+    Et qu'il a fermé le navigateur
+    Quand il rouvre l'application
+    Alors ses campagnes et ses contenus sont disponibles
+
+  @US-01-02 @RB-01-04 @RB-01-14 @R-LOC-05
+  Scénario: Le navigateur ne garantit pas la conservation
+    Étant donné que le navigateur refuse de garantir la conservation des données
+    Quand le MJ entre en mode local
+    Alors le bandeau de durabilité s'affiche et propose de créer un compte
+    Et il reste séparé du bandeau de confidentialité
+    Et le MJ peut continuer à travailler
+
+  @US-01-02 @R-LOC-04
+  Scénario: L'application s'ouvre sans réseau
+    Étant donné que le MJ a déjà ouvert l'application une fois
+    Et que le réseau est coupé
+    Quand il rouvre l'application, crée un document et lance une session
+    Alors tout fonctionne sans message d'erreur réseau
+
+  @US-01-02 @R-LOC-12
+  Scénario: Une nouvelle version garde les données
+    Étant donné des données enregistrées par la version précédente du stockage
+    Quand l'application se met à jour et s'ouvre
+    Alors tous les espaces et documents sont présents et lisibles
+```
+
+## US-01-04 — Voir ce qu'un compte apporte
+
+En tant que MJ en mode local, je veux voir quelles fonctions demandent un compte, afin de comprendre ce que
+j'y gagnerais sans être bloqué.
+
+```gherkin
+# language: fr
+Fonctionnalité: Fonctions en ligne visibles en mode local
+
+  @US-01-04 @RB-01-06 @RB-01-07 @RB-01-08 @CR-UC01-06
+  Scénario: Le partage est visible mais désactivé
+    Étant donné que le MJ est en mode local
+    Quand il arrive sur une fonction de partage (UC-08) ou d'accès des joueurs (UC-09)
+    Alors la fonction est visible et désactivée
+    Et une invite claire propose de créer un compte
+
+  @US-01-04 @RB-01-07 @CR-UC01-07
+  Scénario: Le MJ distingue ce qui demande un compte
+    Étant donné que le MJ est en mode local
+    Quand il parcourt l'application
+    Alors les fonctions locales sont pleinement utilisables
+    Et les fonctions en ligne se reconnaissent à une marque visible
+    Et aucune n'est cachée
+```
+
+## US-01-05 — Créer un compte et migrer
+
+En tant que MJ en mode local, je veux créer un compte depuis n'importe quelle page et y retrouver toutes mes
+données, afin de passer en ligne sans perdre mon travail.
+
+Ces scénarios couvrent aussi la part migration de US-10-01 et US-10-03. Le reste de ces stories est dans
+[accounts](../accounts/acceptation.md).
+
+```gherkin
+# language: fr
+Fonctionnalité: Migration des données locales vers un compte
+
+  @US-01-05 @US-10-01 @RB-01-09 @RB-10-04 @R-LOC-18 @CR-UC01-08 @CR-UC10-01
+  Scénario: Le MJ crée un compte depuis une invite
+    Étant donné que le MJ est en mode local
+    Et qu'il a deux espaces, des documents et des sessions terminées avec notes et épinglés
+    Et qu'il a choisi une fonction qui demande un compte
+    Quand il crée son compte et saisit le code reçu par e-mail
+    Alors l'application lui montre les espaces trouvés et leur historique de session
+    Quand il confirme la migration
+    Alors il retrouve ses espaces et ses documents en ligne
+    Et ses sessions passées se consultent, notes et épinglés en place
+
+  @US-01-05 @RB-01-10 @CR-UC01-09
+  Scénario: Le MJ crée un compte depuis les paramètres
+    Étant donné que le MJ est en mode local
+    Quand il crée un compte depuis les paramètres
+    Alors la même confirmation puis la même migration lui sont proposées
+
+  @US-01-05 @US-10-03 @RB-10-09 @CR-UC10-11
+  Scénario: Première connexion avec Google et données locales
+    Étant donné qu'une personne a des données locales et pas de compte
+    Quand elle se connecte avec Google pour la première fois
+    Alors l'application lui montre les espaces trouvés, avec titre, volume, date et historique de session
+    Et rien n'est envoyé avant sa confirmation
+    Quand elle confirme
+    Alors ses espaces sont en ligne
+
+  @US-01-05 @RB-01-09 @RB-10-04 @CR-UC01-10 @CR-TRANS-03
+  Scénario: La confirmation précède la migration
+    Étant donné que le MJ vient de créer un compte
+    Et que des données locales existent
+    Quand la création du compte se termine
+    Alors les espaces sont présentés avec titre, type, volume, date et historique de session
+    Et l'espace personnel y figure comme les autres
+    Et l'application prévient que la configuration de la vue session sera à refaire
+    Et aucune donnée n'est envoyée avant la confirmation
+
+  @US-01-05 @RB-10-04 @CR-TRANS-03 @CR-TRANS-16
+  Scénario: Le serveur refuse un import sans confirmation
+    Étant donné un compte connecté
+    Quand un import est demandé directement à l'API sans la confirmation
+    Alors la demande est refusée
+    Et rien n'est enregistré
+
+  @US-01-05 @R-LOC-15 @R-LOC-28
+  Scénario: Le MJ remet la migration à plus tard
+    Étant donné que la liste des espaces trouvés est affichée
+    Quand le MJ choisit « Plus tard »
+    Alors il arrive sur son tableau de bord
+    Et rien n'est envoyé ni effacé
+    Et il peut reprendre la migration depuis ses paramètres
+
+  @US-01-05 @R-LOC-16
+  Scénario: Une session en cours bloque son espace
+    Étant donné deux espaces locaux, dont un avec une session en cours
+    Quand la liste des espaces trouvés s'affiche
+    Alors l'espace bloqué ne peut pas être choisi et en donne la raison
+    Et le MJ peut confirmer la migration de l'autre
+    Quand il termine la session et revient
+    Alors l'espace peut être choisi
+
+  @US-01-05 @R-LOC-19 @RB-02-10 @RB-02-19
+  Scénario: Plus d'espaces que le compte n'en accepte
+    Étant donné un nouveau compte gratuit
+    Et quatre campagnes et un espace personnel dans le navigateur
+    Quand le MJ migre trois campagnes et l'espace personnel
+    Alors les quatre espaces sont acceptés
+    Et la quatrième campagne reste sur l'appareil
+    Quand il tente de la migrer aussi
+    Alors le serveur la refuse et indique la limite du compte
+
+  @US-01-05 @RB-01-11 @R-LOC-17 @R-LOC-27 @R-LOC-29 @CR-UC01-11 @CR-TRANS-03
+  Plan du scénario: Un espace est refusé
+    Étant donné que le MJ a confirmé la migration de deux espaces
+    Et que l'un d'eux contient <défaut>
+    Quand la migration se termine
+    Alors l'autre espace est en ligne
+    Et rien de l'espace refusé n'est enregistré sur le serveur
+    Et le rapport donne la raison pour cet espace
+    Et ses données locales sont intactes
+    Et le MJ peut réessayer après correction
+
+    Exemples:
+      | défaut                                    |
+      | deux documents au même nom technique      |
+      | des propriétés de document invalides      |
+      | un type de document inconnu               |
+      | un lien vers un document absent           |
+      | une version de format non reconnue        |
+
+  @US-01-05 @R-LOC-26 @R-LOC-28
+  Scénario: La migration reprend après une coupure, sans doublon
+    Étant donné que le MJ a confirmé la migration de deux espaces
+    Et que le réseau tombe après l'import du premier, avant la réponse du serveur
+    Quand le MJ relance la migration
+    Alors chacun des deux espaces existe une seule fois en ligne
+
+  @US-01-05 @R-LOC-22
+  Scénario: L'espace personnel rejoint celui du compte
+    Étant donné un compte neuf, avec son espace personnel vide
+    Et un espace personnel local de trois documents
+    Quand le MJ migre son espace personnel
+    Alors le compte a toujours un seul espace personnel
+    Et il contient les trois documents
+
+  @US-01-05 @R-LOC-20
+  Scénario: Le contenu reçu ne choisit pas son propriétaire
+    Étant donné un compte A connecté
+    Quand il importe un espace dont le contenu cite l'identifiant d'un compte B et celui d'un espace existant de B
+    Alors un nouvel espace appartient à A
+    Et l'espace de B est inchangé
+```
+
+## US-01-06 — Comprendre une perte de données
+
+En tant que MJ de retour sur l'application, je veux savoir clairement quand mes données locales manquent,
+afin de comprendre ce qui s'est passé et de savoir comment continuer.
+
+```gherkin
+# language: fr
+Fonctionnalité: Données locales introuvables ou stockage plein
+
+  @US-01-06 @RB-01-12 @R-LOC-06 @CR-UC01-12
+  Scénario: Les données ont disparu
+    Étant donné que le MJ a déjà utilisé l'application en mode local
+    Et que ses espaces ont disparu du navigateur, mais pas le témoin « déjà venu »
+    Quand il rouvre l'application
+    Alors un message dit que ses données précédentes sont introuvables
+    Et ce message n'est pas celui d'une première visite
+    Et il peut recommencer sans compte ou se connecter
+
+  @US-01-06 @RB-01-12 @CR-UC01-13
+  Scénario: Vraie première visite
+    Étant donné que le MJ ouvre l'application pour la première fois
+    Quand l'application ne trouve aucune donnée
+    Alors l'accueil s'affiche, sans parler de perte
+
+  @US-01-06 @RB-01-05 @RB-01-13 @R-LOC-07 @CR-UC01-14
+  Scénario: Le stockage est plein
+    Étant donné que le MJ est en mode local
+    Quand le navigateur refuse un enregistrement faute de place
+    Alors un message dit que l'enregistrement a échoué et que l'existant est intact
+    Et il propose de créer un compte pour migrer, ou d'exporter
+```
+
+## US-01-07 — Exporter un espace
+
+En tant que MJ, je veux exporter un espace, espace personnel compris, dans un format ouvert, afin d'avoir une
+copie et de ne pas être enfermé dans l'outil.
+
+```gherkin
+# language: fr
+Fonctionnalité: Export d'un espace
+
+  @US-01-07 @RB-01-16 @RB-01-17 @R-LOC-14 @CR-UC01-15
+  Scénario: Export en mode local
+    Étant donné que le MJ est en mode local et a au moins une campagne
+    Quand il exporte cette campagne depuis les paramètres
+    Alors un fichier JSON est enregistré sur son poste
+    Et il contient toutes les données de la campagne, session en cours comprise
+
+  @US-01-07 @RB-01-16 @RB-01-17 @CR-UC01-16
+  Scénario: Export avec un compte
+    Étant donné que le MJ est connecté
+    Quand il exporte une campagne depuis les paramètres
+    Alors un fichier au même format est enregistré sur son poste
+    Et il contient toutes les données de la campagne
+
+  @US-01-07 @RB-01-16 @CR-TRANS-14
+  Scénario: On n'exporte pas l'espace d'une autre personne
+    Étant donné un compte connecté qui n'a aucun accès à un espace
+    Quand il demande l'export de cet espace
+    Alors la réponse est 404, comme pour un espace qui n'existe pas
+```
+
+## US-01-09 — Capturer une idée sans campagne
+
+En tant que MJ, je veux noter une idée tout de suite, sans créer de campagne, afin de ne pas la perdre.
+
+```gherkin
+# language: fr
+Fonctionnalité: Capture dans l'espace personnel
+
+  @US-01-09 @RB-01-18 @RB-01-01 @CR-UC01-17 @CR-TRANS-02
+  Scénario: Le MJ crée un document sans campagne
+    Étant donné que le MJ est en mode local et n'a aucune campagne
+    Quand il crée un lieu, un PNJ, un scénario ou un objet
+    Alors le document est enregistré dans l'espace personnel
+    Et aucune campagne ne lui est demandée
+    Et aucune requête n'est envoyée à l'API
+
+  @US-01-09 @RB-01-19 @CR-UC01-18
+  Scénario: Le MJ retrouve ce qu'il a capturé
+    Étant donné que le MJ a capturé du contenu dans l'espace personnel
+    Quand il ouvre l'espace personnel
+    Alors tous ces documents sont visibles et s'ouvrent
+
+  @US-01-09 @RB-01-19 @CR-UC01-19
+  Scénario: Le MJ range un document dans une campagne
+    Étant donné que le MJ a un document dans l'espace personnel et une campagne
+    Quand il déplace ce document vers la campagne
+    Alors le document est dans la campagne
+    Et il n'est plus dans l'espace personnel
+```
+
+Copier un document au lieu de le déplacer relève des scénarios réutilisables (UC-13), après le MVP.
+
+## Ce qu'un test automatique ne prouve pas
+
+| Sujet | Ce qui se teste | Ce qui reste à vérifier à la main |
+|---|---|---|
+| Garantie de conservation | La réaction de l'app à un accord et à un refus simulés | La décision réelle de chaque navigateur |
+| Effacement par le navigateur | Le message, quand la base manque et que le témoin reste | Ce que chaque navigateur efface, et quand |
+| Longue absence | Rien | Safari peut effacer les données d'un site non visité pendant quelques jours : à mesurer sur la version courante |
+| Mise à jour du stockage | Le passage de chaque version à la suivante, avec des données d'essai | Les données réelles d'un vieux navigateur |
+
+Un export avant chaque mise à jour de version du stockage reste la sauvegarde la plus sûre.
