@@ -1,0 +1,419 @@
+---
+type: reference
+title: Interface
+description: Comment les écrans s'enchaînent, ce qu'ils partagent, et où vit chaque arbitrage d'interface AR.
+---
+
+# Interface
+
+Ce que tous les écrans ont en commun. Le détail d'un écran est dans sa feature ; le pourquoi est dans le
+[raisonnement UX](../../conception/ux/raisonnement-ux.md).
+
+## Principe directeur
+
+Passer d'une vue à l'autre est instantané : les données restent à l'écran et l'état du travail est gardé.
+Une vue change de mode, elle ne se recharge pas. Ce principe sert NFR-PERF-01, NFR-PERF-02 et NFR-PERF-03.
+
+## Ossature
+
+**Tableau de bord → Espace → Préparation ou Vue session.**
+
+Un espace est une campagne (`CAMPAIGN`), un one-shot (`ONE_SHOT`) ou l'espace personnel (`PERSONAL`).
+L'espace personnel mène seulement à la préparation : il n'a ni session ni joueurs. Le joueur entre à part,
+par un lien. Le mode local n'est pas un écran : c'est un état de toutes les surfaces du MJ, tant qu'il n'a
+pas de compte.
+
+| Déterminant | Ce qu'il impose | Source |
+|---|---|---|
+| Le contenu appartient à un espace | L'espace est le passage obligé vers le contenu | UC-01, UC-02 |
+| Le MJ retrouve tous ses espaces au même endroit | Un tableau de bord de plusieurs espaces, espace personnel compris | UC-02 |
+| Le MJ lance depuis sa campagne, le joueur entre par un lien | Deux entrées séparées | UC-06, UC-09 |
+| Un MJ peut mener plusieurs campagnes à la fois | Le tableau de bord est nécessaire, pas un confort | [Parcours d'Antoine](../../conception/parcours/parcours-05-antoine.md) |
+
+La surface joueur est construite à part. Ce n'est pas la vue du MJ avec des éléments cachés (NFR-CONF-01).
+
+## Navigation
+
+Les libellés des flèches sont ceux des maquettes. Les composants du châssis, présents partout, ne sont pas
+dessinés : recherche, accès au compte, retour à l'écran appelant.
+
+```mermaid
+flowchart TD
+    Accueil["Accueil"]
+    Inscription["Inscription"]
+    Code["Code à huit chiffres<br/>reçu par e-mail"]
+    Connexion["Connexion"]
+    Gate["Confirmation de migration"]
+    Profil["Profil"]
+    Suppression["Suppression de compte"]
+
+    subgraph MJ["Surface MJ"]
+        Tableau["Tableau de bord"]
+        Creation["Création d'un espace"]
+        Perso["Espace personnel"]
+
+        subgraph Preparation["Préparation"]
+            Campagne["Vue campagne"]
+            Dossiers["Navigation par dossiers"]
+            EditeurDoc["Éditeur de document"]
+            EditeurScenario["Éditeur de scénario"]
+            Recherche["Recherche"]
+            Parametres["Paramètres de campagne"]
+        end
+
+        subgraph Session["Vue session MJ : un écran, trois modes"]
+            Config["Configuration"]
+            Live["LIVE"]
+            Closed["Consultation CLOSED"]
+            Rapide["Création rapide"]
+            Archivee["Session ARCHIVED<br/>lecture seule"]
+        end
+    end
+
+    subgraph Joueur["Surface joueur"]
+        LienSession["Lien de session reçu"]
+        LienCampagne["Lien de campagne reçu"]
+        Nom["Accès par lien<br/>saisie du nom"]
+        VueJoueur["Vue joueur"]
+        Erreur["Erreur d'accès"]
+    end
+
+    Accueil -->|"Commencer sans compte"| Perso
+    Accueil -->|"Reprendre mon travail"| Tableau
+    Accueil -->|"Créer un compte"| Inscription
+    Accueil -->|"Se connecter"| Connexion
+    Inscription <--> Connexion
+
+    Inscription -->|"Adresse et mot de passe"| Code
+    Code -->|"Aucune donnée locale"| Creation
+    Code -->|"Données locales"| Gate
+    Inscription -->|"Google, aucune donnée locale"| Creation
+    Inscription -->|"Google, données locales"| Gate
+    Connexion --> Tableau
+    Connexion -->|"Google, premier accès"| Creation
+    Connexion -->|"Google, données locales"| Gate
+    Gate -->|"Migrer"| Tableau
+    Gate -->|"Plus tard"| Tableau
+
+    Tableau <--> Profil
+    Profil <-->|"Supprimer"| Suppression
+    Suppression -->|"Compte supprimé"| Accueil
+
+    Tableau -->|"+ Nouvelle campagne"| Creation
+    Creation --> Tableau
+    Tableau <-->|"Ouvrir"| Perso
+    Tableau <-->|"Ouvrir l'espace"| Campagne
+    Tableau -->|"Reprendre la session"| Live
+
+    Perso --> Dossiers
+    Perso --> EditeurDoc
+    Perso --> EditeurScenario
+    Perso --> Recherche
+    Campagne <--> Dossiers
+    Campagne --> EditeurDoc
+    Campagne --> EditeurScenario
+    Campagne --> Recherche
+    Dossiers --> EditeurDoc
+    Recherche --> EditeurDoc
+    Campagne <-->|"Paramètres"| Parametres
+    Campagne -->|"Inviter des joueurs"| Parametres
+
+    Campagne <-->|"Configurer la vue"| Config
+    Parametres -->|"Configurer dans la vue session"| Config
+    Campagne <-->|"Lancer ou reprendre la session"| Live
+    Config -->|"Lancer la session"| Live
+    Live -->|"Terminer"| Closed
+    Closed --> Campagne
+    Closed -.->|"Archiver"| Archivee
+    Live -->|"Créer à la volée"| Rapide
+    Closed -->|"Ajouter après coup"| Rapide
+
+    Live -.->|"Génère"| LienSession
+    Parametres -.->|"Génère"| LienCampagne
+    LienSession -->|"Sans compte"| Nom
+    LienSession -->|"Connecté"| VueJoueur
+    LienSession -->|"Lien inutilisable"| Erreur
+    LienCampagne -->|"Connecté, devient membre"| VueJoueur
+    LienCampagne -->|"Sans compte"| Inscription
+    LienCampagne -->|"Compte non connecté"| Connexion
+    LienCampagne -->|"Lien inutilisable"| Erreur
+    Inscription -->|"Venu d'un lien de campagne"| VueJoueur
+    Connexion -->|"Venu d'un lien de campagne"| VueJoueur
+    Nom -->|"Crée un accès invité personnel"| VueJoueur
+    Nom -->|"Session complète"| Erreur
+    Live -.->|"Partage en direct"| VueJoueur
+    Nom -->|"Créer un compte"| Inscription
+    VueJoueur -->|"Créer un compte"| Inscription
+
+    classDef mj fill:#dbeafe,stroke:#3b82f6,color:#111
+    classDef joueur fill:#dcfce7,stroke:#22c55e,color:#111
+    classDef commun fill:#fef9c3,stroke:#eab308,color:#111
+    class Tableau,Creation,Perso,Campagne,Dossiers,EditeurDoc,EditeurScenario,Recherche,Parametres,Config,Live,Closed,Rapide,Archivee mj
+    class LienSession,LienCampagne,Nom,VueJoueur,Erreur joueur
+    class Accueil,Inscription,Code,Connexion,Gate,Profil,Suppression commun
+```
+
+Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'un espace.
+
+- **Invite de compte.** En mode local, une fonction qui demande un compte mène à l'inscription (AR-13). Elle
+  peut partir de toute surface du MJ, donc elle n'est pas dessinée.
+- **Suppression de compte.** On y arrive par le profil, jamais directement du tableau de bord.
+- **Dossiers.** La vue campagne montre déjà les dossiers. L'écran de navigation par dossiers sert à les
+  organiser : renommer, réordonner, supprimer, déplacer un document.
+- **Du joueur vers le compte.** La création de compte est la seule sortie de la surface joueur, depuis la
+  saisie du nom comme depuis la vue joueur.
+- **Liens.** Un lien de session crée un accès propre à chaque joueur, que le MJ peut révoquer sans toucher
+  aux autres. Un lien de campagne fait de la personne un membre : il demande un compte (RB-09-11).
+- **Inscription depuis un lien de campagne.** Le code reçu par e-mail s'y intercale aussi ; la flèche est
+  abrégée.
+
+Un nouveau compte sans donnée locale arrive sur la création d'une campagne (UC-10) ; s'il s'est inscrit
+depuis un lien d'espace, il arrive dans cet espace. La capture immédiate d'AR-15 vaut pour l'entrée sans
+compte.
+
+## Écrans
+
+Tous visent le grand écran et la tablette (AR-07).
+
+| Écran | Pour | Espaces | Cas d'utilisation | Feature |
+|---|---|---|---|---|
+| [Accueil](../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html) | Tous | — | UC-01, UC-10 | local-mode |
+| [Inscription](../../conception/ux/maquettes/sv1-transversaux/inscription/inscription.dc.html) | Tous | — | UC-10, UC-01 | accounts |
+| [Connexion](../../conception/ux/maquettes/sv1-transversaux/connexion/connexion.dc.html) | Tous | — | UC-10 | accounts |
+| [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | UC-10 | accounts |
+| [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | UC-10 | accounts |
+| [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | UC-10, UC-01 | local-mode |
+| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ | Tous | UC-02 | spaces |
+| [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | UC-02 | spaces |
+| [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | UC-02 à UC-06, UC-08, UC-11 | spaces |
+| [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | UC-02, UC-06, UC-11 | spaces |
+| [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | UC-01, UC-04 | spaces |
+| [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | UC-05 | library |
+| [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | UC-04, UC-07 | library |
+| [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | UC-03 | library |
+| [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | UC-14 | search |
+| [Vue session MJ](../../conception/ux/maquettes/sv-session/vue-session-mj/vue-session-mj.dc.html) | MJ | Partagés | UC-06, UC-07, UC-08, UC-14 | sessions |
+| [Création rapide](../../conception/ux/maquettes/sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | MJ | Partagés | UC-07 | sessions |
+| [Accès par lien](../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | Joueur | Partagés | UC-09 | sessions |
+| [Vue joueur](../../conception/ux/maquettes/sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | Joueur | Partagés | UC-12, UC-06 | sessions |
+| [Erreur d'accès](../../conception/ux/maquettes/sv5-joueur/erreur-acces/erreur-acces.dc.html) | Joueur | Partagés | UC-09 | sessions |
+
+La vue session MJ est l'écran prioritaire : elle porte l'hypothèse H2. Sans maquette à ce jour : la saisie
+du code reçu par e-mail, l'écran complet des membres (UC-11, après le MVP) et la présentation de l'offre Pro.
+
+## Arbitrages
+
+Un arbitrage qui touche un seul domaine vit avec lui. Les autres sont ici.
+
+| Arbitrage | Sujet | Où il vit |
+|---|---|---|
+| AR-01 | Ossature de navigation | [Ici](#ar-01--ossature-de-navigation) |
+| AR-02 | Préparation et vue session séparées | [Ici](#ar-02--préparation-et-vue-session-séparées) |
+| AR-03 | Surface joueur à part | [Ici](#ar-03--surface-joueur-à-part) |
+| AR-04 | Vue session épurée par défaut | [Ici](#ar-04--vue-session-épurée-par-défaut) |
+| AR-05 | Mots « campagne » et « Espace personnel » | [Ici](#ar-05--mots-campagne-et-espace-personnel) |
+| AR-06 | Partage en direct côté joueur | La feature sessions |
+| AR-07 | Forme cible des écrans | [Ici](#ar-07--forme-cible-des-écrans) |
+| AR-08 | Place des scénarios réutilisables | La feature library |
+| AR-09 | Trois modes de la vue session | [Ici](#ar-09--trois-modes-de-la-vue-session) |
+| AR-10 | Place du lien d'invitation | La feature spaces |
+| AR-11 | Navigation dans le contenu | [Ici](#ar-11--navigation-dans-le-contenu) |
+| AR-12 | Partager n'est pas épingler | La feature sessions |
+| AR-13 | Invite à créer un compte | La feature local-mode |
+| AR-14 | Surface réduite de l'espace personnel | La feature spaces |
+| AR-15 | Capture immédiate à la première ouverture | La feature spaces |
+| AR-16 | Dossiers de l'espace personnel | La feature library |
+| AR-17 | Espace personnel hors du compteur | La feature spaces |
+| AR-18 | Configuration dans la vue session seule | La feature sessions |
+| AR-19 | Densité d'un écran | [Ici](#ar-19--densité-dun-écran) |
+| AR-20 | Dossiers par défaut modifiables | La feature library |
+| AR-21 | Libellé « Pro » | La feature spaces |
+| AR-22 | Espaces archivés | La feature spaces |
+
+### AR-01 — Ossature de navigation
+
+**Décision** : tableau de bord, puis espace, puis préparation ou vue session. L'espace personnel mène
+seulement à la préparation, et figure au tableau de bord hors quota. Le joueur entre par un lien.
+
+**Raison** : les quatre déterminants de l'[ossature](#ossature) y mènent tous.
+
+**Écarté** : entrer dans un espace sans tableau de bord (UC-02 le demande) ; loger le joueur sous l'espace
+(NFR-CONF-01) ; donner une vue session à l'espace personnel, qui n'a pas de joueurs.
+
+**Condition de retour** : aucune.
+
+### AR-02 — Préparation et vue session séparées
+
+**Décision** : deux surfaces distinctes. Configurer la vue session est un mode de cette vue, pas un écran de
+réglages.
+
+**Raison** : en session on lit vite et de loin, en préparation on lit posément (NFR-PERF-01, NFR-ACC-04).
+US-06-02 demande que la configuration se fasse dans la vue elle-même.
+
+**Écarté** : un seul écran pour les deux ; un panneau de réglages à part.
+
+**Condition de retour** : aucune.
+
+### AR-03 — Surface joueur à part
+
+**Décision** : la vue joueur ne montre rien de la structure du MJ et ne révèle jamais l'existence d'un
+document non partagé.
+
+**Raison** : le secret doit tenir sans que le MJ y pense (NFR-CONF-01, RB-06-08, RB-06-24, RB-06-25).
+
+**Écarté** : une vue du MJ filtrée, où un oubli de filtre suffit à tout montrer.
+
+**Condition de retour** : aucune.
+
+### AR-04 — Vue session épurée par défaut
+
+**Décision** : sans configuration, la vue session montre peu. La zone de notes est toujours visible, même
+quand on fait défiler. Un panneau condensé montre au moins le titre et le type.
+
+**Raison** : Émilie et Nadia ne configurent pas ; le défaut est réglé pour elles. Des panneaux partout
+repousseraient la zone de notes hors de l'écran.
+
+**Écarté** : plusieurs panneaux denses par défaut.
+
+**Condition de retour** : enrichir le défaut si la plupart des MJ configurent dès la première session.
+
+### AR-05 — Mots campagne et Espace personnel
+
+**Décision** : à l'écran, un espace `CAMPAIGN` s'appelle « campagne » et l'espace personnel « Espace
+personnel ». « Espace de jeu » n'apparaît jamais.
+
+**Raison** : UC-02 nomme le bouton « Nouvelle campagne », le mot des personas. L'espace personnel n'a ni
+joueurs ni session : « campagne » serait faux.
+
+**Écarté** : « espace de jeu », un mot de conception ; « Mes notes » et « Brouillons », absents du glossaire ;
+« bibliothèque », qui annonce une fonction d'après le MVP.
+
+**À revoir** : si les entretiens montrent que « Espace personnel » ne parle pas ; et le bouton du one-shot,
+quand UC-13 arrivera.
+
+### AR-07 — Forme cible des écrans
+
+**Décision** : grand écran d'ordinateur portable et tablette, avec adaptation entre les deux. Le mobile n'est
+pas réalisé au MVP, mais rien ne le bloque : quand la largeur baisse, la vue session garde un panneau actif
+et un rail pour changer de panneau, et la zone de notes reste prioritaire.
+
+**Raison** : à table, le MJ lit à distance normale d'un écran posé (NFR-ACC-04).
+
+**Écarté** : une vue joueur mobile dès le MVP ; ne penser que le grand écran.
+
+**Condition de retour** : faire le mobile en priorité si les entretiens montrent que les joueurs viennent
+surtout d'un téléphone.
+
+### AR-09 — Trois modes de la vue session
+
+**Décision** : configuration, `LIVE`, consultation `CLOSED`. Le passage est à sens unique, sans pause ni
+retour. On lance depuis la vue session ou depuis la vue campagne. Une session interrompue reste `LIVE` et se
+reprend en un clic. La disposition est gardée d'un mode à l'autre, et un indicateur montre toujours le mode.
+
+**Raison** : le cycle de vie d'une session est à sens unique (RB-06-21). Sans indicateur, un MJ peut se
+croire en session alors qu'elle est terminée.
+
+**Écarté** : trois écrans ; rouvrir une session terminée.
+
+**Condition de retour** : aucune.
+
+### AR-11 — Navigation dans le contenu
+
+**Décision** : les dossiers sont le chemin principal, et un document est dans un seul dossier, « Non
+classés » à défaut. La recherche accélère, partout ; elle porte sur le titre au MVP. En session, ses
+résultats s'ouvrent dans un panneau latéral, sans quitter la vue.
+
+**Raison** : UC-05 fixe le dossier unique, UC-14 la recherche par titre.
+
+**Écarté** : un document dans plusieurs dossiers.
+
+**Après le MVP** : les documents qui pointent vers celui-ci, avec les relations entre documents (UC-F06).
+Leur place est déjà fixée : zone latérale « Référencé par », sous les documents liés, repliée.
+
+**Condition de retour** : aucune.
+
+### AR-19 — Densité d'un écran
+
+**Décision** : trois niveaux de présence.
+
+1. **Plancher garanti** : quelques zones ne disparaissent jamais. En vue session : le mode, le partage, les
+   notes, la recherche.
+2. **Plafond borné** : quand la place manque, les autres zones se replient dans un ordre fixé d'avance. La
+   feature sessions donne cet ordre.
+3. **À la demande** : le reste est accessible, jamais au premier plan.
+
+**Raison** : AR-04 ne dit pas quoi faire quand tout est ouvert à la fois. Sans règle, chaque écran
+répondrait autrement.
+
+**Écarté** : une règle de repli sans plancher, qui pourrait cacher les notes.
+
+**Condition de retour** : l'ordre de repli se règle dans la fiche de la vue session sans rouvrir ce point.
+
+## Châssis commun
+
+Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
+
+| Composant | Présent | Règle |
+|---|---|---|
+| Accès au compte | Toute surface du MJ | Ouvre le profil. En mode local, propose de créer un compte. Un MJ qui ne passe pas par le tableau de bord le trouve quand même |
+| Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
+| État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
+| Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
+| Recherche | Toute surface du MJ. Celle du joueur (UC-14 A4) n'a pas encore de place à l'écran | Dans la feature search |
+| Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature local-mode |
+| Statut de session et partage | Vue session | Dans la feature sessions |
+
+L'état de synchronisation et les bandeaux du mode local sont distincts : le premier parle du réseau, les
+seconds de la durée et de la confidentialité des données de l'appareil.
+
+## Termes de région
+
+Une région garde le même nom dans toutes les fiches. Un terme du produit suit le glossaire et n'est pas
+renommé ici. Ajouter la ligne à ce tableau avant d'employer un nouveau nom.
+
+| Région | Sens |
+|---|---|
+| Tableau de bord | Liste des espaces dont on est propriétaire ou membre |
+| Vue campagne | Centre d'un espace partagé : dossiers, documents, session, paramètres |
+| Panneau de dossiers | Contenu d'un dossier choisi, dans la vue session |
+| Panneau des documents épinglés | Documents épinglés de la session, toujours accessible |
+| Panneau latéral | Zone secondaire qui s'ouvre sans quitter la vue |
+| Zone de notes | Saisie des notes de session, toujours visible (AR-04) |
+| Barre de recherche | Saisie de la recherche |
+| Rail de bascule | Change de panneau quand l'écran est étroit (AR-07) |
+| Formulaire de création rapide | Saisie minimale en session : seul le titre est obligatoire |
+| Indicateur de statut de session | Montre le mode de la vue session (AR-09) |
+| Indicateur de partage | Montre ce que les joueurs voient en ce moment (AR-12) |
+| Bandeau de durabilité | Prévient que les données de l'appareil peuvent disparaître |
+| Bandeau de confidentialité | Prévient que toute personne utilisant cet appareil peut lire les données |
+| Invite contextuelle | Proposition non bloquante, au moment où une fonction demande plus (AR-13) |
+| Confirmation de migration | Écran qui demande confirmation avant d'envoyer les espaces locaux vers le compte |
+| Zone d'accès via fournisseur externe | Connexion en un geste, avec Google au MVP |
+| Zone de navigation par dossiers | Arborescence d'un espace |
+| Liste des documents | Documents du dossier courant, titre et type |
+| Zone d'accès à la vue session | Lance, configure ou reprend la session, depuis la vue campagne |
+| Zone d'accès aux paramètres | Mène aux paramètres, depuis la vue campagne |
+| Zone d'information du lien | Nom de l'espace ou de la session et du MJ, avant la saisie du nom |
+| Formulaire de saisie du nom | Seul champ demandé à un invité |
+| Zone d'information RGPD | Dit à l'invité ce qui est conservé, et combien de temps |
+| Zone de documents partagés | Documents visibles par le joueur, dans la vue joueur |
+| Zone de fiche de personnage | Fiche du personnage associé par le MJ |
+| Zone de notes personnelles | Notes du joueur, après le MVP |
+| Zone de message d'erreur | Même message pour tout lien inutilisable, sans dire pourquoi |
+
+## Maquettes
+
+Les [maquettes](../../conception/ux/maquettes/README.md) montrent chaque écran en basse fidélité. En cas
+d'écart, le texte fait foi. Leur README liste des écarts connus. Deux autres touchent des règles communes :
+
+- **Accès par lien** : la maquette montre le contenu partagé avant la saisie du nom. Avant cette saisie, seules
+  les informations du lien sont visibles, car l'accès invité n'existe pas encore.
+- **Tableau de bord en mode local** : la maquette affiche un compteur sur trois espaces. La limite ne vaut que
+  pour les espaces en ligne, donc il n'y a pas de compteur en mode local.
+
+Une nouvelle fiche suit le [gabarit](../../conception/ux/gabarit-ecran.md).
+
+## Identité visuelle
+
+Il n'y a pas encore de logo, de charte graphique ni de bibliothèque de composants. Les couleurs et les
+polices des maquettes n'engagent rien.

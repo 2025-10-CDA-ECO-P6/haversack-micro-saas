@@ -199,14 +199,14 @@ La vue joueur (UC-12) présuppose que Lucas dispose d'un `SpaceMembership` actif
 
 ### Ce que Lucas obtient avec un compte
 
-- Sous condition d'un `SpaceMembership` ou d'un lien d'espace partagé (`GuestAccessScope = SPACE`) : accès à l'historique des sessions et aux documents de lore `PUBLIC` entre les séances (UC-12 postconditions, US-09-03 règle RB-09-13).
+- Sous condition d'une appartenance à l'espace (`SpaceMembership`), obtenue par un lien d'espace ou acceptée par le MJ : accès à l'historique des sessions et aux documents de lore `PUBLIC` entre les séances (UC-12 postconditions, US-09-03 règle RB-09-13).
 - Ses notes `PLAYER_PRIVATE` conservées d'une session à l'autre *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
 - Accès sans saisir de nom à chaque session (UC-09 A1 : "Le joueur est déjà connecté à son compte Haversack — accès direct avec historique de compte").
-- Sous la même condition, via UC-12 (vue joueur, périmètre `SPACE`) : accès à l'historique des sessions, pas seulement aux documents de la session en cours.
+- Sous la même condition, via UC-12 (vue joueur d'un membre) : accès à l'historique des sessions, pas seulement aux documents de la session en cours.
 
 ### Ce que Lucas n'obtient pas avec un simple compte
 
-L'accès à l'historique des sessions précédentes de la campagne nécessite un lien de campagne permanent (`GuestAccessScope = SPACE` ou `SpaceMembership`) généré par le MJ via UC-11 — pas simplement d'avoir un compte. UC-12 décrit la vue obtenue une fois ce lien ou ce membership actif ; l'entrée dans ce périmètre passe par UC-09 (octroi d'accès) et UC-11 (lien généré par le MJ), pas par la simple création de compte (US-09-03 notes de conception : "La génération du lien permanent est couverte par UC-11").
+L'accès à l'historique des sessions précédentes de la campagne nécessite un lien de campagne permanent (`SpaceMembership`) généré par le MJ via UC-11 — pas simplement d'avoir un compte. UC-12 décrit la vue obtenue une fois ce lien ou ce membership actif ; l'entrée dans ce périmètre passe par UC-09 (octroi d'accès) et UC-11 (lien généré par le MJ), pas par la simple création de compte (US-09-03 notes de conception : "La génération du lien permanent est couverte par UC-11").
 
 ### État laissé par l'étape 5
 

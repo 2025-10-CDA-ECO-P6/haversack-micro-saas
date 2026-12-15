@@ -1,0 +1,270 @@
+---
+type: concept
+title: Accès aux espaces
+description: Comment Haversack décide qui peut lire ou modifier une ressource d'un espace, et ce que l'API répond sinon.
+---
+
+# Accès aux espaces
+
+**Rien de ce que décrit cette page n'est codé.** Les features spaces, library et sessions, le port
+`ISpaceAccess` et les types cités avec lui restent à écrire. La page fixe la règle que leur code
+devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
+
+En bref : un use case demande à la feature spaces ce que l'appelant peut faire dans l'espace, puis
+met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond
+`404`, comme une ressource absente.
+
+## L'appelant
+
+| Appelant | Ce qui le reconnaît | Ce qu'il reçoit dans l'espace |
+|---|---|---|
+| Membre | un compte et une appartenance `ACTIVE` | son rôle : `OWNER`, `GM` ou `PLAYER` |
+| Invité | un accès invité `ACTIVE`, non expiré, relié à un compte si la personne est connectée (RB-09-03) | une seule session |
+| Invité converti | un compte relié à un accès invité `CONVERTED` | la même session, jamais le rôle `PLAYER`, tant que son appartenance n'est pas active, et jusqu'à la même échéance |
+| Toute autre personne | aucun des trois | rien |
+
+« MJ » désigne `OWNER` ou `GM` ; le rôle `GM` arrive après le MVP. Une appartenance en attente ou
+retirée (`PENDING`, `REMOVED`), un accès expiré ou révoqué (`EXPIRED`, `REVOKED`) ne donnent rien.
+
+- Le rôle dépend de l'espace. C'est une donnée lue en base, jamais un rôle ni un claim du jeton : le
+  template interdit à un use case de lire un rôle de compte
+  ([autorisation](request-pipeline.md#authorisation)).
+- Un accès invité vaut pour une séance, et jusqu'à 24 heures après sa clôture (RB-09-01). Un accès
+  durable à l'espace demande un compte (RB-09-11) : le lien d'espace crée un membre, jamais un invité.
+- Le personnage actif choisi à l'écran ne change aucun droit. Les droits viennent de tous les
+  personnages associés à la personne (RB-12-07, RB-11-17).
+
+## Les deux couches
+
+Un document se lit si les deux couches disent oui.
+
+1. **L'appartenance**, dans la feature spaces : cet appelant a-t-il accès à cet espace, avec quel
+   rôle ou pour quelle session, et quels personnages lui sont associés ?
+2. **La visibilité**, dans la feature library : ce document est-il visible pour cet accès ?
+
+| Visibilité | MJ | Joueur membre ou invité |
+|---|---|---|
+| `PUBLIC` | oui | oui |
+| `GM_ONLY`, la valeur par défaut | oui | non, sauf la fiche d'un personnage qui lui est associé |
+| `PLAYER_PRIVATE` | non, sauf s'il en est l'auteur | l'auteur seul |
+
+- L'exception de la fiche vaut aussi pour un invité, en lecture seule (RB-12-01). Une fiche
+  `PLAYER_PRIVATE` reste à son seul auteur.
+- `PLAYER_PRIVATE` n'a aucune exception, pour aucun type de document : ni lecture, ni présence dans
+  une liste, ni titre (RB-06-25).
+- Épingler un document ne le partage pas. Sa visibilité est vérifiée aussi quand on l'atteint par une
+  session (RB-08-08c).
+
+## Le port ISpaceAccess
+
+Une feature en atteint une autre par ses ports ou ses événements, jamais par ses tables
+([features et ports](modules-and-boundaries.md#features-meet-through-ports-and-events)). La feature
+spaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
+persistance l'implémente. Les features library et sessions le prennent dans leurs handlers, comme
+le montre [le guide](../guides/reaching-another-feature.md#a-read-port).
+
+Esquisse, dont les noms restent à fixer avec le code :
+
+```csharp
+public interface ISpaceAccess
+{
+    Task<SpaceGrant?> FindAsync(
+        SpaceCaller caller, Guid spaceId, CancellationToken cancellationToken = default);
+}
+```
+
+- `SpaceCaller` nomme un compte ou un accès invité.
+- `SpaceGrant` porte le rôle d'un membre ou la session d'un invité, les personnages associés, et dit si l'espace est en lecture seule.
+- `null` couvre d'un seul coup l'espace absent, l'espace en corbeille et l'appelant sans accès. Le use
+  case ne peut pas les distinguer, donc la réponse non plus.
+
+La feature écrit ensuite une seule requête, qui porte l'identifiant de la ressource, l'espace et la
+visibilité. Elle ne charge jamais une ressource pour la refuser après : c'est
+[la propriété dans la requête](../decisions/0004-ownership-is-in-the-query.md), étendue au partage.
+L'appartenance, elle, est lue par le port, dans une requête à part, car
+[aucune jointure ne relie deux schémas](persistence-model.md#one-database-a-schema-per-feature).
+
+Trois conséquences :
+
+- La route d'une ressource porte l'espace. Sans lui, il faudrait charger la ressource pour savoir à
+  quel espace elle appartient.
+- L'appel au port est écrit dans le handler. Aucun comportement commun du médiateur ne le fait à sa
+  place, et aucun filtre global ne cache les ressources en corbeille : la corbeille est un état du
+  domaine, que chaque requête filtre, car
+  [le template n'a pas de suppression logique](persistence-model.md#deleting-removes-rows).
+- La réponse du port ne passe jamais par [le cache](shared-mechanisms.md#cache) : une révocation vaut
+  dès la requête suivante.
+
+## La décision
+
+```mermaid
+flowchart TD
+    A[Requête sur une ressource d'un espace] --> B{Appelant identifié ?}
+    B -- non --> R401[401]
+    B -- oui --> C{Espace existant,<br/>hors corbeille ?}
+    C -- non --> R404[404]
+    C -- oui --> D{Membre actif, ou invité<br/>dont l'accès est valide ?}
+    D -- non --> R404
+    D -- oui --> E{Ressource dans l'espace,<br/>dans la session d'un invité et visible ?}
+    E -- non --> R404
+    E -- oui --> F{Action permise à<br/>ce membre ou à cet invité ?}
+    F -- non --> R403[403]
+    F -- oui --> G{Écriture dans un espace<br/>en lecture seule ?}
+    G -- oui --> R409[409]
+    G -- non --> OK[Succès]
+```
+
+Les trois questions qui mènent à `404` tiennent dans le port et dans la requête de la feature.
+
+```mermaid
+sequenceDiagram
+    actor U as Appelant
+    participant API
+    participant L as Use case (library)
+    participant S as Port ISpaceAccess (spaces)
+    participant Q as Requête de library
+
+    U->>API: Lire un document d'un espace
+    API->>API: Identifier l'appelant, sinon 401
+    API->>L: Requête avec l'espace et le document
+    L->>S: FindAsync(appelant, espace)
+    alt Espace absent, en corbeille ou sans accès
+        S-->>L: null
+        L-->>API: introuvable
+        API-->>U: 404
+    else Accès trouvé
+        S-->>L: rôle ou session, personnages associés
+        L->>Q: document + espace + hors corbeille + visibilité
+        alt Aucune ligne
+            Q-->>L: rien
+            L-->>API: introuvable
+            API-->>U: 404
+        else Document visible
+            Q-->>L: document
+            L-->>API: document
+            API-->>U: 200
+        end
+    end
+```
+
+## Qui accède à quoi
+
+Le MJ accède à tout ce tableau, sauf aux documents `PLAYER_PRIVATE` d'autrui. « Non » vaut `404` si
+la ressource est invisible, et `403` si seule l'action est refusée.
+
+| Ressource | Joueur membre | Invité |
+|---|---|---|
+| Espace | nom et informations publiques | non ; la vue joueur donne le nom |
+| Document `PUBLIC` | lecture | lecture |
+| Fiche du personnage associé | lecture | lecture |
+| Autre document `GM_ONLY` | non | non |
+| Document `PLAYER_PRIVATE` | l'auteur seul | l'auteur seul |
+| Dossiers | non : la vue joueur ne montre pas la structure du MJ (AR-03) | non |
+| Sessions | toutes, historique compris | la sienne |
+| Documents épinglés d'une session | ceux qui lui sont visibles | ceux de sa session qui lui sont visibles |
+| Vue joueur | lecture | celle de sa session |
+| Invitations, accès invités, membres | non | non |
+| Types personnalisés | non | non |
+| Configuration de la vue session | non | non |
+| Association d'un personnage | lecture de la sienne | lecture de la sienne |
+
+- Un invité lit tous les documents `PUBLIC` de l'espace, pas seulement ceux de sa séance. Il
+  lui manque l'historique des sessions et les dossiers (RB-12-04).
+- Les blocs, les liens et les étiquettes suivent leur document. Un lien vers un document caché est
+  absent de la réponse, sans rien qui le signale.
+- Un lien ne relie jamais deux espaces.
+
+## Les actions
+
+| Action | Qui |
+|---|---|
+| Créer, modifier, supprimer ou partager un document | MJ |
+| Démarrer et conduire une session, épingler | MJ |
+| Inviter, révoquer une invitation, retirer un membre, associer un personnage | `OWNER` seul (RB-11-01, RB-11-07, RB-11-11, RB-11-16) |
+| Révoquer un accès invité, accepter un invité comme membre | `OWNER` seul (RB-09-06, RB-09-16) |
+| Archiver, désarchiver, supprimer ou restaurer l'espace | `OWNER` seul |
+
+Au MVP, un joueur et un invité lisent sans rien écrire. Après le MVP, un invité pourra écrire ses
+propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
+[matrice de priorités](../../conception/vision/matrice-de-priorites.md) dit quand.
+
+## Les états de l'espace
+
+| État | Effet |
+|---|---|
+| Archivé | Se lit, refuse toute écriture, sauf le désarchivage et la mise en corbeille. Son lien d'invitation n'est plus utilisable (RB-11-09) |
+| Gelé, après le MVP | Se lit, refuse toute écriture |
+| En corbeille | Introuvable pour tous. Seul le propriétaire le retrouve, dans la restauration, pendant 30 jours |
+| Personnel | Un seul membre, son propriétaire. Ni invité, ni invitation, ni session |
+
+Un document en corbeille est introuvable de la même façon, hors de la restauration. La restauration
+est un use case à part, dans la feature qui possède la ressource : elle ne passe pas par
+`ISpaceAccess`, qui ignore la corbeille.
+
+## 404 ou 403
+
+- **`404`** : l'appelant ne peut pas voir la ressource. La réponse est la même que pour un identifiant
+  qui n'existe pas, code et texte compris : un `403` confirmerait que la ressource existe
+  ([erreurs et codes](http-api.md#errors-and-codes)).
+- **`403`** : l'appelant voit la ressource, mais l'action lui est interdite. Par exemple, un joueur
+  veut modifier un document `PUBLIC`. La réponse ne lui apprend rien. Le template sait la produire :
+  une erreur de type `Forbidden` devient `403`, dans
+  `src/Presentation/H.Presentation.Core/Http/Errors/ErrorStatuses.cs`.
+- **`409`** : l'appelant a le droit d'écrire, mais l'état de l'espace s'y oppose.
+- **`401`** : personne n'est identifié.
+
+Le handler vérifie donc la visibilité avant l'action. Un joueur qui veut modifier un document
+`GM_ONLY` reçoit `404`, pas `403`.
+
+Un lien d'invitation invalide, expiré, révoqué ou visant un espace archivé donne toujours la même
+réponse, sans nommer l'espace (RB-09-08, RB-11-09).
+
+## Les listes
+
+Une liste rend ce que l'appelant peut voir, sans dire que le reste existe : son total, ses filtres et
+ses compteurs ignorent aussi les éléments cachés.
+
+- **Dans un espace** : la liste suit la même décision que la lecture. Sans accès à l'espace, elle
+  répond `404`, pas une liste vide.
+- **Recherche** : elle reste dans l'espace courant (RB-14-01).
+- **Sans espace unique**, comme « mes espaces » ou le tableau de bord : la requête part des
+  appartenances de l'appelant, dans la feature spaces. Une autre feature qui en a besoin demande les
+  espaces accessibles à un port de spaces. Ces use cases forment une courte liste fermée.
+
+Un test d'architecture, à écrire avec le code, vérifiera que tout autre use case portant sur un espace
+appelle le port.
+
+## Les cas d'accès direct par identifiant
+
+Chaque cas devient un test d'intégration. Pour un `404`, le test compare la réponse entière avec celle
+d'un identifiant absent.
+
+| Cas | Réponse |
+|---|---|
+| Non-membre, ressource d'un autre espace | `404` |
+| Membre de deux espaces, document de l'un demandé par la route de l'autre | `404` |
+| Membre retiré, ou invité révoqué ou expiré | `404` |
+| Invité, autre session, dossier ou fiche de l'espace | `404` |
+| Invité converti sans appartenance active, hors de sa session | `404` |
+| Joueur ou invité, document `GM_ONLY`, même épinglé | `404` |
+| Joueur ou invité, fiche `GM_ONLY` d'un personnage associé à autrui | `404` |
+| Joueur ou invité, fiche `GM_ONLY` de son personnage | `200` |
+| MJ, document `PLAYER_PRIVATE` d'autrui | `404` |
+| Nouvel invité associé au personnage d'un ancien joueur, note de cet ancien joueur | `404` |
+| Espace ou document en corbeille, hors de la restauration | `404` |
+| Joueur ou invité, modification d'un document `PUBLIC` | `403` |
+| Joueur membre, création d'une invitation | `403` |
+| Joueur membre, action sur une invitation, un accès invité ou un autre membre par son identifiant | `404` |
+| Invité, gestion des invitations ou des membres | `404` |
+| MJ, écriture dans un espace archivé, hors désarchivage et mise en corbeille | `409` |
+
+Une écriture sur une ressource invisible répond comme sur une ressource absente : `404` avec un ETag
+précis, `412` avec `If-Match: *`
+([ETag et If-Match](http-api.md#etag-and-if-match)). Les cas propres à la diffusion sont dans
+[le temps réel](temps-reel.md#les-cas-à-tester).
+
+## Ce qui reste à décider
+
+- **L'identité technique de l'invité.** `ICurrentUser` ne connaît qu'un compte. Il faut un moyen de
+  reconnaître un invité à chaque requête, et de le refuser sur toutes les routes réservées aux
+  comptes.

@@ -36,7 +36,10 @@ divergent, la page fait foi. Connu à ce jour :
   affiche « Cette adresse est déjà associée à un compte ».
 - **Fournisseur externe** : la maquette le laisse ouvert. C'est Google au MVP, Discord ensuite.
 - **Suppression de compte** : la maquette bloque tant qu'un espace a des membres. L'écran demande de régler
-  ces espaces d'abord, mais le serveur ne bloque pas.
+  ces espaces d'abord, mais le serveur ne bloque pas. Elle dit aussi que les espaces partagés survivent
+  sous une identité anonyme : ils sont supprimés avec le compte.
+- **Accès par lien** : la maquette montre du contenu partagé avant la saisie du nom. Rien ne s'affiche avant.
+- **Compteur d'espaces** : la maquette affiche « 2 / 3 » en mode local, qui n'a pas de limite.
 
 ## Modifier une maquette
 

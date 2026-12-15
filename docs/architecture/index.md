@@ -4,6 +4,7 @@ Written by `dotnet cleanarch docs-index` from the frontmatter of each page:
 edit the pages, then run it again.
 
 - [Architecture](README.md) - How this project is layered, which way its source dependencies point, and which tests hold the rule.
+- [Accès aux espaces](acces-aux-espaces.md) - Comment Haversack décide qui peut lire ou modifier une ressource d'un espace, et ce que l'API répond sinon.
 - [Domain and results](domain-and-results.md) - How an aggregate enforces its rules, how a use case reports an expected failure as a value, and how a fact becomes a domain event.
 - [Feature shapes](feature-shapes.md) - Which of the two shapes a feature takes, an aggregate with use cases or a service over a store, and the one question that chooses.
 - [HTTP API](http-api.md) - The contract every endpoint offers a client, from versioning and the error format to conditional writes, safe retries and collections.
@@ -13,3 +14,4 @@ edit the pages, then run it again.
 - [Ports and adapters](ports-and-adapters.md) - How the application reaches storage and the outside world only through ports, where each port is declared and what implements it.
 - [Request pipeline](request-pipeline.md) - The pipeline every request crosses, in its order, and why each step sits where it does.
 - [Shared mechanisms](shared-mechanisms.md) - The mechanisms a feature composes without writing them, such as the cache, the outbound HTTP budget, the clock and the current caller.
+- [Temps réel](temps-reel.md) - Comment les joueurs voient un partage sans recharger la page pendant une session, et ce qui protège ce canal.
