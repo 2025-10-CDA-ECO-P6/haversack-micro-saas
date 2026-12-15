@@ -144,7 +144,7 @@ compte, dans [les règles du mode local](../../features/local-mode/regles.md).
 | Offre | Pour entrer | Ce qu'elle permet | Limites |
 |---|---|---|---|
 | Locale | Rien | Préparer, mener une session, créer à la volée | La place du navigateur, environ 50 à 100 Mo ; un seul appareil ; pas de partage ni d'image |
-| Gratuite | Une adresse et un mot de passe, ou Google | Tout ce qui précède en ligne, le partage, plusieurs appareils | 3 espaces partagés actifs, 4 joueurs par session, 500 Mo de fichiers |
+| Gratuite | Une adresse et un mot de passe, ou Google | Tout ce qui précède en ligne, le partage, plusieurs appareils | 3 espaces partagés actifs, 6 joueurs par session, 500 Mo de fichiers |
 | Pro, environ 7 € par mois | Un abonnement | Espaces et joueurs sans limite | 5 Go de fichiers ou plus |
 
 Le MVP applique les limites de l'offre gratuite ; la vente de Pro vient après. L'espace personnel ne compte pas

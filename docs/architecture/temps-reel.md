@@ -59,15 +59,9 @@ le jeton dans le paramètre `access_token` de l'URL. Le journal du template
 [n'écrit pas la chaîne de requête](request-pipeline.md#request-logging), mais un proxy placé devant
 peut l'écrire.
 
-| Issue | Intérêt | Limite |
-|---|---|---|
-| Cookie de même origine, `HttpOnly`, limité au canal | `EventSource` et `WebSocket` l'envoient seuls | Il faut une défense contre les requêtes intersites. Impossible depuis une autre origine : [CORS](request-pipeline.md#cors-and-security-headers) refuse les cookies |
-| Flux SSE lu avec `fetch` | L'en-tête `Authorization` passe, comme pour l'API | Sort du client SignalR : la reconnexion est à écrire |
-| Long-polling de SignalR | L'en-tête `Authorization` passe, sans rien ajouter | Déroge au transport retenu. Davantage de requêtes, donc un coût et une limite de débit à surveiller |
-| Ticket à usage unique et de très courte durée | Fonctionne avec tous les transports | Il figure dans l'URL. Le client doit en demander un à chaque reconnexion |
-
-**Le choix est la première issue**, prévue et pas encore codée : un cookie `HttpOnly`, limité au canal, de même
-origine que l'app. Elle convient le mieux à SignalR avec SSE, car chaque app appelle l'API par un relais de sa propre
+**Le choix est un cookie** `HttpOnly`, limité au canal, de même origine que l'app. Il est prévu, pas encore codé. Les
+autres voies et leurs défauts sont dans [la décision 1005](../decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md).
+Il convient le mieux à SignalR avec SSE, car chaque app appelle l'API par un relais de sa propre
 origine. Contre les requêtes intersites, le serveur contrôle l'origine de chaque ouverture du canal et refuse toute
 autre que la sienne. Si le canal ne s'ouvre pas, la [relecture périodique](#les-messages-perdus) prend le relais. Dans
 tous les cas, le canal n'accepte pas `access_token` dans l'URL.

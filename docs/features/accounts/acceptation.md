@@ -342,7 +342,7 @@ Fonctionnalité: Supprimer son compte
     Quand il ouvre la suppression de son compte
     Alors l'écran nomme cette campagne et demande de la régler d'abord
     Et le serveur accepte la suppression s'il la confirme quand même
-    Et la campagne est alors supprimée pour tous
+    Et la campagne est alors supprimée pour tous, et ses membres reçoivent un e-mail (R-SPA-45)
 
   @US-10-06 @RB-10-17 @CR-UC10-27
   Scénario: Le seul espace avec des membres est en corbeille

@@ -48,7 +48,6 @@ Les tableaux donnent le plan. Là où l'écriture s'en est écartée, cette list
 | redessiné | Le schéma est refait d'après le fonctionnement réel |
 | template | Une page ou un mécanisme du template le remplace |
 | doublon | Déjà dit ailleurs : rien à reprendre |
-| ADR | Matière d'une décision à écrire en phase 4 |
 | archivé, supprimé | Reste dans le tag seulement |
 
 `<feature>` veut dire « la page de chaque feature concernée ». « issue » veut dire que le point ouvert

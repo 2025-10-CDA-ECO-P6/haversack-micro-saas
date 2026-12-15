@@ -193,7 +193,7 @@ sequenceDiagram
 | Journal de sécurité, du template | Rien tout de suite | Les événements, par identifiant de compte et sans adresse, jusqu'à leur purge |
 
 - Les espaces du compte sont effacés sans passer par la corbeille : plus personne ne pourrait les
-  restaurer.
+  restaurer. spaces prévient les autres membres par e-mail (R-SPA-45).
 - library et sessions apprennent la fin d'un espace par spaces, pas par le compte.
 - Le template efface l'auteur des lignes partagées (`CreatedBy`, `LastModifiedBy`). library ne peut donc
   pas s'y fier pour retrouver les documents privés d'un compte : elle garde l'auteur dans une donnée à

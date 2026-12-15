@@ -191,7 +191,7 @@ Ils viennent de la confidentialité, du coût ou de la simplicité. **Ce ne sont
 ## Certification RS7457
 
 Cette certification évalue cinq compétences, sur un service existant ou en conception. Elle demande 100 % des critères.
-Le dossier se prépare sur Haversack, encore en conception. Le porteur du projet doit le confirmer.
+Le dossier se prépare sur Haversack, encore en conception. L'examen est prévu fin mars ou début avril 2027.
 
 | Compétence | Critères | Ce qui existe ici | Ce qui manque |
 |---|---|---|---|
@@ -217,7 +217,7 @@ Trois points de méthode, d'après ce que le porteur a retenu de sa formation :
 
 - Engager ou non la démarche, et nommer le référent.
 - Valider, changer ou refuser les objectifs et les exigences NFR-ECO.
-- Confirmer Haversack comme sujet du dossier de certification, et fixer la date visée.
+- La date exacte de l'examen, et celle du rendu du rapport.
 - Reconfirmer que cinq à sept pratiques, toutes appliquées, suffisent pour la certification.
 - La fin de vie des sessions et des comptes inactifs.
 - L'hébergeur, avec ses chiffres publiés, et la taille de la machine.

@@ -53,6 +53,9 @@ Scène avec révélations
 
 ## Agrégats
 
+Dans la feature, chaque objet a son type d'identifiant : le compilateur refuse un dossier à la place d'un document. Ce
+qui vient d'une autre feature reste un `Guid`, car aucune ne référence les types d'une autre.
+
 ```mermaid
 classDiagram
     class Document {

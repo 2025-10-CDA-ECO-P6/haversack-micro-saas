@@ -28,7 +28,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 | Panneaux de dossiers | Les dossiers mis en avant, documents en résumé | Configurable | MJ |
 | Panneau latéral | Résultats de recherche, ou document ouvert | À la demande | MJ |
 | Action de lien de session | Crée et copie le lien à envoyer aux joueurs | En `LIVE` | MJ |
-| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Avec l'offre gratuite, elle dit aussi quand les quatre places sont prises, et invite à passer à l'offre Pro (RB-09-21). Pas encore dans la maquette | En `LIVE` et `CLOSED` | MJ |
+| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Avec l'offre gratuite, elle dit aussi quand les six places sont prises, et invite à passer à l'offre Pro (RB-09-21). Pas encore dans la maquette | En `LIVE` et `CLOSED` | MJ |
 | Zone de résumé | Le récit de la séance | En `CLOSED` | MJ |
 
 **Actions**
@@ -47,8 +47,8 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 - Révoquer un accès invité → il est coupé aussitôt, et l'écran propose de révoquer aussi le lien (R-SPA-38).
 - Terminer → une confirmation simple, puis le mode `CLOSED` (RB-06-21).
 - Corriger le titre → enregistré aussitôt (R-SES-33).
-- Revenir après une fin automatique → un message dit que la session s'est terminée d'elle-même après 24 heures
-  (R-SES-32).
+- Revenir après une fin automatique → un message dit que la session s'est terminée d'elle-même après 24 heures sans
+  action (R-SES-32).
 - Archiver → un avertissement dit que c'est définitif (UC-06 A7).
 
 **Modes**

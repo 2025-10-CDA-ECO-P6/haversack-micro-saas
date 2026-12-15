@@ -15,16 +15,18 @@ les schémas, un cadre en pointillés n'est pas encore codé.
 |---|---|---|
 | Une seule API, découpée en features étanches | Un service par feature : plusieurs déploiements pour une petite équipe | Fait pour le socle |
 | Quatre couches, le domaine au centre | Un projet unique, où rien n'empêche une dépendance à l'envers | Fait, tenu par des tests |
-| Angular pour l'application et pour la page d'accueil publique | Deux technologies web à entretenir | Fait, pages à écrire |
-| Angular plutôt que Blazor WebAssembly | Blazor aurait partagé le domaine C# avec le navigateur. Mais il offre moins de composants d'interface, son moteur alourdit le premier chargement, et moins de personnes le pratiquent | Fait. Conséquence admise : les contrôles du mode local s'écrivent à part, en TypeScript |
-| Le mode local garde les données dans le navigateur, avec des contrôles simples | Réécrire tout le domaine en TypeScript ; ou commencer par le compte | Prévu |
-| On passe du local au compte une fois par espace, dans un seul sens | Synchroniser en continu, avec des conflits à résoudre | Prévu |
-| Tout contenu est un document | Une classe et une table par sorte de contenu | Prévu |
-| L'accès se décide à un seul endroit | Une vérification écrite à la main dans chaque route | Prévu |
+| [Angular pour l'application et la page publique](../../decisions/1007-angular-pour-les-deux-apps.md) | Blazor WebAssembly ; deux technologies web | Structure faite, pages à écrire |
+| [Le mode local garde les données dans le navigateur, avec des contrôles simples](../../decisions/1000-le-mode-local-n-a-pas-le-domaine.md) | Réécrire tout le domaine en TypeScript ; ou commencer par le compte | Prévu |
+| [On passe du local au compte une fois par espace, dans un seul sens](../../decisions/1001-passer-au-compte-est-un-import.md) | Synchroniser en continu, avec des conflits à résoudre | Prévu |
+| [Tout contenu est un document](../../decisions/1002-tout-contenu-est-un-document.md) | Une classe et une table par sorte de contenu | Prévu |
+| [Tout contenu a un espace, personnel ou partagé](../../decisions/1003-un-seul-espace-pour-ranger.md) | Rattacher chaque contenu à une personne | Prévu |
+| [L'accès se décide à un seul endroit](../../decisions/1004-l-acces-passe-par-l-espace.md) | Une vérification écrite à la main dans chaque route | Prévu |
+| [Le canal en direct n'envoie qu'un signal](../../decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md) | Envoyer le contenu ; relire sans cesse | Prévu |
+| [Un invité n'est pas un compte](../../decisions/1006-un-invite-n-est-pas-un-compte.md) | Un compte anonyme créé en silence | Prévu |
 | Un événement part après l'enregistrement, et un passage régulier rattrape les pertes | Un bus de messages à exploiter | Fait |
 
 Les choix du socle et leurs raisons sont dans [l'architecture](../../architecture/README.md#the-stack). Les
-décisions propres à Haversack auront chacune leur page dans [les décisions](../../decisions/README.md).
+raisons des choix propres à Haversack sont dans leur page de décision, encore au statut « proposé ».
 
 ## Contexte
 

@@ -299,6 +299,20 @@ Fonctionnalité: Corbeille des espaces
     Alors son espace personnel et sa campagne sont effacés sans délai, images comprises
     Et elle n'est plus membre de la campagne de Thomas
     Et son personnage y reste
+
+  @R-SPA-45
+  Scénario: Prévenir les membres d'une campagne effacée avec un compte
+    Étant donné une campagne dont Nadia est membre, et une autre déjà en corbeille
+    Quand leur propriétaire supprime son compte
+    Alors Nadia reçoit un e-mail qui nomme la première campagne et dit qu'elle est effacée
+    Et il ne nomme pas la personne qui a supprimé son compte
+    Et aucun e-mail ne parle de la campagne en corbeille
+
+  @R-SPA-45
+  Scénario: L'e-mail aux membres échoue
+    Étant donné que le service d'e-mail ne répond pas
+    Quand le propriétaire d'une campagne supprime son compte
+    Alors la campagne est effacée quand même
 ```
 
 ## US-11-01 — Créer un lien d'invitation
@@ -572,10 +586,10 @@ Fonctionnalité: Accès invité
 
   @R-SPA-09 @RB-09-21
   Scénario: Membres et invités comptent ensemble
-    Étant donné une session d'un compte gratuit avec 3 membres et 1 invité
-    Quand une cinquième personne ouvre le lien de session
+    Étant donné une session d'un compte gratuit avec 4 membres et 2 invités
+    Quand une septième personne ouvre le lien de session
     Alors son accès est refusé, sans rien dire de l'espace
-    Et le MJ voit que la limite de 4 joueurs est atteinte
+    Et le MJ voit que la limite de 6 joueurs est atteinte
 
   @RB-09-18 @R-SPA-34 @R-SPA-35 @CR-TRANS-17
   Scénario: Effacer les données d'un invité

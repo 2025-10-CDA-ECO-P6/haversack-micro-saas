@@ -217,7 +217,7 @@ l'upgrade est une décision rationnelle déclenchée par un besoin concret.
 | Tier | Compte | Fonctionnalités | Limite |
 |---|---|---|---|
 | **Local** | Aucun | Préparation complète, vue session, création à la volée | Stockage navigateur (~50-100 Mo), pas de partage joueurs, 1 device |
-| **Gratuit** | Email + mot de passe, ou Google | Cloud sync, partage joueurs, accès multi-device | 3 espaces `CAMPAIGN`/`ONE_SHOT` en cloud, 4 joueurs par session, 500 Mo |
+| **Gratuit** | Email + mot de passe, ou Google | Cloud sync, partage joueurs, accès multi-device | 3 espaces `CAMPAIGN`/`ONE_SHOT` en cloud, 6 joueurs par session, 500 Mo |
 | **Pro** | Abonnement (~7 €/mois) | Tout le gratuit + illimité | Espaces `CAMPAIGN`/`ONE_SHOT` illimités, 5 Go+ |
 
 Les joueurs par session sont illimités avec Pro. Les limites ne valent que pour les espaces en ligne : le

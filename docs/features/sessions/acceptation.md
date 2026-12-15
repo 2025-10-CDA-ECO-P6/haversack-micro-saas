@@ -218,15 +218,21 @@ Scénario : Le MJ termine la session
 
 @US-06-06 @R-SES-32
 Scénario : Une session oubliée se termine d'elle-même
-  Étant donné une session en LIVE, lancée il y a plus de 24 heures, avec un invité
+  Étant donné une session en LIVE, avec un invité, sans action du MJ depuis plus de 24 heures
   Quand le passage régulier a eu lieu
   Alors elle est en CLOSED
   Et l'accès de l'invité prend fin 24 heures plus tard
   Et le MJ, à son retour, lit qu'elle s'est terminée d'elle-même
 
 @US-06-06 @R-SES-32
+Scénario : Une partie étalée sur un week-end continue
+  Étant donné une session lancée il y a 30 heures, où le MJ a pris une note il y a 12 heures
+  Quand le passage régulier a eu lieu
+  Alors la session est toujours en LIVE
+
+@US-06-06 @R-SES-32
 Scénario : Une session locale oubliée se termine à l'ouverture
-  Étant donné une session en LIVE, en mode local, lancée il y a plus de 24 heures
+  Étant donné une session en LIVE, en mode local, sans action du MJ depuis plus de 24 heures
   Quand le MJ ouvre l'application
   Alors la session est en CLOSED
   Et un message lui dit qu'elle s'est terminée d'elle-même
@@ -318,14 +324,14 @@ En tant que MJ, je veux reprendre une session coupée par le réseau ou une ferm
 ```gherkin
 @US-06-09 @RB-06-29 @RB-06-30 @CR-UC06-25
 Scénario : Le MJ reprend après une interruption
-  Étant donné qu'une session, lancée il y a moins de 24 heures, était en LIVE au moment de la coupure
+  Étant donné qu'une session, où le MJ a agi il y a moins de 24 heures, était en LIVE au moment de la coupure
   Quand le MJ rouvre l'espace
   Alors la session est toujours en LIVE
   Et il retrouve ses notes, ses épinglés et ses panneaux
 
 @US-06-09 @RB-06-29
 Scénario : Le MJ reprend en mode local
-  Étant donné une session en LIVE, en mode local, lancée il y a moins de 24 heures
+  Étant donné une session en LIVE, en mode local, où le MJ a agi il y a moins de 24 heures
   Quand le MJ ferme puis rouvre son navigateur
   Alors la session est toujours en LIVE, dans l'état où il l'a laissée
 ```
@@ -600,9 +606,9 @@ Scénario : L'accès prend fin 24 heures après la session
   Alors il voit "Ce lien n'est pas utilisable"
 
 @US-09-01 @RB-09-21 @CR-UC09-04
-Scénario : Le cinquième joueur est refusé
-  Étant donné un MJ avec l'offre gratuite et une session à quatre joueurs
-  Quand un cinquième ouvre le lien et saisit son nom
+Scénario : Le septième joueur est refusé
+  Étant donné un MJ avec l'offre gratuite et une session à six joueurs
+  Quand un septième ouvre le lien et saisit son nom
   Alors aucun accès n'est créé
   Et il voit "Ce lien n'est pas utilisable", sans rien apprendre sur l'espace
   Et le MJ apprend que la limite est atteinte, avec une invitation à passer à l'offre Pro

@@ -275,7 +275,7 @@ Pendant la session, Antoine veut partager des informations aux joueurs au bon mo
 - Depuis la vue session, il ouvre un document et clique « Partager ». La `visibility` passe de `GM_ONLY` à `PUBLIC` — changement durable au-delà de la session (UC-08).
 - Les joueurs voient immédiatement le document dans leur vue session joueur.
 - Antoine peut retirer le partage à tout moment (`Unshare()`).
-- Limite compte `FREE` : 4 joueurs par session. Si Antoine a plus de 4 joueurs pour une session, le cinquième est refusé (RB-09-21) ; l'offre Pro lève la limite, mais après le MVP.
+- Limite compte `FREE` : 6 joueurs par session. Si Antoine a plus de 6 joueurs pour une session, le septième est refusé (RB-09-21) ; l'offre Pro lève la limite, mais après le MVP.
 
 ### État laissé
 
@@ -296,7 +296,7 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-05, UJ-UC-07) — au
 
 4. **Associer un modèle à un dossier, sans attendre UC-13** : un dossier peut avoir un modèle par défaut dès le MVP, choisi parmi les documents du même espace marqués comme modèles (RB-05-06, R-LIB-25). Antoine doit donc refaire son modèle dans chaque campagne. C'est un élément « important », que la matrice coupe en premier si le temps manque.
 
-5. **Limite de 4 joueurs par session (FREE)** : Antoine a potentiellement plus de 4 joueurs dans un groupe. La limite FREE est atteinte pour ses groupes les plus larges — déclencheur naturel de l'offre Pro, mais celle-ci n'est vendue qu'après le MVP.
+5. **Limite de 6 joueurs par session (FREE)** : Antoine a potentiellement plus de 6 joueurs dans un groupe. La limite FREE est atteinte pour ses groupes les plus larges — déclencheur naturel de l'offre Pro, mais celle-ci n'est vendue qu'après le MVP.
 
 6. **Réutilisation cross-campagne via l'espace personnel, sans instanciation dans le MVP** : la fiche persona demande explicitement un espace personnel où stocker ses contenus réutilisables — templates de PNJ, factions génériques, fragments de lore — pour les instancier ensuite dans la campagne qui en a besoin, sans les dupliquer (persona-05-antoine.md §Ce qu'il utiliserait, §Ce qu'il demande à l'app). L'espace personnel d'Antoine existe dès l'étape 1 (créé automatiquement à la création du compte) et peut porter ce contenu réutilisable (`Document.isReusable = true`, glossaire, `Bibliothèque personnelle`). Mais l'instanciation indépendante d'un document de l'espace personnel vers une campagne cible relève d'UC-13, explicitement hors première livraison (vision.md §5bis). Dans le MVP, ranger un document personnel dans une campagne l'y copie et met l'original à la corbeille (R-LIB-37). Pour servir une fiche à ses trois campagnes, Antoine doit donc la ressaisir ou en garder plusieurs exemplaires.
 

@@ -23,7 +23,7 @@ les règles du domaine que les stories n'avaient pas numérotées. Rien n'est co
 | RB-06-21 | Les états se suivent dans un seul sens : `LIVE`, `CLOSED`, `ARCHIVED`. | US-06-06 | à coder |
 | RB-06-29 | Une interruption technique ne change pas l'état : la session reste `LIVE`. | US-06-09 | à coder |
 | RB-06-30 | Le MJ peut retrouver une session `LIVE` et la reprendre. | US-06-09 | à coder |
-| R-SES-32 | Une session encore `LIVE` 24 heures après son lancement se termine d'elle-même, comme si le MJ l'avait terminée. À son retour, la vue le lui dit. En mode local, cela se fait à l'ouverture de l'application. | Décision de décembre 2026 | à coder |
+| R-SES-32 | Une session `LIVE` se termine d'elle-même 24 heures après la dernière action du MJ, comme si le MJ l'avait terminée. À son retour, la vue le lui dit. En mode local, cela se fait à l'ouverture de l'application. | Décision de décembre 2026 | à coder |
 | R-SES-33 | Le MJ peut corriger le titre d'une session en `LIVE` et en `CLOSED`. Une session ne se supprime pas au MVP : lancée par erreur, elle se termine, puis s'archive. | Décision de décembre 2026 | à coder |
 | R-SES-01 | Une session n'existe que dans un espace partagé. Un espace personnel n'en a pas. | Domaine | à coder |
 | R-SES-02 | Un espace a au plus une session `LIVE`. En lancer une deuxième est refusé. | Domaine | à coder |
@@ -32,10 +32,14 @@ les règles du domaine que les stories n'avaient pas numérotées. Rien n'est co
 | R-SES-05 | Seul le geste du MJ archive une session. Ni un délai, ni l'archivage de l'espace ne le font, et désarchiver l'espace ne change rien non plus. | UC-06 A7, domaine | à coder |
 | R-SES-06 | Dans un espace archivé, une session se lit et refuse toute écriture. Un espace qui a une session `LIVE` ne peut pas être archivé. | UC-02, domaine | à coder |
 
+Une « action du MJ » change la session : la lancer, noter, épingler ou retirer, partager en direct, corriger le titre.
+Regarder l'écran ou le laisser ouvert n'en est pas une. Une partie étalée sur un week-end n'est donc pas coupée, tant
+que le MJ agit au moins une fois par jour.
+
 R-SES-32 protège aussi les invités : leurs accès et leurs données ont une fin, même si le MJ oublie la sienne.
 
-À décider : en mode local, la date de fin notée par R-SES-32, celle de l'ouverture de l'application ou le lancement
-plus 24 heures.
+À décider : en mode local, la date de fin notée par R-SES-32, celle de l'ouverture de l'application ou la
+dernière action plus 24 heures.
 
 R-SES-05 a deux raisons. L'archivage d'un espace se défait, celui d'une session non : lier les deux figerait
 des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans toucher à ses sessions.

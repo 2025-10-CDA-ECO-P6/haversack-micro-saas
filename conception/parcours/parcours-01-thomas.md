@@ -186,7 +186,7 @@ Thomas génère un lien de session ponctuel depuis la vue session (UC-06, UC-09 
 
 ### Règle de limite : compte FREE
 
-Thomas a un compte `FREE` : maximum **4 joueurs par session** (UC-09 règle métier, UC-01 modèle d'accès). Au-delà, il faudra l'offre Pro, vendue après le MVP : d'ici là, le cinquième joueur est refusé (RB-09-21).
+Thomas a un compte `FREE` : maximum **6 joueurs par session** (UC-09 règle métier, UC-01 modèle d'accès). Au-delà, il faudra l'offre Pro, vendue après le MVP : d'ici là, le septième joueur est refusé (RB-09-21).
 
 ### État laissé par l'étape 5
 
@@ -248,7 +248,7 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 | C4 | Compte actif → partage d'un document | 4 (après UC-10) | **Continue** | UC-08 précondition = campagne existante + joueurs/`GuestAccess` accessibles. Satisfaite dès qu'un `GuestAccess` ou `SpaceMembership` existe. Le lien de session est généré par Thomas (UC-09 nominal). |
 | C5 | Document partagé → accès joueur sans compte | 4 → 5 | **Continue** | UC-09 précondition = compte MJ `FREE` minimum + lien généré. Satisfait après UC-10. Le `GuestAccess` créé à l'arrivée du joueur consomme le document `PUBLIC`. Correspondance vérifiée. |
 | C6 | Accès invité → migration cloud | 5 → 6 | **Continue** | La migration (UC-10) est positionnée avant l'étape 4 dans ce parcours. L'étape 6 couvre la finalisation pour les campagnes locales en attente (UC-10 E5). Mécanisme de reprise de migration documenté dans UC-10. |
-| C7 | Limite `FREE` : partage avec joueurs | 4 + 5 | **Continue** | UC-01 et UC-09 convergent sur la règle : compte `FREE` = 4 joueurs max par session. Cohérence entre RB-01-06 (US-UC-01), UC-09 règle métier et UC-01 modèle d'accès. |
+| C7 | Limite `FREE` : partage avec joueurs | 4 + 5 | **Continue** | UC-01 et UC-09 convergent sur la règle : compte `FREE` = 6 joueurs max par session. Cohérence entre RB-01-06 (US-UC-01), UC-09 règle métier et UC-01 modèle d'accès. |
 | C8 | `SessionViewConfig` créée à `SpaceCreated` | 2 → 3 | **Continue** | Le glossaire confirme : une `SessionViewConfig` est créée automatiquement à `SpaceCreated`. Elle contient les dossiers de départ (RB-06-07). La vue session peut donc s'ouvrir même sans configuration préalable des panneaux (message d'invitation à configurer à la première session). |
 | C9 | Notes personnelles joueur (`PLAYER_PRIVATE`) en mode local *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))* | 3 (mode local) | **Continue (limitation formulée)** | UC-06 précondition : « La vue joueur (partage, accès invité) nécessite un compte. » En mode local, les joueurs n'ont pas de vue session. Les notes de session `PLAYER_PRIVATE` d'un joueur présupposent un `GuestAccess` actif ou un `SpaceMembership`, ce qui est impossible en mode local. La limitation « en mode local pur, aucun joueur ne peut prendre de notes de session » est désormais énoncée explicitement dans UC-01 (fonctionnalités indisponibles) et UC-06 (précondition + règle métier « Mode local et vue joueur »). |
 
@@ -260,6 +260,6 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 
 - **Intercalation de UC-10 avant UC-08** : le parcours impose une création de compte (UC-10) entre la session locale (étape 3) et le partage (étape 4). Cette intercalation est formulée dans UC-10, UJ-UC-01 et UJ-UC-10 ; elle est couverte par la couture C3.
 
-- **Limite FREE et joueurs** : Thomas est limité à 4 joueurs par session en compte `FREE`. Ce plafond est cohérent entre UC-01, UC-09 et les règles métier, mais il peut devenir un point de friction pour son groupe de 6 joueurs — la mise à niveau vers `PRO` est le chemin attendu, mais Pro n'est vendu qu'après le MVP. Au MVP, deux de ses six joueurs ne peuvent donc pas entrer.
+- **Limite FREE et joueurs** : un compte `FREE` accepte 6 joueurs par session. Le groupe de Thomas, 6 joueurs, tient tout juste : un joueur de passage serait refusé, et Pro n'est vendu qu'après le MVP.
 
 - **`SessionViewConfig` non reprise à la migration** : après migration locale→cloud, les panneaux de la vue session configurés en local ne sont pas repris. Thomas devra reconfigurer sa vue session en cloud (documenté dans UC-10 comportements observables).

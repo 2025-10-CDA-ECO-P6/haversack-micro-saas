@@ -64,9 +64,9 @@ partage, ni lien, ni vue joueur.
 
 ## Configure
 
-Un seul réglage à prévoir : le délai de la fin automatique, 24 heures par défaut
+Un seul réglage à prévoir : le délai de la fin automatique, 24 heures sans action du MJ par défaut
 ([R-SES-32](sessions/regles.md)). Les durées et les limites qui touchent les joueurs, comme les 24 heures de grâce ou
-les quatre joueurs de l'offre gratuite, sont tenues par la feature spaces.
+les six joueurs de l'offre gratuite, sont tenues par la feature spaces.
 
 ## Tests
 

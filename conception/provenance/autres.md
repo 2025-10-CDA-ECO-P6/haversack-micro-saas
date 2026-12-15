@@ -10,7 +10,7 @@ Le sens des mots de la colonne « Traitement » est dans [la provenance](../prov
 | `fondations.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Pourquoi DDD, § Ce que DDD n'est pas | `docs/reference/dossier-projet/dossier-d-architecture.md` § Choix et justification | réduit |
 | ″ | § Entité, § Value Object, § Agrégat, § Domain Event, § Repository | `docs/architecture/domain-and-results.md` ; `docs/architecture/ports-and-adapters.md` | template |
-| ″ | § Les Id typés | — | ADR |
+| ″ | § Les Id typés | `docs/features/library/domaine.md` | réduit |
 | `stack.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Vue d'ensemble, § Backend, § Base de données, § Architecture globale (Pourquoi, Limitations) | `docs/architecture/README.md` § The stack | template |
 | ″ | § Landing page (SSR/prerender), § Application web (SPA) | `docs/features/web-frontend.md` | réduit |
@@ -33,7 +33,7 @@ Le sens des mots de la colonne « Traitement » est dans [la provenance](../prov
 | ″ | § 6 Liaison OAuth rejetée silencieusement | `docs/features/authentication.md` § Signing in with Google… | template |
 | ″ | § 7 Annotations de sécurité, § Récapitulatif, § Traçabilité | `docs/architecture/http-api.md` | template |
 | `specs/mapping-ef-core.md` | tout | voir les lignes suivantes | éclaté |
-| ″ | § 1 Converters d'Id typés | — | ADR |
+| ″ | § 1 Converters d'Id typés | `docs/features/library/domaine.md` | réduit |
 | ″ | § 2 Owned types | `docs/architecture/persistence-model.md` § Rows are not aggregates | template |
 | ″ | § 3 `jsonb` sur `documents.properties`, § 4 Discriminant de bloc | `docs/features/library/domaine.md` § Persistance | déplacé |
 | ″ | § 5 Query filters globaux | — | template |
@@ -56,7 +56,7 @@ Le sens des mots de la colonne « Traitement » est dans [la provenance](../prov
 | ″ | § 6, § 7 | issue | archivé |
 | `specs/config-securite-migration.md` | tout | voir les lignes suivantes | éclaté |
 | ″ | § Politique mot de passe, § Cycle de vie des tokens, § Rate limiting, § TTL du token de reset | `docs/reference/configuration.md` § ; `docs/features/authentication.md` ; `docs/features/accounts.md` | template |
-| ″ | § Algorithme de hachage | — | ADR |
+| ″ | § Algorithme de hachage | `docs/reference/dossier-projet/securite.md` | réduit |
 | ″ | § `schemaVersion` minimale et rétention `migration_batch_id` | `docs/features/local-mode/regles.md` ; `docs/reference/configuration.md` | déplacé |
 | ″ | § Timeout du claim `purge_claimed_at` | — | template |
 | ″ | § Registre, § Traçabilité | — | archivé |

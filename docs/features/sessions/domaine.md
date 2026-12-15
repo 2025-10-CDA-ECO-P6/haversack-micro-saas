@@ -65,7 +65,7 @@ identifiant.
 |---|---|---|
 | `Start` | — | Crée la session en `LIVE` (RB-06-01, RB-06-02) |
 | `Import` | — | Recrée une session `CLOSED` ou `ARCHIVED` venue du mode local, avec ses dates, si elles sont cohérentes (R-LOC-21) |
-| `Close` | `LIVE` | La termine (RB-06-18), à la demande du MJ ou 24 heures après le lancement (R-SES-32) |
+| `Close` | `LIVE` | La termine (RB-06-18), à la demande du MJ ou 24 heures après sa dernière action (R-SES-32) |
 | `Rename` | `LIVE`, `CLOSED` | Corrige le titre (R-SES-33) |
 | `Archive` | `CLOSED` | La fige (RB-06-20) |
 | `PinDocument`, `UnpinDocument` | `LIVE`, `CLOSED` | Change les épinglés (R-SES-12) |
@@ -88,7 +88,7 @@ library possède ; la session ne garde que son identifiant.
 ```mermaid
 stateDiagram-v2
     [*] --> LIVE : Start
-    LIVE --> CLOSED : Close, par le MJ ou après 24 heures
+    LIVE --> CLOSED : Close, par le MJ ou après 24 heures sans action
     CLOSED --> ARCHIVED : Archive, par le MJ
     ARCHIVED --> [*]
     note right of LIVE
@@ -378,7 +378,7 @@ sequenceDiagram
     else Lien valide, membre
         SP->>SP: Garder sa place de membre
     end
-    break Déjà quatre joueurs, offre gratuite du MJ
+    break Déjà six joueurs, offre gratuite du MJ
         SP-->>J: Ce lien n'est pas utilisable
     end
     SP-->>J: Entrée dans la session
@@ -439,7 +439,7 @@ erDiagram
 
 | Table | À savoir |
 |---|---|
-| `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02). `ClosedAutomatically` permet de dire au MJ que la session s'est terminée d'elle-même (R-SES-32) |
+| `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02). `LastGameMasterActionAt` est la date de la dernière action du MJ, d'où part la fin automatique. `ClosedAutomatically` permet de dire au MJ que la session s'est terminée d'elle-même (R-SES-32) |
 | `SessionPinnedDocuments` | Un document y figure une fois par session (R-SES-13). Index sur `DocumentId`, pour oublier un document effacé |
 | `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans library |
 | `SessionViewConfigs` | Une ligne par espace partagé (R-SES-07) |

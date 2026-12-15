@@ -149,7 +149,9 @@ Tout ce tableau est fait. Les valeurs sont dans [la configuration](../configurat
 
 - **La durée maximale d'une session.** Le réglage existe mais n'a pas de valeur par défaut : une session
   utilisée chaque semaine ne finit donc jamais.
-- **L'algorithme de hachage.** Garder celui d'ASP.NET Core Identity ou passer à Argon2id.
+- **L'algorithme de hachage.** Proposition : garder celui d'ASP.NET Core Identity (PBKDF2), sans dépendance de plus, et
+  augmenter son nombre de tours selon la recommandation OWASP du moment. Argon2id résiste mieux, mais demande une
+  bibliothèque externe. Rien n'est réglé dans le code.
 - **Les règles de composition du mot de passe.** Le socle les active ; une longueur seule serait plus simple.
 
 À régler : le lien de réinitialisation vaut 15 minutes pour Haversack, contre une heure par défaut.

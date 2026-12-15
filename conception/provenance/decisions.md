@@ -105,7 +105,7 @@ Le sens des mots de la colonne « Traitement » est dans [la provenance](../prov
 | ″ | § Annotation — `PERSONAL` non supprimable, purgé avec le compte | `docs/features/spaces/regles.md` | fondu |
 | ″ | § Contexte | — | archivé |
 | ″ | § Contexte — encadré « Périmètre de suppression par l'utilisateur » | `docs/features/spaces/regles.md` | doublon |
-| ″ | § Décision (intro) | — | ADR |
+| ″ | § Décision (intro) | `docs/features/spaces/regles.md` | réduit |
 | ″ | § 1. Soft-delete — corbeille | `docs/features/spaces/regles.md` ; `docs/features/spaces/domaine.md` | réduit |
 | ″ | § 2. Purge physique à 30 jours | `docs/features/spaces/regles.md` ; `docs/features/background-jobs.md` ; `docs/reference/configuration.md` | réduit |
 | ″ | § 3. Saga `SpaceDeleted` | `docs/features/spaces/domaine.md` | réduit |

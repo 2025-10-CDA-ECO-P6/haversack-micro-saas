@@ -267,7 +267,7 @@ Même pratique que l'étape 3-4, mais maintenant avec ses joueurs connectés. El
 - Ses joueurs cliquent sur le lien, saisissent un nom d'affichage, accèdent à la vue session joueur (UC-09).
 - En session, Émilie capture à la volée comme à l'étape 4.
 - Elle peut basculer certaines notes de session en `PUBLIC` pour les rendre visibles aux joueurs — cette fois, les joueurs les voient immédiatement dans leur vue joueur.
-- Limite compte `FREE` : 4 joueurs par session maximum (UC-01 modèle d'accès, UC-09 règle métier).
+- Limite compte `FREE` : 6 joueurs par session maximum (UC-01 modèle d'accès, UC-09 règle métier).
 
 ### État laissé
 

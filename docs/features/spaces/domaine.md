@@ -202,7 +202,8 @@ stateDiagram-v2
 ```
 
 Un espace personnel reste `ACTIVE`, puis est effacé avec le compte. La suppression du compte efface aussi ses
-autres espaces, depuis n'importe quel état (R-SPA-17).
+autres espaces, depuis n'importe quel état (R-SPA-17). Les adresses des membres se lisent avant l'effacement, qui retire
+leurs appartenances ; les e-mails partent une fois l'effacement enregistré (R-SPA-45).
 
 ### Invitation
 
@@ -389,7 +390,7 @@ sequenceDiagram
             S-->>J: Ouvrir l'espace, sans rien compter
         else Retiré après la création du lien
             S-->>J: Ce lien n'est pas utilisable
-        else Limite de 4 joueurs atteinte
+        else Limite de 6 joueurs atteinte
             S-->>J: Refus sobre, sans rien dire de l'espace
         else Place disponible
             S->>S: Appartenance PENDING, puis ACTIVE
@@ -417,7 +418,7 @@ sequenceDiagram
             S-->>J: Nom de l'espace, MJ et information RGPD
             J->>S: Nom d'affichage et attestation d'âge
         end
-        alt Limite de 4 joueurs atteinte
+        alt Limite de 6 joueurs atteinte
             S-->>J: Refus sobre, sans rien dire de l'espace
         else Place disponible
             S->>S: Créer un accès invité personnel, relié au compte s'il y en a un

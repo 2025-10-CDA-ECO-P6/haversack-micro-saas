@@ -213,7 +213,7 @@ l'annonce avant (R-LOC-37).
 - Compte `User` créé (`AccountTier = FREE`).
 - Campagne importée en cloud, accessible sur plusieurs appareils.
 - Fonctionnalités de partage activées.
-- Maximum 3 campagnes en cloud, 4 joueurs par session (`AccountTier = FREE`).
+- Maximum 3 campagnes en cloud, 6 joueurs par session (`AccountTier = FREE`).
 
 ### La friction du modèle de membres pour Sonia
 
@@ -225,9 +225,9 @@ un lien de session, saisit un nom d'affichage, accède. Le `GuestAccess` de port
 expire à la fermeture de la session + 24 heures. Sonia n'a pas à gérer une liste de membres.
 **Ce point est couvert par le MVP.**
 
-En revanche, la limite est sur le volume : compte `FREE` = 4 joueurs par session
-([vision](../vision/vision.md#3-modèle-de-monétisation)). Si Sonia anime une table de convention à 6 joueurs, elle dépasse ce seuil.
-Il faudrait l'offre Pro, vendue après le MVP : d'ici là, le cinquième joueur est refusé (RB-09-21).
+En revanche, la limite est sur le volume : compte `FREE` = 6 joueurs par session
+([vision](../vision/vision.md#3-modèle-de-monétisation)). Une table de convention à 6 joueurs tient ; à 7, elle dépasse ce seuil.
+Il faudrait l'offre Pro, vendue après le MVP : d'ici là, le septième joueur est refusé (RB-09-21).
 
 ### État laissé par l'étape 4
 
@@ -264,7 +264,7 @@ session joueur — documents `PUBLIC` visibles en temps réel.
   autorisés (pas de partage sélectif par joueur — arbitrage du 2026-06-10, vision §5bis).
 - Accès joueur sans compte : lien + nom d'affichage, pas d'inscription, pas d'email.
 - Le `GuestAccess` expire — pas de liste de membres à maintenir entre les parties.
-- Limite `FREE` : 4 joueurs par session.
+- Limite `FREE` : 6 joueurs par session.
 
 ---
 
@@ -333,4 +333,4 @@ pas un événement calendaire — c'est une observation à faire sur la cohorte 
 | C5 | Compte actif → partage et accès joueur sans compte | Étape 4 → étape 5 | Continue | UC-08 + UC-09 préconditions satisfaites dès qu'un compte `FREE` existe. Le `GuestAccess` de portée `SESSION` couvre les joueurs changeants sans liste de membres. |
 | C6 | One-shot suivant → réutilisation du scénario | Post-étape 5 | Limite assumée | UC-13 hors première livraison (matrice-de-priorites.md §UC-13, vision §5bis). Sonia doit recréer ou dupliquer manuellement. C'est le noyau de sa non-servitude structurelle. Condition de retour tracée dans la vision §5bis et la matrice-de-priorites.md. |
 | C7 | Création d'un scénario directement sans campagne | Création dans l'espace personnel au MVP | Limite assumée (interface dédiée) | La création dans l'espace personnel est au MVP ; seule l'interface de bibliothèque dédiée (UC-F07 résiduel) est Could Have non MVP (exclusions.md §UC-F07).  |
-| C8 | Table de convention > 4 joueurs | Étape 5 | Couture documentée | La limite `FREE` à 4 joueurs par session est tracée (vision §3). Le parcours de Sonia face à cette limite est documenté : UC-09 E2 et RB-09-21 (accès du 5e joueur refusé à l'octroi, invitation faite au MJ à passer à Pro, vendu après le MVP). |
+| C8 | Table de convention > 6 joueurs | Étape 5 | Couture documentée | La limite `FREE` à 6 joueurs par session est tracée (vision §3). Le parcours de Sonia face à cette limite est documenté : UC-09 E2 et RB-09-21 (accès du 7e joueur refusé à l'octroi, invitation faite au MJ à passer à Pro, vendu après le MVP). |

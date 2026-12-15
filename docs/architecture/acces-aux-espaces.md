@@ -12,7 +12,9 @@ devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossair
 
 En bref : un use case demande à la feature spaces ce que l'appelant peut faire dans l'espace, puis
 met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond
-`404`, comme une ressource absente.
+`404`, comme une ressource absente. Les raisons sont dans
+[la décision 1004](../decisions/1004-l-acces-passe-par-l-espace.md), et pour les invités dans
+[la 1006](../decisions/1006-un-invite-n-est-pas-un-compte.md).
 
 ## L'appelant
 

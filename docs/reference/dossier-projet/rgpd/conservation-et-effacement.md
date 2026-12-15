@@ -27,7 +27,7 @@ juriste doit les valider avant l'ouverture au public.
 | Données du mode local | La personne décide | Elle-même, ou son navigateur | Prévu |
 
 **Session jamais terminée.** Les durées d'un invité partent de la fin de son accès, donc de la clôture de la
-session. Une session oubliée se termine d'elle-même après 24 heures
+session. Une session oubliée se termine d'elle-même 24 heures après la dernière action du MJ
 ([R-SES-32](../../../features/sessions/regles.md)) : ces durées commencent donc toujours.
 
 **Sauvegardes.** Le socle n'en fait aucune. La durée de 30 jours est l'objectif. Une donnée effacée peut donc
@@ -54,7 +54,7 @@ dans [son domaine](../../../features/accounts/domaine.md#ce-que-chaque-feature-f
 | Journal de sécurité | Gardé jusqu'à 90 jours, sans adresse e-mail | Enquête en cas d'attaque |
 
 - L'écran demande d'abord de régler les espaces qui ont d'autres membres. Le serveur ne bloque pas : la
-  suppression est un droit.
+  suppression est un droit. Les membres reçoivent un e-mail qui nomme l'espace, pas la personne (R-SPA-45).
 - Chaque feature efface à l'annonce de la suppression. Un balayage régulier rattrape une annonce perdue. Un
   court délai est donc possible.
 - Un texte gardé peut encore désigner son auteur par son contenu. Effacer le nom ne suffit pas toujours à

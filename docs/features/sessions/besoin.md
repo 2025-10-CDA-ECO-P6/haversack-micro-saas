@@ -64,7 +64,7 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
 - **A2 — Créer un élément.** Le MJ ouvre la création rapide (UC-07).
 - **A3 — Chercher un élément.** Le MJ cherche par titre (UC-14) et peut épingler le résultat.
 - **A4 — Partager en direct.** Le document devient visible des joueurs et s'épingle (UC-08).
-- **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`, dans la limite des 24 heures de R-SES-32. Le MJ
+- **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`, dans la limite des 24 heures sans action de R-SES-32. Le MJ
   la rouvre avec ses notes, ses épinglés et ses panneaux.
 - **A6 — Épingler ou retirer.** Le document entre dans les épinglés ou les quitte. Il ne change pas dans
   l'espace.
@@ -81,7 +81,7 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
 - **E4 — Session sans scénario.** La vue marche de la même façon, sans scénario mis en avant.
 
 **Résultat** : les notes et les épinglés sont gardés avec la session. Elle reste `LIVE` jusqu'à
-ce que le MJ la termine, 24 heures au plus (R-SES-32), puis `CLOSED` tant qu'il ne l'archive pas.
+ce que le MJ la termine, ou 24 heures après sa dernière action (R-SES-32), puis `CLOSED` tant qu'il ne l'archive pas.
 
 ### Stories de la vue session
 
@@ -322,7 +322,7 @@ joueurs.
 ### Exceptions de l'entrée par un lien
 
 - **E1 — Lien invalide.** Même écran, même message.
-- **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte quatre joueurs. Le cinquième saisit
+- **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte six joueurs. Le septième saisit
   son nom, puis voit le même message. Le MJ est prévenu, avec une invitation à passer à l'offre Pro.
 
 **Résultat** : sans compte, un accès à une session et un nom visible du MJ. Avec un lien d'espace, une place
@@ -339,7 +339,7 @@ flowchart TD
     B -->|Lien d'espace| L{Connecté à un compte ?}
     G -->|Non| H["Saisit un nom d'affichage"]
     G -->|Oui| I["Entrée sans saisie de nom<br/>accès relié au compte"]
-    H --> T4{"Déjà quatre joueurs,<br/>offre gratuite ?"}
+    H --> T4{"Déjà six joueurs,<br/>offre gratuite ?"}
     I --> T4
     T4 -->|Oui| E2["Même message<br/>Le MJ est prévenu"]
     T4 -->|Non| J["Accès personnel à la session,<br/>ou place de membre déjà acquise"]

@@ -48,7 +48,7 @@ limites ne valent que pour les espaces en ligne.
 | RB-02-19 | L'espace personnel ne compte jamais, quelle que soit l'offre. | US-02-00 | à coder |
 | RB-02-23 | Désarchiver est refusé si l'espace redevenu actif dépasse la limite. Sinon, archiver, créer puis désarchiver suffirait à la contourner. | UC-02 | à coder |
 | R-SPA-08 | Tout geste qui rend un espace actif passe le même contrôle : créer, désarchiver, restaurer, importer depuis le mode local. Deux demandes simultanées ne peuvent pas passer ensemble. | Domaine | à coder |
-| RB-09-21 | Sur un compte gratuit, une session a au plus 4 joueurs ayant un accès, membres et invités confondus. Le cinquième est refusé au moment où il demande son accès. | US-09-01 | à coder |
+| RB-09-21 | Sur un compte gratuit, une session a au plus 6 joueurs ayant un accès, membres et invités confondus. Le septième est refusé au moment où il demande son accès. | US-09-01 | à coder |
 | R-SPA-42 | Un compte gratuit garde au plus 500 Mo de fichiers déposés, tous ses espaces compris, corbeille comprise. Le texte des documents ne compte pas. Au-delà, un nouveau fichier est refusé ; rien n'est supprimé. Effacer définitivement un document, un espace ou un compte libère la place de ses images. | Décision de décembre 2026 | à coder |
 | R-SPA-09 | Pour RB-09-21, le MJ ne compte pas. Une personne compte une fois, même si elle passe d'invitée à membre. Un accès expiré, révoqué ou retiré ne compte plus. On compte les accès, pas les personnes connectées. | Domaine | à coder |
 
@@ -85,8 +85,9 @@ accès invité. Si la limite empêche de désarchiver, il ne reste que la suppre
 | R-SPA-13 | Seul le propriétaire restaure l'espace, pendant 30 jours. L'espace reprend l'état qu'il avait, actif ou archivé ; s'il redevient actif, la limite s'applique (R-SPA-08). | Domaine | à coder |
 | R-SPA-14 | Après 30 jours, l'espace et tout son contenu sont effacés : documents et leurs images, dossiers, sessions, membres, invitations, accès invités. Tout part en une fois, ou rien ; le contenu des fichiers image suit ([Files](../files.md#background-passes)). Relancer l'effacement est sans risque. | Domaine | à coder |
 | R-SPA-15 | Dès que l'effacement a eu lieu, la restauration n'est plus possible. Entre les deux, un seul gagne. | Domaine | à coder |
-| R-SPA-16 | Aucun e-mail n'annonce la suppression. L'écran la confirme et donne la date d'effacement. | Domaine | à coder |
+| R-SPA-16 | Aucun e-mail n'annonce la mise en corbeille. L'écran la confirme et donne la date d'effacement. | Domaine | à coder |
 | R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, images et corbeille comprises, sans attendre 30 jours. | Décision de décembre 2026 | à coder |
+| R-SPA-45 | Quand un espace partagé est effacé avec le compte de son propriétaire, chaque autre membre reçoit un e-mail. Il nomme l'espace et dit qu'il a été effacé avec ce compte, sans donner de nom. Un espace déjà en corbeille n'en envoie pas. Un envoi qui échoue ne retient pas l'effacement. | Décision de décembre 2026 | à coder |
 | R-SPA-18 | Quand un compte est supprimé, ses appartenances et ses accès invités dans les espaces des autres sont effacés. Les personnages restent et peuvent être associés à quelqu'un d'autre. | UC-10 | à coder |
 
 L'écran de suppression de compte demande de régler d'abord les espaces qui ont des membres (RB-10-17), mais le

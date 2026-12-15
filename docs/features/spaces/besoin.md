@@ -52,7 +52,8 @@ propriétaire ou membre, et il passe de l'un à l'autre.
   Il faut d'abord clore la session en cours. Le MJ peut désarchiver à tout moment, si la limite le permet.
 - **Supprimer** met l'espace en corbeille pendant 30 jours. Une suppression par erreur se rattrape donc.
   Passé ce délai, l'espace est perdu, images comprises.
-- **Supprimer son compte** efface aussi ses espaces, aussitôt et sans corbeille (R-SPA-17).
+- **Supprimer son compte** efface aussi ses espaces, aussitôt et sans corbeille (R-SPA-17). Les membres en
+  sont prévenus par e-mail (R-SPA-45).
 
 Les règles sont dans [Archiver](regles.md#archiver) et
 [Supprimer et restaurer](regles.md#supprimer-et-restaurer).

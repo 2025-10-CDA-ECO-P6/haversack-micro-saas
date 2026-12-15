@@ -57,7 +57,7 @@ navigateur peut les effacer. Vous pouvez les exporter à tout moment.
 
 ## 7. Offres et limites
 
-L'offre gratuite a des limites : 3 espaces partagés actifs, 4 joueurs par session et 500 Mo. Votre espace
+L'offre gratuite a des limites : 3 espaces partagés actifs, 6 joueurs par session et 500 Mo. Votre espace
 personnel ne compte pas dans les trois. Le mode sans compte n'a pas de limite fixée par nous.
 
 Une offre payante est prévue plus tard. Son prix, la durée, la rétractation et l'effet d'un retour à l'offre

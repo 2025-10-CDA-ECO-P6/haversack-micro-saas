@@ -313,7 +313,7 @@ surtout d'un téléphone.
 
 **Décision** : configuration, `LIVE`, consultation `CLOSED`. Le passage est à sens unique, sans pause ni
 retour. On lance depuis la vue session ou depuis la vue campagne. Une session interrompue reste `LIVE` et se
-reprend en un clic, pendant 24 heures au plus après son lancement (R-SES-32).
+reprend en un clic, jusqu'à 24 heures après la dernière action du MJ (R-SES-32).
 La disposition est gardée d'un mode à l'autre, et un indicateur montre toujours le mode.
 
 **Raison** : le cycle de vie d'une session est à sens unique (RB-06-21). Sans indicateur, un MJ peut se
