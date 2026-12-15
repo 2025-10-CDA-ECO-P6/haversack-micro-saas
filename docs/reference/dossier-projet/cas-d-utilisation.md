@@ -193,9 +193,11 @@ flowchart LR
 
     Membre --> UC09
     Membre --> UC12
+    Membre --> UC14
     Membre --> HIST
     Invite --> UC09
     Invite --> UC12
+    Invite --> UC14
 
     UC10 -.->|"extend"| UC09
     UC12 -.->|"include"| DIRECT
