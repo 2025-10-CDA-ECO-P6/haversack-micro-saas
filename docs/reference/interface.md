@@ -100,7 +100,7 @@ flowchart TD
     Suppression -->|"Compte supprimé"| Accueil
 
     Tableau -->|"+ Nouvelle campagne"| Creation
-    Creation --> Tableau
+    Creation -->|"Espace créé"| Campagne
     Tableau <-->|"Ouvrir"| Perso
     Tableau <-->|"Ouvrir l'espace"| Campagne
     Tableau -->|"Reprendre la session"| Live

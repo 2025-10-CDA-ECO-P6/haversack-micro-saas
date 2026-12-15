@@ -7,6 +7,11 @@ edit the pages, then run it again.
 - [Authentication](authentication.md) - Who may call this project, and how a caller proves who it is.
 - [Background jobs](background-jobs.md) - What this project runs on a timer, in which process, and how two instances avoid doing the same work twice.
 - [Email](email.md) - How this project sends mail, and how it picks the language a mail is written in.
+- [Espaces](spaces.md) - Ce que la feature spaces apportera, créer un espace, y inviter des joueurs et décider qui entre, et où lire son détail.
 - [Files](files.md) - How this project stores the files its users upload, checks them before anyone reads them, and serves them back.
 - [Observability](observability.md) - How to see what this project is doing through its logs, metrics, traces and health probes.
 - [Web front end](web-frontend.md) - How the web apps run beside the API, call it, and sign their users in.
+
+## Folders
+
+- [Spaces](spaces/index.md)

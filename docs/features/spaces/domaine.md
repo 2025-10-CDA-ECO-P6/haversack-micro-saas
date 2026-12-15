@@ -1,0 +1,640 @@
+---
+type: feature
+title: "Espaces : domaine"
+description: Les agrégats, états, événements, ports, flux et tables de la feature spaces, pour qui va la coder.
+---
+
+# Espaces : domaine
+
+Rien n'est codé. Les noms de types et d'opérations sont ceux à employer ; leurs signatures se fixeront avec le
+code. Les règles citées par leur identifiant sont dans [Règles](regles.md).
+
+## Types d'espace
+
+Un seul objet, `Space`, pour les trois types. Les différences sont dans le comportement.
+
+| Comportement | `CAMPAIGN` | `ONE_SHOT` | `PERSONAL` |
+|---|---|---|---|
+| Usage | Plusieurs séances, un groupe stable | Une séance, un groupe qui change | Le contenu hors campagne d'une personne |
+| Création | Par le MJ | Par le MJ, même formulaire | Automatique, avec le compte |
+| Membres et invités | Oui | Oui | Non, le propriétaire seul |
+| Sessions | Plusieurs | Une attendue, sans l'imposer | Aucune |
+| Archivage et suppression | Oui | Oui | Non |
+| Compte dans la limite | Oui, si actif | Oui, si actif | Non |
+
+Au MVP, `CAMPAIGN` et `ONE_SHOT` se comportent de la même façon.
+
+En mode local, il n'y a ni compte ni propriétaire. L'espace personnel local rejoint celui du compte à la
+migration.
+
+## Agrégats
+
+```mermaid
+classDiagram
+    class Space {
+        <<agrégat>>
+        +id
+        +ownerId
+        +name
+        +description
+        +gameSystem
+        +slug : Slug
+        +type : SpaceType
+        +status : SpaceStatus
+        +trashedAt
+        +statusBeforeTrash
+        +Create()
+        +Join()
+        +RequestMembership()
+        +ActivateMember()
+        +RemoveMember()
+        +AssociateCharacter()
+        +DissociateCharacter()
+        +CreateInvitation()
+        +RevokeInvitation()
+        +Archive()
+        +Unarchive()
+        +Trash()
+        +Restore()
+    }
+    class SpaceMembership {
+        +userId
+        +role : MemberRole
+        +status : MembershipStatus
+        +characterIds
+        +joinedAt
+        +removedAt
+    }
+    class Invitation {
+        +id
+        +token : InvitationToken
+        +type : InvitationType
+        +scope : InvitationScope
+        +sessionId
+        +expiresAt
+        +maxUses
+        +usedCount
+        +revokedAt
+        +createdAt
+    }
+    class GuestAccess {
+        <<agrégat>>
+        +id
+        +spaceId
+        +sessionId
+        +userId
+        +displayName
+        +characterId
+        +status : GuestAccessStatus
+        +expiresAt
+        +endedAt
+        +Grant()
+        +AssociateCharacter()
+        +DissociateCharacter()
+        +SetExpiry()
+        +Revoke()
+        +Convert()
+    }
+    class SpaceType {
+        <<énumération>>
+        CAMPAIGN
+        ONE_SHOT
+        PERSONAL
+    }
+    class SpaceStatus {
+        <<énumération>>
+        ACTIVE
+        ARCHIVED
+        FROZEN
+        TRASHED
+    }
+    class MemberRole {
+        <<énumération>>
+        OWNER
+        GM
+        PLAYER
+    }
+    class MembershipStatus {
+        <<énumération>>
+        PENDING
+        ACTIVE
+        REMOVED
+    }
+    class InvitationScope {
+        <<énumération>>
+        SPACE
+        SESSION
+    }
+    class InvitationType {
+        <<énumération>>
+        LINK
+        EMAIL
+    }
+    class InvitationStatus {
+        <<énumération>>
+        ACTIVE
+        REVOKED
+        EXPIRED
+    }
+    class GuestAccessStatus {
+        <<énumération>>
+        ACTIVE
+        EXPIRED
+        REVOKED
+        CONVERTED
+    }
+
+    Space "1" *-- "1..*" SpaceMembership
+    Space "1" *-- "0..*" Invitation
+    GuestAccess ..> Space : par identifiant
+    Space --> SpaceType
+    Space --> SpaceStatus
+    SpaceMembership --> MemberRole
+    SpaceMembership --> MembershipStatus
+    Invitation --> InvitationScope
+    Invitation --> InvitationType
+    Invitation --> InvitationStatus
+    GuestAccess --> GuestAccessStatus
+```
+
+`FROZEN`, `GM` et `EMAIL` ne servent pas au MVP. Le gel est dans
+[UC-15](besoin.md#uc-15--geler-les-espaces-au-retour-en-gratuit).
+
+**`Space`** protège ses membres et ses invitations : un seul propriétaire, un personnage par joueur, aucune
+invitation dans un espace personnel (R-SPA-01, R-SPA-06, RB-11-18).
+
+**`SpaceMembership`** relie un compte à l'espace. Le propriétaire en a une aussi, avec le rôle `OWNER` ;
+`ownerId` répète cette information pour compter les espaces d'un compte. Le personnage actif n'y est pas :
+c'est un choix de l'écran (RB-12-07).
+
+**`Invitation`** est un lien. Elle ne garde pas qui l'a utilisée.
+
+**`GuestAccess`** est un agrégat à part, car il vit et finit avec une session, pas avec l'espace. `userId` est
+vide pour une personne sans compte. `displayName` est vide quand `userId` est rempli : le nom vient alors de la
+feature profiles.
+
+| Objet valeur | Règle |
+|---|---|
+| `InvitationToken` | UUID v4 d'un générateur cryptographique, unique, fixe (R-SPA-19) |
+| `Slug` | Nom court pour les adresses, tiré du nom, unique chez un propriétaire (R-SPA-04) |
+
+Un accès invité n'a pas de jeton dans une adresse. La façon de reconnaître un invité à chaque requête
+[reste à décider](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider).
+
+## États
+
+### Espace
+
+```mermaid
+stateDiagram-v2
+    state "Effacé" as Efface
+    [*] --> ACTIVE : créer
+    ACTIVE --> ARCHIVED : archiver, sans session LIVE
+    ARCHIVED --> ACTIVE : désarchiver, si la limite le permet
+    ACTIVE --> TRASHED : supprimer
+    ARCHIVED --> TRASHED : supprimer
+    TRASHED --> ACTIVE : restaurer un espace actif, si la limite le permet
+    TRASHED --> ARCHIVED : restaurer un espace archivé
+    TRASHED --> Efface : après 30 jours
+    ACTIVE --> FROZEN : geler, après le MVP
+    FROZEN --> ACTIVE : dégeler, après le MVP
+    Efface --> [*]
+```
+
+Un espace personnel reste `ACTIVE`, puis est effacé avec le compte. La suppression du compte efface aussi ses
+autres espaces, depuis n'importe quel état (R-SPA-17).
+
+### Invitation
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE : créer
+    ACTIVE --> EXPIRED : date passée ou utilisations épuisées
+    ACTIVE --> REVOKED : révoquer
+    EXPIRED --> [*]
+    REVOKED --> [*]
+```
+
+`EXPIRED` n'est pas enregistré : il se calcule à la lecture, avec la date et le compteur. Aucun événement ne
+l'annonce. Archiver l'espace rend le lien inutilisable sans changer son état.
+
+### Membre
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE : créer l'espace, rôle OWNER
+    [*] --> PENDING : ouvrir un lien d'espace, ou convertir un accès invité
+    PENDING --> ACTIVE : tout de suite avec un lien d'espace, sinon par accord du MJ
+    PENDING --> REMOVED : demande refusée
+    ACTIVE --> REMOVED : retirer, sauf le propriétaire
+    REMOVED --> PENDING : ouvrir un lien créé après le retrait
+```
+
+### Accès invité
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE : ouvrir un lien de session
+    ACTIVE --> EXPIRED : 24 heures après la clôture
+    ACTIVE --> REVOKED : révoquer
+    ACTIVE --> CONVERTED : créer un compte
+    CONVERTED --> EXPIRED : 24 heures après la clôture
+    CONVERTED --> REVOKED : révoquer
+    EXPIRED --> [*] : effacé 90 jours après
+    REVOKED --> [*] : effacé 90 jours après
+```
+
+Un accès `CONVERTED` garde les mêmes droits et la même échéance (R-SPA-31). Une personne qui avait déjà un
+compte en ouvrant le lien reçoit un accès `ACTIVE` relié à ce compte : elle n'a rien à convertir.
+
+L'expiration se vérifie à chaque lecture avec `expiresAt`. Elle ne dépend donc pas du passage qui met l'état à
+jour.
+
+## Événements
+
+Un événement part après l'enregistrement, en mémoire, au plus une fois
+([ADR 0002](../../decisions/0002-events-after-commit-without-an-outbox.md)). La dernière colonne dit comment
+l'effet est obtenu si l'événement se perd.
+
+### Émis
+
+| Événement | Quand | Qui réagit | Si l'événement se perd |
+|---|---|---|---|
+| `SpaceCreated` | Un espace est créé | library crée les dossiers ; sessions crée la configuration de la vue, sauf pour `PERSONAL` | Un passage régulier complète l'espace |
+| `MemberJoined` | Un membre est ajouté, en attente ou actif | Personne au MVP | Sans effet |
+| `MemberActivated` | Un membre devient actif | Personne au MVP | L'accès est lu en base |
+| `MemberRemoved` | Un membre est retiré | Le canal temps réel ferme sa connexion | Le contrôle à chaque envoi la ferme |
+| `CharacterAssociated`, `CharacterDissociated` | Une association change | Le canal signale au joueur de relire sa vue | La vue se relit à intervalle régulier |
+| `InvitationCreated`, `InvitationRevoked` | Un lien change | Personne au MVP | Sans effet |
+| `SpaceArchived`, `SpaceUnarchived` | L'espace change d'état | Personne : library et sessions lisent l'état par `ISpaceAccess` | Sans effet |
+| `SpaceTrashed` | L'espace passe en corbeille | Le canal ferme ses connexions | Le contrôle à chaque envoi les ferme |
+| `SpaceRestored` | L'espace revient | Personne au MVP | Sans effet |
+| `GuestAccessCreated` | Un invité entre | La vue session du MJ se met à jour | Elle se relit à intervalle régulier |
+| `GuestAccessExpired`, `GuestAccessRevoked` | Un accès prend fin | Le canal ferme la connexion | Le contrôle à chaque envoi la ferme |
+| `GuestAccessConverted` | Un invité crée son compte | Personne au MVP | Sans effet |
+
+Le template demande de lister chaque événement sans consommateur
+([comment](../../guides/reaching-another-feature.md#leave-it-unconsumed)). Mieux vaut n'écrire un événement de
+la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
+
+### Reçus
+
+| Fait | Source | Réaction | Rattrapage |
+|---|---|---|---|
+| Un compte est ouvert | Accounts ; cet événement manque au template | Créer l'espace personnel | Un passage régulier crée ceux qui manquent |
+| `UserAccountDeleted` | [Accounts](../accounts.md#deleting-an-account) | Effacer ses espaces et ses appartenances | Le passage du template sur les données orphelines |
+| Une session est close | La feature sessions | Fixer la fin des accès invités à 24 heures plus tard | Un passage régulier relit les sessions closes |
+
+## Ports
+
+### Offerts
+
+| Port | Pour | Réponse |
+|---|---|---|
+| `ISpaceAccess` | library, sessions, search et le canal temps réel | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
+| Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
+| Création d'un espace importé | La migration depuis le mode local | Créé, ou refusé par la limite |
+| Invités d'une session | sessions, pour la vue du MJ | Les accès, avec nom, état et personnage |
+
+### Demandés
+
+| Besoin | À qui | Usage |
+|---|---|---|
+| L'espace a-t-il une session `LIVE` ? | sessions | Refuser l'archivage (RB-02-21) |
+| Cette session existe-t-elle dans cet espace ? | sessions | Créer un lien de session (R-SPA-21) |
+| Quelle session est close, et depuis quand ? | sessions | Fixer la fin des accès |
+| Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
+| Quel nom affiche ce compte ? | profiles | Lister les membres |
+| Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
+| Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille (R-SPA-14) |
+
+Pour l'effacement, plusieurs features répondent à la même demande. Le port est donc déclaré une seule fois, dans
+les ports communs, et chacune l'implémente
+([comment](../../guides/reaching-another-feature.md#a-write-port)).
+
+## Flux
+
+### Créer un espace
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant A as Comptes
+    participant S as Feature spaces
+    participant L as Feature library
+    participant V as Feature sessions
+
+    alt Campagne ou one-shot
+        MJ->>S: Créer (nom, type, description, système)
+        S->>S: Compter les espaces partagés actifs
+        alt Limite atteinte
+            S-->>MJ: Refus, avec la limite
+        else Place disponible
+            S->>S: Créer l'espace et son membre OWNER, puis enregistrer
+            S-->>MJ: Espace créé
+            S--)L: SpaceCreated
+            L->>L: Créer les 4 dossiers et Non classés
+            S--)V: SpaceCreated
+            V->>V: Créer la configuration de la vue session
+        end
+    else Espace personnel
+        A--)S: Compte ouvert
+        S->>S: Créer l'espace PERSONAL s'il manque
+        S--)L: SpaceCreated
+        L->>L: Créer Non classés seul
+    end
+    Note over S,V: Les réactions suivent l'enregistrement.<br/>Un passage régulier complète ce qui manque.
+```
+
+Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
+d'afficher une erreur.
+
+### Inviter un joueur
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant S as Feature spaces
+
+    MJ->>S: Créer un lien (portée, expiration, utilisations)
+    S->>S: Vérifier OWNER, espace partagé et actif
+    S->>S: Créer l'invitation et son jeton, puis enregistrer
+    S-->>MJ: Lien à copier
+    MJ->>MJ: Partager le lien (Discord, WhatsApp, e-mail)
+```
+
+### Rejoindre par un lien d'espace
+
+```mermaid
+sequenceDiagram
+    actor J as Joueur
+    participant S as Feature spaces
+    participant A as Comptes
+
+    J->>S: Ouvrir le lien
+    S->>S: Vérifier l'invitation et l'espace
+    alt Expirée, révoquée, inconnue ou espace archivé
+        S-->>J: Ce lien n'est pas utilisable
+    else Utilisable
+        opt Pas encore connecté
+            S-->>J: Se connecter ou créer un compte
+            J->>A: Connexion, ou inscription avec le code reçu
+            J->>S: Reprendre avec le même lien
+        end
+        alt Déjà membre
+            S-->>J: Ouvrir l'espace, sans rien compter
+        else Retiré après la création du lien
+            S-->>J: Ce lien n'est pas utilisable
+        else Limite de 4 joueurs atteinte
+            S-->>J: Refus sobre, sans rien dire de l'espace
+        else Place disponible
+            S->>S: Appartenance PENDING, puis ACTIVE
+            S->>S: Compter une utilisation, puis enregistrer
+            S-->>J: Ouvrir l'espace
+        end
+    end
+```
+
+### Entrer par un lien de session
+
+```mermaid
+sequenceDiagram
+    actor J as Joueur
+    participant S as Feature spaces
+
+    J->>S: Ouvrir le lien
+    S->>S: Vérifier l'invitation, l'espace et la session
+    alt Inutilisable
+        S-->>J: Ce lien n'est pas utilisable
+    else Membre de l'espace
+        S-->>J: Ouvrir la session, avec ses droits de membre
+    else Personne sans appartenance
+        opt Sans compte
+            S-->>J: Nom de l'espace, MJ et information RGPD
+            J->>S: Nom d'affichage et attestation d'âge
+        end
+        alt Limite de 4 joueurs atteinte
+            S-->>J: Refus sobre, sans rien dire de l'espace
+        else Place disponible
+            S->>S: Créer un accès invité personnel, relié au compte s'il y en a un
+            S->>S: Compter une utilisation, puis enregistrer
+            S-->>J: Ouvrir la session
+        end
+    end
+```
+
+### Conversion d'un invité
+
+Un invité sans compte en crée un. Son accès continue ; devenir membre demande l'accord du MJ.
+
+```mermaid
+sequenceDiagram
+    actor J as Invité
+    participant A as Comptes
+    participant S as Feature spaces
+    actor MJ
+
+    J->>A: S'inscrire depuis la page invité
+    A-->>J: Code envoyé par e-mail
+    J->>A: Saisir le code
+    A-->>J: Compte ouvert et connecté
+    J->>S: Relier mon accès invité à ce compte
+    S->>S: Vérifier que l'accès est bien celui de l'appelant
+    S->>S: Accès CONVERTED et appartenance PENDING, enregistrés ensemble
+    S-->>J: Même session, mêmes droits, même échéance
+    MJ->>S: Voir la demande dans la liste des membres
+    alt Le MJ accepte
+        S->>S: Vérifier la limite, puis appartenance ACTIVE
+    else Le MJ refuse
+        S->>S: Appartenance REMOVED
+    end
+```
+
+La feature spaces ne crée pas de compte, et Accounts ne connaît pas les invités : c'est l'application cliente
+qui enchaîne les deux demandes. La seconde doit prouver l'accès invité **et** le compte. Si elle échoue, le
+compte existe, l'accès invité aussi, et elle peut être refaite.
+
+À décider : le personnage de l'invité passe-t-il de lui-même à l'appartenance `PENDING` ? Proposition : oui,
+sinon un autre joueur pourrait le prendre entre-temps.
+
+### Les invitations, vue d'ensemble
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant S as Feature spaces
+    actor J as Joueur
+
+    MJ->>S: Créer un lien
+    S-->>MJ: Lien
+    MJ-->>J: Partager le lien
+    J->>S: Ouvrir le lien
+    alt Lien d'espace, avec un compte
+        S->>S: Appartenance PENDING puis ACTIVE
+        S-->>J: Accès durable à l'espace
+    else Lien de session, sans appartenance
+        S->>S: Accès invité ACTIVE
+        S-->>J: Accès à cette session, puis 24 heures
+        opt L'invité crée un compte
+            J->>S: Relier l'accès
+            S->>S: Accès CONVERTED, appartenance PENDING
+            MJ->>S: Accepter
+            S->>S: Appartenance ACTIVE
+        end
+    end
+```
+
+### Associer un personnage à un membre
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant S as Feature spaces
+    participant L as Port de library
+
+    MJ->>S: Associer (membre, personnage)
+    S->>L: Ce document est-il un personnage de cet espace ?
+    L-->>S: Oui
+    S->>S: Vérifier qu'aucun autre joueur ne l'a
+    alt Personnage libre
+        S->>S: Ajouter l'association, puis enregistrer
+        S-->>MJ: Personnage associé
+    else Déjà associé
+        S-->>MJ: Refus, avec le nom du joueur
+    end
+```
+
+### Supprimer, puis effacer un espace
+
+```mermaid
+sequenceDiagram
+    actor P as Propriétaire
+    participant S as Feature spaces
+    participant T as Passage régulier
+    participant L as Feature library
+    participant V as Feature sessions
+    participant A as Comptes
+
+    P->>S: Supprimer l'espace
+    S->>S: État TRASHED et date, puis enregistrer
+    S-->>P: Confirmé, effacement dans 30 jours
+    opt Pendant 30 jours
+        P->>S: Restaurer
+        S->>S: Retour à l'état précédent, si la limite le permet
+    end
+
+    T->>S: Espaces en corbeille depuis plus de 30 jours ?
+    loop Un espace à la fois, une transaction par espace
+        T->>V: Effacer le contenu de l'espace (port commun)
+        T->>L: Effacer le contenu de l'espace (port commun)
+        T->>S: Effacer accès, invitations, membres, puis l'espace
+        T->>T: Enregistrer tout, ou rien
+    end
+
+    A--)S: UserAccountDeleted
+    S->>S: Effacer de la même façon ses espaces, sans attendre
+    S->>S: Effacer ses appartenances ailleurs
+```
+
+- Les features partagent la même base métier : une seule transaction couvre tout l'espace. Un échec laisse
+  l'espace en corbeille, et le passage suivant recommence.
+- Aucune clé étrangère ne relie deux features. Chacune efface ses propres lignes, dans l'ordre qui lui
+  convient.
+- Le passage tient un [bail](../background-jobs.md#leases) : deux instances ne vident pas la corbeille en même
+  temps. La version de la ligne départage une restauration et un effacement simultanés (R-SPA-15).
+
+À décider : supprimer un espace pendant une session `LIVE`. Les sources n'en parlent pas. Proposition : le
+refuser, comme l'archivage.
+
+## Données
+
+Les tables de la feature sont dans son propre schéma. Les colonnes qui désignent un compte, une session ou un
+document sont de simples identifiants, sans clé étrangère : le template interdit tout lien entre schémas
+([modèle de persistance](../../architecture/persistence-model.md#one-database-a-schema-per-feature)).
+
+```mermaid
+erDiagram
+    spaces ||--|{ space_memberships : "a pour membres"
+    spaces ||--o{ invitations : "a pour liens"
+    spaces ||--o{ guest_accesses : "accueille"
+    space_memberships ||--o{ membership_characters : "joue"
+
+    spaces {
+        uuid id PK
+        uuid owner_id "compte, sans clé étrangère"
+        varchar name "200"
+        text description "facultatif"
+        text game_system "facultatif"
+        varchar slug "100"
+        varchar type "CAMPAIGN, ONE_SHOT, PERSONAL"
+        varchar status "ACTIVE, ARCHIVED, FROZEN, TRASHED"
+        timestamptz trashed_at "facultatif"
+        varchar status_before_trash "facultatif"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    space_memberships {
+        uuid space_id PK, FK
+        uuid user_id PK "compte, sans clé étrangère"
+        varchar role "OWNER, GM, PLAYER"
+        varchar status "PENDING, ACTIVE, REMOVED"
+        timestamptz joined_at
+        timestamptz removed_at "facultatif"
+    }
+    membership_characters {
+        uuid space_id PK, FK
+        uuid user_id PK, FK
+        uuid character_id PK "document, sans clé étrangère"
+    }
+    invitations {
+        uuid id PK
+        uuid space_id FK
+        uuid token UK
+        varchar type "LINK, EMAIL"
+        varchar scope "SPACE, SESSION"
+        uuid session_id "si SESSION, sans clé étrangère"
+        timestamptz expires_at "facultatif"
+        int max_uses "vide si illimité"
+        int used_count "0 au départ"
+        timestamptz revoked_at "facultatif"
+        timestamptz created_at
+    }
+    guest_accesses {
+        uuid id PK
+        uuid space_id FK
+        uuid session_id "sans clé étrangère"
+        uuid user_id "facultatif, sans clé étrangère"
+        varchar display_name "100, vide si compte"
+        uuid character_id "facultatif, sans clé étrangère"
+        varchar status "ACTIVE, EXPIRED, REVOKED, CONVERTED"
+        timestamptz expires_at "vide tant que la session dure"
+        timestamptz ended_at "facultatif"
+        timestamptz created_at
+    }
+```
+
+| Contrainte | Tient |
+|---|---|
+| `spaces` : `owner_id` et `slug` uniques ensemble | R-SPA-04 |
+| `spaces` : `owner_id` unique quand le type est `PERSONAL` | R-SPA-05 |
+| `space_memberships` : clé `space_id` et `user_id` | R-SPA-24 |
+| `space_memberships` : un seul `OWNER` par espace | RB-02-02 |
+| `membership_characters` : `character_id` unique | RB-11-18, entre membres |
+| `guest_accesses` : `character_id` unique parmi les accès en cours | R-SPA-27, entre invités |
+| `guest_accesses` : `session_id` et `user_id` uniques ensemble parmi les accès en cours | Un seul accès par compte et par session |
+| `invitations` : `token` unique | R-SPA-19 |
+| `invitations` : `session_id` rempli si, et seulement si, la portée est `SESSION` | R-SPA-21 |
+
+- `membership_characters` désigne un membre par ses deux colonnes, `space_id` et `user_id` : `user_id` seul
+  n'est pas unique. Retirer un membre efface ses lignes ici, ce qui libère ses personnages.
+- Aucun index ne couvre l'exclusivité entre un membre et un invité. Le code la vérifie dans la même
+  transaction, en verrouillant l'espace.
+- Les deux limites (espaces et joueurs) se comptent sur plusieurs lignes : il faut un verrou, par compte pour
+  l'une, par espace pour l'autre. Une lecture suivie d'une écriture ne suffit pas.
+- La version qui protège une écriture est celle du
+  [template](../../architecture/persistence-model.md#concurrency).
+
+À décider :
+
+- Un espace en corbeille garde-t-il son nom court ? Si oui, recréer une campagne du même nom en donne un autre.
+- Les adresses portent l'identifiant de l'espace. Le nom court sert-il encore à quelque chose ?

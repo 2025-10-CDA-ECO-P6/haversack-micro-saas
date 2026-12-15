@@ -39,6 +39,10 @@ divergent, la page fait foi. Connu à ce jour :
   ces espaces d'abord, mais le serveur ne bloque pas. Elle dit aussi que les espaces partagés survivent
   sous une identité anonyme : ils sont supprimés avec le compte.
 - **Accès par lien** : la maquette montre du contenu partagé avant la saisie du nom. Rien ne s'affiche avant.
+- **Nom d'affichage** : la maquette le demande dans le formulaire d'inscription. Il est demandé après le code reçu
+  par e-mail.
+- **Recherche** : la maquette trouve « Dame Corâline » en cherchant « corâr ». Le traitement des accents reste à
+  décider.
 - **Compteur d'espaces** : la maquette affiche « 2 / 3 » en mode local, qui n'a pas de limite.
 
 ## Modifier une maquette
