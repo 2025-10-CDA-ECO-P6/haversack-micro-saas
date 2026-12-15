@@ -63,6 +63,7 @@ identifiant.
 | Méthode | Permise en | Fait |
 |---|---|---|
 | `Start` | — | Crée la session en `LIVE` (RB-06-01, RB-06-02) |
+| `Import` | — | Recrée une session `CLOSED` ou `ARCHIVED` venue du mode local, avec ses dates, si elles sont cohérentes (R-LOC-21) |
 | `Close` | `LIVE` | La termine (RB-06-18) |
 | `Archive` | `CLOSED` | La fige (RB-06-20) |
 | `PinDocument`, `UnpinDocument` | `LIVE`, `CLOSED` | Change les épinglés (R-SES-12) |
@@ -129,6 +130,7 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage de l'espace (R-SES-06) |
 | Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
 | Quels documents sont liés à la session ? | search | Les classer en premier |
+| Lire toutes les sessions d'un espace et la configuration de sa vue | spaces | Exporter l'espace |
 | Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer le contenu d'un espace, par le port commun à toutes les features | spaces | Vider la corbeille dans une seule transaction (R-SES-28) |
 
@@ -153,7 +155,11 @@ Un événement sans consommateur figure dans
 | Visibilité d'un document changée, library | Prévenir les joueurs connectés, si l'espace a une session `LIVE` |
 | Document mis en corbeille ou restauré, library | Prévenir les joueurs connectés. Aucune référence ne change (R-SES-15) |
 | Document effacé, library | Retirer ses références (R-SES-29) |
+| Document partagé modifié, library | Prévenir les joueurs qui le lisent |
+| Personnage associé ou dissocié, spaces | Prévenir le joueur concerné |
+| Nouvel invité, spaces | Prévenir le MJ, dont la vue montre les joueurs |
 | Accès invité révoqué ou expiré, membre retiré, spaces | Fermer ses connexions |
+| Espace mis en corbeille, spaces | Fermer toutes ses connexions |
 
 L'archivage et le désarchivage d'un espace n'entraînent rien ici (R-SES-05).
 
@@ -166,7 +172,7 @@ a donc son rattrapage :
 | Perte | Rattrapage |
 |---|---|
 | Configuration jamais créée | Elle l'est à la première ouverture de la vue (RB-06-07) |
-| Dossier ou document disparu | Library ne le rend plus, donc l'écran l'ignore ; un passage régulier retire la référence |
+| Dossier ou document disparu | Library ne le rend plus, donc l'écran l'ignore ; un passage régulier demande à library lesquels existent encore et retire les autres |
 | Échéance des accès invités | Un passage régulier de spaces relit la date de fin de la session |
 | Signal aux joueurs | Leur application relit la vue ([temps réel](../../architecture/temps-reel.md#les-messages-perdus)) |
 

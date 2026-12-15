@@ -112,8 +112,8 @@ annoncés sans déplacer le focus (NFR-ACC-02). Ordre de lecture : titre, conten
   indépendants (AR-12).
 - Dans un espace personnel, le partage est absent : il n'y a pas de joueurs.
 
-**Mode local** : écrire, typer, ranger et lier marchent sans compte. La visibilité se choisit aussi, mais les
-joueurs ne verront rien sans compte : une invite contextuelle le dit (AR-13).
+**Mode local** : écrire, typer, ranger et lier marchent sans compte. Le partage y est désactivé :
+il demande un compte, et une invite contextuelle le dit (RB-01-06, AR-13).
 
 **Après le MVP** : la zone « Référencé par », sous les documents liés, repliée, en lecture seule (AR-11,
 US-04-06) ; les types personnalisés.

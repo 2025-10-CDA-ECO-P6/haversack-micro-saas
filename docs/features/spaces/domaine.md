@@ -281,8 +281,8 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 
 | Fait | Source | Réaction | Rattrapage |
 |---|---|---|---|
-| Un compte est ouvert | Accounts ; cet événement manque au template | Créer l'espace personnel | Un passage régulier crée ceux qui manquent |
-| `UserAccountDeleted` | [Accounts](../accounts.md#deleting-an-account) | Effacer ses espaces et ses appartenances | Le passage du template sur les données orphelines |
+| `DocumentsPurged` | [library](../library/domaine.md) | Retirer les associations à un personnage effacé | Un passage régulier demande à library lesquels existent encore |
+| `UserAccountDeleted` | [Accounts](../accounts.md#deleting-an-account) | Effacer ses espaces, ses appartenances et ses accès invités | Le passage du template sur les données orphelines |
 | Une session est close | La feature sessions | Fixer la fin des accès invités à 24 heures plus tard | Un passage régulier relit les sessions closes |
 
 ## Ports
@@ -294,7 +294,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | `ISpaceAccess` | library, sessions, search et le canal temps réel | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
 | Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
 | Espaces existants | library et sessions, pour leurs passages de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, et leur type |
-| Invités d'une session | sessions, pour la vue du MJ | Les accès, avec nom, état et personnage |
+| Joueurs d'une session | sessions, pour la vue du MJ | Les membres et les invités qui y ont accès, avec nom, état et personnages |
 
 ### Demandés
 
@@ -306,6 +306,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
 | Quel nom affiche ce compte ? | profiles | Lister les membres |
 | Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
+| Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire |
 | Importer le contenu d'un espace local | library, sessions | Écrire dans le même commit que l'espace ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille (R-SPA-14) |
 
@@ -320,7 +321,6 @@ les ports communs, et chacune l'implémente
 ```mermaid
 sequenceDiagram
     actor MJ
-    participant A as Comptes
     participant S as Feature spaces
     participant L as Feature library
     participant V as Feature sessions
@@ -339,8 +339,8 @@ sequenceDiagram
             V->>V: Créer la configuration de la vue session
         end
     else Espace personnel
-        A--)S: Compte ouvert
-        S->>S: Créer l'espace PERSONAL s'il manque
+        MJ->>S: Ouvrir ses espaces pour la première fois
+        S->>S: Créer l'espace PERSONAL, puisqu'il manque
         S--)L: SpaceCreated
         L->>L: Créer Non classés seul
     end
@@ -349,6 +349,9 @@ sequenceDiagram
 
 Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
 d'afficher une erreur.
+
+Le template n'annonce pas la création d'un compte, et un événement pourrait se perdre. L'espace personnel naît
+donc au premier accès du compte à ses espaces ; l'index unique évite d'en créer deux (R-SPA-05).
 
 ### Inviter un joueur
 
@@ -405,7 +408,7 @@ sequenceDiagram
 
     J->>S: Ouvrir le lien
     S->>S: Vérifier l'invitation, l'espace et la session
-    alt Inutilisable
+    alt Inutilisable, ou compte déjà révoqué de cette session
         S-->>J: Ce lien n'est pas utilisable
     else Membre de l'espace
         S-->>J: Ouvrir la session, avec ses droits de membre

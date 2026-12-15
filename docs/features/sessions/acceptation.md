@@ -135,7 +135,7 @@ trace de la partie.
 Scénario : Le MJ crée une note privée
   Étant donné qu'une session est en LIVE
   Quand le MJ saisit une note "Ragnar ment sur son passé"
-  Alors la note est créée en GM_ONLY et rattachée à la session
+  Alors la note est créée en GM_ONLY et rattachée à la session, avec un titre tiré de la date ou du début du texte
   Et elle n'est pas visible dans la vue joueur
 
 @US-06-04 @RB-06-12 @RB-06-13 @CR-UC06-10
@@ -564,7 +564,7 @@ Scénario : Une personne connectée, mais pas membre, ouvre le lien
   Alors aucun nom ne lui est demandé
   Et il reçoit un accès invité relié à son compte, pour cette session seule
 
-@US-09-01 @RB-09-01 @CR-UC09-03
+@US-09-01 @RB-09-01 @R-SPA-39 @CR-UC09-03
 Scénario : L'accès prend fin 24 heures après la session
   Étant donné qu'une session est en CLOSED depuis plus de 24 heures
   Quand Lucas revient par son lien
@@ -614,9 +614,15 @@ Scénario : Le lien a expiré
 @US-09-02 @RB-09-06 @RB-09-08 @CR-UC09-07 @CR-TRANS-10 @CR-TRANS-15
 Scénario : L'accès a été révoqué
   Étant donné que le MJ a révoqué l'accès de Lucas
-  Quand Lucas tente de revenir
+  Quand Lucas revient à la session avec cet accès
   Alors il voit le même écran que pour un lien expiré
   Et les accès des autres joueurs marchent toujours
+
+@US-09-02 @RB-09-06 @R-SPA-38
+Scénario : Un compte révoqué ne rentre pas par le même lien
+  Étant donné que Karim est entré avec son compte, puis que le MJ a révoqué son accès
+  Quand Karim ouvre de nouveau le lien de la session
+  Alors il voit "Ce lien n'est pas utilisable"
 
 @US-09-02 @RB-09-08 @CR-UC09-08 @CR-TRANS-10
 Scénario : Le lien est mal formé ou inventé

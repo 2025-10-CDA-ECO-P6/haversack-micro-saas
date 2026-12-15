@@ -28,6 +28,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 | Panneaux de dossiers | Les dossiers mis en avant, documents en résumé | Configurable | MJ |
 | Panneau latéral | Résultats de recherche, ou document ouvert | À la demande | MJ |
 | Action de lien de session | Crée et copie le lien à envoyer aux joueurs | En `LIVE` | MJ |
+| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Pas encore dans la maquette | En `LIVE` et `CLOSED` | MJ |
 | Zone de résumé | Le récit de la séance | En `CLOSED` | MJ |
 
 **Actions**
@@ -43,6 +44,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 - Créer à la volée → la [création rapide](#création-rapide) s'ouvre (UC-07).
 - Rechercher → les résultats s'ouvrent dans le panneau latéral, sans interrompre la vue (UC-14, NFR-PERF-04).
 - Créer un lien de session → il est copié en un geste (UC-09, AR-10).
+- Révoquer un accès invité → il est coupé aussitôt, et l'écran propose de révoquer aussi le lien (R-SPA-38).
 - Terminer → une confirmation simple, puis le mode `CLOSED` (RB-06-21).
 - Archiver → un avertissement dit que c'est définitif (UC-06 A7).
 

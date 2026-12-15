@@ -273,7 +273,9 @@ Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'
 | Créer ou partager un document | sessions, pour UC-07 et UC-08 | Le document, préparé dans la même transaction que l'épinglage |
 | Lister et vérifier les dossiers | sessions, pour la vue du MJ | Les dossiers de l'espace, et les documents de l'un d'eux. Réservé au MJ |
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
+| Documents et dossiers existants | sessions et espaces, pour leur passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, corbeille comprise |
 | Chercher par titre | search | Les documents que ce lecteur voit |
+| Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../local-mode/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
 | Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers et liens sont effacés |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
@@ -291,11 +293,12 @@ existent ceux que quelqu'un écoute.
 | `DocumentVisibilityChanged` | partage, retrait du partage | sessions : signal aux joueurs connectés |
 | `DocumentTrashed` | suppression | sessions : signal aux joueurs, document absent des épinglés |
 | `DocumentRestored` | restauration | sessions : signal aux joueurs |
-| `DocumentsPurged` | effacement définitif | sessions : retire l'épinglage |
+| `DocumentsPurged` | effacement définitif | sessions : retire l'épinglage ; spaces : retire l'association à un personnage |
+| `SharedDocumentChanged` | modification d'un document que des joueurs peuvent lire, fiche associée comprise | sessions : signal aux joueurs concernés |
 | `InitialFoldersCreated` | dossiers de départ d'un espace partagé créés | sessions : crée la configuration de la vue avec ces dossiers (RB-06-07) |
 | `FolderDeleted` | suppression d'un dossier | sessions : retire le dossier de la configuration de la vue |
 
-Créer un document, le lier ou ajouter un dossier n'émet rien : personne n'en a besoin. Une création à la volée
+Créer un document privé, le lier ou ajouter un dossier n'émet rien : personne n'en a besoin. Une création à la volée
 passe par un port, pas par un événement.
 
 **Reçus**

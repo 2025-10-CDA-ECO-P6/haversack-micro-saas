@@ -56,9 +56,8 @@ sequenceDiagram
 Le détail des limites (durée du code, essais, renvois) est dans
 [Accounts](../accounts.md#registration-and-email-confirmation).
 
-À décider : comment spaces apprend qu'un compte est né, pour créer son espace personnel. Le template
-n'annonce pas la création d'un compte. Deux voies : annoncer ce fait, ou créer l'espace personnel au
-premier accès, ce qui se passe d'annonce et ne peut pas se perdre.
+L'espace personnel naît au premier accès du compte à ses espaces (R-SPA-05) : le template n'annonce pas la
+création d'un compte, et rien ne peut ainsi se perdre.
 
 ## Se connecter et rester connecté
 
@@ -185,7 +184,7 @@ sequenceDiagram
 | Feature | Supprime | Garde, sous une identité anonyme |
 |---|---|---|
 | profiles | Le nom d'affichage | — |
-| [spaces](../spaces/regles.md) | Les espaces dont le compte est propriétaire, corbeille comprise ; ses appartenances et ses accès convertis dans les espaces des autres | — |
+| [spaces](../spaces/regles.md) | Les espaces dont le compte est propriétaire, corbeille comprise ; ses appartenances et ses accès invités dans les espaces des autres | — |
 | [library](../library/regles.md) | Le contenu des espaces supprimés ; les documents `PLAYER_PRIVATE` dont il est l'auteur, partout | Ses documents `PUBLIC` et `GM_ONLY` dans les espaces des autres ; la fiche de son personnage |
 | [sessions](../sessions/regles.md) | Les sessions des espaces supprimés | Les sessions des espaces des autres |
 | search | Rien : elle ne possède aucune donnée | — |

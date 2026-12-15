@@ -345,8 +345,8 @@ Scénario: La note rapide est un document comme un autre
 @US-04-02
 Scénario: La note rapide se crée depuis la bibliothèque et depuis la vue session
   Étant donné que le MJ veut capturer une note
-  Quand il lance la création depuis la bibliothèque ou depuis la vue session
-  Alors la note est créée de la même façon
+  Quand il la saisit depuis la bibliothèque ou dans la zone de notes de la vue session
+  Alors la note est créée avec un titre tiré de la date ou du début du texte
 ```
 
 ### US-04-03 — Contrôler la visibilité d'un document

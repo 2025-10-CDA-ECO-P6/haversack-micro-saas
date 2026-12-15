@@ -46,7 +46,7 @@ l'API, servie par la même origine : seul un test tient R-LOC-03.
 | R-LOC-05 | La garantie de conservation est vérifiée à chaque entrée, pas seulement la première fois : elle peut disparaître | NFR-OFF-03 | À coder, App |
 | R-LOC-06 | Un témoin « déjà venu », sans contenu ni secret, vit hors de la base des espaces | RB-01-12 | À coder, App |
 | R-LOC-07 | Un enregistrement refusé ne laisse rien à moitié écrit : l'existant reste intact | NFR-OFF-03 | À coder, App |
-| R-LOC-08 | Un document a un titre non vide et au moins un bloc, et deux blocs n'ont jamais la même position | Domaine | À coder, App |
+| R-LOC-08 | Un document a un titre non vide. Un titre sans bloc suffit (R-LIB-01). Deux blocs n'ont jamais la même position | Domaine | À coder, App |
 | R-LOC-09 | Le navigateur ne refuse jamais ce que le serveur accepterait. Un contrôle plus strict est un défaut à retirer | Domaine | À coder, App |
 | R-LOC-12 | Chaque version du stockage vient avec sa procédure de mise à jour, et un test qui part de la version précédente | NFR-OFF-02 | À coder, App |
 
@@ -84,7 +84,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| RB-01-16 | Tout espace s'exporte, avec ou sans compte. La personne est propriétaire du fichier | UC-01 A4 | À coder, App et serveur |
+| RB-01-16 | Tout espace s'exporte, avec ou sans compte, par son propriétaire. Le fichier est à lui. Les documents `PLAYER_PRIVATE` d'autrui n'y sont pas (RB-06-25) | UC-01 A4 | À coder, App et serveur |
 | RB-01-17 | Le format est ouvert, documenté et lisible sans Haversack | UC-01 A4 | À coder, App et serveur |
 | R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments | US-01-07 | À coder, App et serveur |
 

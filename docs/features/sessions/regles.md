@@ -90,7 +90,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | RB-07-07 | Un document créé après la partie dure autant qu'un autre : l'archivage de la session ne l'efface pas. | US-07-02 | à coder |
 | RB-07-08 | Comme RB-07-05, pour l'ajout après la partie. | US-07-02 | à coder |
 | RB-07-09 | Un raccourci clavier ouvre la création rapide depuis la vue session (NFR-ACC-01). | US-07-01 | à coder |
-| R-SES-19 | Le type choisit le dossier : Personnages pour un PNJ, Joueurs pour un personnage joueur, Notes pour une note. Sinon, « Non classés ». | US-07-01 | à coder |
+| R-SES-19 | Le document va dans le dossier dont c'est le type par défaut (RB-03-13), une note dans celui qui a le rôle `NOTES`. Sinon, « Non classés ». Le nom du dossier ne compte pas (AR-20). | US-07-01 | à coder |
 
 À décider : la touche du raccourci, avec les exigences d'accessibilité.
 

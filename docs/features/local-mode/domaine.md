@@ -50,6 +50,8 @@ erDiagram
         uuid id PK
         string type "PERSONAL, CAMPAIGN, ONE_SHOT"
         string name
+        string description "facultatif"
+        string game_system "facultatif"
         string status
     }
     folders {
@@ -57,6 +59,11 @@ erDiagram
         uuid space_id FK
         string name
         int order
+        bool is_system
+        bool is_virtual "Non classés"
+        string role "NOTES ou vide"
+        string default_type "facultatif"
+        uuid template_id FK "facultatif"
     }
     documents {
         uuid id PK
@@ -65,6 +72,7 @@ erDiagram
         string title
         string type "nom technique, facultatif"
         string visibility
+        bool is_reusable
         json properties
     }
     document_blocks {

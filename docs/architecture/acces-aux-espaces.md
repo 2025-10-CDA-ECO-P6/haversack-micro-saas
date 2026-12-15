@@ -181,7 +181,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 | Créer, modifier, supprimer ou partager un document | MJ |
 | Démarrer et conduire une session, épingler | MJ |
 | Inviter, révoquer une invitation, retirer un membre, associer un personnage | `OWNER` seul (RB-11-01, RB-11-07, RB-11-11, RB-11-16) |
-| Révoquer un accès invité, accepter un invité comme membre | `OWNER` seul (RB-09-06, RB-09-16) |
+| Révoquer un accès invité, accepter un invité comme membre | `OWNER` seul (R-SPA-36, R-SPA-37) |
 | Archiver, désarchiver, supprimer ou restaurer l'espace | `OWNER` seul |
 
 Au MVP, un joueur et un invité lisent sans rien écrire. Après le MVP, un invité pourra écrire ses
@@ -197,9 +197,9 @@ propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
 | En corbeille | Introuvable pour tous. Seul le propriétaire le retrouve, dans la restauration, pendant 30 jours |
 | Personnel | Un seul membre, son propriétaire. Ni invité, ni invitation, ni session |
 
-Un document en corbeille est introuvable de la même façon, hors de la restauration. La restauration
-est un use case à part, dans la feature qui possède la ressource : elle ne passe pas par
-`ISpaceAccess`, qui ignore la corbeille.
+Restaurer un espace est un use case à part, dans spaces : il ne passe pas par `ISpaceAccess`, qui
+ignore la corbeille. Un document en corbeille est introuvable de la même façon, sauf pour le MJ qui le
+restaure ; là, `ISpaceAccess` s'applique, et un espace archivé refuse la restauration.
 
 ## 404 ou 403
 

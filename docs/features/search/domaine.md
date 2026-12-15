@@ -30,7 +30,7 @@ La recherche n'offre aucun port et ne reçoit aucun événement. Elle lit trois 
 | Feature | Ce que le port rend | Remarque |
 |---|---|---|
 | [spaces](../spaces/domaine.md) | Le droit de l'appelant dans l'espace | `ISpaceAccess`, décrit dans [l'accès aux espaces](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess) |
-| [sessions](../sessions/domaine.md) | Les identifiants liés à une session : épinglés, notes, scénario | Seulement pour une recherche en session. Rien si la session n'est pas de cet espace |
+| [sessions](../sessions/domaine.md) | Les identifiants liés à une session : épinglés, notes, scénario | Seulement pour une recherche en session. Si la session n'est pas de cet espace, la recherche répond `404` |
 | [library](../library/domaine.md) | Une page de titres visibles, et son total | Reçoit le droit, le texte, le type et les identifiants à mettre en tête |
 
 - **La visibilité se décide dans library**, dans la requête elle-même. La recherche ne retire jamais un

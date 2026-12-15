@@ -31,7 +31,7 @@ Les dossiers créés avec l'espace (RB-02-03, RB-02-20) sont tenus par la featur
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | RB-02-18 | L'espace `PERSONAL` est créé avec le compte, sans action de la personne. En mode local, il existe dès le départ. | US-02-00 | à coder |
-| R-SPA-05 | Un compte a toujours un espace personnel, et un seul. | Domaine | à coder |
+| R-SPA-05 | Un compte a toujours un espace personnel, et un seul. S'il manque, il est créé au premier accès du compte à ses espaces. | Domaine | à coder |
 | R-SPA-06 | Un espace personnel n'a qu'un membre, son propriétaire. Il refuse tout autre membre, toute invitation, tout invité et toute session. | Domaine | à coder |
 | R-SPA-07 | Un espace personnel est toujours `ACTIVE`. On ne peut ni l'archiver, ni le supprimer ; il disparaît avec le compte. | Domaine | à coder |
 
@@ -55,8 +55,9 @@ limites ne valent que pour les espaces en ligne.
   session la plus remplie.
 - Le joueur refusé voit un message sobre, qui ne dit rien de l'espace. Le MJ voit que la limite est atteinte,
   avec la même invitation à passer à Pro.
-- Le stockage (500 Mo) se mesure par compte, espace personnel compris. La page [Files](../files.md#quotas)
-  décrit le mécanisme.
+- Le stockage (500 Mo) se mesure par compte, espace personnel compris. Le template borne déjà les fichiers, mais
+  par catégorie ([Files](../files.md#quotas)) : le total par compte est à ajouter. À décider : ce qui compte.
+  Proposition : les fichiers déposés, pas le texte des documents.
 
 ## Archiver
 
@@ -79,7 +80,7 @@ limites ne valent que pour les espaces en ligne.
 | R-SPA-15 | Dès que l'effacement a eu lieu, la restauration n'est plus possible. Entre les deux, un seul gagne. | Domaine | à coder |
 | R-SPA-16 | Aucun e-mail n'annonce la suppression. L'écran la confirme et donne la date d'effacement. | Domaine | à coder |
 | R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, corbeille comprise, sans attendre 30 jours. | Décision de décembre 2026 | à coder |
-| R-SPA-18 | Quand un compte est supprimé, ses appartenances aux espaces des autres sont effacées. Les personnages restent et peuvent être associés à quelqu'un d'autre. | UC-10 | à coder |
+| R-SPA-18 | Quand un compte est supprimé, ses appartenances et ses accès invités dans les espaces des autres sont effacés. Les personnages restent et peuvent être associés à quelqu'un d'autre. | UC-10 | à coder |
 
 L'écran de suppression de compte demande de régler d'abord les espaces qui ont des membres (RB-10-17), mais le
 serveur ne bloque pas. La suppression du compte elle-même suit
@@ -94,6 +95,7 @@ serveur ne bloque pas. La suppression du compte elle-même suit
 | RB-11-03 | Un lien d'espace valide donne l'accès tout de suite : l'envoyer vaut accord du MJ. | US-11-01 | à coder |
 | RB-11-04 | Haversack n'envoie pas le lien. Le MJ le partage par le moyen de son choix. | US-11-01 | à coder |
 | RB-11-05 | Un lien dont la date est passée ou dont les utilisations sont épuisées est `EXPIRED`. Il ne donne plus d'accès. | US-11-01 | à coder |
+| R-SPA-39 | Un lien de session n'ouvre plus rien 24 heures après la clôture. Entre la clôture et cette échéance, il donne encore un accès, qui finit à la même heure que les autres. | RB-09-01 | à coder |
 | RB-11-06 | Un joueur déjà membre qui ouvre un lien d'espace rejoint l'espace, sans doublon ni utilisation comptée. Le MJ le voit dans la liste des membres. | US-11-01 | à coder |
 | RB-11-07 | Seul l'`OWNER` révoque une invitation. | US-11-02 | à coder |
 | RB-11-08 | Une invitation révoquée passe à `REVOKED` et ne donne plus d'accès, dès cet instant. | US-11-02 | à coder |
@@ -134,7 +136,7 @@ serveur ne bloque pas. La suppression du compte elle-même suit
 | RB-11-19 | L'association donne au joueur la lecture de la fiche, même `GM_ONLY` (RB-12-01). Faite pendant `PENDING`, elle prend effet à l'activation. | US-11-04 | à coder |
 | RB-11-20 | Un invité associé à un personnage déjà joué en lit la fiche, jamais les documents privés du joueur précédent. | US-11-04 | à coder |
 | RB-11-21 | Dissocier ne supprime pas le personnage. | US-11-04 | à coder |
-| R-SPA-26 | Un personnage est un document de type `PLAYER_CHARACTER` du même espace. C'est vérifié au moment de l'association. | Domaine | à coder |
+| R-SPA-26 | Un personnage est un document de type `PLAYER_CHARACTER` du même espace. C'est vérifié au moment de l'association. S'il change de type ensuite, l'association ne donne plus rien à lire ; s'il est effacé, elle disparaît. | Domaine | à coder |
 | R-SPA-27 | Un invité a au plus un personnage, et l'exclusivité de RB-11-18 vaut aussi pour lui. La fin de son accès libère le personnage. | US-11-04, domaine | à coder |
 
 ## Accès invité
@@ -151,6 +153,7 @@ Un invité est une personne sans appartenance à l'espace, avec ou sans compte.
 | RB-09-07 | Un accès expiré ne donne plus rien. | US-09-02 | à coder |
 | R-SPA-28 | Un accès invité appartient à une seule personne et à une seule session. Le lien se partage, l'accès non : le révoquer ne touche pas les autres invités. | Décision de décembre 2026 | à coder |
 | R-SPA-36 | Seul l'`OWNER` révoque un accès invité. | Décision de décembre 2026 | à coder |
+| R-SPA-38 | Un compte dont l'accès à une session a été révoqué n'en obtient pas d'autre par un lien de cette session. Sans compte, rien ne permet de reconnaître la personne : au moment de révoquer, l'écran propose donc de révoquer aussi le lien. | RB-09-06 | à coder |
 | R-SPA-29 | Deux invités peuvent porter le même nom. C'est l'identifiant de l'accès qui les distingue ; l'écran ajoute un court suffixe. | Domaine | à coder |
 | R-SPA-30 | Un espace partagé peut avoir en même temps des membres et des invités. | Domaine | à coder |
 

@@ -176,7 +176,7 @@ Ce que disent les conséquences :
 **Actions**
 
 - Gérer un espace → ses paramètres, pour retirer les membres ou le supprimer.
-- Exporter un espace → garder une copie avant de partir. L'export est dans [spaces](../spaces/besoin.md).
+- Exporter un espace → garder une copie avant de partir. L'export part des [paramètres de l'espace](../spaces/ecrans.md).
 - Confirmer → compte supprimé, retour à l'accueil.
 
 **États**

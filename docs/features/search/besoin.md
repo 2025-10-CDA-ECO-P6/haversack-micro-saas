@@ -104,7 +104,7 @@ sequenceDiagram
         S-->>R: rôle ou session, personnages associés
         opt Recherche depuis une session
             R->>C: Documents liés à la session
-            C-->>R: épinglés, notes, scénario
+            C-->>R: épinglés, notes, scénario (ou 404, session d'un autre espace)
         end
         R->>L: Titres visibles, liés en tête, une page
         L-->>R: résultats et total

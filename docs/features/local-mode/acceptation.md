@@ -304,7 +304,7 @@ Fonctionnalité: Export d'un espace
     Étant donné que le MJ est connecté
     Quand il exporte une campagne depuis les paramètres
     Alors un fichier au même format est enregistré sur son poste
-    Et il contient toutes les données de la campagne
+    Et il contient toutes les données de la campagne, sauf les documents privés d'autres personnes
 
   @US-01-07 @RB-01-16 @CR-TRANS-14
   Scénario: On n'exporte pas l'espace d'une autre personne
@@ -335,11 +335,11 @@ Fonctionnalité: Capture dans l'espace personnel
     Quand il ouvre l'espace personnel
     Alors tous ces documents sont visibles et s'ouvrent
 
-  @US-01-09 @RB-01-19 @CR-UC01-19
+  @US-01-09 @RB-01-19 @R-LIB-37 @CR-UC01-19
   Scénario: Le MJ range un document dans une campagne
     Étant donné que le MJ a un document dans l'espace personnel et une campagne
-    Quand il déplace ce document vers la campagne
-    Alors le document est dans la campagne
+    Quand il range ce document dans la campagne
+    Alors le document est dans la campagne, en GM_ONLY
     Et il n'est plus dans l'espace personnel
 ```
 
