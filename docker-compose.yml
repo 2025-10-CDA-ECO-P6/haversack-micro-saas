@@ -81,6 +81,7 @@ x-jobs-environment: &jobs-environment
 
 # One line per web app: its compose.yml declares the service, built from src/Web.
 include:
+  - path: src/Web/apps/Landing/compose.yml
   - path: src/Web/apps/App/compose.yml
 
 services:

@@ -27,6 +27,13 @@
         "audience": "public",
         "rendering": "spa",
         "port": 4200
+      },
+      {
+        "name": "Landing",
+        "framework": "angular",
+        "audience": "public",
+        "rendering": "ssr",
+        "port": 8082
       }
     ],
     "packages": []
