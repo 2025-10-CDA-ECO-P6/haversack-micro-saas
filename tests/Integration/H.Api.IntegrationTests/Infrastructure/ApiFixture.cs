@@ -1,0 +1,82 @@
+﻿using Haversack.Application.Core.Common.Ports;
+using Haversack.Infrastructure.Auth.Common.Contexts;
+using Haversack.Infrastructure.InMemory.Common.Email;
+using Haversack.Infrastructure.Persistence.Common.Contexts;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using Xunit;
+
+namespace Haversack.Api.IntegrationTests.Infrastructure;
+
+public sealed class ApiFixture : IAsyncLifetime
+{
+    private readonly DatabaseServer _server = new("haversack_integration_tests");
+
+    private ApiFactory? _factory;
+    private WebApplicationFactory<Program>? _probeHost;
+    private TestDatabase? _database;
+
+    public ApiFactory Factory => _factory ?? throw NotInitialised();
+
+    public string ConnectionString => _server.ConnectionString;
+
+    public WebApplicationFactory<Program> ProbeHost => _probeHost ??= Factory.WithWebHostBuilder(
+        builder => builder.ConfigureTestServices(
+            services => services.AddControllers().ConfigureApplicationPartManager(
+                manager => manager.FeatureProviders.Add(new ProbeControllerFeature()))));
+
+    public TestDatabase Database => _database ?? throw NotInitialised();
+
+    public FakeTimeProvider Clock => Factory.Services.GetRequiredService<FakeTimeProvider>();
+
+    public RecordedEmails Emails => Factory.Services.GetRequiredService<RecordedEmails>();
+
+    public CapturedLogs Logs => Factory.Services.GetRequiredService<CapturedLogs>();
+
+    public RecordedDomainEvents DomainEvents => Factory.Services.GetRequiredService<RecordedDomainEvents>();
+
+    public Task SettleMailAsync() =>
+        Factory.Services.GetRequiredService<MailSettlement>().SettleAsync(
+            Factory.Services.GetRequiredService<IBackgroundEmailSender>(),
+            TestContext.Current.CancellationToken);
+
+    public async ValueTask InitializeAsync()
+    {
+        await _server.StartAsync(TestContext.Current.CancellationToken);
+
+        _factory = new ApiFactory(_server.ConnectionString);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database
+            .MigrateAsync(TestContext.Current.CancellationToken);
+
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database
+            .MigrateAsync(TestContext.Current.CancellationToken);
+
+        _database = new TestDatabase(_factory.Services);
+        await _database.PrepareAsync(TestContext.Current.CancellationToken);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_factory is not null)
+        {
+            await _factory.DisposeAsync();
+        }
+
+        await _server.DisposeAsync();
+    }
+
+    private static InvalidOperationException NotInitialised() =>
+        new($"{nameof(ApiFixture)} has not been initialised.");
+}
+
+[CollectionDefinition(Name)]
+public sealed class ApiCollectionDefinition : ICollectionFixture<ApiFixture>
+{
+    public const string Name = "Haversack.Api integration";
+}

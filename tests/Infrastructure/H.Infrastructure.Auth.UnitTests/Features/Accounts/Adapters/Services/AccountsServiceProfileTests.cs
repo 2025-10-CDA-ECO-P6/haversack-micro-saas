@@ -1,0 +1,96 @@
+﻿using Haversack.Application.Auth.Features.Accounts.Ports.PendingRegistrations;
+using Haversack.Infrastructure.Auth.Common.Identity;
+using Haversack.Infrastructure.Auth.Features.Accounts.Adapters.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Infrastructure.Auth.UnitTests.Features.Accounts.Adapters.Services;
+
+public sealed class AccountsServiceProfileTests
+{
+    private static readonly Guid _userId = Guid.CreateVersion7();
+
+    private readonly IUserEmailStore<AppUser> _store = Substitute.For<IUserEmailStore<AppUser>, IUserRoleStore<AppUser>>();
+
+    private readonly IAppUserDirectory _directory = Substitute.For<IAppUserDirectory>();
+
+    private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task AnUnknownId_ReturnsNull()
+    {
+        _directory.FindByIdAsync(_userId, Arg.Any<CancellationToken>()).Returns((AppUser?)null);
+
+        var profile = await CreateAccounts().FindProfileAsync(_userId, TestToken);
+
+        profile.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task AKnownId_ReturnsEveryField()
+    {
+        var createdAt = DateTimeOffset.UtcNow;
+        var user = new AppUser
+        {
+            Id = _userId,
+            UserName = "someone@example.com",
+            Email = "someone@example.com",
+            EmailConfirmed = true,
+            TwoFactorEnabled = true,
+            CreatedAt = createdAt,
+        };
+
+        _directory.FindByIdAsync(_userId, Arg.Any<CancellationToken>()).Returns(user);
+        ((IUserRoleStore<AppUser>)_store).GetRolesAsync(user, Arg.Any<CancellationToken>()).Returns(["Administrator"]);
+
+        var profile = await CreateAccounts().FindProfileAsync(_userId, TestToken);
+
+        profile.ShouldNotBeNull();
+        profile.UserId.ShouldBe(_userId);
+        profile.Email.ShouldBe("someone@example.com");
+        profile.EmailConfirmed.ShouldBeTrue();
+        profile.Roles.ShouldBe(["Administrator"]);
+        profile.CreatedAt.ShouldBe(createdAt);
+        profile.TwoFactorEnabled.ShouldBeTrue();
+    }
+
+    private AccountsService CreateAccounts()
+    {
+        var options = new OptionsWrapper<IdentityOptions>(new IdentityOptions());
+
+        var userManager = new UserManager<AppUser>(
+            _store,
+            options,
+            Substitute.For<IPasswordHasher<AppUser>>(),
+            [],
+            [],
+            new UpperInvariantLookupNormalizer(),
+            new IdentityErrorDescriber(),
+            Substitute.For<IServiceProvider>(),
+            NullLogger<UserManager<AppUser>>.Instance);
+
+        var signInManager = Substitute.For<SignInManager<AppUser>>(
+            userManager,
+            Substitute.For<IHttpContextAccessor>(),
+            Substitute.For<IUserClaimsPrincipalFactory<AppUser>>(),
+            options,
+            NullLogger<SignInManager<AppUser>>.Instance,
+            Substitute.For<IAuthenticationSchemeProvider>(),
+            Substitute.For<IUserConfirmation<AppUser>>());
+
+        return new AccountsService(
+            userManager,
+            signInManager,
+            _directory,
+            Substitute.For<IConfirmedAccountEnrolment>(),
+            Substitute.For<IPendingRegistrations>(),
+            new FakeTimeProvider());
+    }
+}

@@ -1,0 +1,51 @@
+﻿using Haversack.Architecture.Tests.Fixtures;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Architecture.Tests.Rules;
+
+public sealed class MarkdownEncodingTests
+{
+    private static readonly string[] _alsoSkipped = ["plans", "code-templates"];
+
+    private static readonly string[] _keptDotDirectories = [".github", ".template.config"];
+
+    [Fact]
+    public void EveryMarkdownFile_IsUtf8WithoutABom_WithLfEndings()
+    {
+        string root = ProjectReferenceGraph.RepositoryRoot;
+
+        string[] refused = [.. MarkdownFiles(root)
+            .Where(file => Problem(File.ReadAllBytes(file)) is not null)
+            .Select(file => $"{RepositoryTree.Relative(root, file)}: {Problem(File.ReadAllBytes(file))}")
+            .Order(StringComparer.Ordinal)];
+
+        refused.ShouldBeEmpty(
+            "a page's frontmatter starts at its first byte, and a reader that does not expect a BOM or a CR "
+            + "reads neither as Markdown; `dotnet cleanarch format` removes both.");
+    }
+
+    [Fact]
+    public void TheRule_RefusesABomAndACarriageReturn_AndAcceptsPlainUtf8()
+    {
+        Problem([0xEF, 0xBB, 0xBF, (byte)'#', (byte)'\n']).ShouldNotBeNull();
+        Problem([(byte)'#', (byte)'\r', (byte)'\n']).ShouldNotBeNull();
+        Problem([(byte)'#', (byte)' ', 0xC3, 0xA9, (byte)'\n']).ShouldBeNull();
+        Problem([]).ShouldBeNull();
+    }
+
+    private static string? Problem(byte[] content) => content switch
+    {
+        [0xEF, 0xBB, 0xBF, ..] => "starts with a UTF-8 byte order mark",
+        _ when content.Contains((byte)'\r') => "holds a CR line ending",
+        _ => null,
+    };
+
+    private static IEnumerable<string> MarkdownFiles(string directory) =>
+        Directory.EnumerateFiles(directory, "*.md")
+            .Concat(Directory.EnumerateDirectories(directory)
+                .Where(child => Path.GetFileName(child) is var name
+                    && !RepositoryTree.Skips(name, _alsoSkipped)
+                    && (!name.StartsWith('.') || _keptDotDirectories.Contains(name, StringComparer.Ordinal)))
+                .SelectMany(MarkdownFiles));
+}

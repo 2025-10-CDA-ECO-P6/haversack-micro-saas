@@ -1,0 +1,41 @@
+﻿using System.Text.Json.Serialization;
+using Haversack.Application.Core.Common.Redaction;
+
+namespace Haversack.Application.Auth.Features.Sessions.Ports.SessionTokens;
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "status")]
+[JsonDerivedType(typeof(Authenticated), "authenticated")]
+[JsonDerivedType(typeof(TwoFactorRequired), "twoFactorRequired")]
+public abstract record LoginOutcome
+{
+    private LoginOutcome()
+    {
+    }
+
+    public sealed record Authenticated(
+        Guid UserId,
+        string Email,
+        string AccessToken,
+        DateTimeOffset AccessTokenExpiresAt,
+        string RefreshToken,
+        DateTimeOffset RefreshTokenExpiresAt) : LoginOutcome
+    {
+        public override string ToString() =>
+            RedactedMembers.Describe(
+                nameof(Authenticated),
+                (nameof(UserId), UserId),
+                (nameof(Email), Email),
+                (nameof(AccessToken), RedactedMembers.Mark),
+                (nameof(AccessTokenExpiresAt), AccessTokenExpiresAt),
+                (nameof(RefreshToken), RedactedMembers.Mark),
+                (nameof(RefreshTokenExpiresAt), RefreshTokenExpiresAt));
+    }
+
+    public sealed record TwoFactorRequired(string ChallengeToken) : LoginOutcome
+    {
+        public override string ToString() =>
+            RedactedMembers.Describe(
+                nameof(TwoFactorRequired),
+                (nameof(ChallengeToken), RedactedMembers.Mark));
+    }
+}

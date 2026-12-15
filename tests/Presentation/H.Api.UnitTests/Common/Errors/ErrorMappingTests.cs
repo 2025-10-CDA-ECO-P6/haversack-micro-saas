@@ -1,0 +1,108 @@
+﻿using Haversack.Api.Common.Errors;
+using Haversack.Api.UnitTests.TestSupport;
+using Haversack.Application.Core.Common.Results;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Routing;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Api.UnitTests.Common.Errors;
+
+public sealed class ErrorMappingTests
+{
+    [Fact]
+    public void ToActionResult_MapsTheStatusFromTheErrorType()
+    {
+        var result = Error.NotFound("todoList.notFound", "gone").ToActionResult(HttpContextFactory.Create());
+
+        var objectResult = result.ShouldBeOfType<ObjectResult>();
+        objectResult.StatusCode.ShouldBe(StatusCodes.Status404NotFound);
+    }
+
+    [Fact]
+    public void ToActionResult_CarriesTheErrorCode_AsAnExtension()
+    {
+        var result = Error.Conflict("todoList.duplicate", "already exists").ToActionResult(HttpContextFactory.Create());
+
+        var problem = ((ObjectResult)result).Value.ShouldBeOfType<ProblemDetails>();
+        problem.Extensions["code"].ShouldBe("todoList.duplicate");
+    }
+
+    [Fact]
+    public void ToActionResult_SetsTraceId_WhenGivenAnHttpContext()
+    {
+        var httpContext = HttpContextFactory.Create();
+        var result = Error.NotFound("todoList.notFound", "gone").ToActionResult(httpContext);
+
+        var problem = ((ObjectResult)result).Value.ShouldBeOfType<ProblemDetails>();
+        problem.Extensions["traceId"].ShouldBe(httpContext.TraceIdentifier);
+    }
+
+    [Fact]
+    public void ToActionResult_ProducesAValidationProblemDetails_WhenTheErrorCarriesFieldDetails()
+    {
+        var details = new Dictionary<string, IReadOnlyList<string>> { ["name"] = ["is required"] };
+        var error = Error.Validation("request.validationFailed", "invalid", details);
+
+        var result = error.ToActionResult(HttpContextFactory.Create());
+
+        var problem = ((ObjectResult)result).Value.ShouldBeOfType<ValidationProblemDetails>();
+        problem.Errors["name"].ShouldBe(["is required"]);
+        problem.Status.ShouldBe(StatusCodes.Status400BadRequest);
+    }
+
+    [Fact]
+    public void ToActionResult_ProducesABareProblemDetails_WhenTheErrorCarriesNoFieldDetails()
+    {
+        var result = Error.Validation("precondition.malformed", "bad header").ToActionResult(HttpContextFactory.Create());
+
+        ((ObjectResult)result).Value.ShouldBeOfType<ProblemDetails>();
+    }
+
+    [Fact]
+    public void ToActionResult_SetsTheContentType_ToProblemJson()
+    {
+        var result = Error.NotFound("todoList.notFound", "gone").ToActionResult(HttpContextFactory.Create());
+
+        ((ObjectResult)result).ContentTypes.ShouldContain("application/problem+json");
+    }
+
+    [Fact]
+    public void AnInsufficientUserAuthentication_AnswersA401_ChallengingWithItsMaxAgeInSeconds()
+    {
+        var httpContext = HttpContextFactory.Create();
+        var error = Error.InsufficientUserAuthentication("auth.stale", "sign in again", TimeSpan.FromSeconds(90));
+
+        var result = (ObjectResult)error.ToActionResult(httpContext);
+        result.OnFormatting(new ActionContext(httpContext, new RouteData(), new ActionDescriptor()));
+
+        result.StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
+        httpContext.Response.Headers.WWWAuthenticate.ToString()
+            .ShouldBe("""Bearer error="insufficient_user_authentication", max_age=90""");
+    }
+
+    [Theory]
+    [InlineData(ErrorType.Unauthorized, StatusCodes.Status401Unauthorized)]
+    [InlineData(ErrorType.Forbidden, StatusCodes.Status403Forbidden)]
+    [InlineData(ErrorType.Conflict, StatusCodes.Status409Conflict)]
+    [InlineData(ErrorType.PreconditionFailed, StatusCodes.Status412PreconditionFailed)]
+    [InlineData(ErrorType.PreconditionRequired, StatusCodes.Status428PreconditionRequired)]
+    public void ToActionResult_MapsEveryErrorType_ToItsOwnStatus(ErrorType type, int expectedStatus)
+    {
+        var error = type switch
+        {
+            ErrorType.Unauthorized => Error.Unauthorized("code", "message"),
+            ErrorType.Forbidden => Error.Forbidden("code", "message"),
+            ErrorType.Conflict => Error.Conflict("code", "message"),
+            ErrorType.PreconditionFailed => Error.PreconditionFailed("code", "message"),
+            ErrorType.PreconditionRequired => Error.PreconditionRequired("code", "message"),
+            _ => throw new ArgumentOutOfRangeException(nameof(type)),
+        };
+
+        var result = error.ToActionResult(HttpContextFactory.Create());
+
+        ((ObjectResult)result).StatusCode.ShouldBe(expectedStatus);
+    }
+}

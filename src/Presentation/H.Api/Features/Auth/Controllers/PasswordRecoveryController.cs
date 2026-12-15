@@ -1,0 +1,50 @@
+﻿using Haversack.Api.Common.Controllers;
+using Haversack.Api.Common.Security;
+using Haversack.Api.Features.Auth.Contracts.Requests;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.RequestPasswordReset;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.ResetPassword;
+using Mediator;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+namespace Haversack.Api.Features.Auth.Controllers;
+
+[Route("api/v{version:apiVersion}/auth")]
+[Asp.Versioning.ApiVersion("1.0")]
+public sealed class PasswordRecoveryController(
+    ISender sender) : ApiControllerBase
+{
+    /// <summary>Starts a password reset by emailing a single-use token.</summary>
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    public async Task<ActionResult> RequestPasswordReset(
+        [FromBody] RequestPasswordResetRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new RequestPasswordResetCommand(request.Email);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+
+    /// <summary>Sets a new password from a reset token.</summary>
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    public async Task<ActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new ResetPasswordCommand(request.Email, request.Token, request.NewPassword);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+}

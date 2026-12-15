@@ -1,0 +1,210 @@
+version: 2
+
+updates:
+  # NuGet: every version lives in Directory.Packages.props.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - nuget
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
+    # The packages and tools whose major is .NET's: a project stays on its .NET line, and moving to another is a migration.
+    ignore:
+      - dependency-name: Microsoft.AspNetCore.*
+        update-types:
+          - version-update:semver-major
+      - dependency-name: Microsoft.EntityFrameworkCore*
+        update-types:
+          - version-update:semver-major
+      - dependency-name: Microsoft.Extensions.*
+        update-types:
+          - version-update:semver-major
+      - dependency-name: Microsoft.Bcl.Cryptography
+        update-types:
+          - version-update:semver-major
+      - dependency-name: Asp.Versioning.*
+        update-types:
+          - version-update:semver-major
+      - dependency-name: Npgsql.EntityFrameworkCore.PostgreSQL
+        update-types:
+          - version-update:semver-major
+      - dependency-name: Npgsql.OpenTelemetry
+        update-types:
+          - version-update:semver-major
+      - dependency-name: dotnet-ef
+        update-types:
+          - version-update:semver-major
+      - dependency-name: CleanArch.Cli
+        update-types:
+          - version-update:semver-major
+      # Roslyn moves by hand with Microsoft.EntityFrameworkCore.Design, which pins it exactly; alone, it fails to restore.
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
+
+    groups:
+      # The 10.0.x runtime band, one pull request per servicing release; Microsoft.IdentityModel.* moves with the JwtBearer that depends on it.
+      microsoft-runtime:
+        applies-to: version-updates
+        patterns:
+          - Microsoft.*
+        exclude-patterns:
+          - Microsoft.Testing.*
+          - Microsoft.Kiota.*
+          - Microsoft.OpenApi.Kiota
+
+      # The Kiota tool and the runtime its output is written for, in one pull request, which api-client regenerates against.
+      kiota:
+        applies-to: version-updates
+        patterns:
+          - Microsoft.Kiota.*
+          - Microsoft.OpenApi.Kiota
+
+      test-tooling:
+        applies-to: version-updates
+        patterns:
+          - Microsoft.Testing.*
+          - xunit*
+          - NSubstitute
+          - Shouldly
+          - NetArchTest.*
+          - Testcontainers.*
+
+      third-party-runtime:
+        applies-to: version-updates
+        patterns:
+          - Asp.Versioning.*
+          - FluentValidation*
+          - MailKit
+          - Npgsql.*
+          - Scalar.*
+          - Scrutor
+          - AWSSDK.*
+
+      # The OpenTelemetry 1.x band; Npgsql.OpenTelemetry stays with Npgsql.*.
+      observability:
+        applies-to: version-updates
+        patterns:
+          - OpenTelemetry.*
+
+  # GitHub Actions, pinned by SHA with the tag in a trailing comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+  # Dockerfile base images; docker-compose.yml is its own ecosystem, below.
+  - package-ecosystem: docker
+    directories:
+      # The one Dockerfile every host builds from.
+      - /
+      # The analysis image, tools/sonar-scanner.Dockerfile, on the hosts' SDK.
+      - /tools
+      # Every web app's image, nginx or Node, by directory glob.
+      - /src/Web/apps/*
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - docker
+    commit-message:
+      prefix: "build(deps)"
+    # The .NET images, whose name Dependabot reads without the registry, stay on the project's .NET line.
+    ignore:
+      - dependency-name: dotnet/*
+        update-types:
+          - version-update:semver-major
+    groups:
+      container-images:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+  # The web workspace: the npm ecosystem reads src/Web/pnpm-lock.yaml for every app and package.
+  - package-ecosystem: npm
+    directory: /src/Web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - javascript
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
+    groups:
+      web-lint:
+        applies-to: version-updates
+        patterns:
+          - eslint
+          - "@eslint/*"
+          - typescript-eslint
+          - globals
+      web-api-client:
+        applies-to: version-updates
+        patterns:
+          - openapi-fetch
+          - openapi-typescript
+      # @types/node stays out: its major follows the Node line of .node-version, which NodeVersionTests holds.
+      web-tooling:
+        applies-to: version-updates
+        patterns:
+          - typescript
+          - vitest
+          - "@playwright/*"
+          - "@types/*"
+          - semver
+        exclude-patterns:
+          - "@types/node"
+
+  # docker-compose.yml's images, version updates only.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - docker
+    commit-message:
+      prefix: "build(deps)"
+    # A .NET image a service names stays on the project's .NET line, as in the Dockerfiles.
+    ignore:
+      - dependency-name: dotnet/*
+        update-types:
+          - version-update:semver-major
+    groups:
+      compose-images:
+        applies-to: version-updates
+        patterns:
+          - "*"

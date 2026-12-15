@@ -1,0 +1,18 @@
+services:
+  web-app:
+    build:
+      context: ../..
+      dockerfile: apps/App/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${WEB_APP_HOST_PORT:-4200}:8080"
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider --quiet http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks: [backend]

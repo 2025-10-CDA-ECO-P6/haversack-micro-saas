@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Presentation\H.Api\Haversack.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.InMemory\Haversack.Infrastructure.InMemory.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.Storage\Haversack.Infrastructure.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Architecture\H.Architecture.Tests\Fixtures\AnonymousActions.cs" Link="OpenApi\AnonymousActions.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Architecture\H.Architecture.Tests\Fixtures\ComposeImages.cs" Link="Infrastructure\ComposeImages.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Infrastructure\H.Infrastructure.Storage.UnitTests\Features\Files\Contracts\*.cs" LinkBase="Storage\Contracts" />
+  </ItemGroup>
+
+</Project>

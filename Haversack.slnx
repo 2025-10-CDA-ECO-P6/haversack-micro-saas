@@ -1,0 +1,52 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Application/">
+    <Project Path="src/Application/H.Application.Auth/Haversack.Application.Auth.csproj" />
+    <Project Path="src/Application/H.Application.Core/Haversack.Application.Core.csproj" />
+    <Project Path="src/Application/H.Application/Haversack.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Domain/">
+    <Project Path="src/Domain/H.Domain.Core/Haversack.Domain.Core.csproj" />
+    <Project Path="src/Domain/H.Domain/Haversack.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="src/Infrastructure/H.Infrastructure.Auth/Haversack.Infrastructure.Auth.csproj" />
+    <Project Path="src/Infrastructure/H.Infrastructure.Core/Haversack.Infrastructure.Core.csproj" />
+    <Project Path="src/Infrastructure/H.Infrastructure.Email/Haversack.Infrastructure.Email.csproj" />
+    <Project Path="src/Infrastructure/H.Infrastructure.InMemory/Haversack.Infrastructure.InMemory.csproj" />
+    <Project Path="src/Infrastructure/H.Infrastructure.Persistence/Haversack.Infrastructure.Persistence.csproj" />
+    <Project Path="src/Infrastructure/H.Infrastructure.Storage/Haversack.Infrastructure.Storage.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentation/">
+    <Project Path="src/Presentation/H.Api/Haversack.Api.csproj" />
+    <Project Path="src/Presentation/H.Presentation.Core/Haversack.Presentation.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Application/H.Application.Auth.UnitTests/Haversack.Application.Auth.UnitTests.csproj" />
+    <Project Path="tests/Application/H.Application.Core.UnitTests/Haversack.Application.Core.UnitTests.csproj" />
+    <Project Path="tests/Application/H.Application.UnitTests/Haversack.Application.UnitTests.csproj" />
+    <Project Path="tests/Architecture/H.Architecture.Tests/Haversack.Architecture.Tests.csproj" />
+    <Project Path="tests/Domain/H.Domain.Core.UnitTests/Haversack.Domain.Core.UnitTests.csproj" />
+    <Project Path="tests/Domain/H.Domain.UnitTests/Haversack.Domain.UnitTests.csproj" />
+    <Project Path="tests/EndToEnd/H.EndToEnd.Tests/Haversack.EndToEnd.Tests.csproj" />
+    <Project Path="tests/Infrastructure/H.Infrastructure.Auth.UnitTests/Haversack.Infrastructure.Auth.UnitTests.csproj" />
+    <Project Path="tests/Infrastructure/H.Infrastructure.Core.UnitTests/Haversack.Infrastructure.Core.UnitTests.csproj" />
+    <Project Path="tests/Infrastructure/H.Infrastructure.Email.UnitTests/Haversack.Infrastructure.Email.UnitTests.csproj" />
+    <Project Path="tests/Infrastructure/H.Infrastructure.InMemory.UnitTests/Haversack.Infrastructure.InMemory.UnitTests.csproj" />
+    <Project Path="tests/Infrastructure/H.Infrastructure.Persistence.UnitTests/Haversack.Infrastructure.Persistence.UnitTests.csproj" />
+    <Project Path="tests/Infrastructure/H.Infrastructure.Storage.UnitTests/Haversack.Infrastructure.Storage.UnitTests.csproj" />
+    <Project Path="tests/Integration/H.Api.IntegrationTests/Haversack.Api.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Integration/">
+    <Project Path="tests/Integration/H.Infrastructure.Auth.IntegrationTests/Haversack.Infrastructure.Auth.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Presentation/">
+    <Project Path="tests/Presentation/H.Api.UnitTests/Haversack.Api.UnitTests.csproj" />
+    <Project Path="tests/Presentation/H.Presentation.Core.UnitTests/Haversack.Presentation.Core.UnitTests.csproj" />
+  </Folder>
+</Solution>

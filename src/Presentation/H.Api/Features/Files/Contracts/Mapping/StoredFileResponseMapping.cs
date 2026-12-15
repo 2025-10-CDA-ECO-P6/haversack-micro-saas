@@ -1,0 +1,66 @@
+﻿using Haversack.Api.Common.Contracts;
+using Haversack.Api.Features.Files.Contracts.Responses;
+using Haversack.Application.Core.Common.Concurrency;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Application.Features.Files.Model.Dtos;
+using Haversack.Application.Features.Files.Ports.FileDirectTransfer;
+using Haversack.Application.Features.Files.UseCases.Commands.RegisterFile;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+
+namespace Haversack.Api.Features.Files.Contracts.Mapping;
+
+internal static class StoredFileResponseMapping
+{
+    public static StoredFileResponse ToResponse(StoredFileDto file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+
+        return new StoredFileResponse(
+            file.Id,
+            file.Category,
+            file.Name,
+            file.DeclaredMediaType,
+            file.SizeInBytes,
+            file.Checksum,
+            ToStatus(file.State),
+            file.RegisteredAt,
+            file.AvailableAt,
+            file.Tags);
+    }
+
+    public static UploadGrantResponse ToResponse(IssuedUploadGrant grant)
+    {
+        ArgumentNullException.ThrowIfNull(grant);
+
+        return new UploadGrantResponse(grant.Url, grant.Method, grant.RequiredHeaders, grant.ExpiresAt);
+    }
+
+    public static StoredFileRegistrationResponse ToResponse(RegisterFileOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+
+        return new StoredFileRegistrationResponse(outcome.StoredFileId, ToResponse(outcome.Upload));
+    }
+
+    public static Result<PagedResponse<StoredFileResponse>> ToPageResponse(Result<PagedResult<StoredFileDto>> result) =>
+        result.Map(value => PagedResponse.From(value, ToResponse));
+
+    public static Result<Versioned<StoredFileResponse>> ToFileResponse(Result<Versioned<StoredFileDto>> result) =>
+        result.Map(value => new Versioned<StoredFileResponse>(ToResponse(value.Value), value.Version));
+
+    public static Result<StoredFileRegistrationResponse> ToRegistrationResponse(Result<RegisterFileOutcome> result) =>
+        result.Map(ToResponse);
+
+    private static string ToStatus(StoredFileState state) => state switch
+    {
+        StoredFileState.Pending => "pending",
+        StoredFileState.Deposited => "deposited",
+        StoredFileState.Available => "available",
+        StoredFileState.Quarantined => "quarantined",
+        _ => throw new ArgumentOutOfRangeException(nameof(state), state, "Unknown stored file state."),
+    };
+
+    public static Result<UsedTagsResponse> ToUsedTagsResponse(
+        Result<IReadOnlyList<string>> result) =>
+        result.Map(tags => new UsedTagsResponse(tags));
+}

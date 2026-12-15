@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="Mediator.SourceGenerator">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Application\H.Application\Haversack.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Application\H.Application.Core\Haversack.Application.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Application\H.Application.Auth\Haversack.Application.Auth.csproj" />
+    <ProjectReference Include="..\..\..\src\Presentation\H.Api\Haversack.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Presentation\H.Presentation.Core\Haversack.Presentation.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Domain\H.Domain\Haversack.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Domain\H.Domain.Core\Haversack.Domain.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.Core\Haversack.Infrastructure.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.Email\Haversack.Infrastructure.Email.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.Auth\Haversack.Infrastructure.Auth.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.InMemory\Haversack.Infrastructure.InMemory.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.Persistence\Haversack.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\..\..\src\Infrastructure\H.Infrastructure.Storage\Haversack.Infrastructure.Storage.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+﻿using FluentValidation;
+
+namespace Haversack.Application.Auth.Features.ExternalLogins.UseCases.Commands.SignInWithExternalProvider;
+
+public sealed class SignInWithExternalProviderCommandValidator
+    : AbstractValidator<SignInWithExternalProviderCommand>
+{
+    public SignInWithExternalProviderCommandValidator()
+    {
+        RuleFor(x => x.Provider).NotEmpty().WithMessage("Provider is required.");
+        RuleFor(x => x.IdToken).NotEmpty().WithMessage("IdToken is required.");
+        RuleFor(x => x.Nonce)
+            .NotEmpty()
+            .When(x => x.Nonce is not null)
+            .WithMessage("Nonce, when sent, must not be empty.");
+    }
+}

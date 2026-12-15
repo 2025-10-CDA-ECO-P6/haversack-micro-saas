@@ -1,0 +1,47 @@
+﻿using Haversack.Application.Auth.Features.Accounts.Ports.AccountEmails;
+using Haversack.Application.Auth.Features.Accounts.Ports.EmailTokens;
+using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+using Microsoft.Extensions.Logging;
+
+namespace Haversack.Application.Auth.Features.Accounts.UseCases.Commands.RequestPasswordReset;
+
+public sealed record RequestPasswordResetCommand(string Email) : ICommand<Result>;
+
+public sealed class RequestPasswordResetCommandHandler(
+    IEmailTokensService emailTokens,
+    IAccountEmailFactory emailFactory,
+    IBackgroundEmailSender backgroundEmails,
+    ILogger<RequestPasswordResetCommandHandler> logger) : ICommandHandler<RequestPasswordResetCommand, Result>
+{
+    public async ValueTask<Result> Handle(
+        RequestPasswordResetCommand request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        string? token = await emailTokens.IssuePasswordResetAsync(request.Email, cancellationToken);
+
+        if (token is not null)
+        {
+            TryQueue(request.Email, token);
+        }
+
+        return Result.Success();
+    }
+
+    private void TryQueue(string email, string token)
+    {
+        try
+        {
+            var message = emailFactory.CreatePasswordReset(email, token);
+
+            backgroundEmails.Enqueue(email, message);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to compose a password reset email.");
+        }
+    }
+}

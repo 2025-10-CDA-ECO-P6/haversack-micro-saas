@@ -1,0 +1,65 @@
+﻿using System.Globalization;
+using Haversack.Application.Features.Files.Ports.FileDirectTransfer;
+
+namespace Haversack.Infrastructure.InMemory.Features.Files;
+
+internal sealed class InMemoryFileDirectTransfer(StoredObjects objects, TimeProvider timeProvider)
+    : IFileDirectTransfer
+{
+    private const string _uploadMethod = "PUT";
+
+    private const string _downloadMethod = "GET";
+
+    public bool IsSupported => true;
+
+    public Task<IssuedUploadGrant> CreateUploadGrantAsync(
+        string objectKey,
+        string declaredMediaType,
+        long sizeInBytes,
+        string declaredSha256,
+        TimeSpan lifetime,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(declaredMediaType);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sizeInBytes);
+        ArgumentException.ThrowIfNullOrWhiteSpace(declaredSha256);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(lifetime, TimeSpan.Zero);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expiresAt = timeProvider.GetUtcNow().Add(lifetime);
+
+        var required = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Content-Type"] = declaredMediaType,
+            ["Content-Length"] = sizeInBytes.ToString(CultureInfo.InvariantCulture),
+            ["x-amz-checksum-sha256"] = Convert.ToBase64String(Convert.FromHexString(declaredSha256)),
+        };
+
+        return Task.FromResult(new IssuedUploadGrant(
+            objects.SignedUrl(_uploadMethod, objectKey, expiresAt),
+            _uploadMethod,
+            required,
+            expiresAt));
+    }
+
+    public Task<IssuedDownloadGrant> CreateDownloadGrantAsync(
+        string objectKey,
+        string downloadFileName,
+        string declaredMediaType,
+        TimeSpan lifetime,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(downloadFileName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(declaredMediaType);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(lifetime, TimeSpan.Zero);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expiresAt = timeProvider.GetUtcNow().Add(lifetime);
+
+        return Task.FromResult(new IssuedDownloadGrant(
+            objects.SignedUrl(_downloadMethod, objectKey, expiresAt, downloadFileName),
+            expiresAt));
+    }
+}

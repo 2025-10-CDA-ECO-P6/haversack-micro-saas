@@ -1,0 +1,95 @@
+﻿using System.Security.Cryptography;
+using Haversack.Application.Features.Files.Ports.FileContentStore;
+
+namespace Haversack.Infrastructure.InMemory.Features.Files;
+
+internal sealed class InMemoryFileContentStore(StoredObjects objects) : IFileContentStore
+{
+    public async Task<ContentWriteOutcome> WriteAsync(
+        string objectKey,
+        Stream content,
+        string declaredMediaType,
+        long sizeInBytes,
+        string sha256Hex,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(declaredMediaType);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sizeInBytes);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sha256Hex);
+
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+        byte[] bytes = buffer.ToArray();
+
+        if (bytes.LongLength != sizeInBytes
+            || !string.Equals(Convert.ToHexStringLower(SHA256.HashData(bytes)), sha256Hex, StringComparison.OrdinalIgnoreCase))
+        {
+            return ContentWriteOutcome.ContentMismatch;
+        }
+
+        objects.Deposit(objectKey, declaredMediaType, bytes);
+
+        return ContentWriteOutcome.Written;
+    }
+
+    public Task<Stream?> OpenReadAsync(string objectKey, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var stored = objects.Find(objectKey);
+
+        return Task.FromResult<Stream?>(stored is null
+            ? null
+            : new MemoryStream(stored.Content.ToArray(), writable: false));
+    }
+
+    public Task<byte[]?> ReadHeadAsync(string objectKey, int length, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(length);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var stored = objects.Find(objectKey);
+
+        return Task.FromResult<byte[]?>(stored?.Content[..Math.Min(length, stored.Content.Length)].ToArray());
+    }
+
+    public Task<StoredObjectDescription?> DescribeAsync(
+        string objectKey,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var stored = objects.Find(objectKey);
+
+        return Task.FromResult(stored is null
+            ? null
+            : new StoredObjectDescription(stored.SizeInBytes, stored.Checksum));
+    }
+
+    public Task DeleteAsync(string objectKey, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(objectKey);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        objects.Remove(objectKey);
+
+        return Task.CompletedTask;
+    }
+
+    public async Task DeleteManyAsync(
+        IReadOnlyCollection<string> objectKeys,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(objectKeys);
+
+        foreach (string objectKey in objectKeys)
+        {
+            await DeleteAsync(objectKey, cancellationToken);
+        }
+    }
+}

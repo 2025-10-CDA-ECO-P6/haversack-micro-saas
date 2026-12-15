@@ -1,0 +1,50 @@
+﻿using Haversack.Application.Auth.Common.Policies;
+using Haversack.Application.Auth.Features.Accounts.Model.Errors;
+using Haversack.Application.Auth.Features.Accounts.Ports.EmailTokens;
+using Haversack.Application.Core.Common.Redaction;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+
+namespace Haversack.Application.Auth.Features.Accounts.UseCases.Commands.ResetPassword;
+
+public sealed record ResetPasswordCommand(string Email, string Token, string NewPassword) : ICommand<Result>
+{
+    public override string ToString() =>
+        RedactedMembers.Describe(
+            nameof(ResetPasswordCommand),
+            (nameof(Email), Email),
+            (nameof(Token), RedactedMembers.Mark),
+            (nameof(NewPassword), RedactedMembers.Mark));
+}
+
+public sealed class ResetPasswordCommandHandler(
+    IEmailTokensService emailTokens,
+    CredentialInvalidationPolicy credentialInvalidation) : ICommandHandler<ResetPasswordCommand, Result>
+{
+    public async ValueTask<Result> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var reset = await emailTokens.ResetPasswordAsync(
+            request.Email,
+            request.Token,
+            request.NewPassword,
+            cancellationToken);
+
+        if (reset.Status is PasswordResetStatus.Rejected)
+        {
+            return Result.Failure(
+                AccountsErrors.PasswordResetRejected(
+                    reset.RejectionMessage ?? "The submitted password does not meet the required policy."));
+        }
+
+        if (reset.Status is not PasswordResetStatus.Reset || reset.UserId is not { } userId)
+        {
+            return Result.Failure(AccountsErrors.InvalidPasswordReset);
+        }
+
+        await credentialInvalidation.InvalidateAsync(userId, cancellationToken);
+
+        return Result.Success();
+    }
+}

@@ -1,0 +1,186 @@
+---
+type: reference
+title: API reference
+description: Every route of the API and every refusal code it answers.
+---
+
+# API reference
+
+Every route and every refusal `code`. The rules all endpoints follow are in
+[HTTP API](../architecture/http-api.md). In Development the OpenAPI document is at
+`/openapi/v1.json`, Scalar at `/scalar/v1`. A response gives every instant in UTC; an instant sent
+with another offset (`2026-11-04T10:00:00+02:00`) is accepted and answered as the same instant
+(`2026-11-04T08:00:00Z`).
+A route requires a signed-in caller unless marked anonymous; another caller's resource is `404`.
+
+## Routes
+
+### Health
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| GET | `/health` | 200 | Anonymous. Liveness: checks nothing. |
+| GET | `/health/ready` | 200 | Anonymous. Readiness: the database and the shutdown state; `503` otherwise, and `429` past `RateLimiting:ReadinessPermitLimit`, a limit of its own (`/health` has none). |
+
+### Authentication
+
+Under `/api/v1/auth`; † marks the routes under `RateLimiting:AuthenticationPermitLimit`. A route that
+[re-authenticates](../features/authentication.md#re-authentication) takes `currentPassword`, plus
+`twoFactorCode` when the second factor is armed; an account without a password needs a sign-in under
+five minutes old instead.
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| POST | `/register` † | 202 | Anonymous. Always `{"status":"pending","registrationId":"…"}`; the address learns by mail what happened, a code when it is free. No account exists yet. |
+| POST | `/register/verify` † | 200 | Anonymous. `registrationId` and the mailed `code`; creates the confirmed account and answers as `login`. |
+| POST | `/register/resend` † | 202 | Anonymous. `registrationId`; mails a fresh code within the registration's limits, the same answer either way. |
+| POST | `/confirm-email` † | 410 | Anonymous. Retired: answers `auth.emailConfirmation.retired` and does nothing. |
+| POST | `/resend-confirmation-email` † | 410 | Anonymous. Retired: answers `auth.emailConfirmation.retired` and does nothing. |
+| POST | `/login` † | 200 | Anonymous. `status` is `authenticated` (with `tokens`) or `twoFactorRequired` (with `challengeToken`). |
+| POST | `/login/two-factor` † | 200 | Anonymous. The challenge and a code or recovery code; answers as `login`. |
+| POST | `/login/external` † | 200 | Anonymous. `provider`, `idToken` and the `nonce` whose SHA-256 the token carries, optional for a provider whose `RequireNonce` is `false`; answers as `login`, plus `accountCreated`. |
+| POST | `/passkeys/sign-in/options` † | 200 | Anonymous. Options for `navigator.credentials.get()` and the sealed `authenticationState`. |
+| POST | `/passkeys/sign-in` † | 200 | Anonymous. The assertion and the state; always `authenticated`. |
+| POST | `/refresh` † | 200 | Anonymous. Consumes the refresh token, returns a new pair. |
+| POST | `/logout` † | 204 | Anonymous. Ends the refresh token's session; idempotent. |
+| POST | `/forgot-password` † | 204 | Anonymous. Same answer whether or not the address exists. |
+| POST | `/reset-password` † | 204 | Anonymous. `email`, `token`, `newPassword`; ends every session. |
+| POST | `/logout-all` | 204 | Ends every session of the caller. |
+| GET | `/sessions` | 200 | The caller's live sessions, the current one marked. |
+| DELETE | `/sessions/{sessionId}` | 204 | Ends one of the caller's sessions. |
+| GET, HEAD | `/me` | 200 | The caller's profile and roles. |
+| GET | `/me/security-events` | 200 | The caller's security log, newest first, offset-paged. |
+| POST | `/change-password` † | 204 | Current password, checked as a re-authentication would, and the new one; ends every other session. |
+| POST | `/change-email` † | 204 | The new address; re-authenticates; mails the new address. |
+| POST | `/confirm-email-change` † | 204 | `newEmail` and `token` from the mailed link. |
+| POST | `/delete-account` † | 204 | Re-authenticates; the account and its sessions go at once. |
+| POST | `/two-factor/setup` † | 200 | Provisions a key; rotates the security stamp, so sign in again before confirming. |
+| POST | `/two-factor/confirm` † | 200 | Current password, checked as a re-authentication would, and a code; arms the factor, returns ten recovery codes, ends every other session. |
+| POST | `/two-factor/disable` † | 204 | Re-authenticates, the code included; ends every other session. |
+| POST | `/passkeys/register/options` † | 200 | Options for `navigator.credentials.create()` and the sealed `registrationState`. |
+| POST | `/passkeys/register` † | 200 | The credential, the state, an optional name; re-authenticates. |
+| GET | `/passkeys` | 200 | The caller's passkeys, newest first. |
+| POST | `/passkeys/{credentialId}/remove` † | 204 | Re-authenticates; removes one, ends every other session. |
+
+The sign-in routes, `refresh` and `logout` accept `X-Refresh-Token-Mode: cookie`
+([cookie mode](../features/authentication.md#browsers-the-refresh-token-cookie)).
+
+### Account administration
+
+Under `/api/v1/auth/accounts`, `Administrator` policy; a write on one's own account is `403`.
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| GET | `/` | 200 | Accounts by address, offset-paged; `email` filters by prefix. |
+| POST | `/{userId}/lockout` | 204 | Locks the account out indefinitely. |
+| DELETE | `/{userId}/lockout` | 204 | Lifts the lockout. |
+| PUT | `/{userId}/roles/{role}` | 204 | Grants a role (`Admin`); `400` if unknown or already held. |
+| DELETE | `/{userId}/roles/{role}` | 204 | Revokes a role; `400` if unknown or not held. |
+| DELETE | `/{userId}/two-factor` | 204 | Disarms the second factor. |
+| DELETE | `/{userId}` | 204 | Deletes the account. |
+| GET | `/{userId}/security-events` | 200 | That account's security log; an empty page, never `404`, since the log outlives the account. |
+
+### Files
+
+Under `/api/v1/files`; the flows are in [Files](../features/files.md).
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| GET | `/` | 200 | The caller's files, paged; sortable by `name`, `registeredAt`, `availableAt` (offset only); `search` on the name, `state` filter. |
+| GET, HEAD | `/{fileId}` | 200 | Metadata and `ETag`; `304` to a matching `If-None-Match`. |
+| GET | `/{fileId}/content` | 302 | To a signed URL, `no-store`; `200` with the bytes on the `FileSystem` store. |
+| POST | `/` | 201 | Registers a direct upload, returns the grant. `Idempotency-Key` accepted. |
+| POST | `/uploads` | 201 | `multipart/form-data` with one part named `file` (`400` on `file` for none or several); registers, stores and confirms. Not idempotent. |
+| POST | `/{fileId}/confirm` | 200 | Checks the deposit; the file becomes `deposited`. |
+| PUT | `/{fileId}/tags` | 200 | Replaces the tag set; honours `If-Match`. |
+| GET | `/tags` | 200 | The tags the caller used, through a one-minute cache. |
+| DELETE | `/{fileId}` | 204 | Honours `If-Match`. |
+
+### Maintenance
+
+Under `/api/v1/maintenance`, `Administrator` policy; each answers `200` and the rows removed.
+
+| Method | Route | Removes |
+|---|---|---|
+| DELETE | `/idempotency-keys/expired` | idempotency keys past `Idempotency:Retention` |
+| DELETE | `/refresh-tokens/expired` | refresh-token rows past `RefreshToken:RetentionInDays` |
+| DELETE | `/security-events/expired` | security events past `SecurityEventLog:RetentionInDays` |
+| DELETE | `/pending-registrations/expired` | pending registrations past their lifetime whose last code is over a day old |
+| DELETE | `/accounts/unconfirmed` | accounts never confirmed, with an external sign-in or not, as an administrator's deletion does |
+
+## Error codes
+
+Branch on a refusal's `code`, never on its `detail`.
+
+### Authentication and authorisation
+
+| `code` | Status | When |
+|---|---|---|
+| `auth.required` | 401 | No valid token, a route that matched nothing, or an account deleted since |
+| `auth.forbidden` | 403 | Authenticated, but the endpoint's policy is not satisfied |
+| `auth.login.invalidCredentials` | 401 | One answer for an unknown address, a wrong password, an unconfirmed address and a lockout |
+| `auth.login.invalidTwoFactorChallenge` | 401 | The challenge is unknown, spent or expired, the code wrong or already spent, or the account locked out |
+| `auth.refreshToken.invalid` | 401 | Unknown, expired, revoked or replayed; in cookie mode, no cookie |
+| `auth.externalSignIn.refused` | 401 | An unknown provider or a token that did not verify |
+| `auth.passkeySignIn.invalid` | 401 | Any passkey sign-in refusal |
+| `auth.registration.invalid` | 400 | One answer for a wrong, expired or spent code, an unknown registration and one for an address already held |
+| `auth.registration.alreadyRegistered` | 409 | A proven code whose address an account took since it was mailed; the address is told by mail |
+| `auth.registration.signInRequired` | 403 | A proven code created the account, but the account may not sign in now, locked out since; the client sends its holder to `login` |
+| `auth.emailConfirmation.retired` | 410 | `confirm-email` or `resend-confirmation-email`, retired in favour of the mailed code |
+| `auth.resetPassword.invalid`, `auth.changeEmail.invalid` | 400 | The token is unknown, spent or expired |
+| `auth.account.lockedOut` | 403 | A route that re-authenticates, `two-factor/confirm` or `change-password`, called by an account locked out by its failures or by an administrator |
+| `auth.account.reAuthenticationRequired` | 401 | A route that re-authenticates, called by an account without a password whose sign-in is over five minutes old; it carries `WWW-Authenticate: Bearer error="insufficient_user_authentication", max_age=300`, which a new sign-in satisfies and a refresh does not |
+| `auth.account.notFound` | 404 | An administration action naming no account |
+| `auth.session.notFound` | 404 | A session that is not the caller's |
+| `auth.passkey.notFound` | 404 | A passkey that is not the caller's |
+| `auth.passkey.registrationRejected` | 400 | The ceremony verified, but the store refused the credential |
+| `auth.twoFactor.alreadyEnabled` | 409 | Setting up or confirming a factor already armed |
+| `auth.account.cannotDeleteSelf`, `auth.lockout.cannotTargetSelf`, `auth.roles.cannotTargetSelf`, `auth.twoFactor.cannotTargetSelf` | 403 | An administrator aiming at their own account |
+| `auth.account.deletionRejected`, `auth.lockout.rejected`, `auth.twoFactor.setupRejected`, `auth.twoFactor.enableRejected`, `auth.twoFactor.disableRejected`, `auth.twoFactor.administrativeDisableRejected` | 400 | The store refused the change; nothing changed |
+
+### Resources
+
+| `code` | Status | When |
+|---|---|---|
+| `storedFile.notFound` | 404 | Missing, or another caller's, except an available file of an `Authenticated` category |
+| `storedFile.notAvailable` | 409 | No verdict yet, or the store no longer holds the content |
+| `storedFile.quarantined` | 409 | Inspected and refused; never becomes available |
+| `storedFile.depositMissing` | 409 | `confirm` found nothing deposited |
+| `storedFile.quotaExceeded` | 409 | The owner's file, byte or pending allowance in the category |
+| `storedFile.quotaBusy` | 409 | The quota lock was held more than 10 seconds; nothing written, retry |
+| `storedFile.directUploadUnavailable` | 409 | The store cannot sign, or the category allows uploads through the API only |
+| `storedFile.apiUploadUnavailable` | 409 | The category allows direct uploads only |
+| `domain.invariantViolated` | 409 | A domain rule refused the change |
+| `concurrency.conflict` | 409 | The row changed between the write's read and its commit; reload and retry |
+| `uniqueness.conflict` | 409 | A write broke a unique index that no endpoint answers with a code of its own; the other request won, read again before writing |
+
+### The request itself
+
+| `code` | Status | When |
+|---|---|---|
+| `request.validationFailed` | 400 | A body, route or query value refused on the way in; the fields are in `errors` |
+| `request.malformed` | 400 | A framework or middleware refusal with no more specific code |
+| `paging.invalid`, `sort.invalid`, `filter.invalid`, `cursor.invalid` | 400 | One bound of the collection contract |
+| `precondition.malformed` | 400 | `If-Match` is neither `*` nor a list of quoted entity tags |
+| `precondition.failed` | 412 | The `If-Match` is stale, or `*` against a missing resource |
+| `precondition.required` | 428 | `Concurrency:IfMatch` is `Required` and no `If-Match` was sent |
+| `idempotency.keyInvalid` | 400 | The key is blank or too long |
+| `idempotency.callerNotIdentifiable` | 400 | A key on a request with no identifiable caller |
+| `idempotency.keyReused` | 409 | The same key with a different query string, `Content-Type` or body |
+| `idempotency.inProgress` | 409 | The first request under this key has not finished |
+| `idempotency.notReplayable` | 409 | The request completed, and its response body was not kept: too large, or not an object |
+| `route.notFound` | 404 | No route matched |
+| `request.methodNotAllowed` | 405 | A route that serves no action for that method |
+| `request.notAcceptable` | 406 | |
+| `request.tooLarge` | 413 | Over `RequestLimits:MaxRequestBodyBytes` |
+| `request.unsupportedMediaType` | 415 | A body whose media type no action reads |
+| `rateLimit.exceeded` | 429 | With `Retry-After` |
+| `request.timeout` | 504 | Over `RequestTimeouts:Default` before the response started |
+| `request.cancelled` | 499 | The client went away |
+| `server.unexpected` | 500 | No exception text; the `traceId` joins the log |
+| `request.failed` | any | A status no other code names |
+
+A passkey registration that does not verify is `request.validationFailed` on `credential`.
+An anonymous caller on an unknown route gets `401` `auth.required`, not `404`.
+On `POST /api/v1/files/uploads`, `request.tooLarge` applies above `Files:ApiUploadMaxBytes` plus
+16 KiB.

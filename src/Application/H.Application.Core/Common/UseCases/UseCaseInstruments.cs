@@ -1,0 +1,28 @@
+﻿using System.Diagnostics;
+using System.Diagnostics.Metrics;
+
+namespace Haversack.Application.Core.Common.UseCases;
+
+public static class UseCaseInstruments
+{
+    public const string Name = "Haversack.UseCases";
+
+    public const string UseCaseTag = "use_case";
+
+    public const string ConsumerTag = "consumer";
+
+    public const string DomainEventTag = "domain_event";
+
+    public const string OutcomeTag = "outcome";
+
+    public const string ErrorCodeTag = "error_code";
+
+    public static readonly ActivitySource ActivitySource = new(Name);
+
+    private static readonly Meter _meter = new(Name);
+
+    public static readonly Histogram<double> Duration = _meter.CreateHistogram<double>(
+        "haversack.use_cases.duration",
+        unit: "s",
+        description: "Time a use case took from its message being sent to its answer, or a domain event consumer took to handle one event, tagged by use case or consumer and by outcome (success, failure, exception).");
+}

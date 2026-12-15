@@ -1,0 +1,72 @@
+name: Load
+
+# Weekly and on demand, never on a change: a hosted runner's timings say nothing about this code, and the thresholds describe a broken system.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+# Least privilege; a job that needs more opts in locally.
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: Load smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          services="api"
+          services="$services db"
+          services="$services mailpit"
+          services="$services objectstore"
+          docker compose up -d --build $services
+
+      # The API starts once the migrations have run, and listens a moment later: a started stack is not yet an answering API.
+      - name: Wait for the API
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/health > /dev/null 2>&1; then
+              echo "API answered on attempt $attempt."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error title=Load smoke::The API never became live."
+          docker compose logs --tail 50 api
+          exit 1
+
+      # The release archive checked against its published SHA-256: bump version and checksum together.
+      - name: Install k6
+        run: |
+          set -euo pipefail
+          version=v2.2.0
+          sha256=b5a8003c86f35f5cd5ceef1490312c48e587696c94d998cefc6d7b3b4cb1597d
+          archive="k6-${version}-linux-amd64"
+          curl -sSfL --retry 3 --retry-delay 2 \
+            -o /tmp/k6.tar.gz \
+            "https://github.com/grafana/k6/releases/download/${version}/${archive}.tar.gz"
+          echo "${sha256}  /tmp/k6.tar.gz" | sha256sum --check --strict -
+          tar -xzf /tmp/k6.tar.gz -C /tmp
+          sudo install -m 0755 "/tmp/${archive}/k6" /usr/local/bin/k6
+          k6 version
+
+      # The account the smoke signs in with is confirmed from mailpit's API.
+      - name: Smoke
+        run: k6 run -e BASE_URL=http://localhost:8080 -e MAILPIT_URL=http://localhost:8025 tests/Load/smoke.js
+
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --tail 200
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,15 @@
+﻿namespace Haversack.Architecture.Tests.Fixtures;
+
+internal static class SessionIssuingHosts
+{
+    internal const string SigningKey = "Jwt__Key";
+
+    internal static string? Folder(string relativeFolder) =>
+        RepositoryTree.ProjectRoots
+            .Select(root => Path.Combine(root, relativeFolder))
+            .FirstOrDefault(Directory.Exists);
+
+    internal static bool IssuesSessions(string folder) =>
+        RepositoryTree.SourceFiles(folder, "*.cs")
+            .Any(file => File.ReadAllText(file).Contains(".AddSessionTokens(", StringComparison.Ordinal));
+}

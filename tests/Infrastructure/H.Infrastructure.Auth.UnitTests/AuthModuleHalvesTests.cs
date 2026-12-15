@@ -1,0 +1,82 @@
+﻿using Haversack.Application.Auth.Features.Sessions.Ports.AccessTokens;
+using Haversack.Infrastructure.Auth.Features.Sessions.Adapters.Services;
+using Haversack.Infrastructure.Auth.Features.Sessions.Configuration.Options;
+using Haversack.Infrastructure.Core.Common.Contexts;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Infrastructure.Auth.UnitTests;
+
+public sealed class AuthModuleHalvesTests
+{
+    private static readonly IConfiguration _configuration = new ConfigurationBuilder()
+        .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["ConnectionStrings:Default"] = DatabaseProvider.DesignTimeConnectionString,
+        })
+        .Build();
+
+    [Fact]
+    public async Task TheAccountsHalf_ComposesNoSigningKey_AndRefusesToIssueASession()
+    {
+        var services = Compose(services => services.AddAccountsCore(_configuration));
+
+        services.Where(descriptor => Mentions(descriptor, typeof(JwtOptions))).ShouldBeEmpty(
+            "A host that issues no session must not need the key that signs one: holding it would let whoever " +
+            "compromises that host forge tokens for the API.");
+
+        await using var provider = services.BuildServiceProvider(validateScopes: true);
+        await using var scope = provider.CreateAsyncScope();
+
+        var refusal = await Should.ThrowAsync<NotSupportedException>(
+            () => scope.ServiceProvider.GetRequiredService<IAccessTokenIssuer>().IssueAsync(Guid.NewGuid(), Guid.NewGuid()));
+        refusal.Message.ShouldContain(nameof(AuthModule.AddSessionTokens));
+        await Should.ThrowAsync<NotSupportedException>(
+            () => scope.ServiceProvider.GetRequiredService<IFirstAccessTokenIssuer>()
+                .IssueFirstAsync(Guid.NewGuid(), Guid.NewGuid(), DateTimeOffset.UtcNow));
+        (await provider.GetRequiredService<IAuthenticationSchemeProvider>().GetAllSchemesAsync()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TheSessionHalf_IssuesWithTheSigningKey_WhicheverHalfComesFirst()
+    {
+        var accountsFirst = Compose(services => services.AddAccountsCore(_configuration).AddSessionTokens(_configuration));
+        var sessionsFirst = Compose(services => services.AddSessionTokens(_configuration).AddAccountsCore(_configuration));
+
+        foreach (var services in new[] { accountsFirst, sessionsFirst })
+        {
+            services.Single(descriptor => descriptor.ServiceType == typeof(IAccessTokenIssuer))
+                .ImplementationType.ShouldBe(typeof(AccessTokenIssuer));
+            services.Single(descriptor => descriptor.ServiceType == typeof(IFirstAccessTokenIssuer))
+                .ImplementationType.ShouldBe(typeof(AccessTokenIssuer));
+        }
+    }
+
+    [Fact]
+    public async Task NeitherHalf_RegistersAnAuthenticationScheme_EachHostChoosesItsOwn()
+    {
+        await using var provider = Compose(services => services.AddAccountsCore(_configuration).AddSessionTokens(_configuration))
+            .BuildServiceProvider(validateScopes: true);
+
+        (await provider.GetRequiredService<IAuthenticationSchemeProvider>().GetAllSchemesAsync()).ShouldBeEmpty(
+            "The API reads a bearer token and the portal a cookie: a scheme the module registered would be one " +
+            "more way into a host that never meant to read it.");
+    }
+
+    private static ServiceCollection Compose(Action<IServiceCollection> compose)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        compose(services);
+
+        return services;
+    }
+
+    private static bool Mentions(ServiceDescriptor descriptor, Type type) =>
+        descriptor.ServiceType == type
+        || descriptor.ServiceType.GenericTypeArguments.Contains(type)
+        || descriptor.ImplementationType == type;
+}

@@ -1,0 +1,59 @@
+﻿using Haversack.Api.Common.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Hosting;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Api.UnitTests.Common.Hosting;
+
+public sealed class ShutdownHealthCheckTests
+{
+    [Fact]
+    public async Task RegisteredViaAddCheckOfT_ResolvesItsConstructorDependencyThroughDI()
+    {
+        using var shutdownSignal = new CancellationTokenSource();
+        await shutdownSignal.CancelAsync();
+        var lifetime = Substitute.For<IHostApplicationLifetime>();
+        lifetime.ApplicationStopping.Returns(shutdownSignal.Token);
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(lifetime);
+        services.AddHealthChecks().AddCheck<ShutdownHealthCheck>(name: "shutdown", tags: ["ready"]);
+        using var provider = services.BuildServiceProvider();
+
+        var report = await provider.GetRequiredService<HealthCheckService>()
+            .CheckHealthAsync(TestContext.Current.CancellationToken);
+
+        report.Entries["shutdown"].Status.ShouldBe(HealthStatus.Unhealthy);
+    }
+
+    [Fact]
+    public async Task CheckHealthAsync_IsHealthy_BeforeShutdownBegins()
+    {
+        using var shutdownSignal = new CancellationTokenSource();
+        var lifetime = Substitute.For<IHostApplicationLifetime>();
+        lifetime.ApplicationStopping.Returns(shutdownSignal.Token);
+        var check = new ShutdownHealthCheck(lifetime);
+
+        HealthCheckResult result = await check.CheckHealthAsync(new HealthCheckContext(), TestContext.Current.CancellationToken);
+
+        result.Status.ShouldBe(HealthStatus.Healthy);
+    }
+
+    [Fact]
+    public async Task CheckHealthAsync_IsUnhealthy_OnceShutdownHasBegun()
+    {
+        using var shutdownSignal = new CancellationTokenSource();
+        await shutdownSignal.CancelAsync();
+        var lifetime = Substitute.For<IHostApplicationLifetime>();
+        lifetime.ApplicationStopping.Returns(shutdownSignal.Token);
+        var check = new ShutdownHealthCheck(lifetime);
+
+        HealthCheckResult result = await check.CheckHealthAsync(new HealthCheckContext(), TestContext.Current.CancellationToken);
+
+        result.Status.ShouldBe(HealthStatus.Unhealthy);
+    }
+}

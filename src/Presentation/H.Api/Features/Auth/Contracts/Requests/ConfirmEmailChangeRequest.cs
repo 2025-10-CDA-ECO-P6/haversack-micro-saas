@@ -1,0 +1,16 @@
+﻿using Haversack.Application.Core.Common.Redaction;
+
+namespace Haversack.Api.Features.Auth.Contracts.Requests;
+
+/// <summary>
+/// The new address and the token mailed to it, sent in the body so the token stays out of logs and
+/// URLs.
+/// </summary>
+public sealed record ConfirmEmailChangeRequest(string NewEmail, string Token)
+{
+    public override string ToString() =>
+        RedactedMembers.Describe(
+            nameof(ConfirmEmailChangeRequest),
+            (nameof(NewEmail), NewEmail),
+            (nameof(Token), RedactedMembers.Mark));
+}

@@ -1,0 +1,648 @@
+﻿####################################################################################################
+# End-to-end walkthrough of the API, in dependency order.
+#
+# Prerequisites
+#   docker compose up -d db mailpit objectstore
+#   dotnet run --project src/Presentation/H.Api
+#
+# objectstore is only needed from request 39 onwards: the Files feature signs URLs the client sends
+# bytes to, so there has to be an object store to send them to, with its bucket made.
+#
+# Run the requests top to bottom. Every value a later request needs is captured from an earlier
+# response, except the registration code: it arrives by mail, and this file format has no way
+# to pull a substring out of a message body. Request 4 fetches the mail so you can read the code;
+# paste it into @registrationCode and carry on. That step is marked MANUAL below.
+#
+# Works in the VS Code REST Client extension and in Visual Studio's .http editor. Both resolve
+# {{requestName.response.body.$.field}} against a named earlier response.
+####################################################################################################
+
+# 5187 when the API runs on the host (`dotnet run`); http://localhost:8080 when it runs in the
+# Compose stack.
+@host = http://localhost:5187
+@api = {{host}}/api/v1
+@mailpit = http://localhost:8025
+
+# Password satisfies appsettings.Development.json: >= 8 chars, upper, lower, digit, non-alphanumeric.
+@email = ada@localhost
+# The three passwords this walkthrough uses, in the order it changes them: the one it registers
+# with, the one 33b changes to, and the one the reset in 33d lands on. The last two are derived from
+# the first rather than written out, and every body references them as {{...}}: a password literal
+# is what a secret scanner reads as a leaked credential, wherever it sits and in every commit that
+# carries it. One literal is one too many to repeat.
+@password = Str0ng!Passw0rd
+@newPassword = {{password}}-2
+@resetPassword = {{password}}-3
+@newEmail = ada.new@localhost
+
+###
+# 1. Register. 202 {"status":"pending","registrationId":"..."}; the code arrives in Mailpit. No
+#    account exists until step 5 proves the address.
+# @name register
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+@registrationId = {{register.response.body.$.registrationId}}
+
+###
+# 2. Registering the same address again answers exactly as step 1 did, with an identifier of its
+#    own: the response never says whether an address is taken. Mailpit shows what happened: a
+#    code of its own while the address is free, a "you already have an account" notice once it is.
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+# 3. Logging in before the code is verified is refused: the account does not exist yet.
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+# 4. MANUAL STEP. Read the code mailed for step 1 out of Mailpit (the eight digits under
+#    "Your registration code") and paste it into @registrationCode below. Step 2 mailed a code of
+#    its own: only the code of step 1 verifies step 1's identifier.
+#    The browser UI at http://localhost:8025 shows the same message.
+# @name registrationMail
+GET {{mailpit}}/api/v1/messages?limit=2
+Accept: application/json
+
+###
+# Paste the code from request 4 here.
+@registrationCode = paste-the-code-from-request-4
+
+###
+# 5. Verify. Creates the confirmed account and signs it in: it answers as login does (step 7).
+#    The code stays in the body, out of access logs and browser history.
+POST {{api}}/auth/register/verify
+Content-Type: application/json
+
+{
+  "registrationId": "{{registrationId}}",
+  "code": "{{registrationCode}}"
+}
+
+###
+# 6. Ask for a fresh code. Answers 202 whatever the identifier, so the endpoint tells nothing;
+#    once step 5 succeeded the registration is gone and nothing is mailed.
+POST {{api}}/auth/register/resend
+Content-Type: application/json
+
+{
+  "registrationId": "{{registrationId}}"
+}
+
+###
+# 7. Log in. Captures the access token and the refresh token for everything below.
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+# The body is a discriminated union: `status` says which outcome it is, and the pair lives under
+# `tokens` so that /auth/refresh can answer with the same object.
+@accessToken = {{login.response.body.$.tokens.accessToken}}
+@refreshToken = {{login.response.body.$.tokens.refreshToken}}
+
+###
+# 7b. The caller's own profile. The only endpoint that publishes an account: neither register nor
+#     login returns one, so a client reads it here once it holds a token. Captured for the
+#     administration walkthrough at 33i onward, which needs an id to act on.
+# @name myProfile
+GET {{api}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+###
+# 7c. The caller's own security trail, one page of it: every recorded sign-in attempt, lockout
+#     and credential change on this account, each with the IP address and user agent it came
+#     from. Events older than the retention period are gone — a page, not a history.
+GET {{api}}/auth/me/security-events?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+###
+@myUserId = {{myProfile.response.body.$.userId}}
+
+###
+# 8. Without a token: 401. The application's fallback policy requires an authenticated user,
+#    so an endpoint is protected unless it opts out.
+GET {{api}}/auth/me
+
+###
+# 30. Rotate the token pair. The presented refresh token is always revoked; replaying one that was
+#     already used revokes the whole family for that user.
+# @name refresh
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+@rotatedRefreshToken = {{refresh.response.body.$.refreshToken}}
+
+###
+# 31. Replay the token consumed by request 30: 401, and every refresh token in that family is now
+#     revoked. Run request 30 again afterwards to see the rotated one rejected too.
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+# 33. Log out, revoking the refresh token from request 30.
+POST {{api}}/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{rotatedRefreshToken}}"
+}
+
+###
+# 33a. Log out everywhere: revokes every refresh token grant for the account, not just one. 204,
+#      and no count in the body — it would tell the caller about other live sessions with nothing
+#      it can do about them. The access token used here keeps working: only refresh tokens are
+#      revoked, so the session that made this call is not the one it signs out.
+POST {{api}}/auth/logout-all
+Authorization: Bearer {{accessToken}}
+
+###
+# 33b. Change the password. Authenticated, and the current password is presented again as proof the
+#      session is not a stolen token. Every refresh token for the account is revoked, so the tokens
+#      captured above stop working — sign in again before running anything below that needs one.
+POST {{api}}/auth/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{password}}",
+  "newPassword": "{{newPassword}}"
+}
+
+###
+# 33c. Start a password reset. 204 for every well-formed address, registered or not: the response
+#      must not tell a caller which addresses exist. The token arrives by mail — read it out of
+#      mailpit the same way as request 4.
+POST {{api}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+###
+# Paste the token from the reset mail here.
+@resetToken = paste-the-token-from-request-33c
+
+###
+# 33d. Finish the reset. POST with a JSON body for the same reason as register/verify: a single-use
+#      token must not land in access logs, browser history or a Referer header.
+POST {{api}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "token": "{{resetToken}}",
+  "newPassword": "{{resetPassword}}"
+}
+
+###
+# 33e. Sign in again with the password reset above: 33b's change-password already revoked every
+#      refresh token this file captured earlier, so nothing below has a working access token yet.
+# @name reLogin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{resetPassword}}"
+}
+
+###
+@freshAccessToken = {{reLogin.response.body.$.tokens.accessToken}}
+
+###
+# 33f. Start an email change. Authenticated, and the current password is presented again for the
+#      same reason as 33b. 204 whether or not the new address is already registered: the response
+#      must not say which addresses exist. The new address, not the old one, receives the mail: the
+#      confirmation link when it is free, a "you already have an account" notice when it is not.
+POST {{api}}/auth/change-email
+Authorization: Bearer {{freshAccessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{resetPassword}}",
+  "newEmail": "{{newEmail}}"
+}
+
+###
+# 33g. MANUAL STEP. Read the email-change mail out of mailpit — sent to {{newEmail}}, not
+#      {{email}} — and copy its token into @emailChangeToken below.
+# @name emailChangeMail
+GET {{mailpit}}/api/v1/message/latest
+Accept: application/json
+
+###
+# Paste the token from request 33g here.
+@emailChangeToken = paste-the-token-from-request-33g
+
+###
+# 33h. Confirm the change. Authenticated by the same access token as 33f: the new address is not on
+#      file yet, so there is nothing to look it up by until this call succeeds. Rotates the security
+#      stamp, so that access token stops working immediately after — sign in again with
+#      {{newEmail}} before running anything below that needs one.
+POST {{api}}/auth/confirm-email-change
+Authorization: Bearer {{freshAccessToken}}
+Content-Type: application/json
+
+{
+  "newEmail": "{{newEmail}}",
+  "token": "{{emailChangeToken}}"
+}
+
+###
+# 33i. Administration: lock an account out. Administrator-only, like every request below — this
+#      walkthrough account holds no such role, so all of these are expected to 403 unless it has
+#      been granted one directly against the database (registration never grants it). Read as
+#      documentation of that 403, the same way requests 37/38 already are.
+#      {{myUserId}} names the caller itself here only because no second account exists in this
+#      walkthrough to target; against a real second account this would 204 for an administrator.
+POST {{api}}/auth/accounts/{{myUserId}}/lockout
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33j. Lift the lockout. A no-op, not a 404, on an account that was never locked.
+DELETE {{api}}/auth/accounts/{{myUserId}}/lockout
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33k. Grant a role. PUT, not POST: asking twice for the same role is idempotent in effect.
+PUT {{api}}/auth/accounts/{{myUserId}}/roles/Admin
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33l. Revoke a role. Even a real administrator gets a 403 removing a role from their own account —
+#      not just from lacking the policy, but from RemoveRoleUseCase's own guard against acting on
+#      oneself. Against a real administrator this would still 403, for that second reason instead.
+DELETE {{api}}/auth/accounts/{{myUserId}}/roles/Admin
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33m. Delete the account outright. Same self-guard as 33l. 204 against someone else's account
+#      deletes exactly the identity row and what ASP.NET Identity owns alongside it — any to-do list
+#      or reminder that account owns is left in place, owned by an id nothing can sign in as any
+#      longer. See IAccountDeletion for why this call does not reach for either feature, and where
+#      the cleanup for their rows belongs instead.
+DELETE {{api}}/auth/accounts/{{myUserId}}
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33n. Two-factor sign-in: begin enrollment. Returns a shared key and an otpauth:// URI — scan the
+#      URI as a QR code with an authenticator app, or type the shared key in by hand. Provisioning
+#      rotates the security stamp (see TwoFactorOptions and SetUpTwoFactorUseCase), which invalidates
+#      {{freshAccessToken}} on its very next use — sign in again before the next request, the same
+#      way 33b already does after a password change.
+# @name twoFactorSetup
+POST {{api}}/auth/two-factor/setup
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# @name reLoginAfterTwoFactorSetup
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{resetPassword}}"
+}
+
+###
+@postSetupAccessToken = {{reLoginAfterTwoFactorSetup.response.body.$.tokens.accessToken}}
+
+###
+# 33o. MANUAL STEP. Confirm with the six-digit code your authenticator app now shows for the shared
+#      key from 33n. This is what actually arms two-factor sign-in — 33n alone arms nothing, so a
+#      key that was never scanned successfully cannot lock the account out. Returns ten recovery
+#      codes; write them down, they are shown once and never retrievable again. The current password
+#      is presented again, for the reason 33r gives for disabling: a stolen session alone must not be
+#      able to arm the account's second factor any more than it can strip one — confirming revokes
+#      every other session exactly as disabling does.
+@twoFactorCode = paste-the-six-digit-code-from-your-authenticator-app
+POST {{api}}/auth/two-factor/confirm
+Authorization: Bearer {{postSetupAccessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{resetPassword}}",
+  "code": "{{twoFactorCode}}"
+}
+
+###
+# 33p. Sign in again. A correct password on a two-factor account no longer answers with a token pair
+#      by itself — 33o's confirmation also revoked every refresh token, so this is required either
+#      way, but the shape of the answer is the point: `status` is now `twoFactorRequired`, carrying a
+#      challenge token instead of `tokens`.
+# @name twoFactorLogin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{resetPassword}}"
+}
+
+###
+@twoFactorChallengeToken = {{twoFactorLogin.response.body.$.challengeToken}}
+
+###
+# 33q. MANUAL STEP. Complete the second step with the authenticator app's current code — a fresh one,
+#      not the one pasted into 33o, since a TOTP code is only valid for a 30-second window. A
+#      recovery code from 33o works here too, once each.
+@secondTwoFactorCode = paste-the-current-six-digit-code
+# @name twoFactorVerify
+POST {{api}}/auth/login/two-factor
+Content-Type: application/json
+
+{
+  "challengeToken": "{{twoFactorChallengeToken}}",
+  "code": "{{secondTwoFactorCode}}"
+}
+
+###
+@twoFactorAccessToken = {{twoFactorVerify.response.body.$.tokens.accessToken}}
+
+###
+# 33r. Turn two-factor sign-in back off. The current password is presented again, for the reason 33b
+#      gives: a stolen session alone must not be able to strip the account's second factor.
+POST {{api}}/auth/two-factor/disable
+Authorization: Bearer {{twoFactorAccessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{resetPassword}}"
+}
+
+###
+# 33s. Administration: the escape hatch for the case 33r cannot cover — an account that has lost the
+#      authenticator app AND the ten recovery codes from 33o, and so can prove neither a password nor
+#      a code any more. Administrator-only, like 33i-33m, and no password at all: the caller's own
+#      administrator session is what this is gated on instead. Even a real administrator gets a 403
+#      against their own account here, for the same reason a stolen administrator session must not be
+#      able to strip its own second factor without ever proving that account's password.
+DELETE {{api}}/auth/accounts/{{myUserId}}/two-factor
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33t. Passkeys: begin a registration. Returns the WebAuthn creation options as a JSON string, plus
+#      the opaque registrationState to post back in 33u — this API sets no cookie to hold it. A
+#      browser (https://localhost only — WebAuthn needs a secure context) runs:
+#
+#        navigator.credentials.create({ publicKey: JSON.parse(creationOptions) })
+#
+#      and hands back the JSON-serialised result. Options are per-account: credentials this account
+#      already holds are excluded, so the authenticator offers a new one. Nothing is stored yet.
+# @name passkeyRegistrationOptions
+POST {{api}}/auth/passkeys/register/options
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33u. MANUAL STEP. Complete the registration with the credential the browser produced, plus the
+#      current password — a passkey is a whole way in, so a stolen session alone must not be able
+#      to arm one, for the same reason 33o demands the password for arming a second factor. The
+#      label is what the key shows in the list. Sessions are untouched: a new credential changes
+#      what future sign-ins can present, not what the sessions already open are worth.
+@passkeyCredential = paste-the-json-serialised-navigator.credentials.create-result
+# @name passkeyRegistration
+POST {{api}}/auth/passkeys/register
+Authorization: Bearer {{freshAccessToken}}
+Content-Type: application/json
+
+{
+  "credential": "{{passkeyCredential}}",
+  "registrationState": "{{passkeyRegistrationOptions.response.body.$.registrationState}}",
+  "name": "My key",
+  "currentPassword": "{{resetPassword}}"
+}
+
+###
+@passkeyId = {{passkeyRegistration.response.body.$.id}}
+
+###
+# 33v. The passkeys registered on the account, newest first — the ids the removal route takes.
+GET {{api}}/auth/passkeys
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 33w. Sign in with a passkey. First half: request options for
+#      navigator.credentials.get() — no account is named and none is disclosed, the authenticator
+#      offers a discoverable credential and names the account itself.
+# @name passkeySignInOptions
+POST {{api}}/auth/passkeys/sign-in/options
+
+###
+# 33x. MANUAL STEP. Complete the sign-in with the assertion the browser produced:
+#
+#        navigator.credentials.get({ publicKey: JSON.parse(signInOptions) })
+#
+#      The answer is login's own shape, always the authenticated branch: a user-verified passkey
+#      is the whole of a sign-in, so the armed second factor governs only the ways in that prove
+#      less. One sign-in, one session — the tokens name the session this sign-in started. One 401
+#      for every refusal, so the route tells a guess nothing.
+@passkeyAssertion = paste-the-json-serialised-navigator.credentials.get-result
+# @name passkeySignIn
+POST {{api}}/auth/passkeys/sign-in
+Content-Type: application/json
+
+{
+  "credential": "{{passkeyAssertion}}",
+  "authenticationState": "{{passkeySignInOptions.response.body.$.authenticationState}}"
+}
+
+###
+# 33y. Remove the passkey registered in 33u — the id the list in 33v names. 404 for a passkey that
+#      belongs to somebody else, exactly as for an unknown id; removing one already removed
+#      succeeds again.
+DELETE {{api}}/auth/passkeys/{{passkeyId}}
+Authorization: Bearer {{freshAccessToken}}
+
+###
+# 34. Liveness. No dependency is checked, so an orchestrator does not restart the API because the
+#     database blinked. Anonymous by design.
+GET {{host}}/health
+
+###
+# 35. Readiness. Checks the database, and is what a load balancer should poll.
+GET {{host}}/health/ready
+
+###
+# 36. Rate limiting. The auth policy allows 10 requests per minute per client address; run this
+#     block repeatedly to get a 429 carrying Retry-After and a ProblemDetails body.
+#     Behind a proxy this partitions correctly only when ReverseProxy:Enabled is configured —
+#     otherwise every caller shares the proxy's single window. See docs/architecture/request-pipeline.md.
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@localhost",
+  "password": "wrong-password"
+}
+
+###
+# 37. Maintenance. Each purge answers 200 with {"deleted": n} — an object rather than a bare number,
+#     so a second field can be added without breaking callers. An external scheduler can call
+#     these; the cadence is a deployment concern.
+#
+#     Expected to fail with the walkthrough account: these require the Administrator role, and
+#     registration does not grant it. Grant it in the database, or read this as documentation of the
+#     403 that default-deny produces.
+DELETE {{api}}/maintenance/idempotency-keys/expired
+Authorization: Bearer {{accessToken}}
+
+###
+# 38. The same, for refresh-token grants. The table only grows — one row per rotation — until an
+#     operator prunes it, which is why the endpoint exists at all.
+DELETE {{api}}/maintenance/refresh-tokens/expired
+Authorization: Bearer {{accessToken}}
+
+###
+# 38b. The same, for the security-event trail. What "expired" means is
+#      SecurityEventLog:RetentionInDays, not a parameter a caller may choose.
+DELETE {{api}}/maintenance/security-events/expired
+Authorization: Bearer {{accessToken}}
+
+###
+# 38c. The same, for pending registrations: one past its lifetime goes once its last code is a day
+#      old, since an address's codes are counted over a day.
+DELETE {{api}}/maintenance/pending-registrations/expired
+Authorization: Bearer {{accessToken}}
+
+###
+# 38d. Accounts whose address was never confirmed and that have no external sign-in, which nothing
+#      can confirm any more. Each goes as an administrator's deletion does, its data with it.
+DELETE {{api}}/maintenance/accounts/unconfirmed
+Authorization: Bearer {{accessToken}}
+
+###
+# 39. Register a file. This does NOT carry the bytes: it declares the metadata and answers 201 with
+#      the file id and a SIGNED UPLOAD GRANT — a URL, a method, the headers the store will insist on,
+#      and an expiry. That shape is forced rather than chosen: RequestLimits:MaxRequestBodyBytes is
+#      65 536, and IdempotencyFilter buffers and SHA-256s the whole body of every POST, so routing a
+#      200 MiB upload through this process was never possible. [Idempotent] is safe here precisely
+#      because the body is metadata rather than bytes.
+# @name registerFile
+POST {{api}}/files
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "category": "document",
+  "name": "hello.txt",
+  "declaredMediaType": "text/plain",
+  "sizeInBytes": 12,
+  "checksum": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447"
+}
+
+###
+@storedFileId = {{registerFile.response.body.$.id}}
+@uploadUrl = {{registerFile.response.body.$.upload.url}}
+
+# 40. Step two happens OUTSIDE this file and outside the API: the client PUTs the bytes straight at
+#      {{uploadUrl}}. Against the docker-compose stack that is SeaweedFS on http://localhost:9000, and
+#      the API never sees a byte of it.
+#
+#      Send `upload.requiredHeaders` back verbatim. They are covered by the signature, so a deposit
+#      missing any of them is refused by the store with AccessDenied "There were headers present in
+#      the request which were not signed" — nothing is written and the file stays Pending:
+#
+#        printf 'hello world\n' | curl -X PUT --data-binary @- "<the upload url>" \
+#          -H 'Content-Type: text/plain' \
+#          -H 'Content-Length: 12' \
+#          -H 'x-amz-checksum-sha256: qUiQTy8PR5uPgZdpSzAYSw0u0cHNKh7A+4XSmaGSpEc='
+#
+#      The checksum header is the same digest as `checksum` above, base64 of the raw bytes rather
+#      than hex. Read all three out of request 39's response rather than copying them from here.
+
+###
+# 41. Confirm the upload. The store is asked what it actually holds, and the aggregate refuses the
+#      confirmation if the size or checksum disagrees with what was declared — leaving the file
+#      Pending, which the abandonment sweep retires on its own. Deliberately NOT
+#      [Idempotent]: this POST names the file it acts on, so a replay is already well defined.
+POST {{api}}/files/{{storedFileId}}/confirm
+Authorization: Bearer {{accessToken}}
+
+###
+# 42. Read the metadata. Never the bytes. `status` reads `deposited` at this point, not `available`:
+#      confirming says the bytes arrived intact, not what they are. The inspection job is
+#      what reaches a verdict, on Jobs:Files:InspectDepositedFilesInterval — one minute by default.
+GET {{api}}/files/{{storedFileId}}
+Authorization: Bearer {{accessToken}}
+
+###
+# 43. The owner's files, paged. Same pagination contract as every collection: the metadata is in the body.
+GET {{api}}/files?pageSize=20
+Authorization: Bearer {{accessToken}}
+
+###
+# 44. Download. Answers 409 storedFile.notAvailable until the inspection pass has run — wait out
+#      Jobs:Files:InspectDepositedFilesInterval and send it again, or shorten that interval with
+#      JOBS_FILES_INSPECT_INTERVAL in .env.
+#      Then, with the S3 store, answers 302 to a short-lived signed URL rather than streaming the
+#      object. That URL is a BEARER right — anyone holding it can read the object until it expires —
+#      which is why Files:Storage:S3:MaxGrantLifetime is short and why the redirect must not be
+#      cached beyond it. With the FileSystem store nothing can be signed: the API answers 200 and
+#      streams the bytes itself.
+GET {{api}}/files/{{storedFileId}}/content
+Authorization: Bearer {{accessToken}}
+
+###
+# 45. Delete. The row goes; the bytes are reclaimed by the reclamation sweep, which deletes every object
+#      no row references. There is no soft delete and no tombstone — the sweep re-derives its own
+#      precondition, which is what lets the row simply disappear.
+DELETE {{api}}/files/{{storedFileId}}
+Authorization: Bearer {{accessToken}}
+
+###
+# 45b. Or upload through the API, in one request: multipart/form-data with `category`, exactly one
+#      `file` part whose Content-Type is the declared media type, and an optional `name` (the part's
+#      file name otherwise). The body is capped at Files:ApiUploadMaxBytes (10 MiB by default) plus
+#      16 KiB of framing; larger files take the signed grant of request 39. 201 with the file,
+#      `status` already `deposited`. Not [Idempotent]: a retry uploads a second file. This is the
+#      only way in with Files:Storage:Provider = FileSystem.
+# @name uploadFile
+POST {{api}}/files/uploads
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=HaversackUpload
+
+--HaversackUpload
+Content-Disposition: form-data; name="category"
+
+document
+--HaversackUpload
+Content-Disposition: form-data; name="file"; filename="hello.txt"
+Content-Type: text/plain
+
+hello world
+--HaversackUpload--
+

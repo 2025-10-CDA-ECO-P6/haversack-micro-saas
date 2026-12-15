@@ -1,0 +1,18 @@
+﻿namespace Haversack.Application.Core.Common.Results;
+
+public enum ErrorType
+{
+    Validation,
+
+    NotFound,
+
+    Unauthorized,
+
+    Forbidden,
+
+    Conflict,
+
+    PreconditionFailed,
+
+    PreconditionRequired,
+}

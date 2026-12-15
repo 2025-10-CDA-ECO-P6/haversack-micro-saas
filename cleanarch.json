@@ -1,0 +1,40 @@
+{
+  "template": {
+    "package": "CleanArch.WebApi.Templates",
+    "version": "10.1.0"
+  },
+  "name": "Haversack",
+  "targetFramework": "net10.0",
+  "options": {
+    "auth": "local",
+    "database": "postgresql",
+    "examples": "none",
+    "files": true,
+    "codeHost": "github",
+    "ci": true,
+    "sonar": true,
+    "agentFiles": true,
+    "agentFilesExample": false,
+    "aspire": false
+  },
+  "client": false,
+  "web": {
+    "scope": "haversack",
+    "apps": [
+      {
+        "name": "App",
+        "framework": "angular",
+        "audience": "public",
+        "rendering": "spa",
+        "port": 4200
+      }
+    ],
+    "packages": []
+  },
+  "presentation": [
+    {
+      "name": "Api",
+      "framework": "api"
+    }
+  ]
+}

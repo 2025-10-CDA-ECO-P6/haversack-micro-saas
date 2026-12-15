@@ -1,0 +1,59 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>..\..\..</DockerfileContext>
+    <DockerfileFile>..\..\..\Dockerfile</DockerfileFile>
+    <DockerfileBuildArguments>--build-arg PROJECT=src/Presentation/H.Api</DockerfileBuildArguments>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Asp.Versioning.Mvc" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="Mediator.SourceGenerator">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Application\H.Application\Haversack.Application.csproj" />
+    <ProjectReference Include="..\..\Application\H.Application.Core\Haversack.Application.Core.csproj" />
+    <ProjectReference Include="..\..\Application\H.Application.Auth\Haversack.Application.Auth.csproj" />
+    <ProjectReference Include="..\H.Presentation.Core\Haversack.Presentation.Core.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\H.Infrastructure.Email\Haversack.Infrastructure.Email.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\H.Infrastructure.Storage\Haversack.Infrastructure.Storage.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\H.Infrastructure.Auth\Haversack.Infrastructure.Auth.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\H.Infrastructure.Core\Haversack.Infrastructure.Core.csproj" />
+    <ProjectReference Include="..\..\Infrastructure\H.Infrastructure.Persistence\Haversack.Infrastructure.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Haversack.Api.UnitTests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

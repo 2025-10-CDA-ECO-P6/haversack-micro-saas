@@ -1,0 +1,156 @@
+﻿using System.Buffers.Text;
+using System.ComponentModel.DataAnnotations;
+using Haversack.Api.Common.Caching;
+using Haversack.Api.Common.Controllers;
+using Haversack.Api.Common.Errors;
+using Haversack.Api.Common.Security;
+using Haversack.Api.Features.Auth.Composition;
+using Haversack.Api.Features.Auth.Contracts.Mapping;
+using Haversack.Api.Features.Auth.Contracts.Requests;
+using Haversack.Api.Features.Auth.Contracts.Responses;
+using Haversack.Application.Auth.Features.Passkeys.Model.Errors;
+using Haversack.Application.Auth.Features.Passkeys.UseCases.Commands.BeginPasskeyRegistration;
+using Haversack.Application.Auth.Features.Passkeys.UseCases.Commands.BeginPasskeySignIn;
+using Haversack.Application.Auth.Features.Passkeys.UseCases.Commands.CompletePasskeyRegistration;
+using Haversack.Application.Auth.Features.Passkeys.UseCases.Commands.CompletePasskeySignIn;
+using Haversack.Application.Auth.Features.Passkeys.UseCases.Commands.RemovePasskey;
+using Haversack.Application.Auth.Features.Passkeys.UseCases.Queries.ListPasskeys;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Haversack.Api.Features.Auth.Controllers;
+
+[Route("api/v{version:apiVersion}/auth")]
+[Asp.Versioning.ApiVersion("1.0")]
+public sealed class PasskeysController(
+    ISender sender) : ApiControllerBase
+{
+    /// <summary>
+    /// Starts a passkey registration: options for <c>navigator.credentials.create()</c> and the
+    /// state to post back.
+    /// </summary>
+    [HttpPost("passkeys/register/options")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [NoStore]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PasskeyRegistrationOptionsResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult<PasskeyRegistrationOptionsResponse>> BeginPasskeyRegistration(
+        CancellationToken cancellationToken) =>
+        OkOrProblem(AuthResponseMapping.ToRegistrationOptionsResponse(
+            await sender.Send(new BeginPasskeyRegistrationCommand(), cancellationToken)));
+
+    /// <summary>
+    /// Completes a passkey registration with the created credential, its state, an optional label
+    /// and the proof of a recent sign-in.
+    /// </summary>
+    [HttpPost("passkeys/register")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PasskeyResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesInsufficientUserAuthentication]
+    [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult<PasskeyResponse>> CompletePasskeyRegistration(
+        [FromBody] CompletePasskeyRegistrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new CompletePasskeyRegistrationCommand(
+            request.Credential,
+            request.RegistrationState,
+            request.Name,
+            request.CurrentPassword,
+            request.TwoFactorCode);
+
+        return OkOrProblem(AuthResponseMapping.ToPasskeyResponse(
+            await sender.Send(command, cancellationToken)));
+    }
+
+    /// <summary>Lists the passkeys registered on the caller's account, newest first.</summary>
+    [HttpGet("passkeys")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PasskeysResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult<PasskeysResponse>> ListPasskeys(CancellationToken cancellationToken) =>
+        OkOrProblem(AuthResponseMapping.ToPasskeysResponse(
+            await sender.Send(new ListPasskeysQuery(), cancellationToken)));
+
+    /// <summary>
+    /// Removes one of the caller's passkeys by the id the passkey list names, with the proof of a
+    /// recent sign-in.
+    /// </summary>
+    [HttpPost("passkeys/{credentialId}/remove")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesInsufficientUserAuthentication]
+    [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> RemovePasskey(
+        string credentialId,
+        [FromBody] RemovePasskeyRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        byte[] credentialIdBytes;
+
+        try
+        {
+            credentialIdBytes = Base64Url.DecodeFromChars(credentialId);
+        }
+        catch (FormatException)
+        {
+            return NoContentOrProblem(Result.Failure(PasskeysErrors.NoSuchPasskey));
+        }
+
+        var command = new RemovePasskeyCommand(credentialIdBytes, request.CurrentPassword, request.TwoFactorCode);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+
+    /// <summary>
+    /// Starts a passkey sign-in: options for <c>navigator.credentials.get()</c> and the state to
+    /// post back.
+    /// </summary>
+    [HttpPost("passkeys/sign-in/options")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [NoStore]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PasskeySignInOptionsResponse))]
+    public async Task<ActionResult<PasskeySignInOptionsResponse>> BeginPasskeySignIn(
+        CancellationToken cancellationToken) =>
+        OkOrProblem(AuthResponseMapping.ToSignInOptionsResponse(
+            await sender.Send(new BeginPasskeySignInCommand(), cancellationToken)));
+
+    /// <summary>Completes a passkey sign-in, exchanging the assertion for a token pair.</summary>
+    [HttpPost("passkeys/sign-in")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [NoStore]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LoginResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult<LoginResponse>> CompletePasskeySignIn(
+        [FromBody] PasskeySignInRequest request,
+        [FromHeader(Name = BrowserSession.ModeHeader), RegularExpression(BrowserSession.ModePattern)]
+        string? refreshTokenMode,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new CompletePasskeySignInCommand(request.Credential, request.AuthenticationState);
+        var response = AuthResponseMapping.ToLoginResponse(
+            await sender.Send(command, cancellationToken));
+
+        response = BrowserSession.Deliver(HttpContext, refreshTokenMode, response);
+
+        return OkOrProblem(response);
+    }
+}

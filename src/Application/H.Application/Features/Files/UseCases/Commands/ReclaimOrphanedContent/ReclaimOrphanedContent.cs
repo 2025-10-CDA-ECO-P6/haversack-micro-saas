@@ -1,0 +1,117 @@
+﻿using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Application.Features.Files.Configuration.Options;
+using Haversack.Application.Features.Files.Ports.FileContentInventory;
+using Haversack.Application.Features.Files.Ports.FileContentStore;
+using Haversack.Application.Features.Files.Ports.OrphanSweepCheckpoint;
+using Haversack.Application.Features.Files.Ports.StoredFileQueries;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+using Mediator;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Haversack.Application.Features.Files.UseCases.Commands.ReclaimOrphanedContent;
+
+public sealed record ReclaimOrphanedContentCommand : ICommand<Result<int>>;
+
+public sealed class ReclaimOrphanedContentCommandHandler : ICommandHandler<ReclaimOrphanedContentCommand, Result<int>>
+{
+    private const string _leaseName = "haversack.files.reclaim-orphans";
+
+    private static readonly string _prefix = $"{ObjectKey.UnpartitionedPrefix}/";
+
+    private readonly IFileContentInventory _inventory;
+    private readonly IFileContentStore _content;
+    private readonly IStoredFileQueries _queries;
+    private readonly IOrphanSweepCheckpoint _checkpoint;
+    private readonly ILeaderLease _lease;
+    private readonly ILogger<ReclaimOrphanedContentCommandHandler> _logger;
+    private readonly OrphanSweepOptions _budget;
+
+    public ReclaimOrphanedContentCommandHandler(
+        IFileContentInventory inventory,
+        IFileContentStore content,
+        IStoredFileQueries queries,
+        IOrphanSweepCheckpoint checkpoint,
+        ILeaderLease lease,
+        ILogger<ReclaimOrphanedContentCommandHandler> logger,
+        IOptions<FilesOptions> options)
+    {
+        _inventory = inventory;
+        _content = content;
+        _queries = queries;
+        _checkpoint = checkpoint;
+        _lease = lease;
+        _logger = logger;
+        _budget = options.Value.OrphanSweep;
+    }
+
+    public async ValueTask<Result<int>> Handle(ReclaimOrphanedContentCommand command, CancellationToken cancellationToken)
+    {
+        int reclaimed = 0;
+
+        await _lease.TryRunExclusivelyAsync(
+            _leaseName,
+            async cancellationToken => reclaimed = await SweepAsync(cancellationToken),
+            cancellationToken);
+
+        return reclaimed;
+    }
+
+    private async Task<int> SweepAsync(CancellationToken cancellationToken)
+    {
+        string? startAfter = await _checkpoint.GetAsync(cancellationToken);
+        int reclaimed = 0;
+        int pages = 0;
+
+        do
+        {
+            var page = await _inventory.ListKeysAsync(_prefix, startAfter, _budget.PageSize, cancellationToken);
+            pages++;
+
+            reclaimed += await ReclaimAsync(page.Items, cancellationToken);
+
+            startAfter = page.NextCursor;
+            await _checkpoint.SaveAsync(startAfter, cancellationToken);
+        }
+        while (startAfter is not null && pages < _budget.MaxPagesPerPass);
+
+        if (startAfter is not null && _logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Orphan sweep reached its budget of {Pages} pages and resumes after '{Checkpoint}' next " +
+                "pass; {Reclaimed} objects were reclaimed.",
+                pages,
+                startAfter,
+                reclaimed);
+        }
+
+        return reclaimed;
+    }
+
+    private async Task<int> ReclaimAsync(IReadOnlyList<string> keys, CancellationToken cancellationToken)
+    {
+        if (keys.Count == 0)
+        {
+            return 0;
+        }
+
+        var live = (await _queries.GetLiveObjectKeysAsync(keys, cancellationToken))
+            .ToHashSet(StringComparer.Ordinal);
+
+        int reclaimed = 0;
+
+        foreach (string objectKey in keys)
+        {
+            if (live.Contains(objectKey))
+            {
+                continue;
+            }
+
+            await _content.DeleteAsync(objectKey, cancellationToken);
+            reclaimed++;
+        }
+
+        return reclaimed;
+    }
+}

@@ -1,0 +1,22 @@
+﻿using Haversack.Application.Core.Common.Collections;
+using Haversack.Application.Core.Common.Policies;
+
+namespace Haversack.Application.Core.UnitTests.Common.Collections;
+
+internal sealed class FakeCollectionPolicy : ICollectionPolicy
+{
+    public IReadOnlyList<SortableField> SortableFields { get; init; } =
+    [
+        SortableField.Keyset("name"),
+        SortableField.Keyset("createdAt"),
+        SortableField.OffsetOnly("lastModifiedAt"),
+    ];
+
+    public string DefaultSort { get; init; } = "createdAt:desc";
+
+    public int MaxSortTerms { get; init; } = 3;
+
+    public int MaxPageSize { get; init; } = 100;
+
+    public int DefaultPageSize { get; init; } = 20;
+}

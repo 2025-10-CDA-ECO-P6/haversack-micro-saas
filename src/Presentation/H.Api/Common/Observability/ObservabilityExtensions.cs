@@ -1,0 +1,37 @@
+﻿using Haversack.Api.Common.Hosting;
+using Haversack.Presentation.Core.Common.Observability;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+
+namespace Haversack.Api.Common.Observability;
+
+public static class ObservabilityExtensions
+{
+    private const string _traceIdentifierTagName = "aspnetcore.trace_identifier";
+
+    public static IServiceCollection AddApiObservability(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        return services.AddObservability(
+            configuration,
+            typeof(ObservabilityExtensions).Assembly,
+            tracer =>
+            {
+                tracer.AddAspNetCoreInstrumentation(instrumentation =>
+                {
+                    instrumentation.Filter = static context => !IsHealthProbe(context.Request.Path);
+
+                    instrumentation.EnrichWithHttpRequest = static (activity, request) =>
+                        activity.SetTag(_traceIdentifierTagName, request.HttpContext.TraceIdentifier);
+                });
+            },
+            meter => meter.AddAspNetCoreInstrumentation());
+    }
+
+    private static bool IsHealthProbe(PathString path) =>
+        path.StartsWithSegments(HealthEndpoints.PathPrefix, StringComparison.OrdinalIgnoreCase);
+}

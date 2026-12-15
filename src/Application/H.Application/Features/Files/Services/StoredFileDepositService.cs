@@ -1,0 +1,39 @@
+﻿using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Application.Core.Common.Validation;
+using Haversack.Application.Features.Files.Model.Errors;
+using Haversack.Application.Features.Files.Ports.FileContentStore;
+using Haversack.Domain.Features.Files.Model.Entities;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+
+namespace Haversack.Application.Features.Files.Services;
+
+internal sealed class StoredFileDepositService(
+    IFileContentStore content,
+    IUnitOfWork unitOfWork) : IStoredFileDepositService
+{
+    public async Task<Result> ConfirmAsync(StoredFile storedFile, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(storedFile);
+
+        var description = await content.DescribeAsync(storedFile.ObjectKey.Value, cancellationToken);
+
+        if (description is null)
+        {
+            return Result.Failure(StoredFileErrors.DepositMissing(storedFile.Id));
+        }
+
+        var confirmation = DomainGuard.Try(() => storedFile.ConfirmDeposit(
+            FileSize.Create(description.SizeInBytes),
+            Sha256Checksum.Create(description.Checksum)));
+
+        if (confirmation.IsFailure)
+        {
+            return confirmation;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result.Success();
+    }
+}

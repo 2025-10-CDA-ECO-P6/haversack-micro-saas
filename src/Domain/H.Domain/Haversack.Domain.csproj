@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\H.Domain.Core\Haversack.Domain.Core.csproj" />
+  </ItemGroup>
+
+</Project>

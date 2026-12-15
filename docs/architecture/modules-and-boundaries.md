@@ -1,0 +1,144 @@
+---
+type: concept
+title: Modules and boundaries
+description: What a feature or an infrastructure module may depend on, so that each one stays removable.
+---
+
+# Modules and boundaries
+
+A feature may reach another only through that feature's ports or its domain events, and an
+infrastructure module may reach no other module. These rules keep every feature and every module
+removable, and the architecture tests hold each one.
+
+## Infrastructure per capability
+
+Each capability is one project, with one registration call and, where it stores data, one context
+over the schemas it owns. A module holds all the technology of its capability: the email module
+carries both its transports, chosen by configuration, rather than a project per transport. The seam
+that buys portability is the application port the module implements, one layer in; a second
+project below it would be an interface under the interface that matters.
+
+A module references the application projects whose ports it implements and
+`Haversack.Infrastructure.Core`. It never references a sibling, and
+`Haversack.Infrastructure.Persistence` references no module either. Anything two modules both need
+is a port in the application layer or a mechanism in `Haversack.Infrastructure.Core`.
+`InfrastructureModules_ReferenceOnlyTheLayersCoreHorizontally` and
+`NoInfrastructureModule_DependsOnAnotherInfrastructureModule` hold it.
+
+The word "Module" names one thing only: a project's registration class, such as `PersistenceModule`
+or `HttpPipelineModule`. It is a composition concept, never a business partition.
+
+## The modules
+
+| Module | Registers | Storage |
+|---|---|---|
+| `Haversack.Infrastructure.Persistence` | `AppDbContext`, `IUnitOfWork`, `ILeaderLease`, the business features' repositories, queries and stores, the idempotency store | `AppDbContext`: a schema per business feature, plus `platform` |
+| `Haversack.Infrastructure.Auth` | the authentication ports over ASP.NET Core Identity, the access tokens and what validates them, refresh tokens, the data-protection key ring, the development seed | `AuthDbContext`: the `identity` schema |
+| `Haversack.Infrastructure.Email` | `IEmailSender` over SMTP or Postmark | none |
+| `Haversack.Infrastructure.Storage` | the file content store, direct transfer, inventory and scanner | an S3-compatible bucket or a local directory |
+| `Haversack.Infrastructure.InMemory` | doubles a test composes over a real module | none |
+
+The in-memory module is the one no host composes; see
+[Ports and adapters](ports-and-adapters.md#the-in-memory-module).
+
+## Features meet through ports and events
+
+A feature uses another only through that feature's public application port or its domain events,
+never through its records, its EF configurations, its sets or its tables. The surface of a feature
+is two namespaces: `Ports` in the application project and `Model/Events` in the domain project.
+The feature that owns the data declares the port, to read or to change it; a request several
+features answer is a port declared once under `Common/Ports/` of `Haversack.Application.Core`,
+which names no feature, and each owner implements it while the caller takes every implementation.
+A port the caller declared would have the owner implement an interface from each caller's folder,
+depending on the features that depend on it, so removing a caller would edit the owner; a port per
+pair of features in a shared folder would make the shared code name features.
+
+An adapter that answers such a port lives in the module that owns the data it reads, and that
+module's composition method registers it, so every host that composes the module gets the one copy.
+A host implements only what reads its own request or principal, such as `ICurrentUser`.
+`AddAccountsCore` registers `AccountUserAccountDirectory`, over the local accounts, in place of any
+other directory registered before it: the module that owns the accounts answers for them.
+`HostAdapterTests` refuses a host type that implements a port a module supplies.
+
+The reason is extraction: each reference that reaches past a port is an edit the remaining feature
+would need before the other could leave. `FeatureIsolationTests` reads both the application and the
+persistence project, because a query can read another feature's rows without any signature showing
+it.
+It reads the features inside authentication too, in `Haversack.Application.Auth` and
+`Haversack.Infrastructure.Auth`, where a feature reaches another through its `Ports` alone. What
+several of them share has no feature of its own: ASP.NET Core Identity's user and role rows and the
+directory over them sit in `Common/Identity/` of the infrastructure project. Like the rest of that
+`Common/`, it knows no feature: `AuthDbContext` applies every row configuration it finds in its
+assembly and declares no set for a feature's rows, so the adapters read them through `Set<T>()` and
+`EveryModuleCommon_KnowsNoFeature` holds the whole folder with no exception.
+An adapter that reads an account by its id goes through that directory, `IAppUserDirectory`, rather
+than through `UserManager`; the directory also discards what a failed request left pending on the
+account and builds the account's claims, which `UserManager` does not offer as such. A lookup by
+email or by external login has nothing to add to `UserManager`'s `FindByEmailAsync` and
+`FindByLoginAsync`, and calls them directly. The rules the features share, re-authentication and
+credential invalidation, sit in `Common/` of the application project, which sees a feature only
+through its `Ports`, as the same test checks.
+`ModuleDependencyTests` keeps the `Common/` folders free of features, `PortConventionTests`
+refuses a port nobody calls, and `ContainerCompositionTests` a port with no registration.
+[Reaching another feature](../guides/reaching-another-feature.md) gives the steps of each way in.
+
+A write port ties two features to one commit in one context. The rule is revisited when two features
+always change together and every port between them mirrors the other's model, which makes them one
+feature, or when a feature must leave the business context, which turns its write ports into remote
+calls that no longer commit with the caller.
+
+## Two Common/ folders
+
+Every project may have a `Common/` beside its `Features/`, and one question sorts a type between
+them: **does it know a feature?**
+
+| Folder | Holds | Example |
+|---|---|---|
+| `<Layer>.Core/Common/` | mechanisms agnostic of the business; nothing in it may ever name a feature | `Result`, `PageRequest`, `IUnitOfWork`, `AggregateRoot`, `UserId` |
+| `<Layer>/Common/` | what several features share as business | a value object two aggregates own |
+| the API's `Common/` | the HTTP mechanisms every feature of the host shares | the controller base, problem details, preconditions, idempotency |
+| a module's `Common/` | what serves the module itself | its context, its shared options |
+
+`Common/Tagging/`, in both business projects, is the worked case: `TagSet` names the business type
+`Tag`, so it cannot sit in a `.Core` project, and every tagged aggregate owns one.
+
+A folder in the business `Common/` is earned by naming a business type, not by being repeated: the
+version precondition and the paged read every feature performs name no feature, so they live one
+project inwards. `EveryModuleCommon_KnowsNoFeature`, `ThePersistenceMechanisms_KnowNoFeature` and
+`TheCommonHttpCode_NamesNoFeature` hold the rule. The first, and the rule that Persistence depends
+on no module, read the modules from the tree, so a module added later is held by them with no list
+to edit. `AppDbContext` is no exception: it applies the configurations of its assembly by a scan,
+and a feature's queries, repositories and stores reach its rows through `Set<TRecord>()`, so the
+context names none of them.
+
+## Inside a feature
+
+Under `Features/<Feature>/`, every path answers four questions in order:
+
+| Level | Folder | Question |
+|---|---|---|
+| 1 | `Common/` or `Features/<Feature>/` | does it know a feature? |
+| 2 | a concept: `UseCases/`, `Ports/`, `Model/`, `Access/`, `Rows/`, … | what role does it play? |
+| 3 | a nature: `Commands/`, `Dtos/`, `Repositories/`, `Models/`, … | what is it? |
+| 4 | a subject: `<Operation>/`, `<Port>/`, `<Event>/` | which one? |
+
+A concept folder exists only when it has content. What serves one operation stays in that
+operation's folder, what serves one port stays with the port, and what serves several is promoted to
+the concept folders. The vocabulary is closed per project and checked in both directions;
+[the project layout](../reference/project-layout.md) lists every word, the suffix each one takes, and
+the test that holds it.
+
+Free names drift, one feature's `Handlers/` beside another's `UseCases/` and a `Helpers/` that
+collects what found no home, and a convention page holds only until the first change that does not
+read it. A closed list lets a path say what a file is, and lets a generator know where to write.
+A new word is a change of the list: an entry in `LayoutConventionTests`, a row in the project layout,
+and a review that asks whether an existing word already says it. A file that fits no word is a design
+question asked in review, not a folder created on the way. The list is revisited when most new
+folders need a new word, or a feature needs a shape the four levels cannot express.
+
+Every module keeps the same partition, `Common/` plus `Features/<Feature>/`, whether it serves one
+feature or several, so the tree says which files leave with a feature.
+
+## Decisions
+
+- [0003. Use cases are Mediator messages, and ports are explicit](../decisions/0003-use-cases-are-mediator-messages-and-ports-are-explicit.md)

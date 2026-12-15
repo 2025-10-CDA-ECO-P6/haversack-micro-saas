@@ -1,0 +1,16 @@
+﻿using Haversack.Infrastructure.Auth.Common.Contexts;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Haversack.Infrastructure.Auth.Features.Accounts.Rows.Configurations;
+
+internal sealed class UserLoginConfiguration : IEntityTypeConfiguration<IdentityUserLogin<Guid>>
+{
+    public void Configure(EntityTypeBuilder<IdentityUserLogin<Guid>> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("UserLogins", AuthDbContext.IdentitySchema);
+    }
+}

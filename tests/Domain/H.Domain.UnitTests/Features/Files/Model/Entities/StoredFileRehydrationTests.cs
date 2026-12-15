@@ -1,0 +1,241 @@
+﻿using Haversack.Domain.Common.Tagging;
+using Haversack.Domain.Core.Common.Exceptions;
+using Haversack.Domain.Core.Common.Primitives;
+using Haversack.Domain.Features.Files.Model.Entities;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Domain.UnitTests.Features.Files.Model.Entities;
+
+public sealed class StoredFileRehydrationTests
+{
+    private static readonly DateTimeOffset _registeredAt = new(2026, 8, 9, 12, 0, 0, TimeSpan.Zero);
+    private static readonly UserId _ownerId = UserId.Create(Guid.CreateVersion7());
+
+    private static readonly ObjectKey _objectKey =
+        ObjectKey.Create("t0/202608/0123456789abcdef0123456789abcdef");
+
+    private static readonly FileCategory _category = FileCategory.Create("document");
+    private const string _name = "quarterly-report.pdf";
+    private static readonly DeclaredMediaType _mediaType = DeclaredMediaType.Create("application/pdf");
+    private static readonly FileSize _size = FileSize.Create(4096);
+
+    private static readonly Sha256Checksum _checksum =
+        Sha256Checksum.Create("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+
+    private static StoredFile Rehydrate(
+        Guid? id = null,
+        string name = _name,
+        StoredFileState state = StoredFileState.Pending,
+        DateTimeOffset? registeredAt = null,
+        DateTimeOffset? availableAt = null,
+        (int Attempts, DateTimeOffset? NextAt)? inspection = null,
+        IEnumerable<string>? tags = null) =>
+        StoredFile.Rehydrate(new StoredFileSnapshot
+        {
+            Id = id ?? Guid.CreateVersion7(),
+            OwnerId = _ownerId,
+            Category = _category,
+            ObjectKey = _objectKey,
+            Name = name,
+            DeclaredMediaType = _mediaType,
+            Size = _size,
+            Checksum = _checksum,
+            State = state,
+            RegisteredAt = registeredAt ?? _registeredAt,
+            AvailableAt = availableAt,
+            InspectionAttempts = inspection?.Attempts ?? 0,
+            NextInspectionAt = inspection?.NextAt,
+            Tags = tags ?? [],
+        });
+
+    [Fact]
+    public void Rehydrate_Rejects_AnEmptyId()
+    {
+        var exception = Should.Throw<DomainException>(() => Rehydrate(id: Guid.Empty));
+
+        exception.Message.ShouldContain("id");
+    }
+
+    [Fact]
+    public void Rehydrate_Rejects_AnEmptyName() =>
+        Should.Throw<DomainException>(() => Rehydrate(name: string.Empty));
+
+    [Theory]
+    [InlineData("invoice\u202Efdp.exe")]
+    [InlineData(" padded report.pdf. ")]
+    public void Rehydrate_LoadsANameTodaysInputRuleRefuses(string storedName) =>
+        Rehydrate(name: storedName).Name.Value.ShouldBe(storedName);
+
+    [Fact]
+    public void Rehydrate_Rejects_AMissingRegistrationInstant() =>
+        Should.Throw<DomainException>(() => Rehydrate(registeredAt: default(DateTimeOffset)));
+
+    [Fact]
+    public void Rehydrate_Rejects_AnAvailableFileWithNoAvailabilityInstant()
+    {
+        var exception = Should.Throw<DomainException>(
+            () => Rehydrate(state: StoredFileState.Available, availableAt: null));
+
+        exception.Message.ShouldContain("must record");
+    }
+
+    [Theory]
+    [InlineData(StoredFileState.Pending)]
+    [InlineData(StoredFileState.Deposited)]
+    [InlineData(StoredFileState.Quarantined)]
+    public void Rehydrate_Rejects_AFileThatIsNotAvailableHoldingAnAvailabilityInstant(StoredFileState state)
+    {
+        var exception = Should.Throw<DomainException>(
+            () => Rehydrate(state: state, availableAt: _registeredAt.AddMinutes(1)));
+
+        exception.Message.ShouldContain("Only an available");
+    }
+
+    [Theory]
+    [InlineData(StoredFileState.Pending)]
+    [InlineData(StoredFileState.Deposited)]
+    [InlineData(StoredFileState.Quarantined)]
+    public void Rehydrate_Accepts_AFileThatIsNotAvailableWithNoInstant(StoredFileState state) =>
+        Rehydrate(state: state).State.ShouldBe(state);
+
+    [Fact]
+    public void Rehydrate_DoesNotCheckThatTheConfirmationFollowsTheRegistration() =>
+        Should.NotThrow(
+            () => Rehydrate(
+                state: StoredFileState.Available,
+                availableAt: _registeredAt.AddMinutes(-5)));
+
+    [Fact]
+    public void Rehydrate_Rejects_ANegativeNumberOfInspectionAttempts() =>
+        Should.Throw<DomainException>(
+            () => Rehydrate(state: StoredFileState.Deposited, inspection: (-1, null)));
+
+    [Fact]
+    public void Rehydrate_Rejects_ANextInspectionWithoutAnyAttempt() =>
+        Should.Throw<DomainException>(
+            () => Rehydrate(state: StoredFileState.Deposited, inspection: (0, _registeredAt.AddMinutes(1))));
+
+    [Fact]
+    public void Rehydrate_RestoresADeferredInspection()
+    {
+        var file = Rehydrate(
+            state: StoredFileState.Deposited,
+            inspection: (2, _registeredAt.AddMinutes(3)));
+
+        file.InspectionAttempts.ShouldBe(2);
+        file.NextInspectionAt.ShouldBe(_registeredAt.AddMinutes(3));
+    }
+
+    [Fact]
+    public void Rehydrate_Accepts_AnAvailableFileThatWasDeferredBeforeItsVerdict() =>
+        Should.NotThrow(
+            () => Rehydrate(
+                state: StoredFileState.Available,
+                availableAt: _registeredAt.AddMinutes(5),
+                inspection: (1, _registeredAt.AddMinutes(2))));
+
+    [Fact]
+    public void Rehydrate_RestoresTheStoredIdentityAndValues()
+    {
+        var id = Guid.CreateVersion7();
+        var availableAt = _registeredAt.AddMinutes(1);
+
+        var file = StoredFile.Rehydrate(new StoredFileSnapshot
+        {
+            Id = id,
+            OwnerId = _ownerId,
+            Category = _category,
+            ObjectKey = _objectKey,
+            Name = _name,
+            DeclaredMediaType = _mediaType,
+            Size = _size,
+            Checksum = _checksum,
+            State = StoredFileState.Available,
+            RegisteredAt = _registeredAt,
+            AvailableAt = availableAt,
+            InspectionAttempts = 0,
+            NextInspectionAt = null,
+            Tags = ["urgent", "home"],
+        });
+
+        file.Id.ShouldBe(id);
+        file.OwnerId.ShouldBe(_ownerId);
+        file.Category.ShouldBe(_category);
+        file.ObjectKey.ShouldBe(_objectKey);
+        file.Name.Value.ShouldBe(_name);
+        file.DeclaredMediaType.ShouldBe(_mediaType);
+        file.Size.ShouldBe(_size);
+        file.Checksum.ShouldBe(_checksum);
+        file.State.ShouldBe(StoredFileState.Available);
+        file.RegisteredAt.ShouldBe(_registeredAt);
+        file.AvailableAt.ShouldBe(availableAt);
+
+        file.Tags.Select(tag => tag.Value).ShouldBe(["urgent", "home"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Rehydrate_LoadsATagTodaysInputRuleRefuses()
+    {
+        string tag = new('g', Tag.MaxLength + 1);
+
+        Rehydrate(tags: [tag]).Tags.ShouldHaveSingleItem().Value.ShouldBe(tag);
+    }
+
+    [Fact]
+    public void Rehydrate_LoadsMoreTagsThanTheCap_AndSetTagsStillRefuses()
+    {
+        var file = Rehydrate(tags: Enumerable.Range(1, StoredFile.MaxTags + 1).Select(n => $"tag-{n}"));
+
+        file.Tags.Count.ShouldBe(StoredFile.MaxTags + 1);
+        Should.Throw<DomainException>(() => file.SetTags(file.Tags.Select(tag => tag.Value)));
+    }
+
+    [Fact]
+    public void Rehydrate_KeepsTheStoredObjectKey() =>
+        Rehydrate().ObjectKey.Value.ShouldBe("t0/202608/0123456789abcdef0123456789abcdef");
+
+    [Fact]
+    public void Rehydrate_CannotBeAskedForADeletedFile()
+    {
+        var parameters = typeof(StoredFile)
+            .GetMethod(nameof(StoredFile.Rehydrate))!
+            .GetParameters()
+            .Select(parameter => parameter.Name!)
+            .ToList();
+
+        parameters.ShouldNotBeEmpty();
+        parameters.Any(name => name.Contains("delet", StringComparison.OrdinalIgnoreCase)).ShouldBeFalse();
+        parameters.Any(name => name.Contains("removed", StringComparison.OrdinalIgnoreCase)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Rehydrate_RaisesNoDomainEvent() => Rehydrate().DomainEvents.ShouldBeEmpty();
+
+    [Fact]
+    public void ALoadedPendingFile_CanStillBeConfirmed()
+    {
+        var file = Rehydrate(state: StoredFileState.Pending);
+
+        file.ConfirmDeposit(_size, _checksum);
+
+        file.State.ShouldBe(StoredFileState.Deposited);
+    }
+
+    [Fact]
+    public void ALoadedDepositedFile_CanStillReachEitherVerdict()
+    {
+        Rehydrate(state: StoredFileState.Deposited).MakeAvailable(_registeredAt.AddMinutes(1));
+        Rehydrate(state: StoredFileState.Deposited).Quarantine(_registeredAt.AddMinutes(1));
+
+        Should.Throw<DomainException>(
+            () => Rehydrate(state: StoredFileState.Quarantined).MakeAvailable(_registeredAt.AddMinutes(1)));
+    }
+
+    [Fact]
+    public void ALoadedPendingFile_CanBeAbandoned() =>
+        Rehydrate(state: StoredFileState.Pending, registeredAt: _registeredAt.AddDays(-7))
+            .IsAbandoned(_registeredAt, TimeSpan.FromHours(1))
+            .ShouldBeTrue();
+}

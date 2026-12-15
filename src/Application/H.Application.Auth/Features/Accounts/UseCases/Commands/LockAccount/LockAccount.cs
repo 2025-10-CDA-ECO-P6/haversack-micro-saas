@@ -1,0 +1,58 @@
+﻿using Haversack.Application.Auth.Common.Policies;
+using Haversack.Application.Auth.Features.Accounts.Model.Errors;
+using Haversack.Application.Auth.Features.Accounts.Ports.AccountAdministration;
+using Haversack.Application.Auth.Features.SecurityEvents.Ports.SecurityEventLog;
+using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+
+namespace Haversack.Application.Auth.Features.Accounts.UseCases.Commands.LockAccount;
+
+public sealed record LockAccountCommand(Guid UserId) : ICommand<Result>;
+
+public sealed class LockAccountCommandHandler(
+    IAccountAdministrationService administration,
+    CredentialInvalidationPolicy credentialInvalidation,
+    ISecurityEventLog securityEventLog,
+    ICurrentUser currentUser) : ICommandHandler<LockAccountCommand, Result>
+{
+    public async ValueTask<Result> Handle(LockAccountCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var callerId = currentUser.RequireUserId();
+
+        if (callerId.IsFailure)
+        {
+            return callerId;
+        }
+
+        var guard = SelfAdministrationPolicy.EnsureNotSelf(
+            callerId.Value.Value,
+            request.UserId,
+            AccountsErrors.CannotLockOwnAccount);
+
+        if (guard.IsFailure)
+        {
+            return guard;
+        }
+
+        var outcome = await administration.LockAsync(request.UserId, cancellationToken);
+
+        if (outcome.Status is not AccountAdministrationStatus.Applied)
+        {
+            return Result.Failure(ToError(outcome.Status));
+        }
+
+        await credentialInvalidation.InvalidateAsync(request.UserId, cancellationToken);
+        await securityEventLog.RecordAsync(SecurityEvent.AccountLockedByAdministrator(request.UserId));
+
+        return Result.Success();
+    }
+
+    private static Error ToError(AccountAdministrationStatus status) => status switch
+    {
+        AccountAdministrationStatus.NoSuchAccount => AccountsErrors.NoSuchAccount,
+        _ => AccountsErrors.AccountLockoutRejected,
+    };
+}

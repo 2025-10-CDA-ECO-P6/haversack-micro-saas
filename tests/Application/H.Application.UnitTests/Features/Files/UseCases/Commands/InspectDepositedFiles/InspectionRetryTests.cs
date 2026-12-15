@@ -1,0 +1,204 @@
+﻿using Haversack.Application.Features.Files.Ports.FileContentScanner;
+using Haversack.Application.Features.Files.Ports.FileContentStore;
+using Haversack.Application.Features.Files.Services;
+using Haversack.Application.Features.Files.UseCases.Commands.InspectDepositedFiles;
+using Haversack.Application.UnitTests.TestDoubles;
+using Haversack.Domain.Core.Common.Primitives;
+using Haversack.Domain.Features.Files.Model.Entities;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Application.UnitTests.Features.Files.UseCases.Commands.InspectDepositedFiles;
+
+public sealed class InspectionRetryTests
+{
+    private const int _batchSize = 20;
+
+    private static readonly UserId _ownerId = UserId.Create(Guid.CreateVersion7());
+    private static readonly byte[] _png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00];
+    private static readonly DateTimeOffset _start = TheClock.DefaultInstant;
+
+    private readonly InMemoryStoredFileStore _store = new();
+    private readonly IFileContentStore _content = Substitute.For<IFileContentStore>();
+    private readonly IFileContentScanner _scanner = Substitute.For<IFileContentScanner>();
+
+    public InspectionRetryTests() =>
+        _scanner.ScanAsync(Arg.Any<string>(), Arg.Any<Stream>(), Arg.Any<long>(), Arg.Any<CancellationToken>())
+            .Returns(FileScanOutcome.Clean);
+
+    private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ABatchOfFilesTheStoreCannotRead_DoesNotStarveALaterDeposit()
+    {
+        for (int i = 0; i < _batchSize; i++)
+        {
+            var unreadable = Seed(_start.AddSeconds(i));
+            GivenAnUnreadableStore(unreadable);
+        }
+
+        var later = Seed(_start.AddMinutes(1));
+        GivenCleanContent(later);
+
+        for (int pass = 0; pass < 5; pass++)
+        {
+            await RunPassAsync(_start.AddMinutes(5).AddHours(pass));
+        }
+
+        _store.Committed(later.Id).State.ShouldBe(StoredFileState.Available);
+    }
+
+    [Fact]
+    public async Task ABatchOfFilesTheScannerCannotReach_DoesNotStarveALaterDeposit()
+    {
+        for (int i = 0; i < _batchSize; i++)
+        {
+            var unscannable = Seed(_start.AddSeconds(i));
+            GivenCleanContent(unscannable);
+            _scanner.ScanAsync(unscannable.ObjectKey.Value, Arg.Any<Stream>(), Arg.Any<long>(), Arg.Any<CancellationToken>())
+                .Returns(FileScanOutcome.Unavailable);
+        }
+
+        var later = Seed(_start.AddMinutes(1));
+        GivenCleanContent(later);
+
+        await RunPassAsync(_start.AddMinutes(5));
+        await RunPassAsync(_start.AddMinutes(10));
+
+        _store.Committed(later.Id).State.ShouldBe(StoredFileState.Available);
+    }
+
+    [Fact]
+    public async Task AFileWithoutAVerdict_IsDeferredAndStaysDeposited()
+    {
+        var unreadable = Seed(_start);
+        GivenAnUnreadableStore(unreadable);
+
+        await RunPassAsync(_start.AddMinutes(5));
+
+        var stored = _store.Committed(unreadable.Id);
+        stored.State.ShouldBe(StoredFileState.Deposited);
+        stored.InspectionAttempts.ShouldBe(1);
+        stored.NextInspectionAt.ShouldBe(_start.AddMinutes(6));
+    }
+
+    [Fact]
+    public async Task ADeferredFile_IsOfferedAgainOnceDue_WithADoubledWait()
+    {
+        var unreadable = Seed(_start);
+        GivenAnUnreadableStore(unreadable);
+
+        await RunPassAsync(_start);
+        await RunPassAsync(_start.AddSeconds(30));
+
+        _store.Committed(unreadable.Id).InspectionAttempts.ShouldBe(1);
+
+        await RunPassAsync(_start.AddMinutes(1));
+
+        var stored = _store.Committed(unreadable.Id);
+        stored.InspectionAttempts.ShouldBe(2);
+        stored.NextInspectionAt.ShouldBe(_start.AddMinutes(3));
+    }
+
+    [Fact]
+    public async Task AFileThatKeepsFailing_IsOfferedAgainAtLeastHourly()
+    {
+        var unreadable = Seed(_start);
+        GivenAnUnreadableStore(unreadable);
+        var now = _start;
+        var wait = TimeSpan.Zero;
+
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            await RunPassAsync(now);
+            var next = _store.Committed(unreadable.Id).NextInspectionAt!.Value;
+            wait = next - now;
+            wait.ShouldBeLessThanOrEqualTo(TimeSpan.FromHours(1));
+            now = next;
+        }
+
+        wait.ShouldBe(TimeSpan.FromHours(1));
+        _store.Committed(unreadable.Id).InspectionAttempts.ShouldBe(12);
+        _store.Committed(unreadable.Id).State.ShouldBe(StoredFileState.Deposited);
+    }
+
+    [Fact]
+    public async Task AConflictOnOneFile_KeepsTheVerdictsCommittedBeforeIt()
+    {
+        var first = Seed(_start);
+        var conflicting = Seed(_start.AddSeconds(1));
+        var last = Seed(_start.AddSeconds(2));
+        GivenCleanContent(first);
+        GivenCleanContent(last);
+        _content.OpenReadAsync(conflicting.ObjectKey.Value, Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                _store.ChangeBehindTheBack(conflicting.Id);
+
+                return new MemoryStream(_png, writable: false);
+            });
+
+        int result = await RunPassAsync(_start.AddMinutes(5));
+
+        result.ShouldBe(1);
+        _store.Committed(first.Id).State.ShouldBe(StoredFileState.Available);
+        _store.Committed(conflicting.Id).State.ShouldBe(StoredFileState.Deposited);
+        _store.Committed(last.Id).State.ShouldBe(StoredFileState.Deposited);
+
+        GivenCleanContent(conflicting);
+        await RunPassAsync(_start.AddMinutes(6));
+
+        _store.Committed(conflicting.Id).State.ShouldBe(StoredFileState.Available);
+        _store.Committed(last.Id).State.ShouldBe(StoredFileState.Available);
+    }
+
+    [Fact]
+    public async Task EveryFile_IsCommittedOnItsOwn()
+    {
+        GivenCleanContent(Seed(_start));
+        GivenCleanContent(Seed(_start.AddSeconds(1)));
+        GivenCleanContent(Seed(_start.AddSeconds(2)));
+
+        await RunPassAsync(_start.AddMinutes(5));
+
+        _store.Commits.ShouldBe(3);
+    }
+
+    private StoredFile Seed(DateTimeOffset registeredAt)
+    {
+        var storedFile = AStoredFile.DepositedOwnedBy(_ownerId, registeredAt: registeredAt);
+        _store.Seed(storedFile);
+
+        return storedFile;
+    }
+
+    private void GivenCleanContent(StoredFile storedFile) =>
+        _content.OpenReadAsync(storedFile.ObjectKey.Value, Arg.Any<CancellationToken>())
+            .Returns(_ => new MemoryStream(_png, writable: false));
+
+    private void GivenAnUnreadableStore(StoredFile storedFile) =>
+        _content.OpenReadAsync(storedFile.ObjectKey.Value, Arg.Any<CancellationToken>())
+            .Returns<Task<Stream?>>(_ => throw new IOException("connection reset"));
+
+    private async Task<int> RunPassAsync(DateTimeOffset now)
+    {
+        _store.StartNewScope();
+
+        var result = await new InspectDepositedFilesCommandHandler(
+            _store,
+            new DepositedFileInspectionService(
+                _content,
+                _scanner,
+                FilesSettings.Default().AsOptions(),
+                NullLogger<DepositedFileInspectionService>.Instance),
+            _store,
+            TheClock.At(now),
+            new StubLeaderLease(),
+            NullLogger<InspectDepositedFilesCommandHandler>.Instance).Handle(new InspectDepositedFilesCommand(_batchSize), TestToken);
+
+        return result.Value;
+    }
+}

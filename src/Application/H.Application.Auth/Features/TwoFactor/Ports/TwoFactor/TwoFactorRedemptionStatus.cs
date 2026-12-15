@@ -1,0 +1,12 @@
+﻿namespace Haversack.Application.Auth.Features.TwoFactor.Ports.TwoFactor;
+
+public enum TwoFactorRedemptionStatus
+{
+    Verified,
+
+    InvalidChallenge,
+
+    InvalidCode,
+
+    LockedOut,
+}

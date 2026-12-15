@@ -1,0 +1,79 @@
+﻿using Haversack.Application.Auth.Common.Errors;
+using Haversack.Application.Auth.Common.Policies;
+using Haversack.Application.Auth.Features.Accounts.Model.Errors;
+using Haversack.Application.Auth.Features.Accounts.Ports.Accounts;
+using Haversack.Application.Auth.Features.Sessions.Ports.CurrentSession;
+using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Redaction;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+
+namespace Haversack.Application.Auth.Features.Accounts.UseCases.Commands.ChangePassword;
+
+public sealed record ChangePasswordCommand(string CurrentPassword, string NewPassword) : ICommand<Result>
+{
+    public override string ToString() =>
+        RedactedMembers.Describe(
+            nameof(ChangePasswordCommand),
+            (nameof(CurrentPassword), RedactedMembers.Mark),
+            (nameof(NewPassword), RedactedMembers.Mark));
+}
+
+public sealed class ChangePasswordCommandHandler(
+    IAccountsService accounts,
+    ReAuthenticationPolicy reAuthentication,
+    CredentialInvalidationPolicy credentialInvalidation,
+    ICurrentUser currentUser,
+    ICurrentSession currentSession) : ICommandHandler<ChangePasswordCommand, Result>
+{
+    public async ValueTask<Result> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var callerId = currentUser.RequireUserId();
+
+        if (callerId.IsFailure)
+        {
+            return callerId;
+        }
+
+        var userId = callerId.Value.Value;
+
+        var proof = await reAuthentication.VerifyPasswordAsync(userId, request.CurrentPassword, cancellationToken);
+
+        return proof.IsFailure ? proof : await ChangeAsync(userId, request, cancellationToken);
+    }
+
+    private async Task<Result> ChangeAsync(Guid userId, ChangePasswordCommand request, CancellationToken cancellationToken)
+    {
+        var change = await accounts.ChangePasswordAsync(
+            userId,
+            request.CurrentPassword,
+            request.NewPassword,
+            cancellationToken);
+
+        if (change.Status is PasswordChangeStatus.NoSuchAccount)
+        {
+            return Result.Failure(CommonErrors.NotAuthenticated);
+        }
+
+        if (change.Status is PasswordChangeStatus.IncorrectCurrentPassword)
+        {
+            return Result.Failure(ReAuthenticationErrors.IncorrectCurrentPassword);
+        }
+
+        if (change.Status is PasswordChangeStatus.Rejected)
+        {
+            return Result.Failure(
+                AccountsErrors.PasswordChangeRejected(
+                    change.RejectionMessage ?? "The submitted password does not meet the required policy."));
+        }
+
+        await credentialInvalidation.InvalidateOtherSessionsAsync(
+            userId,
+            currentSession.SessionId,
+            cancellationToken);
+
+        return Result.Success();
+    }
+}

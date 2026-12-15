@@ -1,0 +1,52 @@
+﻿namespace Haversack.Application.Auth.Features.SecurityEvents.Ports.SecurityEventLog;
+
+public enum SecurityEventKind
+{
+    LoginSucceeded,
+
+    AuthenticationFailed,
+
+    AccountLockedOut,
+
+    Registered,
+
+    RegistrationCodeWithheld,
+
+    LoggedOut,
+
+    RefreshTokenRevoked,
+
+    RefreshTokenReplayDetected,
+
+    SecurityStampRotated,
+
+    AccountLockedByAdministrator,
+
+    AccountUnlockedByAdministrator,
+
+    RoleGranted,
+
+    RoleRevoked,
+
+    AccountDeleted,
+
+    AccountSelfDeleted,
+
+    TwoFactorEnabled,
+
+    TwoFactorDisabled,
+
+    TwoFactorChallengeFailed,
+
+    RecoveryCodeRedeemed,
+
+    TwoFactorDisabledByAdministrator,
+
+    PasskeyRegistered,
+
+    PasskeyRemoved,
+
+    PasskeySignInSucceeded,
+
+    PasskeySignInFailed,
+}

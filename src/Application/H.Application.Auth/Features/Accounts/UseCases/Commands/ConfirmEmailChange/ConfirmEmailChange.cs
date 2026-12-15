@@ -1,0 +1,85 @@
+﻿using Haversack.Application.Auth.Common.Policies;
+using Haversack.Application.Auth.Features.Accounts.Model.Errors;
+using Haversack.Application.Auth.Features.Accounts.Ports.AccountEmails;
+using Haversack.Application.Auth.Features.Accounts.Ports.EmailTokens;
+using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Redaction;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+using Microsoft.Extensions.Logging;
+
+namespace Haversack.Application.Auth.Features.Accounts.UseCases.Commands.ConfirmEmailChange;
+
+public sealed record ConfirmEmailChangeCommand(string NewEmail, string Token) : ICommand<Result>
+{
+    public override string ToString() =>
+        RedactedMembers.Describe(
+            nameof(ConfirmEmailChangeCommand),
+            (nameof(NewEmail), NewEmail),
+            (nameof(Token), RedactedMembers.Mark));
+}
+
+public sealed class ConfirmEmailChangeCommandHandler(
+    IEmailTokensService emailTokens,
+    CredentialInvalidationPolicy credentialInvalidation,
+    IAccountEmailFactory emailFactory,
+    IEmailSender emailSender,
+    TimeProvider timeProvider,
+    ICurrentUser currentUser,
+    ILogger<ConfirmEmailChangeCommandHandler> logger) : ICommandHandler<ConfirmEmailChangeCommand, Result>
+{
+    public async ValueTask<Result> Handle(
+        ConfirmEmailChangeCommand request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var userId = currentUser.RequireUserId();
+
+        if (userId.IsFailure)
+        {
+            return userId;
+        }
+
+        var confirmation = await emailTokens.ChangeEmailAsync(
+            userId.Value.Value,
+            request.NewEmail,
+            request.Token,
+            cancellationToken);
+
+        if (confirmation.Status is EmailChangeStatus.Rejected)
+        {
+            return Result.Failure(
+                AccountsErrors.EmailChangeRejected(
+                    confirmation.RejectionMessage ?? "The new email address was rejected."));
+        }
+
+        if (confirmation.Status is not EmailChangeStatus.Changed)
+        {
+            return Result.Failure(AccountsErrors.InvalidEmailChange);
+        }
+
+        await credentialInvalidation.InvalidateAsync(userId.Value.Value, cancellationToken);
+
+        if (confirmation.PreviousEmail is { } previousEmail)
+        {
+            await TryNotifyAsync(previousEmail, cancellationToken);
+        }
+
+        return Result.Success();
+    }
+
+    private async Task TryNotifyAsync(string previousEmail, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var message = emailFactory.CreateAddressChanged(timeProvider.GetUtcNow());
+
+            await emailSender.SendAsync(previousEmail, message, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "Failed to tell the previous address of an email change.");
+        }
+    }
+}

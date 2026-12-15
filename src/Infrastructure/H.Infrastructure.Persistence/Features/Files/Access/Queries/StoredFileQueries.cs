@@ -1,0 +1,142 @@
+﻿using System.Linq.Expressions;
+using Haversack.Application.Core.Common.Collections;
+using Haversack.Application.Core.Common.Concurrency;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Application.Features.Files.Model.Dtos;
+using Haversack.Application.Features.Files.Ports.StoredFileQueries;
+using Haversack.Domain.Core.Common.Primitives;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+using Haversack.Infrastructure.Persistence.Common.Contexts;
+using Haversack.Infrastructure.Persistence.Common.Queries;
+using Haversack.Infrastructure.Persistence.Features.Files.Rows.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Haversack.Infrastructure.Persistence.Features.Files.Access.Queries;
+
+internal sealed class StoredFileQueries(AppDbContext context) : IStoredFileQueries
+{
+    public Task<PagedResult<StoredFileDto>> GetForOwnerAsync(
+        UserId ownerId,
+        FeaturePageRequest<StoredFileFilter> request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var owned = context.Set<StoredFileRecord>()
+            .AsNoTracking()
+            .Where(file => file.OwnerId == ownerId.Value);
+
+        var filtered = ApplyFilter(owned, request.Filter);
+
+        return filtered.ToPageAsync(request.Paging, request.Sort, StoredFileSortMap.Table, _toDto, cancellationToken);
+    }
+
+    public Task<Versioned<StoredFileDto>?> GetDetailAsync(
+        Guid id,
+        UserId ownerId,
+        CancellationToken cancellationToken = default) =>
+        context.Set<StoredFileRecord>()
+            .AsNoTracking()
+            .Where(file => file.Id == id && file.OwnerId == ownerId.Value)
+            .Select(file => new Versioned<StoredFileDto>(
+                new StoredFileDto(
+                    file.Id,
+                    file.Category,
+                    file.Name,
+                    file.DeclaredMediaType,
+                    file.SizeInBytes,
+                    file.Checksum,
+                    file.State,
+                    file.RegisteredAt,
+                    file.AvailableAt,
+                    file.Tags.Select(tag => tag.Value).ToList()),
+                file.Version))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<OwnerStorageUsage> GetUsageForOwnerAsync(
+        UserId ownerId,
+        FileCategory category,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(category);
+
+        var totals = await context.Set<StoredFileRecord>()
+            .AsNoTracking()
+            .Where(file => file.OwnerId == ownerId.Value && file.Category == category.Value)
+            .GroupBy(file => file.State)
+            .Select(group => new
+            {
+                State = group.Key,
+                Count = group.Count(),
+                Bytes = group.Sum(file => file.SizeInBytes),
+            })
+            .ToListAsync(cancellationToken);
+
+        var stored = totals.Where(total => total.State != StoredFileState.Pending).ToList();
+        var pending = totals.FirstOrDefault(total => total.State == StoredFileState.Pending);
+
+        return new OwnerStorageUsage(
+            stored.Sum(total => total.Count),
+            stored.Sum(total => total.Bytes),
+            pending?.Count ?? 0,
+            pending?.Bytes ?? 0L);
+    }
+
+    public async Task<IReadOnlyList<string>> GetLiveObjectKeysAsync(
+        IReadOnlyList<string> candidateObjectKeys,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(candidateObjectKeys);
+
+        if (candidateObjectKeys.Count == 0)
+        {
+            return [];
+        }
+
+        return await context.Set<StoredFileRecord>()
+            .AsNoTracking()
+            .Where(file => candidateObjectKeys.Contains(file.ObjectKey))
+            .Select(file => file.ObjectKey)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<IReadOnlyList<UserId>> ListDataOwnerIdsAsync(
+        UserId? after,
+        int limit,
+        CancellationToken cancellationToken = default) =>
+        context.Set<StoredFileRecord>()
+            .AsNoTracking()
+            .Select(file => file.OwnerId)
+            .ToOwnerIdPageAsync(after, limit, cancellationToken);
+
+    private static IQueryable<StoredFileRecord> ApplyFilter(
+        IQueryable<StoredFileRecord> source,
+        StoredFileFilter filter)
+    {
+        if (filter.Search is { } search)
+        {
+            string pattern = LikePattern.Contains(search.Value);
+            source = source.Where(file => EF.Functions.Like(file.Name.ToLower(), EF.Parameter(pattern).ToLower(), LikePattern.Escape));
+        }
+
+        if (filter.State is { } state)
+        {
+            source = source.Where(file => file.State == state);
+        }
+
+        return source;
+    }
+
+    private static readonly Expression<Func<StoredFileRecord, StoredFileDto>> _toDto =
+        file => new StoredFileDto(
+            file.Id,
+            file.Category,
+            file.Name,
+            file.DeclaredMediaType,
+            file.SizeInBytes,
+            file.Checksum,
+            file.State,
+            file.RegisteredAt,
+            file.AvailableAt,
+            file.Tags.Select(tag => tag.Value).ToList());
+}

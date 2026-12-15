@@ -1,0 +1,99 @@
+﻿using System.Diagnostics.Metrics;
+using Haversack.Api.Common.Jobs;
+using Haversack.Api.Features.Files.Jobs;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Application.Features.Files.UseCases.Commands.InspectDepositedFiles;
+using Haversack.Application.Features.Files.UseCases.Commands.PurgeAbandonedRegistrations;
+using Haversack.Application.Features.Files.UseCases.Commands.ReclaimOrphanedContent;
+using Mediator;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Api.UnitTests.Features.Files.Jobs;
+
+public sealed class FileJobsTests
+{
+    [Fact]
+    public void EachFilePass_RunsOnItsOwnIntervalAndSwitch_AndCountsOnItsOwnCounter()
+    {
+        using var provider = Compose(new Dictionary<string, string?>
+        {
+            ["Jobs:Files:PurgeAbandonedRegistrationsInterval"] = "00:00:02",
+            ["Jobs:Files:PurgeAbandonedRegistrationsEnabled"] = "false",
+            ["Jobs:Files:ReclaimOrphanedContentInterval"] = "00:03:00",
+            ["Jobs:Files:ReclaimOrphanedContentEnabled"] = "true",
+            ["Jobs:Files:InspectDepositedFilesInterval"] = "00:00:40",
+            ["Jobs:Files:InspectDepositedFilesEnabled"] = "false",
+        });
+
+        ShouldRun<PurgeAbandonedRegistrationsCommand>(
+            provider, TimeSpan.FromSeconds(2), enabled: false, FileInstruments.RegistrationsPurged);
+        ShouldRun<ReclaimOrphanedContentCommand>(
+            provider, TimeSpan.FromMinutes(3), enabled: true, FileInstruments.ObjectsReclaimed);
+        ShouldRun<InspectDepositedFilesCommand>(
+            provider, TimeSpan.FromSeconds(40), enabled: false, FileInstruments.DepositsInspected);
+    }
+
+    [Fact]
+    public void TheInspectionPass_AsksForTheConfiguredBatch()
+    {
+        using var provider = Compose(new Dictionary<string, string?>
+        {
+            ["Jobs:Files:InspectDepositedFilesBatchSize"] = "75",
+        });
+
+        Pass<InspectDepositedFilesCommand>(provider).Command.BatchSize.ShouldBe(75);
+    }
+
+    [Fact]
+    public void FileJobsOptions_OffersNoWayToNarrowWhatTheOrphanSweepCovers()
+    {
+        string[] forbidden = ["Segment", "Prefix", "Lookback", "Since", "Oldest", "Newest", "Age"];
+
+        var properties = typeof(JobsFilesOptions).GetProperties().Select(property => property.Name).ToList();
+
+        properties.ShouldNotBeEmpty("this rule would pass vacuously against a type with no properties");
+
+        var offenders = properties
+            .Where(name => forbidden.Any(word => name.Contains(word, StringComparison.Ordinal)))
+            .ToList();
+
+        offenders.ShouldBeEmpty(
+            "The orphan sweep's coverage is not configurable: every time slice has to be visited.");
+    }
+
+    private static void ShouldRun<TCommand>(
+        ServiceProvider provider,
+        TimeSpan interval,
+        bool enabled,
+        Counter<long> volume)
+        where TCommand : ICommand<Result<int>>
+    {
+        IntervalPass schedule = Pass<TCommand>(provider).Schedule;
+
+        schedule.Interval.ShouldBe(interval, typeof(TCommand).Name);
+        schedule.Enabled.ShouldBe(enabled, typeof(TCommand).Name);
+        schedule.Pass.Iterations.ShouldBeSameAs(FileInstruments.Iterations);
+        schedule.Pass.Volume.ShouldBeSameAs(volume, typeof(TCommand).Name);
+        schedule.Pass.ActivitySource.ShouldBeSameAs(FileInstruments.ActivitySource);
+    }
+
+    private static IntervalPassBackgroundService<TCommand> Pass<TCommand>(ServiceProvider provider)
+        where TCommand : ICommand<Result<int>> =>
+        provider.GetServices<IHostedService>().OfType<IntervalPassBackgroundService<TCommand>>().Single();
+
+    private static ServiceProvider Compose(Dictionary<string, string?> settings)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(TimeProvider.System);
+        new FileJobs().Add(services, configuration);
+
+        return services.BuildServiceProvider();
+    }
+}

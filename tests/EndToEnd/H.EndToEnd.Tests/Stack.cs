@@ -1,0 +1,58 @@
+﻿namespace Haversack.EndToEnd.Tests;
+
+internal static class Stack
+{
+    private const string _settingsFile = ".env.example";
+
+    private const string _hostSetting = "STACK_HOST";
+
+    private const string _defaultHost = "localhost";
+
+    private static readonly Lazy<Dictionary<string, string>> _defaults = new(ReadDefaults);
+
+    internal static Uri Api => Local("API_HOST_PORT");
+
+    internal static Uri Mailpit => Local("MAILPIT_UI_PORT");
+
+    internal static IEnumerable<string> SettingNames => _defaults.Value.Keys;
+
+    internal static Uri Local(string portSetting) => new($"http://{Host}:{Setting(portSetting)}/");
+
+    internal static HttpClient Client(Uri baseAddress) =>
+        new(new HttpClientHandler { AllowAutoRedirect = false })
+        {
+            BaseAddress = baseAddress,
+            Timeout = TimeSpan.FromSeconds(30),
+        };
+
+    private static string Host =>
+        Environment.GetEnvironmentVariable(_hostSetting) is { Length: > 0 } host ? host : _defaultHost;
+
+    private static string Setting(string name) =>
+        Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value : Default(name);
+
+    private static string Default(string name) =>
+        _defaults.Value.TryGetValue(name, out string? fallback)
+            ? fallback
+            : throw new InvalidOperationException($"{name} is set neither in the environment nor in {_settingsFile}.");
+
+    private static Dictionary<string, string> ReadDefaults()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            string path = Path.Combine(directory.FullName, _settingsFile);
+
+            if (File.Exists(path))
+            {
+                return File.ReadLines(path)
+                    .Select(line => line.Trim())
+                    .Where(line => line.Length > 0 && !line.StartsWith('#') && line.Contains('=', StringComparison.Ordinal))
+                    .Select(line => line.Split('=', 2))
+                    .ToDictionary(pair => pair[0], pair => pair[1], StringComparer.Ordinal);
+            }
+        }
+
+        throw new InvalidOperationException(
+            $"No {_settingsFile} was found above {AppContext.BaseDirectory}, so the stack's ports are unknown.");
+    }
+}

@@ -1,0 +1,419 @@
+﻿using Haversack.Application.Auth.Common.Policies;
+using Haversack.Application.Auth.Features.Accounts.Ports.Accounts;
+using Haversack.Application.Auth.Features.ExternalLogins.Ports.ExternalIdentity;
+using Haversack.Application.Auth.Features.ExternalLogins.Ports.ExternalLogins;
+using Haversack.Application.Auth.Features.ExternalLogins.UseCases.Commands.SignInWithExternalProvider;
+using Haversack.Application.Auth.Features.SecurityEvents.Ports.SecurityEventLog;
+using Haversack.Application.Auth.Features.Sessions.Ports.SessionTokens;
+using Haversack.Application.Auth.Features.TwoFactor.Ports.TwoFactor;
+using Haversack.Application.Auth.UnitTests.TestDoubles;
+using Haversack.Application.Core.Common.Events;
+using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Domain.Core.Common.Primitives;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Application.Auth.UnitTests.Features.ExternalLogins.UseCases.Commands.SignInWithExternalProvider;
+
+public sealed class SignInWithExternalProviderTests
+{
+    private const string _provider = "google";
+    private const string _subject = "112233445566778899";
+    private const string _email = "someone@example.com";
+
+    private static readonly DateTimeOffset _accessTokenExpiry = DateTimeOffset.UnixEpoch.AddMinutes(15);
+    private static readonly DateTimeOffset _refreshTokenExpiry = DateTimeOffset.UnixEpoch.AddDays(30);
+
+    private static readonly SessionClient _client = new("test-agent/1.0");
+
+    private static readonly Error _refusal = Error.Unauthorized(
+        "auth.externalSignIn.refused",
+        "The external sign-in could not be completed.");
+
+    private readonly IExternalIdentityVerifier _verifier = Substitute.For<IExternalIdentityVerifier>();
+    private readonly IExternalLoginsService _externalLogins = Substitute.For<IExternalLoginsService>();
+    private readonly IAccountsService _accounts = Substitute.For<IAccountsService>();
+    private readonly ISessionTokensService _sessionTokens = Substitute.For<ISessionTokensService>();
+    private readonly ITwoFactorService _twoFactor = Substitute.For<ITwoFactorService>();
+    private readonly ISecurityEventLog _securityEventLog = Substitute.For<ISecurityEventLog>();
+    private readonly IDomainEventPublisher _domainEvents = Substitute.For<IDomainEventPublisher>();
+    private readonly ValidatedHandler<SignInWithExternalProviderCommand, Result<SignInWithExternalProviderOutcome>> _useCase;
+
+    public SignInWithExternalProviderTests()
+    {
+        _useCase = new(
+            new SignInWithExternalProviderCommandHandler(
+                _verifier,
+                _externalLogins,
+                _securityEventLog,
+                new AccountEnrolmentPolicy(
+                    new AccountDeletionPolicy(_securityEventLog, _domainEvents, TheClock.Start()),
+                    _securityEventLog),
+                new SignInCompletionPolicy(
+                    _accounts,
+                    _twoFactor,
+                    _sessionTokens,
+                    _securityEventLog,
+                    new StubCurrentSession(null, _client))).Handle,
+            new SignInWithExternalProviderCommandValidator());
+
+        _sessionTokens.StartEachSessionWith("access-token", _accessTokenExpiry, "refresh-token", _refreshTokenExpiry);
+
+        _accounts.CanSignInAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(true);
+    }
+
+    private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData("", "an-id-token")]
+    [InlineData("google", "")]
+    [InlineData("   ", "   ")]
+    public async Task AnIncompleteRequest_NeverReachesTheVerifier(string provider, string idToken)
+    {
+        var result = await _useCase.Handle(
+            new SignInWithExternalProviderCommand(provider, idToken, "a-nonce"),
+            TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Type.ShouldBe(ErrorType.Validation);
+        _verifier.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ATokenThatDoesNotVerify_IsRefusedWithoutTouchingAnyAccount()
+    {
+        GivenTheToken(null);
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.ShouldBe(_refusal);
+        _externalLogins.ReceivedCalls().ShouldBeEmpty();
+        _sessionTokens.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task TheTokenIsVerified_AgainstTheProviderAndTheNonceTheRequestNamed()
+    {
+        GivenTheToken(null);
+
+        await _useCase.Handle(new SignInWithExternalProviderCommand("apple", "an-id-token", "a-nonce"), TestToken);
+
+        await _verifier.Received(1).VerifyAsync("apple", "an-id-token", "a-nonce", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AnAlreadyLinkedIdentity_SignsIn_EvenWhenTheTokenCarriesNoAddressAtAll()
+    {
+        var account = AnAccount();
+
+        GivenTheToken(new VerifiedExternalIdentity(_provider, _subject, Email: null, EmailVerified: false));
+
+        _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(account);
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBeOfType<SignInWithExternalProviderOutcome.Authenticated>()
+            .UserId.ShouldBe(account.UserId);
+    }
+
+    [Fact]
+    public async Task AnAlreadyLinkedIdentity_IsNeverResolvedByAddress()
+    {
+        GivenTheToken(AVerifiedIdentity());
+
+        _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(AnAccount());
+
+        await _useCase.Handle(AValidRequest(), TestToken);
+
+        await _externalLogins.DidNotReceive().FindByEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _externalLogins.DidNotReceive()
+            .LinkAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _externalLogins.DidNotReceive()
+            .ProvisionAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ADifferentSubjectAtTheSameAddress_IsADifferentIdentity()
+    {
+        var linked = AnAccount();
+
+        _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(linked);
+
+        GivenTheToken(new VerifiedExternalIdentity(_provider, "a-different-subject", _email, EmailVerified: true));
+
+        var provisioned = AnAccount();
+        _externalLogins.ProvisionAsync(_email, _provider, "a-different-subject", Arg.Any<CancellationToken>())
+            .Returns(AccountCreationOutcome.Created(provisioned, replacedUserId: null));
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBeOfType<SignInWithExternalProviderOutcome.Authenticated>()
+            .UserId.ShouldBe(provisioned.UserId);
+    }
+
+    [Theory]
+    [InlineData(_email, false)]
+    [InlineData(null, false)]
+    [InlineData(null, true)]
+    [InlineData("   ", true)]
+    public async Task AFirstLink_WithoutAVerifiedAddress_IsRefused(string? email, bool emailVerified)
+    {
+        GivenTheToken(new VerifiedExternalIdentity(_provider, _subject, email, emailVerified));
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.ShouldBe(_refusal);
+        await _externalLogins.DidNotReceive().FindByEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _externalLogins.DidNotReceive()
+            .ProvisionAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+        _sessionTokens.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AnAddressNobodyHolds_ProvisionsAConfirmedPasswordlessAccountAndSignsItIn()
+    {
+        var provisioned = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.ProvisionAsync(_email, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(AccountCreationOutcome.Created(provisioned, replacedUserId: null));
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        var authenticated = result.Value.ShouldBeOfType<SignInWithExternalProviderOutcome.Authenticated>();
+        authenticated.UserId.ShouldBe(provisioned.UserId);
+        authenticated.Email.ShouldBe(provisioned.Email);
+        authenticated.AccessToken.ShouldBe("access-token");
+        authenticated.AccessTokenExpiresAt.ShouldBe(_accessTokenExpiry);
+        authenticated.RefreshToken.ShouldBe("refresh-token");
+        authenticated.RefreshTokenExpiresAt.ShouldBe(_refreshTokenExpiry);
+        authenticated.AccountCreated.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task AProvisionedAccount_IsRecordedAsARegistrationAndAsALogin()
+    {
+        var provisioned = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.ProvisionAsync(_email, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(AccountCreationOutcome.Created(provisioned, replacedUserId: null));
+
+        await _useCase.Handle(AValidRequest(), TestToken);
+
+        await _securityEventLog.Received(1).RecordAsync(SecurityEvent.Registered(provisioned.UserId));
+        await _securityEventLog.Received(1).RecordAsync(SecurityEvent.LoginSucceeded(provisioned.UserId));
+    }
+
+    [Fact]
+    public async Task ARefusedProvisioning_MintsNoToken()
+    {
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.ProvisionAsync(_email, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(AccountCreationOutcome.AddressTaken);
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.ShouldBe(_refusal);
+        _sessionTokens.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AConfirmedLocalAccount_IsLinkedAndSignedIn()
+    {
+        var account = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByEmailAsync(_email, Arg.Any<CancellationToken>())
+            .Returns(new LocalAccountMatch(account, EmailConfirmed: true));
+        _externalLogins.LinkAsync(account.UserId, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(true);
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        var authenticated = result.Value.ShouldBeOfType<SignInWithExternalProviderOutcome.Authenticated>();
+        authenticated.UserId.ShouldBe(account.UserId);
+        authenticated.AccountCreated.ShouldBeFalse();
+
+        await _externalLogins.Received(1).LinkAsync(account.UserId, _provider, _subject, Arg.Any<CancellationToken>());
+        await _externalLogins.DidNotReceive()
+            .ProvisionAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ARefusedLink_MintsNoToken()
+    {
+        var account = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByEmailAsync(_email, Arg.Any<CancellationToken>())
+            .Returns(new LocalAccountMatch(account, EmailConfirmed: true));
+        _externalLogins.LinkAsync(account.UserId, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(false);
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.ShouldBe(_refusal);
+        _sessionTokens.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AnUnconfirmedLocalAccount_IsReplacedByAProvisionedOne_AndNeverLinked()
+    {
+        var unconfirmed = AnAccount();
+        var provisioned = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByEmailAsync(_email, Arg.Any<CancellationToken>())
+            .Returns(new LocalAccountMatch(unconfirmed, EmailConfirmed: false));
+        _externalLogins.ProvisionAsync(_email, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(AccountCreationOutcome.Created(provisioned, unconfirmed.UserId));
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        var authenticated = result.Value.ShouldBeOfType<SignInWithExternalProviderOutcome.Authenticated>();
+        authenticated.UserId.ShouldBe(provisioned.UserId);
+        authenticated.AccountCreated.ShouldBeTrue();
+        await _externalLogins.DidNotReceive()
+            .LinkAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AReplacedAccount_IsRecordedAndAnnouncedAsADeletedAccount()
+    {
+        var unconfirmed = AnAccount();
+        var provisioned = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByEmailAsync(_email, Arg.Any<CancellationToken>())
+            .Returns(new LocalAccountMatch(unconfirmed, EmailConfirmed: false));
+        _externalLogins.ProvisionAsync(_email, _provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(AccountCreationOutcome.Created(provisioned, unconfirmed.UserId));
+
+        await _useCase.Handle(AValidRequest(), TestToken);
+
+        await _securityEventLog.Received(1).RecordAsync(SecurityEvent.AccountDeleted(unconfirmed.UserId));
+        await _domainEvents.Received(1).PublishAsync(
+            Arg.Is<UserAccountDeleted>(deleted => deleted.UserId == UserId.Create(unconfirmed.UserId)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task NoRefusal_IsDistinguishableFromAnother()
+    {
+        var errors = new List<Error>
+        {
+            await RefusalFrom(() => GivenTheToken(null)),
+
+            await RefusalFrom(() => GivenTheToken(new VerifiedExternalIdentity(_provider, _subject, _email, EmailVerified: false))),
+
+            await RefusalFrom(() =>
+            {
+                GivenTheToken(AVerifiedIdentity());
+                _externalLogins.ProvisionAsync(_email, _provider, _subject, Arg.Any<CancellationToken>())
+                    .Returns(AccountCreationOutcome.AddressTaken);
+            }),
+
+            await RefusalFrom(() =>
+            {
+                GivenTheToken(AVerifiedIdentity());
+                _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+                    .Returns(AnAccount());
+                _accounts.CanSignInAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(false);
+            }),
+        };
+
+        errors.Count.ShouldBeGreaterThan(1, "there is nothing to compare, so this proves nothing.");
+        errors.Distinct().Count().ShouldBe(1, "the refusals differ, and the difference is measurable.");
+    }
+
+    [Fact]
+    public async Task AnAccountThatMayNoLongerSignIn_IsRefusedDespiteAValidToken()
+    {
+        var account = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(account);
+        _accounts.CanSignInAsync(account.UserId, Arg.Any<CancellationToken>()).Returns(false);
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.ShouldBe(_refusal);
+        _sessionTokens.ReceivedCalls().ShouldBeEmpty();
+        await _securityEventLog.Received(1).RecordAsync(
+            SecurityEvent.AuthenticationFailed(account.UserId, CredentialCheckStatus.LockedOut));
+    }
+
+    [Fact]
+    public async Task AnAccountWithTwoFactorArmed_IsChallengedInsteadOfIssuedTokens()
+    {
+        var account = AnAccount(twoFactorEnabled: true);
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(account);
+        _twoFactor.IssueChallengeAsync(account.UserId, Arg.Any<CancellationToken>())
+            .Returns(new IssuedTwoFactorChallenge("a-challenge-token", DateTimeOffset.UnixEpoch.AddMinutes(5)));
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBeOfType<SignInWithExternalProviderOutcome.TwoFactorRequired>()
+            .ChallengeToken.ShouldBe("a-challenge-token");
+
+        _sessionTokens.ReceivedCalls().ShouldBeEmpty();
+        await _securityEventLog.DidNotReceive().RecordAsync(SecurityEvent.LoginSucceeded(account.UserId));
+    }
+
+    [Fact]
+    public async Task OneSession_IsStartedForTheResolvedAccount_NotForAnythingInTheRequest()
+    {
+        var account = AnAccount();
+
+        GivenTheToken(AVerifiedIdentity());
+        _externalLogins.FindByExternalLoginAsync(_provider, _subject, Arg.Any<CancellationToken>())
+            .Returns(account);
+
+        await _useCase.Handle(AValidRequest(), TestToken);
+
+        await _sessionTokens.Received(1).StartSessionAsync(account, _client, Arg.Any<CancellationToken>());
+    }
+
+    private static SignInWithExternalProviderCommand AValidRequest() => new(_provider, "an-id-token", "a-nonce");
+
+    private static VerifiedExternalIdentity AVerifiedIdentity() =>
+        new(_provider, _subject, _email, EmailVerified: true);
+
+    private static AccountIdentity AnAccount(bool twoFactorEnabled = false) =>
+        new(Guid.CreateVersion7(), _email, twoFactorEnabled);
+
+    private void GivenTheToken(VerifiedExternalIdentity? identity) =>
+        _verifier.VerifyAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(identity);
+
+    private async Task<Error> RefusalFrom(Action arrange)
+    {
+        arrange();
+
+        var result = await _useCase.Handle(AValidRequest(), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+
+        return result.Error!;
+    }
+}

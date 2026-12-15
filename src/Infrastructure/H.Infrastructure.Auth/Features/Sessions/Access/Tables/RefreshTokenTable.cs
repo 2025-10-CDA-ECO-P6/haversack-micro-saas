@@ -1,0 +1,86 @@
+﻿using Haversack.Infrastructure.Auth.Common.Contexts;
+using Haversack.Infrastructure.Auth.Features.Sessions.Rows.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Haversack.Infrastructure.Auth.Features.Sessions.Access.Tables;
+
+internal sealed class RefreshTokenTable(AuthDbContext context) : IRefreshTokenTable
+{
+    public void Add(Guid userId, Guid familyId, string tokenHash, DateTimeOffset createdAt, DateTimeOffset expiresAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
+
+        context.Set<RefreshTokenRecord>().Add(new RefreshTokenRecord
+        {
+            TokenHash = tokenHash,
+            UserId = userId,
+            FamilyId = familyId,
+            CreatedAt = createdAt,
+            ExpiresAt = expiresAt,
+        });
+    }
+
+    public async Task<RefreshTokenGrant?> FindAsync(
+        string tokenHash,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
+
+        return await context.Set<RefreshTokenRecord>()
+            .AsNoTracking()
+            .Where(token => token.TokenHash == tokenHash)
+            .Select(token => new RefreshTokenGrant(
+                token.UserId,
+                token.FamilyId,
+                token.ExpiresAt,
+                token.RevokedAt,
+                token.Family!.RevokedAt))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> TryRotateAsync(
+        string presentedTokenHash,
+        string replacementTokenHash,
+        DateTimeOffset now,
+        DateTimeOffset replacementExpiresAt,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(presentedTokenHash);
+        ArgumentException.ThrowIfNullOrWhiteSpace(replacementTokenHash);
+
+        int consumed = await context.Set<RefreshTokenRecord>()
+            .Where(token => token.TokenHash == presentedTokenHash && token.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(token => token.RevokedAt, now)
+                    .SetProperty(token => token.ReplacedByTokenHash, replacementTokenHash),
+                cancellationToken);
+
+        if (consumed == 0)
+        {
+            return false;
+        }
+
+        var grant = await context.Set<RefreshTokenRecord>()
+            .AsNoTracking()
+            .Where(token => token.TokenHash == presentedTokenHash)
+            .Select(token => new { token.UserId, token.FamilyId })
+            .FirstAsync(cancellationToken);
+
+        foreach (var stale in context.ChangeTracker.Entries<RefreshTokenRecord>()
+            .Where(entry => entry.Entity.TokenHash == replacementTokenHash)
+            .ToList())
+        {
+            stale.State = EntityState.Detached;
+        }
+
+        Add(grant.UserId, grant.FamilyId, replacementTokenHash, now, replacementExpiresAt);
+
+        return true;
+    }
+
+    public async Task<int> PurgeExpiredAsync(DateTimeOffset cutoff, CancellationToken cancellationToken = default) =>
+        await context.Set<RefreshTokenRecord>()
+            .Where(token => token.ExpiresAt <= cutoff)
+            .ExecuteDeleteAsync(cancellationToken);
+}

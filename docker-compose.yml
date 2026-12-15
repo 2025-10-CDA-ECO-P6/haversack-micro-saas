@@ -1,0 +1,259 @@
+# Local stack: cp .env.example .env, then docker compose up --build; every value comes from .env.
+
+name: haversack
+
+# The settings every host reads; each service adds its own.
+x-host-environment: &host-environment
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+  ASPNETCORE_HTTP_PORTS: "8080"
+
+  # Keep replicas x pool size under PostgreSQL's max_connections: docs/reference/configuration.md.
+  Database__MaxPoolSize: ${DATABASE_MAX_POOL_SIZE:-20}
+  Database__CommandTimeoutSeconds: ${DATABASE_COMMAND_TIMEOUT_SECONDS:-30}
+
+  IdempotencyPurge__BatchSize: ${IDEMPOTENCY_PURGE_BATCH_SIZE:-1000}
+
+  Localization__DefaultCulture: ${LOCALIZATION_DEFAULT_CULTURE:-en}
+
+  RefreshToken__LifetimeInDays: ${REFRESH_TOKEN_LIFETIME_DAYS:-7}
+
+  Identity__PasswordRequiredLength: ${IDENTITY_PASSWORD_LENGTH:-8}
+  Identity__PasswordRequiredUniqueChars: ${IDENTITY_PASSWORD_UNIQUE_CHARS:-1}
+  Identity__PasswordRequireDigit: ${IDENTITY_PASSWORD_REQUIRE_DIGIT:-false}
+  Identity__PasswordRequireLowercase: ${IDENTITY_PASSWORD_REQUIRE_LOWERCASE:-false}
+  Identity__PasswordRequireUppercase: ${IDENTITY_PASSWORD_REQUIRE_UPPERCASE:-false}
+  Identity__PasswordRequireNonAlphanumeric: ${IDENTITY_PASSWORD_REQUIRE_NONALPHANUMERIC:-false}
+  Identity__LockoutEnabled: ${IDENTITY_LOCKOUT_ENABLED:-true}
+  Identity__LockoutMaxFailedAccessAttempts: ${IDENTITY_LOCKOUT_MAX_ATTEMPTS:-10}
+  Identity__LockoutDurationInMinutes: ${IDENTITY_LOCKOUT_DURATION_MINUTES:-1}
+  Identity__RequireConfirmedEmail: ${IDENTITY_REQUIRE_CONFIRMED_EMAIL:-true}
+  Identity__RequireUniqueEmail: ${IDENTITY_REQUIRE_UNIQUE_EMAIL:-true}
+
+  Files__Storage__S3__BucketName: ${STORAGE_BUCKET_NAME:-app-files}
+  Files__Storage__S3__Endpoint: ${STORAGE_ENDPOINT:-http://objectstore:9000}
+  # The name a browser resolves, signed into every presigned URL.
+  Files__Storage__S3__PublicEndpoint: ${STORAGE_PUBLIC_ENDPOINT:-http://localhost:9000}
+  Files__Storage__S3__ForcePathStyle: ${STORAGE_FORCE_PATH_STYLE:-true}
+  Files__Storage__S3__AllowInsecureTransport: ${STORAGE_ALLOW_INSECURE_TRANSPORT:-true}
+  Files__Storage__S3__AccessKeyId: ${STORAGE_ACCESS_KEY_ID:-haversack-dev}
+  Files__Storage__S3__SecretAccessKey: ${STORAGE_SECRET_ACCESS_KEY:-haversack-dev-secret}
+
+  Email__Smtp__Host: ${EMAIL_HOST:-mailpit}
+  Email__Smtp__Port: ${EMAIL_PORT:-1025}
+  # mailpit speaks no TLS: None with the explicit opt-in; a real relay takes StartTls or SslOnConnect.
+  Email__Smtp__Security: ${EMAIL_SECURITY:-None}
+  Email__Smtp__AllowInsecureTransport: ${EMAIL_ALLOW_INSECURE_TRANSPORT:-true}
+  Email__Smtp__UserName: ${EMAIL_USERNAME:-}
+  Email__Smtp__Password: ${EMAIL_PASSWORD:-}
+  Email__FromAddress: ${EMAIL_FROM_ADDRESS:-no-reply@localhost}
+  Email__FromName: ${EMAIL_FROM_NAME:-Haversack (dev)}
+
+  PasswordReset__ResetPasswordUrl: ${RESET_PASSWORD_URL:-http://localhost:8080/reset-password}
+
+  EmailChange__ConfirmEmailChangeUrl: ${CONFIRM_EMAIL_CHANGE_URL:-http://localhost:8080/confirm-email-change}
+
+  # Development only; enabling it requires SEED_ADMIN_PASSWORD.
+  IdentitySeed__Enabled: ${SEED_ENABLED:-false}
+  IdentitySeed__AdminEmail: ${SEED_ADMIN_EMAIL:-administrator@localhost}
+  IdentitySeed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+
+  # Arrays bind by index with the __N suffix.
+  Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN_0:-}
+
+x-jobs-environment: &jobs-environment
+  # false on an instance that only serves HTTP; with several instances, true on exactly one.
+  Jobs__Enabled: ${JOBS_ENABLED:-true}
+
+  Jobs__Maintenance__Interval: ${JOBS_MAINTENANCE_INTERVAL:-01:00:00}
+  Jobs__Maintenance__PurgeExpiredIdempotencyKeysEnabled: ${JOBS_MAINTENANCE_PURGE_IDEMPOTENCY_KEYS:-true}
+  Jobs__Maintenance__PurgeExpiredRefreshTokensEnabled: ${JOBS_MAINTENANCE_PURGE_REFRESH_TOKENS:-true}
+
+
+  # Inspection off stops the Files feature, and reclaim off leaks storage: docs/reference/configuration.md.
+  Jobs__Files__InspectDepositedFilesInterval: ${JOBS_FILES_INSPECT_INTERVAL:-00:01:00}
+  Jobs__Files__InspectDepositedFilesEnabled: ${JOBS_FILES_INSPECT_ENABLED:-true}
+  Jobs__Files__InspectDepositedFilesBatchSize: ${JOBS_FILES_INSPECT_BATCH_SIZE:-20}
+  Jobs__Files__PurgeAbandonedRegistrationsInterval: ${JOBS_FILES_PURGE_INTERVAL:-01:00:00}
+  Jobs__Files__PurgeAbandonedRegistrationsEnabled: ${JOBS_FILES_PURGE_ENABLED:-true}
+  Jobs__Files__ReclaimOrphanedContentInterval: ${JOBS_FILES_RECLAIM_INTERVAL:-12:00:00}
+  Jobs__Files__ReclaimOrphanedContentEnabled: ${JOBS_FILES_RECLAIM_ENABLED:-true}
+
+
+# One line per web app: its compose.yml declares the service, built from src/Web.
+include:
+  - path: src/Web/apps/App/compose.yml
+
+services:
+  db:
+    # The database server, declared in docker-compose.database.yml.
+    extends:
+      file: docker-compose.database.yml
+      service: db
+    networks: [backend]
+
+  mailpit:
+    # The mail catcher: account mails land at http://localhost:8025.
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${MAILPIT_UI_PORT:-8025}:8025"
+      # SMTP on loopback as well, for the API run on the host with dotnet run.
+      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${MAILPIT_SMTP_PORT:-1025}:1025"
+    networks: [backend]
+
+  migrate-identity:
+    # Applies the identity schema's migrations, then exits, before the business ones.
+    extends:
+      file: docker-compose.database.yml
+      service: database-client
+    image: haversack-migrate-identity:dev
+    build:
+      context: .
+      target: migrate
+      args:
+        PROJECT: src/Infrastructure/H.Infrastructure.Auth
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+
+  migrate:
+    # Applies the business schema's migrations, then exits; every host waits for it, so the schema is ready before any host starts.
+    extends:
+      file: docker-compose.database.yml
+      service: database-client
+    image: haversack-migrate:dev
+    build:
+      context: .
+      target: migrate
+      args:
+        PROJECT: src/Infrastructure/H.Infrastructure.Persistence
+    depends_on:
+      migrate-identity:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    networks: [backend]
+
+  api:
+    # The connection string, from docker-compose.database.yml.
+    extends:
+      file: docker-compose.database.yml
+      service: database-client
+    image: haversack-api:dev
+    build:
+      context: .
+      args:
+        PROJECT: src/Presentation/H.Api
+    restart: unless-stopped
+    environment:
+      <<:
+        - *host-environment
+        - *jobs-environment
+      # Only a host that issues sessions holds the key that signs them.
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (min 32 bytes; openssl rand -base64 48)}
+      Jwt__Issuer: ${JWT_ISSUER:?set JWT_ISSUER in .env}
+      Jwt__Audience: ${JWT_AUDIENCE:?set JWT_AUDIENCE in .env}
+      Jwt__AccessTokenLifetimeInMinutes: ${JWT_ACCESS_TOKEN_LIFETIME_MINUTES:-60}
+
+      # The web apps relay to the API from the backend network: their forwarded headers are believed.
+      ReverseProxy__Enabled: "true"
+      ReverseProxy__KnownNetworks__0: ${STACK_BACKEND_SUBNET:-172.30.0.0/24}
+    ports:
+      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      objectstore:
+        condition: service_healthy
+    networks: [backend]
+
+  objectstore:
+    # SeaweedFS stands in for S3 locally; in production point Files__Storage__S3__Endpoint at your provider.
+    image: chrislusf/seaweedfs:4.57@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f
+    command: >
+      mini -dir=/data -s3.port=9000 -bucket=${STORAGE_BUCKET_NAME:-app-files}
+      -s3.autoCreateBucket=false -master.telemetry=false
+      -admin.ui=false -webdav=false -s3.port.iceberg=0 -s3.port.lance=0
+    restart: unless-stopped
+    environment:
+      # The one S3 identity, whose existence also refuses anonymous access.
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:-haversack-dev}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:-haversack-dev-secret}
+    ports:
+      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${OBJECT_STORE_HOST_PORT:-9000}:9000"
+    volumes:
+      - objectstore-data:/data
+    healthcheck:
+      # Healthy once the gateway serves and the bucket exists, which the api service waits on.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/healthz && wget -q -O /dev/null http://127.0.0.1:8888/buckets/${STORAGE_BUCKET_NAME:-app-files}/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    networks: [backend]
+
+
+  sonarqube:
+    profiles: [sonar]
+    # Started only with the sonar profile: docker compose --profile sonar up -d --wait sonarqube
+    image: sonarqube:26.12.0.136340-community@sha256:94ee8e7807f7eabc591eb00000a71d6d4e13327e631a3af0cd9b8abe2d3d6be6
+    restart: unless-stopped
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      # Neither 9000, the object store's, nor 9100, reserved for printing on Windows.
+      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:9111:9000"   # the web UI — http://localhost:9111, admin/admin on first boot
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-logs:/opt/sonarqube/logs
+      - sonarqube-extensions:/opt/sonarqube/extensions
+    healthcheck:
+      # Reads the status, because the endpoint answers 200 while still STARTING.
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+    networks: [backend]
+
+  # The one-shot analysis that dotnet cleanarch sonar drives.
+  sonar-scanner:
+    profiles: [sonar]
+    build:
+      context: .
+      dockerfile: tools/sonar-scanner.Dockerfile
+    depends_on:
+      sonarqube:
+        condition: service_healthy
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      # Empty by default, because Compose interpolates every profile; the scan script checks it.
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+      SONAR_PROJECT_KEY: ${SONAR_PROJECT_KEY:-haversack}
+    volumes:
+      - .:/repo
+    networks: [backend]
+
+volumes:
+  db-data:
+  objectstore-data:
+  sonarqube-data:
+  sonarqube-logs:
+  sonarqube-extensions:
+
+networks:
+  # Declared, so that no other stack on this host shares it; a fixed subnet, so that the API can trust it.
+  backend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${STACK_BACKEND_SUBNET:-172.30.0.0/24}

@@ -1,0 +1,13 @@
+﻿using Haversack.Application.Core.Common.Redaction;
+
+namespace Haversack.Api.Features.Auth.Contracts.Requests;
+
+/// <summary>Carries no identity: the pending secret is the authenticated caller's own.</summary>
+public sealed record ConfirmTwoFactorSetupRequest(string CurrentPassword, string Code)
+{
+    public override string ToString() =>
+        RedactedMembers.Describe(
+            nameof(ConfirmTwoFactorSetupRequest),
+            (nameof(CurrentPassword), RedactedMembers.Mark),
+            (nameof(Code), RedactedMembers.Mark));
+}

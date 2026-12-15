@@ -1,0 +1,671 @@
+﻿using System.Text.RegularExpressions;
+using Haversack.Architecture.Tests.Fixtures;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Architecture.Tests.Rules;
+
+public sealed class LayoutConventionTests
+{
+    private static readonly Dictionary<string, string[]> _vocabulary = new(StringComparer.Ordinal)
+    {
+        ["src/Application/H.Application"] =
+            [
+                "Configuration/Options",
+                "Model/Dtos", "Model/Errors", "Model/Mapping", "Model/Policies",
+                "Ports", "Services/Consumers", "UseCases",
+            ],
+        ["src/Application/H.Application.Core"] = ["UseCases"],
+        ["src/Application/H.Application.Auth"] =
+            [
+                "Model/Errors", "Model/Policies", "Ports", "UseCases",
+            ],
+        ["src/Domain/H.Domain"] =
+            ["Model/Entities", "Model/Events", "Model/ValueObjects", "Repositories"],
+        ["src/Infrastructure/H.Infrastructure.Persistence"] =
+            [
+                "Access/Queries", "Access/Repositories", "Access/Stores",
+                "Adapters/Checkpoints",
+                "Adapters/Locks",
+                "Adapters/Observability",
+                "Adapters/Policies",
+                "Rows/Configurations", "Rows/Mapping", "Rows/Models", "Rows/Tracking",
+            ],
+        ["src/Presentation/H.Api"] =
+            [
+                "Composition",
+                "Configuration/Options",
+                "Contracts/Mapping", "Contracts/Requests", "Contracts/Responses",
+                "Controllers",
+                "Jobs",
+            ],
+        ["src/Infrastructure/H.Infrastructure.Auth"] =
+            ["Access/Queries", "Access/Tables",
+             "Adapters/Directories", "Adapters/Providers", "Adapters/Services",
+             "Configuration/Options", "Configuration/Seeding",
+             "Resources/Templates",
+             "Rows/Configurations", "Rows/Models"],
+        ["src/Infrastructure/H.Infrastructure.Storage"] =
+            ["Access/Stores",
+             "Adapters/Inventories", "Adapters/Providers", "Adapters/Scanners", "Adapters/Services",
+             "Adapters/Transfers",
+             "Configuration/Options"],
+    };
+
+    private static readonly string[] _featuresStillToCome =
+    [
+    ];
+
+    private static readonly string[] _flatFeatureProjects =
+    [
+        "src/Infrastructure/H.Infrastructure.InMemory",
+    ];
+
+    private static readonly Dictionary<string, string[]> _commonVocabulary = new(StringComparer.Ordinal)
+    {
+        ["src/Domain/H.Domain.Core"] =
+            [
+                "Abstractions", "Events", "Exceptions", "Primitives",
+                "Retries",
+            ],
+
+        ["src/Domain/H.Domain"] = ["Tagging"],
+
+        ["src/Application/H.Application.Core"] =
+            ["Collections", "Concurrency", "Events", "Idempotency", "Localization", "Policies",
+             "Ports", "Redaction", "Registration", "Results", "UseCases", "Validation"],
+
+        ["src/Application/H.Application"] = ["Tagging"],
+
+        ["src/Application/H.Application.Auth"] = ["Errors", "Policies"],
+
+        ["src/Infrastructure/H.Infrastructure.Core"] =
+            ["Caching", "Contexts", "Options", "Registration", "Saving", "Templating"],
+
+        ["src/Infrastructure/H.Infrastructure.Email"] =
+            ["Http", "Options", "Smtp"],
+        ["src/Infrastructure/H.Infrastructure.InMemory"] =
+            ["Email"],
+        ["src/Infrastructure/H.Infrastructure.Auth"] =
+            ["Contexts", "Identity", "Options"],
+        ["src/Infrastructure/H.Infrastructure.Persistence"] =
+            [
+                "Contexts", "Idempotency", "Leases",
+                "Queries",
+            ],
+        ["src/Infrastructure/H.Infrastructure.Storage"] = ["Budgets"],
+        ["src/Presentation/H.Api"] =
+            [
+                "Caching", "Concurrency", "Contracts", "Controllers", "Errors", "Hosting",
+                "Idempotency",
+                "Jobs",
+                "Localization", "Observability", "OpenApi",
+                "Security",
+            ],
+        ["src/Presentation/H.Presentation.Core"] =
+            [
+                "Email",
+                "Jobs", "Localization", "Observability", "Outbound", "Security",
+            ],
+    };
+
+    private static readonly Dictionary<string, string[]> _httpVocabulary = new(StringComparer.Ordinal)
+    {
+        ["src/Presentation/H.Presentation.Core"] = ["Errors", "Security"],
+    };
+
+    [Fact]
+    public void EveryCommonFolder_IsNamedFromItsProjectsVocabulary()
+    {
+        var offenders = new List<string>();
+
+        foreach ((string project, string[] allowed) in _commonVocabulary)
+        {
+            if (ShouldWalk(project, "Common", allowed, offenders))
+            {
+                offenders.AddRange(VocabularyOffenders(project, "Common", allowed));
+            }
+        }
+
+        offenders.Order(StringComparer.Ordinal).ShouldBeEmpty(
+            "Common/ is the half of a project that knows no feature (in the authentication application, " +
+            "the rules its features share, which see a feature through its Ports alone), and a word " +
+            "invented there is read by everyone. Adding one is an edit to this list and to docs/reference/project-layout.md's " +
+            "folder map, argued for in the pull request.");
+    }
+
+    [Fact]
+    public void EveryHttpFolder_IsNamedFromItsProjectsVocabulary()
+    {
+        var offenders = _httpVocabulary
+            .Where(entry => Directory.Exists(Path.Combine(ProjectReferenceGraph.RepositoryRoot, entry.Key, "Http")))
+            .SelectMany(entry => VocabularyOffenders(entry.Key, "Http", entry.Value))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        offenders.ShouldBeEmpty(
+            "Http/ is the half of Presentation.Core that only the hosts serving HTTP take, the one place it " +
+            "may name ASP.NET Core. A word invented there is read by every such host: adding one is an " +
+            "edit to this list and to docs/reference/project-layout.md's folder map.");
+    }
+
+    private static IEnumerable<string> VocabularyOffenders(string project, string folderName, string[] allowed)
+    {
+        string root = Path.Combine(ProjectReferenceGraph.RepositoryRoot, project, folderName);
+
+        var present = Directory
+            .EnumerateDirectories(root)
+            .Select(Path.GetFileName)
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+
+        return present
+            .Where(folder => !allowed.Contains(folder, StringComparer.Ordinal))
+            .Select(folder => $"{project}: '{folderName}/{folder}' is not one of [{string.Join(", ", allowed)}]")
+            .Concat(allowed
+                .Where(word => !present.Contains(word))
+                .Select(word => $"{project}: '{folderName}/{word}' is in this project's vocabulary and " +
+                    "no such folder exists. Drop the word, or say which of the two kinds of " +
+                    $"{folderName}/ the folder it named belonged to."))
+            .Concat(Directory
+                .EnumerateFiles(root, "*.cs")
+                .Select(file => $"{project}: '{folderName}/{Path.GetFileName(file)}' sits loose at the " +
+                    $"root of {folderName}, which names no responsibility at all"));
+    }
+
+    private static readonly Regex _publicTypeDeclaration = new(
+        @"^public\s+(?:sealed\s+|abstract\s+|static\s+|partial\s+|readonly\s+|ref\s+)*(?:class|record|interface|enum|struct)\s+([A-Za-z_][A-Za-z0-9_]*)",
+        RegexOptions.Multiline,
+        TimeSpan.FromSeconds(5));
+
+    [Fact]
+    public void EveryFeatureFolder_IsNamedFromItsLayersVocabulary()
+    {
+        var offenders = new List<string>();
+
+        foreach ((string project, string[] allowed) in _vocabulary)
+        {
+            if (_featuresStillToCome.Contains(project, StringComparer.Ordinal)
+                && !Directory.Exists(Path.Combine(ProjectReferenceGraph.RepositoryRoot, project, "Features")))
+            {
+                continue;
+            }
+
+            if (!ShouldWalk(project, "Features", allowed, offenders))
+            {
+                continue;
+            }
+
+            string features = Path.Combine(ProjectReferenceGraph.RepositoryRoot, project, "Features");
+            var levelTwo = allowed.Select(ConceptOf).ToHashSet(StringComparer.Ordinal);
+            var natures = allowed
+                .Where(word => word.Contains('/', StringComparison.Ordinal))
+                .GroupBy(ConceptOf, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
+
+            var folders = Directory
+                .EnumerateDirectories(features)
+                .SelectMany(feature => Directory.EnumerateDirectories(feature))
+                .ToList();
+
+            offenders.AddRange(folders
+                .Where(folder => !levelTwo.Contains(Path.GetFileName(folder)))
+                .Select(folder => $"{project}: '{Path.GetRelativePath(features, folder)}' is not one of " +
+                    $"[{string.Join(", ", levelTwo.Order(StringComparer.Ordinal))}]"));
+
+            var natureFolders = folders
+                .Where(folder => natures.ContainsKey(Path.GetFileName(folder)))
+                .SelectMany(concept => Directory.EnumerateDirectories(concept))
+                .ToList();
+
+            offenders.AddRange(natureFolders
+                .Where(folder => !allowed.Contains(WordOf(folder), StringComparer.Ordinal))
+                .Select(folder => $"{project}: '{Path.GetRelativePath(features, folder)}' is not one of " +
+                    $"[{string.Join(", ", natures[ConceptOf(WordOf(folder))])}]"));
+
+
+            offenders.AddRange(Directory
+                .EnumerateDirectories(features)
+                .SelectMany(feature => Directory.EnumerateFiles(feature, "*.cs"))
+                .Select(file => $"{project}: '{Path.GetRelativePath(features, file)}' sits loose at " +
+                    $"the root of its feature, under none of [{string.Join(", ", allowed)}]"));
+        }
+
+        offenders.Order(StringComparer.Ordinal).ShouldBeEmpty(
+            "A folder outside its layer's vocabulary makes the reader infer a concept from the files " +
+            "inside it, and lets one feature be organised unlike every other. A file loose beside " +
+            "those folders is the same defect from the other side: the vocabulary stops describing " +
+            "the feature the moment part of it is filed under no word at all.");
+    }
+
+    [Fact]
+    public void EveryProjectFolder_IsEitherListedOrFlat()
+    {
+        var onDisk = ProjectReferenceGraph.SourceProjects.Values
+            .Select(project => Path.GetDirectoryName(project.RelativePath)!.Replace('\\', '/'))
+            .ToHashSet(StringComparer.Ordinal);
+
+        onDisk.Count.ShouldBeGreaterThanOrEqualTo(
+            10,
+            "Far fewer projects were found under src than this template holds, so the project walk " +
+            "is not reading the tree it is meant to describe and every project in it would read as " +
+            "listed.");
+
+        onDisk.SelectMany(UnlistedFolders).Order(StringComparer.Ordinal).ShouldBeEmpty(
+            "A project holds a folder that neither vocabulary names, so the rule that reads it walks " +
+            $"past that project and passes. Give a project with Common/ an entry in {nameof(_commonVocabulary)}, " +
+            $"one with Features/ an entry in {nameof(_vocabulary)}, or, when its features hold their " +
+            $"files side by side as Email and InMemory do, a line in {nameof(_flatFeatureProjects)}; " +
+            "and write the words into docs/reference/project-layout.md's folder map.");
+    }
+
+    private static IEnumerable<string> UnlistedFolders(string project)
+    {
+        string root = Path.Combine(ProjectReferenceGraph.RepositoryRoot, project);
+        string features = Path.Combine(root, "Features");
+
+        if (!_commonVocabulary.ContainsKey(project) && Directory.Exists(Path.Combine(root, "Common")))
+        {
+            yield return $"{project}: 'Common/' exists, and {nameof(_commonVocabulary)} has no entry for it";
+        }
+
+        if (_vocabulary.ContainsKey(project) || !Directory.Exists(features))
+        {
+            yield break;
+        }
+
+        if (!_flatFeatureProjects.Contains(project, StringComparer.Ordinal))
+        {
+            yield return $"{project}: 'Features/' exists, and neither {nameof(_vocabulary)} nor " +
+                $"{nameof(_flatFeatureProjects)} has an entry for it";
+            yield break;
+        }
+
+        foreach (string folder in Directory.EnumerateDirectories(features).SelectMany(Directory.EnumerateDirectories))
+        {
+            yield return $"{project}: '{Path.GetRelativePath(root, folder).Replace('\\', '/')}' files a feature's code " +
+                $"under a folder, and {nameof(_vocabulary)} has no entry for it";
+        }
+    }
+
+    private static readonly string[] _projectRootFolders =
+        ["Common", "Features", "Migrations", "Properties"];
+
+    private static readonly Dictionary<string, string[]> _halfRootFolders = new(StringComparer.Ordinal)
+    {
+        ["Haversack.Presentation.Core"] = ["Http"],
+    };
+
+    private static readonly Dictionary<string, string[]> _generatorRootFolders = new(StringComparer.Ordinal)
+    {
+    };
+
+    private static readonly Dictionary<string, string[]> _generatorRootFiles = new(StringComparer.Ordinal)
+    {
+    };
+
+    [Fact]
+    public void NoProjectRoot_HoldsAnythingButItsModule()
+    {
+        int checkedProjects = 0;
+        var offenders = new List<string>();
+
+        foreach (var project in ProjectReferenceGraph.SourceProjects.Values)
+        {
+            string root = ProjectReferenceGraph.RootOf(project);
+            checkedProjects++;
+
+            var loose = Directory
+                .EnumerateFiles(root, "*.cs")
+                .Select(Path.GetFileName)
+                .Where(file => !_generatorRootFiles.GetValueOrDefault(project.Name, []).Contains(file, StringComparer.Ordinal))
+                .Order(StringComparer.Ordinal)
+                .ToList();
+
+            if (ProjectReferenceGraph.IsHost(project))
+            {
+                string[] hostFiles = ["Program.cs", $"{ProjectReferenceGraph.CompositionNameOf(project)}.cs"];
+
+                offenders.AddRange(loose
+                    .Where(file => !hostFiles.Contains(file, StringComparer.Ordinal))
+                    .Select(file => $"{project.Name}: '{file}' sits at its root, which is neither of " +
+                        $"[{string.Join(", ", hostFiles)}]"));
+            }
+            else if (loose.Count > 1)
+            {
+                offenders.Add(
+                    $"{project.Name}: {loose.Count} .cs files sit at its root " +
+                    $"({string.Join(", ", loose)}); only its composition file may.");
+            }
+            else if (loose.Count == 1 && !IsCompositionFile(project.Name, loose[0]!))
+            {
+                offenders.Add(
+                    $"{project.Name}: '{loose[0]}' sits at its root, which is none of 'Program.cs', " +
+                    $"'{ModuleFileName(project.Name)}' or " +
+                    $"'{QualifiedModuleFileName(ProjectFolders.ProductName, project.Name)}'.");
+            }
+
+            offenders.AddRange(Directory
+                .EnumerateDirectories(root)
+                .Select(folder => Path.GetFileName(folder))
+                .Where(folder => !RepositoryTree.ScratchFolders.Contains(folder))
+                .Where(folder => !_projectRootFolders.Contains(folder, StringComparer.Ordinal))
+                .Where(folder => !_generatorRootFolders.GetValueOrDefault(project.Name, []).Contains(folder, StringComparer.Ordinal))
+                .Where(folder => !_halfRootFolders.GetValueOrDefault(project.Name, []).Contains(folder, StringComparer.Ordinal))
+                .Select(folder => $"{project.Name}: '{folder}/' sits at its root, which is not one " +
+                    $"of [{string.Join(", ", _projectRootFolders)}]"));
+        }
+
+        checkedProjects.ShouldBeGreaterThanOrEqualTo(
+            10,
+            "Fewer projects were found under src than this template ships, so this rule read no " +
+            "root at all and every root in it would report as clean.");
+
+        offenders.Order(StringComparer.Ordinal).ShouldBeEmpty(
+            "A folder even for a single file. The root is where a file goes when nobody decided " +
+            "where it goes, so it holds the one file that composes the project and nothing else.");
+    }
+
+    [Theory]
+    [InlineData("n", "n.Application.Core", "ApplicationCoreModule.cs")]
+    [InlineData("ion", "ion.Application.Auth", "ApplicationAuthModule.cs")]
+    [InlineData("Acme.Shop", "Acme.Shop.Infrastructure.Persistence", "InfrastructurePersistenceModule.cs")]
+    public void TheQualifiedModuleFile_DropsTheProductsNameWhereTheProjectsNameStarts_NotInsideAWord(string product, string project, string file) =>
+        QualifiedModuleFileName(product, project).ShouldBe(file);
+
+    private static readonly Regex _fileScopedNamespace = new(
+        @"^namespace\s+([A-Za-z_][A-Za-z0-9_.]*)\s*;",
+        RegexOptions.Multiline,
+        TimeSpan.FromSeconds(5));
+
+    [Fact]
+    public void EverySourceFile_DeclaresTheNamespaceOfItsFolder()
+    {
+        int examined = 0;
+        var offenders = new List<string>();
+
+        foreach (var project in ProjectReferenceGraph.SourceProjects.Values)
+        {
+            string root = ProjectReferenceGraph.RootOf(project);
+
+            foreach (string file in RepositoryTree.SourceFiles(root, "*.cs"))
+            {
+                if (IsGenerated(file))
+                {
+                    continue;
+                }
+
+                examined++;
+
+                if (NamespaceOffence(project.Name, root, file) is { } offence)
+                {
+                    offenders.Add(offence);
+                }
+            }
+        }
+
+        examined.ShouldBeGreaterThanOrEqualTo(
+            167,
+            "Far fewer source files were found than this template holds, so the walk is not reading " +
+            "the tree it is meant to describe and every file in it would read as well named.");
+
+        offenders.Order(StringComparer.Ordinal).ShouldBeEmpty(
+            $"Namespaces follow folders. No exceptions. ({examined} files read.) A namespace that " +
+            "names a folder the file is not in is a wrong direction given to every reader who " +
+            "follows the using directive, and nothing else in the build will say so.");
+    }
+
+    private static string? NamespaceOffence(string projectName, string root, string file)
+    {
+        string folder = Path.GetRelativePath(root, Path.GetDirectoryName(file)!);
+        string expected = folder is "."
+            ? projectName
+            : $"{projectName}.{folder.Replace(Path.DirectorySeparatorChar, '.')}";
+
+        string relative = Path.GetRelativePath(ProjectReferenceGraph.RepositoryRoot, file);
+        var declaration = _fileScopedNamespace.Match(File.ReadAllText(file));
+
+        if (!declaration.Success)
+        {
+            return Path.GetFileName(file) is "Program.cs" && folder is "."
+                ? null
+                : $"{relative} declares no namespace; its folder asks for '{expected}'.";
+        }
+
+        return string.Equals(declaration.Groups[1].Value, expected, StringComparison.Ordinal)
+            ? null
+            : $"{relative} declares '{declaration.Groups[1].Value}'; its folder asks for '{expected}'.";
+    }
+
+    [Fact]
+    public void TheNamespaceRule_IsSensitive_AndSeesANamespaceThatLeavesItsFolder()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"{nameof(LayoutConventionTests)}.{Guid.NewGuid():N}");
+        string folder = Path.Combine(root, "Features", "Orders");
+        Directory.CreateDirectory(folder);
+
+        try
+        {
+            static string Write(string directory, string name, string content)
+            {
+                string file = Path.Combine(directory, name);
+                File.WriteAllText(file, content);
+
+                return file;
+            }
+
+            string right = Write(folder, "Right.cs", "namespace Probe.Features.Orders;");
+            string wrong = Write(folder, "Wrong.cs", "namespace Probe.Features.Invoices;");
+            string none = Write(folder, "None.cs", "public sealed class None;");
+            string program = Write(root, "Program.cs", "return;");
+            string rootLevel = Write(root, "Other.cs", "return;");
+
+            NamespaceOffence("Probe", root, right).ShouldBeNull();
+            NamespaceOffence("Probe", root, wrong).ShouldNotBeNull().ShouldContain("declares 'Probe.Features.Invoices'");
+            NamespaceOffence("Probe", root, none).ShouldNotBeNull().ShouldContain("declares no namespace");
+            NamespaceOffence("Probe", root, program).ShouldBeNull("a Program.cs at the root of a project declares none");
+            NamespaceOffence("Probe", root, rootLevel).ShouldNotBeNull().ShouldContain("declares no namespace");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void NoFolderInTheSourceTree_IsEmpty()
+    {
+        string source = Path.Combine(ProjectReferenceGraph.RepositoryRoot, "src");
+
+        var walked = Directory
+            .EnumerateDirectories(source, "*", SearchOption.AllDirectories)
+            .Where(folder => !InScratchFolder(folder))
+            .ToList();
+
+        walked.Count.ShouldBeGreaterThanOrEqualTo(
+            80,
+            "Far fewer folders were found than this template holds, so the walk is not reading the " +
+            "tree it is meant to describe and every folder in it would read as non-empty.");
+
+        var empty = walked
+            .Where(folder => !Directory.EnumerateFileSystemEntries(folder).Any())
+            .Select(folder => Path.GetRelativePath(ProjectReferenceGraph.RepositoryRoot, folder))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        empty.ShouldBeEmpty("A folder exists only when it has contents.");
+    }
+
+    [Fact]
+    public void EverySourceFile_DeclaresOnePublicType_NamedForTheFile()
+    {
+        string source = Path.Combine(ProjectReferenceGraph.RepositoryRoot, "src");
+
+        var files = RepositoryTree.SourceFiles(source, "*.cs")
+            .Where(file => !IsGenerated(file))
+            .ToList();
+
+        files.Count.ShouldBeGreaterThanOrEqualTo(
+            167,
+            "Far fewer source files were found than this template holds, so the walk is not reading " +
+            "the tree it is meant to describe.");
+
+        var offenders = new List<string>();
+
+        foreach (string file in files)
+        {
+            var declared = PublicTypesIn(file);
+
+            if (declared.Count == 0)
+            {
+                continue;
+            }
+
+            string relative = Path.GetRelativePath(ProjectReferenceGraph.RepositoryRoot, file);
+            string[] expected = ExpectedPublicTypesOf(file);
+
+            if (!declared.SetEquals(expected))
+            {
+                offenders.Add(
+                    $"{relative} declares ({string.Join(", ", declared.Order(StringComparer.Ordinal))}), " +
+                    $"expected ({string.Join(", ", expected)}).");
+            }
+        }
+
+        offenders.Order(StringComparer.Ordinal).ShouldBeEmpty(
+            "A file holds one public type and is named for it. A second one hides behind a name that " +
+            "does not mention it, and a mismatched name makes the type unfindable by the only thing a " +
+            "reader knows about it. The one exception is a use case's own file, " +
+            "UseCases/<Commands|Queries>/<UseCase>/<UseCase>.cs, which holds its message and that " +
+            "message's handler and nothing else.");
+    }
+
+    [Fact]
+    public void TheOneTypePerFileRule_ExpectsTheMessageAndItsHandlerInAUseCasesOwnFile()
+    {
+        string folder = Path.Combine("src", "Application", "H.Application", "Features", "Widgets", "UseCases");
+
+        ExpectedPublicTypesOf(Path.Combine(folder, "Commands", "RenameWidget", "RenameWidget.cs"))
+            .ShouldBe(["RenameWidgetCommand", "RenameWidgetCommandHandler"]);
+
+        ExpectedPublicTypesOf(Path.Combine(folder, "Queries", "GetWidget", "GetWidget.cs"))
+            .ShouldBe(["GetWidgetQuery", "GetWidgetQueryHandler"]);
+
+        ExpectedPublicTypesOf(Path.Combine(folder, "Commands", "RenameWidget", "RenameWidgetCommandValidator.cs"))
+            .ShouldBe(
+                ["RenameWidgetCommandValidator"],
+                "Beside its own file, a use case's folder keeps one public type per file.");
+
+        ExpectedPublicTypesOf(Path.Combine(folder, "Commands", "RenameWidget", "Other.cs"))
+            .ShouldBe(["Other"], "Only the file named for the folder holds the pair.");
+    }
+
+    private static readonly Regex _useCaseFile = new(
+        @"[/\\]UseCases[/\\](Commands|Queries)[/\\]([^/\\]+)[/\\]([^/\\]+)\.cs$",
+        RegexOptions.None,
+        TimeSpan.FromSeconds(5));
+
+    private static string[] ExpectedPublicTypesOf(string file)
+    {
+        var match = _useCaseFile.Match(file);
+
+        if (!match.Success || !string.Equals(match.Groups[2].Value, match.Groups[3].Value, StringComparison.Ordinal))
+        {
+            return [TypeNameOf(file)];
+        }
+
+        string message = match.Groups[2].Value + (match.Groups[1].Value == "Commands" ? "Command" : "Query");
+
+        return [message, message + "Handler"];
+    }
+
+    [Fact]
+    public void TheOneTypePerFileRule_IsSensitive_AndSeesASecondType()
+    {
+        string probe = Path.Combine(Path.GetTempPath(), $"{nameof(LayoutConventionTests)}.probe.cs");
+
+        File.WriteAllText(
+            probe,
+            """
+            namespace Probe;
+
+            public sealed class First
+            {
+                public sealed class Nested;
+            }
+
+            public sealed record Second(string Value);
+            """);
+
+        try
+        {
+            var declared = PublicTypesIn(probe);
+
+            declared.ShouldBe(
+                ["First", "Second"],
+                ignoreOrder: true,
+                "The predicate must see both top-level types and neither the nested one nor anything " +
+                "else. Seeing one would make the real rule vacuous; seeing three would make it noisy.");
+        }
+        finally
+        {
+            File.Delete(probe);
+        }
+    }
+
+    private static bool ShouldWalk(
+        string project,
+        string folderName,
+        string[] allowed,
+        List<string> offenders)
+    {
+        bool exists = Directory.Exists(
+            Path.Combine(ProjectReferenceGraph.RepositoryRoot, project, folderName));
+
+        if (!exists)
+        {
+            offenders.Add(
+                $"{project}: '{folderName}/' does not exist, and this project is listed with " +
+                $"[{string.Join(", ", allowed)}]. Drop its entry: a project without {folderName}/ has none.");
+        }
+
+        return exists;
+    }
+
+    private static string ModuleFileName(string projectName) =>
+        $"{projectName[(projectName.LastIndexOf('.') + 1)..]}Module.cs";
+
+    private static string QualifiedModuleFileName(string product, string projectName) =>
+        $"{ProjectFolders.PartOf(product, projectName).Replace(".", string.Empty, StringComparison.Ordinal)}Module.cs";
+
+    private static string ConceptOf(string word) =>
+        word.Split('/')[0];
+
+    private static string WordOf(string natureFolder) =>
+        $"{Path.GetFileName(Path.GetDirectoryName(natureFolder))}/{Path.GetFileName(natureFolder)}";
+
+    private static bool IsCompositionFile(string projectName, string fileName) =>
+        fileName is "Program.cs"
+        || string.Equals(fileName, ModuleFileName(projectName), StringComparison.Ordinal)
+        || string.Equals(fileName, QualifiedModuleFileName(ProjectFolders.ProductName, projectName), StringComparison.Ordinal);
+
+    private static HashSet<string> PublicTypesIn(string file) =>
+        [.. _publicTypeDeclaration
+            .Matches(File.ReadAllText(file))
+            .Select(match => match.Groups[1].Value)];
+
+    private static bool InScratchFolder(string folder) =>
+        RepositoryTree.Relative(folder).Split('/').Any(RepositoryTree.ScratchFolders.Contains);
+
+    private static string TypeNameOf(string file) =>
+        Path.GetFileName(file) is var name
+            && _markupCodeBehinds.FirstOrDefault(codeBehind => name.EndsWith(codeBehind, StringComparison.Ordinal)) is { } markup
+                ? name[..^markup.Length]
+                : Path.GetFileNameWithoutExtension(file);
+
+    private static readonly string[] _markupCodeBehinds = [".axaml.cs", ".xaml.cs"];
+
+    private static bool IsGenerated(string path) =>
+        path.Contains($"{Path.DirectorySeparatorChar}Migrations{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+        || path.Contains($"{Path.DirectorySeparatorChar}Generated{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
+}

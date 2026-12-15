@@ -1,0 +1,120 @@
+﻿using Haversack.Application.Auth.Features.Accounts.Ports.Accounts;
+using Haversack.Application.Auth.Features.Accounts.Ports.PendingRegistrations;
+using Haversack.Infrastructure.Auth.Common.Identity;
+using Haversack.Infrastructure.Auth.Features.Accounts.Adapters.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Infrastructure.Auth.UnitTests.Features.Accounts.Adapters.Services;
+
+public sealed class AccountsServiceChangePasswordTests
+{
+    private static readonly Guid _userId = Guid.CreateVersion7();
+    private const string _currentPassword = "correct horse battery";
+    private const string _storedHash = "stored-hash";
+
+    private readonly IUserEmailStore<AppUser> _store = Substitute.For<IUserEmailStore<AppUser>, IUserPasswordStore<AppUser>>();
+    private readonly ConfigurableHasher _passwordHasher = new();
+    private readonly IAppUserDirectory _directory = Substitute.For<IAppUserDirectory>();
+
+    private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task AnAccountThatNoLongerExists_IsReportedAsSuch()
+    {
+        _directory.FindByIdAsync(_userId, Arg.Any<CancellationToken>()).Returns((AppUser?)null);
+
+        var change = await CreateAccounts().ChangePasswordAsync(_userId, _currentPassword, "a new password", TestToken);
+
+        change.Status.ShouldBe(PasswordChangeStatus.NoSuchAccount);
+    }
+
+    [Fact]
+    public async Task AWrongCurrentPassword_IsRefused()
+    {
+        GivenTheAccountExists();
+        _passwordHasher.NextVerification = PasswordVerificationResult.Failed;
+
+        var change = await CreateAccounts().ChangePasswordAsync(_userId, "wrong password", "a new password", TestToken);
+
+        change.Status.ShouldBe(PasswordChangeStatus.IncorrectCurrentPassword);
+    }
+
+    [Fact]
+    public async Task AMatchingCurrentPassword_Succeeds()
+    {
+        GivenTheAccountExists();
+        _passwordHasher.NextVerification = PasswordVerificationResult.Success;
+
+        var change = await CreateAccounts().ChangePasswordAsync(_userId, _currentPassword, "a new password", TestToken);
+
+        change.Status.ShouldBe(PasswordChangeStatus.Changed);
+    }
+
+    [Fact]
+    public async Task AMatchingCurrentPassword_ReplacesTheStoredHash()
+    {
+        GivenTheAccountExists();
+        _passwordHasher.NextVerification = PasswordVerificationResult.Success;
+
+        await CreateAccounts().ChangePasswordAsync(_userId, _currentPassword, "a new password", TestToken);
+
+        await ((IUserPasswordStore<AppUser>)_store).Received(1)
+            .SetPasswordHashAsync(Arg.Any<AppUser>(), Arg.Is<string>(hash => hash != _storedHash), Arg.Any<CancellationToken>());
+    }
+
+    private void GivenTheAccountExists()
+    {
+        var user = new AppUser { Id = _userId, UserName = "someone" };
+        _directory.FindByIdAsync(_userId, Arg.Any<CancellationToken>()).Returns(user);
+        ((IUserPasswordStore<AppUser>)_store).GetPasswordHashAsync(user, Arg.Any<CancellationToken>()).Returns(_storedHash);
+        ((IUserPasswordStore<AppUser>)_store).HasPasswordAsync(user, Arg.Any<CancellationToken>()).Returns(true);
+
+        _store.UpdateAsync(Arg.Any<AppUser>(), Arg.Any<CancellationToken>()).Returns(IdentityResult.Success);
+    }
+
+    private AccountsService CreateAccounts()
+    {
+        var options = new OptionsWrapper<IdentityOptions>(new IdentityOptions());
+
+        var userManager = new UserManager<AppUser>(
+            _store,
+            options,
+            _passwordHasher,
+            [],
+            [],
+            new UpperInvariantLookupNormalizer(),
+            new IdentityErrorDescriber(),
+            Substitute.For<IServiceProvider>(),
+            NullLogger<UserManager<AppUser>>.Instance);
+
+        var signInManager = Substitute.For<SignInManager<AppUser>>(
+            userManager,
+            Substitute.For<IHttpContextAccessor>(),
+            Substitute.For<IUserClaimsPrincipalFactory<AppUser>>(),
+            options,
+            NullLogger<SignInManager<AppUser>>.Instance,
+            Substitute.For<IAuthenticationSchemeProvider>(),
+            Substitute.For<IUserConfirmation<AppUser>>());
+
+        return new AccountsService(userManager, signInManager, _directory, Substitute.For<IConfirmedAccountEnrolment>(),
+            Substitute.For<IPendingRegistrations>(), new FakeTimeProvider());
+    }
+
+    private sealed class ConfigurableHasher : IPasswordHasher<AppUser>
+    {
+        public PasswordVerificationResult NextVerification { get; set; } = PasswordVerificationResult.Failed;
+
+        public string HashPassword(AppUser user, string password) => $"hash-of-{password}";
+
+        public PasswordVerificationResult VerifyHashedPassword(AppUser user, string hashedPassword, string providedPassword) =>
+            NextVerification;
+    }
+}

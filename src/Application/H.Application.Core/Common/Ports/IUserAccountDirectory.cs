@@ -1,0 +1,14 @@
+﻿using Haversack.Domain.Core.Common.Primitives;
+
+namespace Haversack.Application.Core.Common.Ports;
+
+public interface IUserAccountDirectory
+{
+    Task<bool> ExistsAsync(UserId userId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<UserId>> FindMissingAsync(
+        IReadOnlyList<UserId> userIds,
+        CancellationToken cancellationToken = default);
+
+    Task<UserContact?> FindContactAsync(UserId userId, CancellationToken cancellationToken = default);
+}

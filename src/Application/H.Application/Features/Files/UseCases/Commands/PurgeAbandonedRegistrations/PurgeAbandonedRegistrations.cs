@@ -1,0 +1,66 @@
+﻿using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Haversack.Domain.Features.Files.Repositories;
+using Mediator;
+
+namespace Haversack.Application.Features.Files.UseCases.Commands.PurgeAbandonedRegistrations;
+
+public sealed record PurgeAbandonedRegistrationsCommand : ICommand<Result<int>>;
+
+public sealed class PurgeAbandonedRegistrationsCommandHandler(
+    IStoredFileRepository repository,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider,
+    ILeaderLease lease) : ICommandHandler<PurgeAbandonedRegistrationsCommand, Result<int>>
+{
+    private const string _leaseName = "haversack.files.purge-abandoned";
+
+    public static readonly TimeSpan AbandonedAfter = TimeSpan.FromHours(24);
+
+    private const int _batchSize = 200;
+
+    public async ValueTask<Result<int>> Handle(PurgeAbandonedRegistrationsCommand command, CancellationToken cancellationToken)
+    {
+        int purged = 0;
+
+        await lease.TryRunExclusivelyAsync(
+            _leaseName,
+            async cancellationToken => purged = await PurgeBatchAsync(cancellationToken),
+            cancellationToken);
+
+        return purged;
+    }
+
+    private async Task<int> PurgeBatchAsync(CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+
+        var candidates = await repository.GetPendingRegisteredBeforeAsync(
+            now - AbandonedAfter,
+            _batchSize,
+            cancellationToken);
+
+        int purged = 0;
+
+        foreach (var storedFile in candidates)
+        {
+            if (!storedFile.IsAbandoned(now, AbandonedAfter))
+            {
+                continue;
+            }
+
+            storedFile.Delete(now);
+            repository.Remove(storedFile);
+            purged++;
+        }
+
+        if (purged == 0)
+        {
+            return purged;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return purged;
+    }
+}

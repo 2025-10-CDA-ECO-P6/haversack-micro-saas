@@ -1,0 +1,212 @@
+﻿using Haversack.Domain.Common.Tagging;
+using Haversack.Domain.Core.Common.Abstractions;
+using Haversack.Domain.Core.Common.Exceptions;
+using Haversack.Domain.Core.Common.Primitives;
+using Haversack.Domain.Core.Common.Retries;
+using Haversack.Domain.Features.Files.Model.Events;
+using Haversack.Domain.Features.Files.Model.ValueObjects;
+
+namespace Haversack.Domain.Features.Files.Model.Entities;
+
+public sealed class StoredFile : AuditableAggregateRoot<Guid>, IOwnedAggregate
+{
+    public const int MaxTags = 20;
+
+    private readonly TagSet _tags = new(MaxTags, "stored file");
+
+    private StoredFile(
+        Guid id,
+        UserId ownerId,
+        FileCategory category,
+        ObjectKey objectKey,
+        StoredFileDeclaration declaration,
+        DateTimeOffset registeredAt)
+        : base(id)
+    {
+        if (id == Guid.Empty)
+        {
+            throw new DomainException("A stored file must have an id.");
+        }
+
+        ArgumentNullException.ThrowIfNull(ownerId);
+        ArgumentNullException.ThrowIfNull(category);
+        ArgumentNullException.ThrowIfNull(objectKey);
+        ArgumentNullException.ThrowIfNull(declaration);
+
+        if (registeredAt == default)
+        {
+            throw new DomainException("A stored file must record when it was registered.");
+        }
+
+        OwnerId = ownerId;
+        Category = category;
+        ObjectKey = objectKey;
+        Name = declaration.Name;
+        DeclaredMediaType = declaration.MediaType;
+        Size = declaration.Size;
+        Checksum = declaration.Checksum;
+        RegisteredAt = registeredAt;
+    }
+
+    public IReadOnlyCollection<Tag> Tags => _tags.Tags;
+
+    public UserId OwnerId { get; private set; }
+
+    public FileCategory Category { get; private set; }
+
+    public ObjectKey ObjectKey { get; private set; }
+
+    public StoredFileName Name { get; private set; }
+
+    public DeclaredMediaType DeclaredMediaType { get; private set; }
+
+    public FileSize Size { get; private set; }
+
+    public Sha256Checksum Checksum { get; private set; }
+
+    public StoredFileState State { get; private set; } = StoredFileState.Pending;
+
+    public DateTimeOffset RegisteredAt { get; private set; }
+
+    public DateTimeOffset? AvailableAt { get; private set; }
+
+    public int InspectionAttempts { get; private set; }
+
+    public DateTimeOffset? NextInspectionAt { get; private set; }
+
+    public static StoredFile Register(
+        UserId ownerId,
+        FileCategory category,
+        StoredFileDeclaration declaration,
+        DateTimeOffset now) =>
+        new(Guid.CreateVersion7(), ownerId, category, ObjectKey.New(now), declaration, now);
+
+    public static StoredFile Rehydrate(StoredFileSnapshot stored)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+        ArgumentNullException.ThrowIfNull(stored.Tags);
+
+        if ((stored.State == StoredFileState.Available) != (stored.AvailableAt is not null))
+        {
+            throw new DomainException(
+                stored.State == StoredFileState.Available
+                    ? "An available stored file must record when it was made available."
+                    : "Only an available stored file may record when it was made available.");
+        }
+
+        if (stored.InspectionAttempts < 0)
+        {
+            throw new DomainException("A stored file cannot have a negative number of inspection attempts.");
+        }
+
+        if (stored.NextInspectionAt is not null && stored.InspectionAttempts == 0)
+        {
+            throw new DomainException("A stored file never inspected cannot be waiting for another inspection.");
+        }
+
+        var file = new StoredFile(
+            stored.Id,
+            stored.OwnerId,
+            stored.Category,
+            stored.ObjectKey,
+            StoredFileDeclaration.Create(
+                StoredFileName.FromStored(stored.Name),
+                stored.DeclaredMediaType,
+                stored.Size,
+                stored.Checksum),
+            stored.RegisteredAt)
+        {
+            State = stored.State,
+            AvailableAt = stored.AvailableAt,
+            InspectionAttempts = stored.InspectionAttempts,
+            NextInspectionAt = stored.NextInspectionAt,
+        };
+
+        file._tags.Load(stored.Tags.Select(Tag.FromStored));
+
+        return file;
+    }
+
+    public void ConfirmDeposit(FileSize observedSize, Sha256Checksum observedChecksum)
+    {
+        ArgumentNullException.ThrowIfNull(observedSize);
+        ArgumentNullException.ThrowIfNull(observedChecksum);
+
+        if (State != StoredFileState.Pending)
+        {
+            throw new DomainException("Only a pending stored file can have its deposit confirmed.");
+        }
+
+        if (observedSize != Size)
+        {
+            throw new DomainException("The deposited file does not have the size that was declared.");
+        }
+
+        if (observedChecksum != Checksum)
+        {
+            throw new DomainException("The deposited file does not have the checksum that was declared.");
+        }
+
+        State = StoredFileState.Deposited;
+    }
+
+    public void MakeAvailable(DateTimeOffset now)
+    {
+        if (State != StoredFileState.Deposited)
+        {
+            throw new DomainException("Only a stored file with a confirmed deposit can be made available.");
+        }
+
+        State = StoredFileState.Available;
+        AvailableAt = now;
+
+        RaiseDomainEvent(new StoredFileMadeAvailableDomainEvent(Id, OwnerId, ObjectKey, DeclaredMediaType, now));
+    }
+
+    public void Quarantine(DateTimeOffset now)
+    {
+        if (State != StoredFileState.Deposited)
+        {
+            throw new DomainException("Only a stored file with a confirmed deposit can be quarantined.");
+        }
+
+        State = StoredFileState.Quarantined;
+
+        RaiseDomainEvent(new StoredFileQuarantinedDomainEvent(Id, OwnerId, ObjectKey, now));
+    }
+
+    public void DeferInspection(DateTimeOffset now)
+    {
+        if (State != StoredFileState.Deposited)
+        {
+            throw new DomainException("Only a deposited stored file can have its inspection deferred.");
+        }
+
+        InspectionAttempts++;
+        NextInspectionAt = now + RetryBackoff.After(InspectionAttempts);
+    }
+
+    public void Delete(DateTimeOffset now) => RaiseDeleted(ownerDeleted: false, now);
+
+    public void DeleteWithOwner(DateTimeOffset now) => RaiseDeleted(ownerDeleted: true, now);
+
+    public bool IsAbandoned(DateTimeOffset now, TimeSpan abandonedAfter) =>
+        State == StoredFileState.Pending && now - RegisteredAt >= abandonedAfter;
+
+    public void SetTags(IEnumerable<string> tags)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+
+        _tags.Replace(tags.Select(Tag.Create));
+    }
+
+    private void RaiseDeleted(bool ownerDeleted, DateTimeOffset now)
+    {
+        if (DomainEvents.OfType<StoredFileDeletedDomainEvent>().Any())
+        {
+            throw new DomainException("This stored file has already been deleted in this unit of work.");
+        }
+
+        RaiseDomainEvent(new StoredFileDeletedDomainEvent(Id, OwnerId, ObjectKey, ownerDeleted, now));
+    }
+}

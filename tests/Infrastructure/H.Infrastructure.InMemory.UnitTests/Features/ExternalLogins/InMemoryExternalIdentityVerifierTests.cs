@@ -1,0 +1,78 @@
+﻿using Haversack.Application.Auth.Features.ExternalLogins.Ports.ExternalIdentity;
+using Haversack.Infrastructure.InMemory.Features.ExternalLogins;
+using Microsoft.Extensions.DependencyInjection;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Infrastructure.InMemory.UnitTests.Features.ExternalLogins;
+
+public sealed class InMemoryExternalIdentityVerifierTests : IDisposable
+{
+    private const string _provider = "google";
+    private const string _idToken = "an-id-token";
+
+    private static readonly VerifiedExternalIdentity _identity =
+        new(_provider, "108412345678901234567", "someone@example.com", EmailVerified: true);
+
+    private readonly ServiceProvider _host = new ServiceCollection()
+        .AddInMemoryExternalIdentities()
+        .BuildServiceProvider(validateScopes: true);
+
+    private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    private AcceptedExternalIdentities Accepted => _host.GetRequiredService<AcceptedExternalIdentities>();
+
+    public void Dispose() => _host.Dispose();
+
+    [Fact]
+    public async Task VerifyAsync_ReturnsTheIdentityThatWasArranged()
+    {
+        Accepted.Accept(_provider, _idToken, _identity);
+
+        (await Verify(_provider, _idToken)).ShouldBe(_identity);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_RefusesATokenNobodyArranged() => (await Verify(_provider, _idToken)).ShouldBeNull();
+
+    [Fact]
+    public async Task VerifyAsync_RefusesATokenPresentedForADifferentProvider()
+    {
+        Accepted.Accept(_provider, _idToken, _identity);
+
+        (await Verify("apple", _idToken)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Clear_ForgetsWhatAPreviousTestArranged()
+    {
+        Accepted.Accept(_provider, _idToken, _identity);
+
+        Accepted.Clear();
+
+        (await Verify(_provider, _idToken)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task VerifyAsync_ObservesCancellationOnEntry()
+    {
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+
+        using var scope = _host.CreateScope();
+
+        await Should.ThrowAsync<OperationCanceledException>(
+            () => scope.ServiceProvider
+                .GetRequiredService<IExternalIdentityVerifier>()
+                .VerifyAsync(_provider, _idToken, "a-nonce", cancelled.Token));
+    }
+
+    private async Task<VerifiedExternalIdentity?> Verify(string provider, string idToken)
+    {
+        using var scope = _host.CreateScope();
+
+        return await scope.ServiceProvider
+            .GetRequiredService<IExternalIdentityVerifier>()
+            .VerifyAsync(provider, idToken, "a-nonce", TestToken);
+    }
+}

@@ -1,0 +1,107 @@
+﻿using Haversack.Application.Auth.Features.Accounts.Ports.AccountEmails;
+using Haversack.Application.Auth.Features.Accounts.Ports.EmailTokens;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.RequestPasswordReset;
+using Haversack.Application.Auth.UnitTests.TestDoubles;
+using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Core.Common.Results;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Application.Auth.UnitTests.Features.Accounts.UseCases.Commands.RequestPasswordReset;
+
+public sealed class RequestPasswordResetTests
+{
+    private readonly IEmailTokensService _emailTokens = Substitute.For<IEmailTokensService>();
+    private readonly IAccountEmailFactory _emailFactory = Substitute.For<IAccountEmailFactory>();
+    private readonly IBackgroundEmailSender _emails = Substitute.For<IBackgroundEmailSender>();
+    private readonly ValidatedHandler<RequestPasswordResetCommand, Result> _useCase;
+
+    public RequestPasswordResetTests() =>
+        _useCase = new(
+            new RequestPasswordResetCommandHandler(
+                _emailTokens,
+                _emailFactory,
+                _emails,
+                NullLogger<RequestPasswordResetCommandHandler>.Instance).Handle,
+            new RequestPasswordResetCommandValidator());
+
+    private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task ABlankEmail_IsRefusedBeforeAnythingIsMinted(string email)
+    {
+        var result = await _useCase.Handle(new RequestPasswordResetCommand(email), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Type.ShouldBe(ErrorType.Validation);
+        _emailTokens.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AKnownAddress_IsSentAResetLink()
+    {
+        GivenAnAccountExists();
+
+        var result = await _useCase.Handle(ARequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+
+        _emailFactory.Received(1).CreatePasswordReset("someone@example.com", "reset-token");
+
+        _emails.Received(1).Enqueue(
+            "someone@example.com",
+            new EmailMessage("Reset your password", "<html>the body</html>", "the text"));
+    }
+
+    [Fact]
+    public async Task AnUnknownAddress_SendsNothingAndStillSucceeds()
+    {
+        _emailTokens.IssuePasswordResetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns((string?)null);
+
+        var result = await _useCase.Handle(ARequest(), TestToken);
+
+        result.IsSuccess.ShouldBeTrue();
+        _emailFactory.ReceivedCalls().ShouldBeEmpty();
+        _emails.ReceivedCalls().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AKnownAddressAndAnUnknownOne_AreAnsweredIdentically()
+    {
+        GivenAnAccountExists();
+        var forKnown = await _useCase.Handle(ARequest(), TestToken);
+
+        _emailTokens.IssuePasswordResetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns((string?)null);
+        var forUnknown = await _useCase.Handle(new RequestPasswordResetCommand("nobody@example.com"), TestToken);
+
+        forUnknown.IsSuccess.ShouldBe(forKnown.IsSuccess);
+        forUnknown.Error.ShouldBe(forKnown.Error);
+    }
+
+    [Fact]
+    public async Task ACancelledRequest_Propagates()
+    {
+        _emailTokens.IssuePasswordResetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new OperationCanceledException());
+
+        await Should.ThrowAsync<OperationCanceledException>(() => _useCase.Handle(ARequest(), TestToken).AsTask());
+    }
+
+    private static RequestPasswordResetCommand ARequest() => new("someone@example.com");
+
+    private void GivenAnAccountExists()
+    {
+        _emailTokens.IssuePasswordResetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns("reset-token");
+
+        _emailFactory.CreatePasswordReset(Arg.Any<string>(), Arg.Any<string>())
+            .Returns(new EmailMessage("Reset your password", "<html>the body</html>", "the text"));
+    }
+}

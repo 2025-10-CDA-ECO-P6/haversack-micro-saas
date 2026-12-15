@@ -1,0 +1,54 @@
+﻿using System.Globalization;
+using Haversack.Api.Features.Maintenance.Jobs;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Api.UnitTests.Features.Maintenance.Jobs;
+
+public sealed class JobsMaintenanceOptionsValidatorTests
+{
+    private readonly JobsMaintenanceOptionsValidator _validator = new();
+
+    [Fact]
+    public void Validate_Succeeds_ForTheDefaults()
+    {
+        var result = _validator.Validate(name: null, new JobsMaintenanceOptions());
+
+        result.Succeeded.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("00:00:01")]
+    [InlineData("1.00:00:00")]
+    public void Validate_Succeeds_AtEachBoundary(string interval)
+    {
+        var options = new JobsMaintenanceOptions { Interval = TimeSpan.Parse(interval, CultureInfo.InvariantCulture) };
+
+        _validator.Validate(name: null, options).Succeeded.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Validate_Fails_WhenIntervalIsZero()
+    {
+        var result = _validator.Validate(name: null, new JobsMaintenanceOptions { Interval = TimeSpan.Zero });
+
+        result.Failed.ShouldBeTrue();
+        result.FailureMessage.ShouldContain("Jobs:Maintenance:Interval");
+    }
+
+    [Fact]
+    public void Validate_Fails_WhenIntervalIsNegative()
+    {
+        var options = new JobsMaintenanceOptions { Interval = TimeSpan.FromSeconds(-1) };
+
+        _validator.Validate(name: null, options).Failed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Validate_Fails_WhenIntervalExceedsOneDay()
+    {
+        var options = new JobsMaintenanceOptions { Interval = TimeSpan.FromDays(1) + TimeSpan.FromSeconds(1) };
+
+        _validator.Validate(name: null, options).Failed.ShouldBeTrue();
+    }
+}

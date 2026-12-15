@@ -1,0 +1,59 @@
+﻿using Microsoft.Extensions.Options;
+
+namespace Haversack.Presentation.Core.Http.Security;
+
+public sealed class RateLimitingOptions
+{
+    public const string SectionName = "RateLimiting";
+
+    public TimeSpan Window { get; set; } = TimeSpan.FromMinutes(1);
+
+    public int AuthenticationPermitLimit { get; set; } = 10;
+
+    public int GlobalPermitLimit { get; set; } = 300;
+
+    public int ReadinessPermitLimit { get; set; } = 60;
+}
+
+internal sealed class RateLimitingOptionsValidator : IValidateOptions<RateLimitingOptions>
+{
+    private static readonly TimeSpan _minWindow = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _maxWindow = TimeSpan.FromDays(1);
+
+    public ValidateOptionsResult Validate(string? name, RateLimitingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        var failures = new List<string>();
+
+        if (options.Window < _minWindow || options.Window > _maxWindow)
+        {
+            failures.Add(
+                $"'{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.Window)}' " +
+                $"must be between {_minWindow} and {_maxWindow}.");
+        }
+
+        if (options.AuthenticationPermitLimit < 1)
+        {
+            failures.Add(
+                $"'{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.AuthenticationPermitLimit)}' " +
+                "must be at least 1.");
+        }
+
+        if (options.GlobalPermitLimit < 1)
+        {
+            failures.Add(
+                $"'{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.GlobalPermitLimit)}' " +
+                "must be at least 1.");
+        }
+
+        if (options.ReadinessPermitLimit < 1)
+        {
+            failures.Add(
+                $"'{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.ReadinessPermitLimit)}' " +
+                "must be at least 1.");
+        }
+
+        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
+}

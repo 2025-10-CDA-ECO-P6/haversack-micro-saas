@@ -1,0 +1,17 @@
+﻿using Haversack.Application.Auth.Features.Sessions.Ports.CurrentSession;
+using Haversack.Application.Auth.Features.Sessions.Ports.SessionTokens;
+
+namespace Haversack.Application.Auth.UnitTests.TestDoubles;
+
+internal sealed class StubCurrentSession(Guid? sessionId, SessionClient client) : ICurrentSession
+{
+    public static StubCurrentSession WithoutSession { get; } = new(null, SessionClient.Unknown);
+
+    public static StubCurrentSession InSession(Guid sessionId) => new(sessionId, SessionClient.Unknown);
+
+    public Guid? SessionId => sessionId;
+
+    public DateTimeOffset? AuthenticatedAt => null;
+
+    public SessionClient Client => client;
+}

@@ -1,0 +1,59 @@
+﻿using Haversack.Presentation.Core.Http.Errors;
+using Microsoft.AspNetCore.Http.Timeouts;
+using Microsoft.Extensions.Options;
+
+namespace Haversack.Api.Common.Hosting;
+
+internal static class HostLifecycleExtensions
+{
+    public static IServiceCollection AddApiLifecycle(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.AddOptions<ShutdownOptions>()
+            .Bind(configuration.GetSection(ShutdownOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<ShutdownOptions>, ShutdownOptionsValidator>();
+
+        services.AddOptions<HostOptions>()
+            .Configure<IOptions<ShutdownOptions>>(
+                static (hostOptions, shutdown) => hostOptions.ShutdownTimeout = shutdown.Value.Timeout);
+
+        services.AddOptions<RequestTimeoutsOptions>()
+            .Bind(configuration.GetSection(RequestTimeoutsOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<RequestTimeoutsOptions>, RequestTimeoutsOptionsValidator>();
+
+        services.AddRequestTimeouts();
+        services.AddOptions<RequestTimeoutOptions>()
+            .Configure<IOptions<RequestTimeoutsOptions>>(
+                static (options, requestTimeouts) => options.DefaultPolicy = new RequestTimeoutPolicy
+                {
+                    Timeout = requestTimeouts.Value.Default,
+                    WriteTimeoutResponse = WriteTimeoutProblemAsync,
+                });
+
+        return services;
+    }
+
+    public static WebApplication UseApiRequestTimeouts(this WebApplication app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+
+        app.UseRequestTimeouts();
+
+        return app;
+    }
+
+    private static Task WriteTimeoutProblemAsync(HttpContext httpContext) =>
+        ProblemResponse.WriteAsync(
+            httpContext,
+            httpContext.Response.StatusCode,
+            "request.timeout",
+            "Request timeout",
+            "The server did not complete the request within its configured timeout.",
+            CancellationToken.None);
+}

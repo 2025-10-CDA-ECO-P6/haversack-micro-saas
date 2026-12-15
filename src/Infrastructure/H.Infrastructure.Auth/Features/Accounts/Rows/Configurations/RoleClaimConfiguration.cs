@@ -1,0 +1,16 @@
+﻿using Haversack.Infrastructure.Auth.Common.Contexts;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Haversack.Infrastructure.Auth.Features.Accounts.Rows.Configurations;
+
+internal sealed class RoleClaimConfiguration : IEntityTypeConfiguration<IdentityRoleClaim<Guid>>
+{
+    public void Configure(EntityTypeBuilder<IdentityRoleClaim<Guid>> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.ToTable("RoleClaims", AuthDbContext.IdentitySchema);
+    }
+}

@@ -1,0 +1,129 @@
+﻿using Haversack.Api.Common.Contracts;
+using Haversack.Api.Common.Controllers;
+using Haversack.Api.Common.Errors;
+using Haversack.Api.Common.Security;
+using Haversack.Api.Features.Auth.Contracts.Mapping;
+using Haversack.Api.Features.Auth.Contracts.Requests;
+using Haversack.Api.Features.Auth.Contracts.Responses;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.ChangePassword;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.ConfirmEmailChange;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.DeleteMyAccount;
+using Haversack.Application.Auth.Features.Accounts.UseCases.Commands.RequestEmailChange;
+using Haversack.Application.Auth.Features.SecurityEvents.UseCases.Queries.GetMySecurityEvents;
+using Haversack.Application.Auth.Features.Sessions.UseCases.Queries.GetCurrentUser;
+using Mediator;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Haversack.Api.Features.Auth.Controllers;
+
+[Route("api/v{version:apiVersion}/auth")]
+[Asp.Versioning.ApiVersion("1.0")]
+public sealed class AccountController(
+    ISender sender) : ApiControllerBase
+{
+    /// <summary>The authenticated caller's own profile.</summary>
+    [HttpGet("me")]
+    [HttpHead("me")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(CurrentUserResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult<CurrentUserResponse>> GetCurrentUser(CancellationToken cancellationToken) =>
+        OkOrProblem(AuthResponseMapping.ToCurrentUserResponse(await sender.Send(new GetCurrentUserQuery(), cancellationToken)));
+
+    /// <summary>Replaces the caller's password.</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new ChangePasswordCommand(request.CurrentPassword, request.NewPassword);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+
+    /// <summary>
+    /// Starts a change of the caller's email address by mailing a single-use token to the new one.
+    /// </summary>
+    [HttpPost("change-email")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesInsufficientUserAuthentication]
+    [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> RequestEmailChange(
+        [FromBody] RequestEmailChangeRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new RequestEmailChangeCommand(request.CurrentPassword, request.NewEmail, request.TwoFactorCode);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+
+    /// <summary>Confirms a pending email change from the token mailed to the new address.</summary>
+    [HttpPost("confirm-email-change")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> ConfirmEmailChange(
+        [FromBody] ConfirmEmailChangeRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new ConfirmEmailChangeCommand(request.NewEmail, request.Token);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+
+    /// <summary>Deletes the caller's own account and ends every one of its sessions.</summary>
+    [HttpPost("delete-account")]
+    [Authorize]
+    [EnableRateLimiting(RateLimitingExtensions.Authentication)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesInsufficientUserAuthentication]
+    [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> DeleteMyAccount(
+        [FromBody] DeleteMyAccountRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var command = new DeleteMyAccountCommand(request.CurrentPassword, request.TwoFactorCode);
+
+        return NoContentOrProblem(await sender.Send(command, cancellationToken));
+    }
+
+    /// <summary>Lists the caller's own security trail, newest first.</summary>
+    [HttpGet("me/security-events")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PagedResponse<SecurityEventResponse>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult<PagedResponse<SecurityEventResponse>>> GetMySecurityEvents(
+        [FromQuery] GetSecurityEventsRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var query = new GetMySecurityEventsQuery(request.Page, request.PageSize);
+
+        return OkOrProblem(
+            AuthResponseMapping.ToSecurityEventPageResponse(await sender.Send(query, cancellationToken)));
+    }
+}

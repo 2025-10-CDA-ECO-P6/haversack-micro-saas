@@ -1,0 +1,51 @@
+﻿using Haversack.Application.Auth.Features.Accounts.Ports.Accounts;
+using Haversack.Application.Auth.Features.Passkeys.Model.Errors;
+using Haversack.Application.Auth.Features.Passkeys.Ports.Passkeys;
+using Haversack.Application.Auth.Features.SecurityEvents.Ports.SecurityEventLog;
+using Haversack.Application.Auth.Features.Sessions.Ports.CurrentSession;
+using Haversack.Application.Auth.Features.Sessions.Ports.SessionTokens;
+using Haversack.Application.Core.Common.Results;
+using Mediator;
+
+namespace Haversack.Application.Auth.Features.Passkeys.UseCases.Commands.CompletePasskeySignIn;
+
+public sealed record CompletePasskeySignInCommand(string Credential, string AuthenticationState) : ICommand<Result<LoginOutcome>>;
+
+public sealed class CompletePasskeySignInCommandHandler(
+    IPasskeyService passkeys,
+    IAccountsService accounts,
+    ISessionTokensService sessionTokens,
+    ISecurityEventLog securityEventLog,
+    ICurrentSession currentSession) : ICommandHandler<CompletePasskeySignInCommand, Result<LoginOutcome>>
+{
+    public async ValueTask<Result<LoginOutcome>> Handle(
+        CompletePasskeySignInCommand request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var assertion = await passkeys.CompleteSignInAsync(
+            request.Credential,
+            request.AuthenticationState,
+            cancellationToken);
+
+        if (assertion.Status is not PasskeySignInStatus.Authenticated || assertion.Account is not { } account)
+        {
+            await securityEventLog.RecordAsync(SecurityEvent.PasskeySignInFailed(null));
+
+            return Result.Failure<LoginOutcome>(PasskeysErrors.InvalidPasskeySignIn);
+        }
+
+        if (!await accounts.CanSignInAsync(account.UserId, cancellationToken))
+        {
+            await securityEventLog.RecordAsync(SecurityEvent.PasskeySignInFailed(account.UserId));
+
+            return Result.Failure<LoginOutcome>(PasskeysErrors.InvalidPasskeySignIn);
+        }
+
+        await securityEventLog.RecordAsync(SecurityEvent.PasskeySignInSucceeded(account.UserId));
+
+        return Result.Success<LoginOutcome>(
+            await sessionTokens.StartSessionAsync(account, currentSession.Client, cancellationToken));
+    }
+}
