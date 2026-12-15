@@ -57,7 +57,7 @@ la simplicité ou la confidentialité.
 | 2.5 | Prioritaire | Adaptation aux types d'écran | Oui | Partiel | [Interface, « AR-07 — Forme cible des écrans »](../../interface.md#ar-07--forme-cible-des-écrans) : ordinateur et tablette ; téléphone hors MVP |
 | 2.6 | Recommandé | Revue de conception et de code avec l'empreinte | Oui | Absent | [Contributing, « Pull requests »](../../../../CONTRIBUTING.md#pull-requests) ne cite pas ce sujet |
 | 2.7 | Prioritaire | Maintenance et décommissionnement | Oui | Partiel | Mises à jour : [Upgrading](../../../guides/upgrading.md), `.github/dependabot.yml`. Rien sur l'arrêt du service |
-| 2.8 | Prioritaire | Exigences envers les fournisseurs | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) : hébergeur et service d'e-mail à choisir |
+| 2.8 | Prioritaire | Exigences envers les fournisseurs | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) : OVH choisi pour l'ouverture, aucune exigence écrite ; service d'e-mail à choisir |
 | 2.9 | Modéré | Impact des composants d'interface prêts à l'emploi | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : aucune bibliothèque choisie. Bon moment pour décider |
 | 2.10 | Prioritaire | Impact des services tiers | Oui | Absent | Google et e-mail : [Registre des traitements, « Transferts hors de l'Union européenne »](../rgpd/registre-des-traitements.md#transferts-hors-de-lunion-européenne) |
 
@@ -67,7 +67,7 @@ la simplicité ou la confidentialité.
 |---|---|---|---|---|---|
 | 3.1 | Prioritaire | Architecture conçue pour réduire les impacts | Oui | Absent | Aucune raison environnementale dans les pages d'architecture lues |
 | 3.2 | Recommandé | Ressources adaptées à la charge | Oui | Absent | Une instance, sans mesure de charge : [Dossier d'architecture, « Déploiement »](../dossier-d-architecture.md#déploiement). Étude : [P6](referentiel.md#p6--une-seule-machine-choisie-sur-mesure) |
-| 3.3 | Modéré | Évolution des protocoles (IPv6, TLS) | Oui | Absent | TLS attend l'hébergeur. Aucun essai IPv6 écrit ; `src/Web/apps/App/nginx.conf` écarte IPv6 pour la résolution interne |
+| 3.3 | Modéré | Évolution des protocoles (IPv6, TLS) | Oui | Absent | TLS attend la mise en ligne. Aucun essai IPv6 écrit ; `src/Web/apps/App/nginx.conf` écarte IPv6 pour la résolution interne |
 | 3.4 | Prioritaire | Correctifs pendant la vie de l'équipement | N/A | - | Le service n'est pas vendu avec un terminal |
 | 3.5 | Modéré | Correctifs séparés des évolutions | Oui | Absent | La fiche dit le critère rarement pertinent pour un service destiné au public. À justifier dans la déclaration |
 | 3.6 | Modéré | Mises à jour incrémentielles | Oui | Absent | Un seul fichier JavaScript : un changement renvoie tout. `src/Web/apps/App/angular.json`, `src/Web/apps/App/src/app/app.routes.ts` |
@@ -135,7 +135,7 @@ la simplicité ou la confidentialité.
 | 8.2 | Prioritaire | Gestion durable des équipements | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.3 | Prioritaire | PUE minimisé | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.4 | Recommandé | WUE minimisé | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
-| 8.5 | Recommandé | Électricité documentée et renouvelable | Oui | Absent | Hébergeur à choisir. Ce critère est dans [les objectifs](../ecoconception.md#axes-de-réduction) |
+| 8.5 | Recommandé | Électricité documentée et renouvelable | Oui | Absent | Chiffres d'OVH à relever. Ce critère est dans [les objectifs](../ecoconception.md#axes-de-réduction) |
 | 8.6 | Recommandé | Localisation cohérente | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.7 | Recommandé | Chaleur des serveurs | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.8 | Modéré | Données « chaudes » et « froides » séparées | N/A | - | N/A sous 10 To. À revoir si le volume dépasse ce seuil |

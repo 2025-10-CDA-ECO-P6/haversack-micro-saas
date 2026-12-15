@@ -34,7 +34,7 @@ fonctions propres à Haversack sont conçues, pas encore codées.
 | L'avis du juriste | [Validation juridique](rgpd/cadrage-validation-pre-lancement-eu.md) |
 | Un test d'intrusion ou un audit externe | [Limites de la sécurité](securite.md#limites) |
 | Les sauvegardes, la procédure en cas de violation, l'adresse de signalement | [Dettes connues](securite.md#dettes-connues) |
-| L'hébergeur, les dates, le budget | [À décider](note-de-cadrage.md#à-décider) |
+| La machine de production, les dates, le budget | [À décider](note-de-cadrage.md#à-décider) |
 
 ## Quelle question, quelle page
 

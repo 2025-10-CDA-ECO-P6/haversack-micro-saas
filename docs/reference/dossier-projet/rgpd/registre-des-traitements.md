@@ -59,12 +59,12 @@ Précisions :
 |---|---|---|
 | Autres membres et invités d'un espace | Nom d'affichage, contenu partagé | Prévu |
 | Google, si la personne choisit cette connexion | Le fait qu'elle se connecte à Haversack | À régler |
-| Hébergeur, base de données et fichiers | Toutes les données en ligne | À compléter |
+| Hébergeur, base de données et fichiers | Toutes les données en ligne | OVH à l'ouverture, contrat à signer. Avant, un serveur du porteur du projet |
 | Service d'envoi d'e-mails | Adresse, contenu du message | À compléter |
 
 ## Transferts hors de l'Union européenne
 
-À compléter quand l'hébergeur et le service d'e-mails seront choisis. La connexion Google est à examiner.
+À compléter quand la région de la machine d'OVH et le service d'e-mails seront choisis. La connexion Google est à examiner.
 
 ## Mesures de sécurité
 

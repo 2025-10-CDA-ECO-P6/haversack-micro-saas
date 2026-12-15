@@ -89,11 +89,17 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 
 - **Condition de réussite** : la production tient la charge prévue sur une seule machine moyenne, et une plus grande demande
   une mesure qui la justifie.
-- **Aujourd'hui** : une seule instance de l'API est prévue, par simplicité. Ni taille, ni hébergeur, ni charge attendue.
-- **Mise en œuvre** : essayer une petite machine, puis une moyenne. Demander à l'hébergeur son PUE, son eau, son
+- **Aujourd'hui** : une seule instance de l'API est prévue, par simplicité. Elle tournera
+  [chez le porteur, puis chez OVH](../dossier-d-architecture.md#déploiement). Ni taille, ni charge attendue.
+- **Mise en œuvre, chez le porteur** : réutiliser une machine existante plutôt qu'en acheter une. Mesurer sa consommation à la
+  prise, au repos et pendant l'essai de charge : c'est la seule électricité du projet qui se mesure au lieu de s'estimer.
+  Limiter le processeur et la mémoire pour trouver la taille qui suffit.
+- **Mise en œuvre, chez OVH** : louer la plus petite offre qui couvre cette taille. Relever auprès d'OVH son PUE, son eau, son
   électricité et la durée de vie de son matériel. Compter aussi la base et le stockage de fichiers.
 - **Test** : lancer [l'essai de charge](../../../guides/testing.md#the-load-smoke) avec la limite de processeur et de mémoire de la machine choisie, et
   garder le relevé. L'essai actuel ne suffit pas : il faut y ajouter le parcours de UF1.
+- **Attention** : une vieille machine allumée jour et nuit peut consommer plus qu'une petite offre louée. La mesure le dira ;
+  ne pas présenter le serveur à domicile comme plus écologique d'avance.
 - **Limite** : une seule machine n'offre pas de secours en cas de panne. C'est un arbitrage du porteur.
 
 ## Objectifs non couverts

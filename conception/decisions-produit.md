@@ -79,3 +79,9 @@ Validés le 15 décembre. Les solutions écartées et leurs raisons sont dans le
 | Reconnaître un invité sans compte | Un cookie `HttpOnly` réservé aux invités, révocable aussitôt ([1006](../docs/decisions/1006-un-invite-n-est-pas-un-compte.md)) | R-SPA-44 |
 | Ouvrir le temps réel sans jeton dans l'adresse | Un cookie `HttpOnly` limité au canal, avec contrôle de l'origine ([1005](../docs/decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md)) | [Temps réel](../docs/architecture/temps-reel.md#le-jeton-et-le-navigateur) |
 | Montrer l'image d'un document partagé | Passer par le document : le serveur vérifie le droit, puis envoie l'image ([1004](../docs/decisions/1004-l-acces-passe-par-l-espace.md)) | R-LIB-42 |
+
+## Hébergement
+
+| Choix | Pourquoi | État |
+|---|---|---|
+| Un serveur au domicile du porteur d'abord, puis OVH | Essayer sans abonnement, avec quelques testeurs, avant de louer une machine à la bonne taille ([déploiement](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement)) | Choisi le 15 décembre. La raison est celle comprise par l'assistant, à corriger si besoin |

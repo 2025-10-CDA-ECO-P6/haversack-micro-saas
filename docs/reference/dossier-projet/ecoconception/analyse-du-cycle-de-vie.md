@@ -13,7 +13,7 @@ hypothèses. Aucune donnée personnelle n'a été utilisée.
 ## Méthode
 
 La méthode est un **screening** : parcourir tout le cycle de vie avec des données déjà publiées, pour repérer les points
-chauds. Ce choix tient à quatre contraintes : pas d'utilisateur, pas d'hébergeur, pas de mesure du parcours, une seule
+chauds. Ce choix tient à quatre contraintes : pas d'utilisateur, pas de machine connue, pas de mesure du parcours, une seule
 personne pour le faire. D'habitude, un screening ne cherche pas un chiffre précis. Ici, chaque résultat est donc une
 fourchette.
 
@@ -79,7 +79,7 @@ Tous consultés le 15 décembre 2026.
 | F7 | Machine moyenne, 4 processeurs virtuels et 8 Go | Fabrication 5,16 à 10,15 kg par an, valeur centrale 7,7 ; 4,06 à 36,8 W, valeur centrale 22,57 | Même source, `dev1-l` |
 | F8 | PUE, l'électricité totale d'un centre de données divisée par celle de ses machines | 1,30 pour les centres récents, 1,42 en moyenne en 2024 | [Arcep, enquête 2026](https://www.arcep.fr/fileadmin/user_upload/observatoire/enquete-pns/edition-2026/enquete-annuelle-pour-un-numerique-soutenable_edition2026_mai2026.pdf) |
 
-Le nom de l'offre dans F6 et F7 sert d'exemple pour le calcul. **Ce n'est pas un choix d'hébergeur.** F8 est ajouté car
+Le nom de l'offre dans F6 et F7 sert d'exemple pour le calcul. **Ce n'est pas le choix du projet**, qui est un serveur à domicile, puis OVH : à recalculer avec ces deux machines. F8 est ajouté car
 [Boavizta ne compte pas](https://doc.api.boavizta.org/Explanations/services/cloud/) le bâtiment ni le refroidissement.
 
 ## Calcul
@@ -165,7 +165,7 @@ Deux machines pour la fréquentation haute sont une hypothèse. Aucun essai de c
 | Fabrication des terminaux | Moyenne | Moyenne nationale publiée, pas les appareils des joueurs |
 | Durées et fréquentation | **Faible** | Hypothèses. Le total suit la durée presque en proportion |
 | Réseau | Faible | Le facteur mobile change de 1 à 5 selon la source. L'effet reste petit ici |
-| Machines | Faible | Ni hébergeur ni taille choisis. La puissance varie de 1 à 10 dans la source |
+| Machines | Faible | Taille non choisie, machine à domicile non décrite. La puissance varie de 1 à 10 dans la source |
 | Électricité | Bonne pour un ordre de grandeur | RTE donne 29,0 g par kWh produit en 2025, sur le cycle de vie ; 46,1 g porte sur l'électricité consommée |
 
 **Contrôle croisé.** L'Arcep compte 0,19 kWh par Go sur les réseaux mobiles en 2024. Avec F3, cela fait 8,8 g par Go, pour
@@ -185,6 +185,6 @@ l'électricité seule : proche des 10,4 g de F5.
 
 ## Refaire l'analyse
 
-À refaire quand le parcours de UF1 existe, puis au choix de l'hébergeur, puis avec une vraie fréquentation. Remplacer
+À refaire quand le parcours de UF1 existe, puis quand chaque machine est connue, puis avec une vraie fréquentation. Remplacer
 d'abord les durées et les octets supposés par les [mesures](mesures.md). Garder l'ancienne version pour comparer, avec
 les mêmes facteurs.

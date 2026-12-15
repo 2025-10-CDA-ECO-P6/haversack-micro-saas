@@ -55,7 +55,7 @@ et [les exclusions](../../../conception/vision/exclusions.md).
 | Équipe de réalisation | Une personne, qui conçoit, code et teste |
 | Juriste en droit européen | Valide les textes et les qualifications avant l'ouverture au public. À saisir |
 | Google | Fournit la connexion par compte Google |
-| Hébergeur | À choisir |
+| Hébergeur | Un serveur au domicile du porteur d'abord, puis OVH ([déploiement](dossier-d-architecture.md#déploiement)) |
 | Jury et lecteurs externes | Évaluent la démarche et le résultat |
 
 Les personas sont décrits dans [leur page](../../../conception/decouverte/personas/README.md).
@@ -130,5 +130,5 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 - Le budget, les dates et la capacité de travail.
 - Les seuils propres à la décision marché.
 - Les pays de l'ouverture et la taille du marché.
-- L'hébergeur.
+- L'offre d'OVH, sa région et le nom de domaine.
 - Le moment de saisir le juriste. Proposition : pendant J2.

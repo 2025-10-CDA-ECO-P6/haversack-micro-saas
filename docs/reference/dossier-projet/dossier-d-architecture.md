@@ -207,13 +207,29 @@ passe quand un événement se perd est dans la page de domaine de chaque feature
 
 ## Déploiement
 
-Le guide existe, aucun environnement n'est ouvert. L'hébergeur
-[reste à choisir](note-de-cadrage.md#à-décider).
+Le guide existe, aucun environnement n'est ouvert. L'hébergement se fait en deux étapes, choisies le 15 décembre 2026 :
+
+| Étape | Où | Pour qui | Ce qu'elle permet |
+|---|---|---|---|
+| 1 | Un serveur au domicile du porteur du projet | Lui et quelques testeurs prévenus, avec des données d'essai | Essayer le déploiement, tenir la charge prévue, mesurer l'électricité à la prise |
+| 2 | Une machine louée chez OVH | Le public, après l'avis du juriste | Une connexion et une alimentation professionnelles, des sauvegardes ailleurs que sur la machine |
+
+**Le passage de l'une à l'autre ne change pas l'application** : mêmes images, même configuration, une sauvegarde
+restaurée. Ce passage est aussi le premier essai de restauration.
+
+Trois précautions valent pour l'étape 1 :
+
+- **L'adresse de la maison.** Ouvrir un port la rend visible, et expose le réseau du domicile. Le serveur se met à part des
+  autres appareils, et seul le HTTPS est ouvert.
+- **Les données.** Aucune vraie campagne d'une autre personne tant que les sauvegardes et le chiffrement du disque ne
+  sont pas en place.
+- **Les pannes.** Une coupure d'électricité ou d'internet arrête le service. C'est acceptable pour un essai, pas pour
+  ouvrir au public.
 
 ```mermaid
 flowchart TB
     NAV["Navigateurs"]
-    TLS["Proxy HTTPS de l'hébergeur"]
+    TLS["Proxy HTTPS"]
     subgraph PROD["Serveur de production"]
         WAPP["Image App"]
         WLAND["Image Landing<br/>une instance"]
@@ -255,7 +271,7 @@ flowchart TB
 
 ## Ce que ces vues ne disent pas
 
-- L'hébergeur, les sauvegardes et leur durée : à décider.
+- La machine de chaque étape, les sauvegardes et leur durée : à décider.
 - La charge attendue : aucun chiffre n'est fixé.
 - Les points techniques ouverts sont réunis dans
   [les spécifications techniques](specifications-techniques.md#à-décider).

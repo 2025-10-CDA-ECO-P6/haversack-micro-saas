@@ -108,4 +108,4 @@ local, seule la capacité de l'appareil limite.
 | Quand effacer un compte Google resté sans nom ni attestation d'âge. Proposition : 7 jours | [Comptes](../../features/accounts/regles.md) |
 | Garder un serveur Node.js pour la page d'accueil, ou la produire en fichiers fixes, plus légers à héberger | Le socle la rend par un serveur ([conteneurs](dossier-d-architecture.md#conteneurs)) |
 | Où est notée l'offre d'un compte, gratuite ou Pro | Aucune table ne la porte encore ([modèle de données](donnees.md#à-décider)) |
-| L'hébergeur | [Note de cadrage](note-de-cadrage.md#à-décider) |
+| L'offre d'hébergement | [Note de cadrage](note-de-cadrage.md#à-décider) |

@@ -12,7 +12,7 @@ mesurer de nouveau**. On mesure avant d'améliorer : après, la comparaison n'es
 |---|---|---|---|
 | 1. Un document en ligne | Se connecter, créer et ouvrir une campagne, y écrire un document, le retrouver et le modifier | P1 compresser ; P4 un budget par écran ; P5 matériel ancien | Oui |
 | 2. Des images | Ajouter une image à un document, et la relire | P2 taille utile ; P3 ne pas retélécharger | Oui |
-| 3. En production | Mettre ces deux tranches en ligne, sur une machine choisie après un essai de charge | P6 une seule machine, sur mesure | Oui |
+| 3. En production | Mettre ces deux tranches en ligne sur le serveur à domicile, pour quelques testeurs, et choisir la taille de la machine d'OVH par un essai de charge | P6 une seule machine, sur mesure | Oui |
 | 4. Sans compte | Préparer dans le navigateur, puis passer au compte | Le budget s'applique aux nouveaux écrans | Si le temps le permet |
 | 5. La partie | Mener une session, avec sa vue et ses notes | Le budget de la vue session | Non |
 | 6. Les joueurs | Partager, inviter, mettre à jour en direct | Une session calme (NFR-ECO-04) | Non |
@@ -33,8 +33,9 @@ un sprint change le suivant. Quand le dépôt public existera, chaque ticket dev
 
 - **Sprint 2** : décider comment une image est envoyée et réduite
   ([library](../docs/features/library/domaine.md#à-décider)).
-- **Sprint 3** : choisir l'hébergeur, son budget et le nom de domaine. C'est au porteur du projet, et cela peut se
-  préparer dès maintenant. Une mise en ligne réservée à quelques testeurs suffit ; l'ouverture au public attend
+- **Sprint 3** : décrire le serveur à domicile (modèle, année, processeur, mémoire), prévoir un wattmètre et un nom de
+  domaine. Les [précautions](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) sont dans la vue de
+  déploiement. Le passage chez OVH et l'ouverture au public attendent
   [le juriste](../docs/reference/dossier-projet/rgpd/cadrage-validation-pre-lancement-eu.md).
 
 ## Sprint 1 — Un document en ligne

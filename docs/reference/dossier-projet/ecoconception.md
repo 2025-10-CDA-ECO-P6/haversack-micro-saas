@@ -56,7 +56,7 @@ Classés selon le gain estimé, l'effort et ce que le projet maîtrise.
 | Rang | Axe | Nature | Pourquoi |
 |---|---|---|---|
 | 1 | Rester utilisable sur un matériel ancien | Stratégique | Le plus gros poste, mais le projet n'agit qu'indirectement : il évite d'être une raison de changer d'appareil |
-| 2 | Choisir une machine juste assez grande, et un hébergeur qui publie ses chiffres | Stratégique et technique | Le projet décide seul, et l'hébergeur n'est pas encore choisi |
+| 2 | Choisir une machine juste assez grande, et un hébergeur qui publie ses chiffres | Stratégique et technique | Le projet décide seul, d'abord chez lui, puis chez OVH. Les chiffres d'OVH restent à relever |
 | 3 | Faire gagner du temps à l'écran | Stratégique | Va dans le sens du produit : retrouver un document en moins de 5 secondes (UC-14) |
 | 4 | Limiter le poids des pages et des images | Technique | Gain faible en CO₂, mais utile sur un réseau lent. Facile à mesurer |
 | 5 | Donner une fin de vie à chaque donnée | Stratégique | Évite l'accumulation. Gain non chiffré |
@@ -93,7 +93,7 @@ Les huit exigences NFR-ECO qui en découlent sont dans [les exigences](../exigen
 | Référent en écoconception | Tenir ces pages à jour et mener les revues | À nommer. Une seule personne réalise le projet : elle aurait les deux rôles |
 | Maîtres du jeu et joueurs | Dire quel matériel ils utilisent et ce qu'ils veulent conserver | À interroger, avec leur accord |
 | Personne extérieure qui connaît le développement | Relire l'analyse et les priorités | À trouver |
-| Hébergeur | Donner ses chiffres : PUE, eau, électricité, durée de vie du matériel | À choisir |
+| Hébergeur | Donner ses chiffres : PUE, eau, électricité, durée de vie du matériel | OVH, à partir de l'ouverture. Chiffres à relever |
 
 **La maturité n'est pas mesurée.** Le questionnaire ci-dessous n'a été envoyé à personne.
 
@@ -207,5 +207,5 @@ Trois points de méthode, d'après ce que le porteur a retenu de sa formation :
 - La date exacte de l'examen, et celle du rendu du rapport.
 - Reconfirmer que cinq à sept pratiques, toutes appliquées, suffisent pour la certification.
 - La fin de vie des sessions et des comptes inactifs.
-- L'hébergeur, avec ses chiffres publiés, et la taille de la machine.
+- La taille de la machine d'OVH, après l'essai de charge, avec les chiffres publiés par OVH.
 - Les personnes à interroger, avec leur accord.
