@@ -117,7 +117,9 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 Written by this project's team: what no page above holds. Replace each _to fill_ with it and delete
 a line that does not apply; a line still marked _to fill_ is no rule yet.
 
-- Domain and words: _to fill_, what the product does and what its terms mean.
+- Domain and words: Haversack helps a game master prepare a role-playing game, run it and show the players
+  what they choose. Read [the conception](conception/README.md) for why, and
+  [the glossary](docs/reference/glossaire.md) before naming anything. The product pages are in French.
 - Systems it talks to: _to fill_, each outside service and who owns it.
 - Leave alone: _to fill_, a folder or behaviour not to change, and why.
 - Ask first: _to fill_, a change a person decides, such as a dependency or a public route.
