@@ -154,6 +154,8 @@ Le même questionnaire est proposé à la fin, pour voir ce qui a changé.
 
 La charge reste vide, car la capacité de travail n'est pas fixée ([note de cadrage](note-de-cadrage.md#à-décider)).
 
+Les pratiques sont réparties dans les trois premiers [sprints](../../../conception/backlog.md#les-sprints).
+
 ## Les choix déjà faits
 
 Ils viennent de la confidentialité, du coût ou de la simplicité. **Ce ne sont pas des preuves de démarche.**
@@ -202,8 +204,6 @@ Trois points de méthode, d'après ce que le porteur a retenu de sa formation :
 ## À décider
 
 - Nommer le référent en écoconception.
-- Que faire de P2, P3 et P6, que [la première tranche](../../../conception/backlog.md#un-écart-à-traiter-pour-la-certification)
-  ne peut pas appliquer ?
 - La date exacte de l'examen, et celle du rendu du rapport.
 - Reconfirmer que cinq à sept pratiques, toutes appliquées, suffisent pour la certification.
 - La fin de vie des sessions et des comptes inactifs.
