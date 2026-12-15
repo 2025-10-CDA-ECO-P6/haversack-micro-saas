@@ -18,7 +18,7 @@ aucun n'est codé.
 | 3. Raconter | Un parcours par persona, et un par cas d'utilisation | [Parcours](../../../conception/parcours/README.md), puis la page `besoin.md` de chaque feature |
 | 4. Organiser | L'enchaînement des écrans et les arbitrages AR | [Interface](../interface.md) |
 | 5. Justifier | Pourquoi ces choix, relus sous quatre angles | [Raisonnement UX](../../../conception/ux/raisonnement-ux.md) |
-| 6. Dessiner | Vingt maquettes cliquables | [Maquettes](../../../conception/ux/maquettes/README.md) |
+| 6. Dessiner | Vingt-cinq maquettes cliquables | [Maquettes](../../../conception/ux/maquettes/README.md) |
 | 7. Préciser | Contenu, états et erreurs de chaque écran | [Les pages d'écrans](#les-écrans) |
 
 ## Les choix principaux
@@ -50,9 +50,9 @@ dit ce qui a changé ; la page d'écrans fait foi.
 
 ## Ce qui n'est pas fait
 
-- Aucun entretien de terrain : les hypothèses H1 à H5 ne sont pas validées.
+- Aucun entretien de terrain : les hypothèses H1 à H5 ne sont pas validées. Le
+  [plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md) est prêt.
 - Aucune maquette en haute fidélité, aucun composant codé.
-- Sans maquette : la saisie du code reçu par e-mail, le choix d'un nouveau mot de passe, l'écran des membres, la
-  corbeille, la recherche du joueur.
+- Sans maquette : le choix du nom, un seul champ.
 - Les questions encore ouvertes sont dans le
   [raisonnement UX](../../../conception/ux/raisonnement-ux.md#5-questions-laissées-ouvertes).

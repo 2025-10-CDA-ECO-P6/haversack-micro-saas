@@ -33,8 +33,8 @@ La gravité et la vraisemblance ne sont pas cotées : aucune échelle n'a été 
 | IR-01 | Un nouvel invité lit les notes privées de l'ancien joueur du même personnage | Notes lues par leur auteur seul ; notes supprimées avec le compte | Après le MVP, avec les notes des joueurs |
 | IR-02 | Une personne est reconnue après la suppression de son compte | Nom effacé ; aucun journal ne relie compte et adresse ; sauvegardes limitées dans le temps | Journaux faits, le reste prévu |
 | IR-03 | Une donnée à effacer est gardée, ou une donnée à garder est détruite | Effacement immédiat, politique écrite par feature, balayage de rattrapage | Mécanisme fait, politiques prévues |
-| IR-04 | Le nom ou l'adresse IP d'un invité reste sans raison | Purge à 90 jours et à 30 jours, sans dépendre de l'espace. Reste une faille : une session jamais terminée ([conservation](conservation-et-effacement.md#durées)) | Prévu, à compléter |
-| IR-05 | Quelqu'un se fait passer pour un invité et obtient ses données | Aucune méthode de vérification n'est choisie | À décider |
+| IR-04 | Le nom ou l'adresse IP d'un invité reste sans raison | Purge à 90 jours et à 30 jours, sans dépendre de l'espace ; une session oubliée se termine d'elle-même | Prévu |
+| IR-05 | Quelqu'un se fait passer pour un invité et obtient ses données | Deux niveaux de preuve, selon que la demande efface ou communique ([procédure](procedure-droits-invites.md#vérifier-lidentité)) | Prévu, à valider |
 | IR-06 | Un compte est détourné | Preuve de l'adresse avant le compte, verrouillage, second facteur, sessions révocables | Fait |
 | IR-07 | Un contenu privé ou secret est lu sans droit | Accès décidé à un seul endroit, visibilité dans la requête, signal sans contenu | Prévu |
 | IR-08 | Un tiers apprend qu'une adresse a un compte | Réponses identiques dans tous les cas | Fait |
@@ -47,8 +47,7 @@ Les protections techniques sont décrites dans [Sécurité](../securite.md).
 
 ## Ce qui reste
 
-- **IR-05** est le seul risque sans aucune mesure. Tant que la méthode n'est pas choisie, une demande dont
-  l'auteur n'est pas certain ne doit pas donner accès à des données.
+- **IR-05** : une demande dont l'auteur n'est pas certain ne donne jamais accès à des données.
 - **IR-02** ne disparaît pas : un texte gardé peut désigner son auteur, et le journal de sécurité garde une
   adresse IP jusqu'à 90 jours.
 - **IR-10** dépend de l'avis du juriste.

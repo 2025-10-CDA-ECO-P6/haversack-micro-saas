@@ -80,8 +80,8 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
   épingler et écrire le résumé. En `ARCHIVED`, rien ne se modifie.
 - **E4 — Session sans scénario.** La vue marche de la même façon, sans scénario mis en avant.
 
-**Résultat** : les notes et les épinglés sont gardés avec la session. Elle reste `LIVE` tant que le MJ ne la
-termine pas, puis `CLOSED` tant qu'il ne l'archive pas.
+**Résultat** : les notes et les épinglés sont gardés avec la session. Elle reste `LIVE` jusqu'à
+ce que le MJ la termine, 24 heures au plus (R-SES-32), puis `CLOSED` tant qu'il ne l'archive pas.
 
 ### Stories de la vue session
 

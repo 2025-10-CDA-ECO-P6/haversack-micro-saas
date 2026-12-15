@@ -78,7 +78,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 | RB-01-07 | Ces fonctions sont visibles et désactivées, jamais cachées | UC-01 | À coder, App |
 | RB-01-08 | Chacune porte une invite à créer un compte | UC-01 | À coder, App |
 | RB-01-10 | On peut créer un compte depuis n'importe quelle page | UC-01 | À coder, App |
-| R-LOC-30 | La demande d'une adresse de contact n'est faite qu'une fois, après l'activation de la préparation. Un refus ou un silence est définitif | [Matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) | À coder, App, si la collecte est gardée ([besoin](besoin.md#mesures-et-adresse-de-contact)) |
+| R-LOC-30 | L'application ne demande aucune adresse de contact en mode local. Les personnes à interroger se trouvent par le [plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md) | [Matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp), décision de décembre 2026 | À coder, App |
 
 ## Export
 
@@ -135,18 +135,19 @@ Raisons de refus d'un espace :
 | Une session est en cours | La terminer, puis réessayer |
 | Limite du compte atteinte | Archiver ou supprimer un espace en ligne, ou garder celui-ci sur l'appareil |
 | Espace trop lourd | L'exporter ; l'alléger |
-| Deux documents du même type ont le même nom technique | Renommer l'un d'eux |
+| Espace de plus de 10 Mio | L'alléger ou le garder sur l'appareil |
 | Propriétés d'un document invalides, ou contenu non reconnu | Corriger le document cité |
 | Type de document inconnu | Changer le type |
 | Référence vers un élément absent | Retirer le lien |
 | Version du format non reconnue | Recharger l'application, puis réessayer |
 
-À décider :
+## Règles ajoutées au MVP
 
-- **Titres identiques.** Le nom technique d'un document vient de son titre, et il est unique par type dans un
-  espace. Deux notes appelées « Note » suffiraient à bloquer un espace entier. Proposition : le serveur
-  calcule ce nom à l'import et le numérote en cas de doublon ; la raison de refus disparaît.
-- **Effacement de la copie locale.** Après confirmation du serveur, l'effacer aussitôt, ou à la demande ?
-  Proposition : aussitôt, car elle reste lisible par toute personne qui utilise l'appareil.
-- **Espaces archivés sur l'appareil.** Proposition : ils arrivent archivés et ne comptent pas dans la limite,
-  comme en ligne (RB-02-13).
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| R-LOC-33 | Le mode local n'accepte pas d'image. L'éditeur le dit et propose de créer un compte | Décision de décembre 2026 | À coder, App |
+| R-LOC-34 | Supprimer un document ou un espace en mode local l'efface aussitôt, sans corbeille. L'écran le dit et demande de confirmer | Décision de décembre 2026 | À coder, App |
+| R-LOC-35 | Un espace importé pèse 10 Mio au plus. Un espace plus lourd est refusé et reste sur l'appareil ; il s'exporte toujours | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-36 | Le serveur calcule le nom technique d'un document à l'import et numérote les doublons. Deux titres identiques ne bloquent donc rien | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-37 | Dès que le serveur confirme un espace, sa copie locale est effacée : toute personne qui utilise l'appareil pourrait la lire | Décision de décembre 2026 | À coder, App |
+| R-LOC-38 | Un espace archivé sur l'appareil arrive archivé et ne compte pas dans la limite (RB-02-13) | Décision de décembre 2026 | À coder, serveur |

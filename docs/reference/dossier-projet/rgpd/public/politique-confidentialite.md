@@ -69,7 +69,7 @@ lui (à valider). Adressez-vous d'abord à lui, ou à nous si vous ne pouvez pas
 | Traces techniques d'un invité | Au plus 30 jours après la fin de l'accès |
 | Journal de sécurité des comptes | 90 jours, même après la suppression du compte |
 | Sauvegardes | À compléter. Objectif : 30 jours |
-| Compteurs d'usage | À compléter |
+| Compteurs d'usage | Au plus 12 mois (à valider) |
 
 ## Si vous supprimez votre compte
 

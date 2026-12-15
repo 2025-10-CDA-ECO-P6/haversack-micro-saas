@@ -64,7 +64,8 @@ partage, ni lien, ni vue joueur.
 
 ## Configure
 
-Nothing to configure. Les durées et les limites qui touchent les joueurs, comme les 24 heures de grâce ou
+Un seul réglage à prévoir : le délai de la fin automatique, 24 heures par défaut
+([R-SES-32](sessions/regles.md)). Les durées et les limites qui touchent les joueurs, comme les 24 heures de grâce ou
 les quatre joueurs de l'offre gratuite, sont tenues par la feature spaces.
 
 ## Tests

@@ -191,7 +191,7 @@ stateDiagram-v2
     [*] --> ACTIVE : créer
     ACTIVE --> ARCHIVED : archiver, sans session LIVE
     ARCHIVED --> ACTIVE : désarchiver, si la limite le permet
-    ACTIVE --> TRASHED : supprimer
+    ACTIVE --> TRASHED : supprimer, sans session LIVE
     ARCHIVED --> TRASHED : supprimer
     TRASHED --> ACTIVE : restaurer un espace actif, si la limite le permet
     TRASHED --> ARCHIVED : restaurer un espace archivé
@@ -300,7 +300,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 
 | Besoin | À qui | Usage |
 |---|---|---|
-| L'espace a-t-il une session `LIVE` ? | sessions | Refuser l'archivage (RB-02-21) |
+| L'espace a-t-il une session `LIVE` ? | sessions | Refuser l'archivage et la suppression (RB-02-21, R-SPA-40) |
 | Cette session existe-t-elle dans cet espace ? | sessions | Créer un lien de session (R-SPA-21) |
 | Quelle session est close, et depuis quand ? | sessions | Fixer la fin des accès |
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
@@ -444,7 +444,7 @@ sequenceDiagram
     A-->>J: Compte ouvert et connecté
     J->>S: Relier mon accès invité à ce compte
     S->>S: Vérifier que l'accès est bien celui de l'appelant
-    S->>S: Accès CONVERTED et appartenance PENDING, enregistrés ensemble
+    S->>S: Accès CONVERTED et appartenance PENDING, avec son personnage, enregistrés ensemble
     S-->>J: Même session, mêmes droits, même échéance
     MJ->>S: Voir la demande dans la liste des membres
     alt Le MJ accepte
@@ -458,8 +458,8 @@ La feature spaces ne crée pas de compte, et Accounts ne connaît pas les invit�
 qui enchaîne les deux demandes. La seconde doit prouver l'accès invité **et** le compte. Si elle échoue, le
 compte existe, l'accès invité aussi, et elle peut être refaite.
 
-À décider : le personnage de l'invité passe-t-il de lui-même à l'appartenance `PENDING` ? Proposition : oui,
-sinon un autre joueur pourrait le prendre entre-temps.
+Le personnage de l'invité passe à l'appartenance `PENDING` (R-SPA-41) : sinon, un autre joueur pourrait le
+prendre entre-temps. Jusqu'à l'accord du MJ, l'invité le lit par son accès invité.
 
 ### Les invitations, vue d'ensemble
 
@@ -520,6 +520,9 @@ sequenceDiagram
     participant A as Comptes
 
     P->>S: Supprimer l'espace
+    break Une session est LIVE
+        S-->>P: Refus, terminer la session d'abord
+    end
     S->>S: État TRASHED et date, puis enregistrer
     S-->>P: Confirmé, effacement dans 30 jours
     opt Pendant 30 jours
@@ -547,8 +550,8 @@ sequenceDiagram
 - Le passage tient un [bail](../background-jobs.md#leases) : deux instances ne vident pas la corbeille en même
   temps. La version de la ligne départage une restauration et un effacement simultanés (R-SPA-15).
 
-À décider : supprimer un espace pendant une session `LIVE`. Les sources n'en parlent pas. Proposition : le
-refuser, comme l'archivage.
+Supprimer un espace pendant une session `LIVE` est refusé, comme l'archiver (R-SPA-40) : les joueurs
+perdraient la partie en cours.
 
 ## Données
 
@@ -650,7 +653,9 @@ erDiagram
     }
 ```
 
+Un espace en corbeille garde son nom court, pour revenir tel quel. Une campagne du même nom, créée entre-temps,
+en reçoit un autre.
+
 À décider :
 
-- Un espace en corbeille garde-t-il son nom court ? Si oui, recréer une campagne du même nom en donne un autre.
 - Les adresses portent l'identifiant de l'espace. Le nom court sert-il encore à quelque chose ?

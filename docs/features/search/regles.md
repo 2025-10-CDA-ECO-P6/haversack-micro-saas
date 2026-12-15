@@ -16,13 +16,13 @@ identifiant.
 | RB-14-01 | La recherche porte sur les documents d'un seul espace, celui qui est ouvert. | UC-14, US-14-01 | à coder |
 | RB-14-04 | Les notes des sessions passées se trouvent comme tout document. | US-14-01 | à coder |
 | R-SEA-01 | Seul le titre est comparé. Le contenu, les propriétés et les étiquettes ne le sont pas. | UC-14 | à coder |
-| R-SEA-02 | Une partie du titre suffit, où qu'elle soit. Majuscules et minuscules se valent, dans toutes les langues. | US-14-01, NFR-I18N-03 | à coder |
+| R-SEA-02 | Une partie du titre suffit, où qu'elle soit. Majuscules et minuscules se valent, dans toutes les langues, et les accents ne comptent pas : « foret » trouve « Forêt ». | US-14-01, NFR-I18N-03 | à coder |
 | R-SEA-03 | Les caractères spéciaux du texte cherché sont pris tels quels. | NFR-I18N-03 | à coder |
 | R-SEA-04 | Un document en corbeille n'est jamais trouvé. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
 | R-SEA-05 | Sans texte, il n'y a pas de recherche. | UC-14 | à coder |
 
-À décider : les accents. Aujourd'hui « foret » ne trouverait pas « Forêt », et la base du template ne
-rapproche pas « É » de « é », ce que R-SEA-02 demande ([texte et casse](../../architecture/persistence-model.md#text-and-time)).
+La base du template compare octet par octet ([texte et casse](../../architecture/persistence-model.md#text-and-time)) :
+R-SEA-02 demande donc [un titre simplifié](domaine.md#ce-que-la-base-doit-offrir).
 
 ## Qui voit quoi
 
@@ -44,7 +44,7 @@ rapproche pas « É » de « é », ce que R-SEA-02 demande ([texte et casse](..
 | RB-14-10 | Les résultats arrivent par pages : les premiers d'abord, la suite à la demande. | US-14-03 | à coder |
 | R-SEA-09 | Les résultats sont regroupés par type. Un document sans type est dans « Sans type ». | UC-14 | à coder |
 
-À décider : le nombre de résultats par page.
+Une page compte 20 résultats.
 
 ## Pendant une session
 

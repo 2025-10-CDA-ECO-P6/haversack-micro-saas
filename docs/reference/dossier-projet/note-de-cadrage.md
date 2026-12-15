@@ -102,7 +102,7 @@ Le niveau croise la probabilité et l'impact. Il n'est donné que pour les risqu
 
 | Risque | Niveau | Réponse |
 |---|---|---|
-| Personne n'est trouvé pour la cohorte pilote : aucune hypothèse ne peut être mesurée | Élevé | Aucune pour l'instant. Un plan de recrutement est à écrire avant la décision marché |
+| Personne n'est trouvé pour la cohorte pilote : aucune hypothèse ne peut être mesurée | Élevé | Un [plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md), à lancer avant la décision marché |
 | Les événements d'usage ne sont pas définis à temps | Élevé | Les fixer avec la première feature qui les émet ([matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp)) |
 | L'effacement d'un espace ou d'un compte laisse des restes | Élevé | Une transaction par espace, une politique par feature, un passage de rattrapage ([conservation](rgpd/conservation-et-effacement.md)) |
 | La vue session n'aide pas assez pendant la partie (H2) | Critique si elle est confirmée | La mesurer tôt, et demander pourquoi en entretien |

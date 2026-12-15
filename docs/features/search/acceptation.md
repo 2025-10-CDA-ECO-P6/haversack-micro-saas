@@ -37,6 +37,12 @@ Fonctionnalité: Rechercher un document par titre
     Quand le MJ saisit "épée"
     Alors "Épée de Corâr" apparaît dans les résultats
 
+  @US-14-01 @R-SEA-02
+  Scénario: Les accents ne comptent pas
+    Étant donné que l'espace ouvert contient le lieu "Forêt des Cœurs"
+    Quand le MJ saisit "foret des coeurs"
+    Alors "Forêt des Cœurs" apparaît dans les résultats
+
   @US-14-01 @R-SEA-03
   Scénario: Un caractère spécial est pris tel quel
     Étant donné que l'espace ouvert contient "Taxe de 10 %" et "Taxe de 10 pièces"

@@ -92,7 +92,7 @@ deux risques différents.
 |---|---|---|
 | Affiché | Si le navigateur ne garantit pas la conservation | Toujours |
 | Risque | Les données peuvent disparaître | Une autre personne peut les lire sur cet appareil |
-| Texte | « Vos données sont en mode éphémère — elles peuvent être supprimées par le navigateur. Créez un compte pour les sécuriser. » | À écrire. Proposition : « Toute personne qui utilise ce navigateur peut lire vos données. Créez un compte pour les protéger. » |
+| Texte | « Vos données sont en mode éphémère — elles peuvent être supprimées par le navigateur. Créez un compte pour les sécuriser. » | « Toute personne qui utilise ce navigateur peut lire vos données. Créez un compte pour les protéger. » |
 | Action | Créer un compte, ou exporter | Créer un compte |
 | Exigence | NFR-OFF-03 | NFR-CONF-04 |
 
@@ -101,8 +101,8 @@ deux risques différents.
 - Un stockage plein n'est pas un bandeau : c'est un message d'échec, au moment de l'enregistrement (UC-01 E1).
 - L'état de synchronisation n'existe qu'avec un compte et ne les remplace pas.
 
-À décider : le bandeau de confidentialité peut-il se réduire après une première lecture ? NFR-CONF-04 demande
-qu'il reste. Proposition : il se réduit à une ligne, sans disparaître.
+Après une première lecture, le bandeau de confidentialité se réduit à une ligne. Il ne disparaît pas
+(NFR-CONF-04).
 
 ## AR-13 — Invite à créer un compte
 

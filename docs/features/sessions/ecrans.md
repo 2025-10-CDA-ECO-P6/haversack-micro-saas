@@ -46,6 +46,9 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 - Créer un lien de session → il est copié en un geste (UC-09, AR-10).
 - Révoquer un accès invité → il est coupé aussitôt, et l'écran propose de révoquer aussi le lien (R-SPA-38).
 - Terminer → une confirmation simple, puis le mode `CLOSED` (RB-06-21).
+- Corriger le titre → enregistré aussitôt (R-SES-33).
+- Revenir après une fin automatique → un message dit que la session s'est terminée d'elle-même après 24 heures
+  (R-SES-32).
 - Archiver → un avertissement dit que c'est définitif (UC-06 A7).
 
 **Modes**
@@ -84,7 +87,7 @@ et propose d'en créer un (AR-13).
 créé, une visibilité changée, des résultats de recherche, l'état de synchronisation (NFR-ACC-02). De loin, on
 lit d'abord le statut, puis les notes, les panneaux, les épinglés et la recherche (NFR-ACC-04).
 
-**Après le MVP** : les notes du joueur, le partage à un seul joueur, l'écran complet des membres.
+**Après le MVP** : les notes du joueur, le partage à un seul joueur.
 
 **Écarts de la maquette**
 
@@ -208,7 +211,7 @@ rien ne lui dit qu'un document caché existe (NFR-CONF-01).
 **Accessibilité.** L'arrivée et le départ d'un document sont annoncés (NFR-ACC-02). On lit d'abord les
 documents, puis la fiche (NFR-ACC-04).
 
-**À décider** : la place d'une recherche côté joueur (UC-14 A4). Aucun écran ne la montre.
+**Recherche.** Un champ en tête de la vue cherche dans les titres visibles ([recherche du joueur](../search/ecrans.md#recherche-du-joueur)).
 
 **Après le MVP** : la zone de notes personnelles.
 

@@ -34,16 +34,15 @@ Ne jamais demander une pièce d'identité par défaut.
 Cette étape bloque les suivantes. Un nom d'affichage ne prouve rien : deux invités peuvent porter le même, et
 tous les participants le connaissent.
 
-**À décider : la méthode.** Pistes :
+La preuve demandée dépend donc de ce que la réponse révèle. **À valider par le juriste.**
 
-| Piste | Intérêt | Limite |
+| Demande | Preuve suffisante | Sans cette preuve |
 |---|---|---|
-| Agir depuis le navigateur qui a servi à entrer, tant que l'accès existe | Preuve directe | Impossible après la fin de l'accès |
-| Recouper des détails de la partie | Simple | Les autres joueurs les connaissent |
-| Demander au MJ de confirmer | Il connaît ses joueurs | Révèle la demande au MJ |
+| Effacement, opposition | Le nom, l'espace ou le MJ, et la date désignent un seul accès | Demander une précision. Si deux accès correspondent encore, aucun n'est effacé, et les deux le seront à 90 jours |
+| Accès, rectification | La demande part du navigateur qui a servi à entrer, tant que l'accès existe ; ou le MJ confirme, si la personne accepte qu'on le lui demande | Refuser, en expliquant que Haversack ne peut pas identifier la personne (article 11) |
 
-Tant que le doute demeure, aucune donnée n'est communiquée. L'effacement d'un simple nom présente moins de
-risque que sa communication : le juriste peut accepter une preuve plus légère pour lui.
+Effacer à tort fait perdre un nom, que le MJ peut redemander. Communiquer à tort donne à un inconnu une adresse
+IP et des horaires : le second cas demande donc plus. Dans le doute, aucune donnée n'est communiquée.
 
 ## Traiter
 

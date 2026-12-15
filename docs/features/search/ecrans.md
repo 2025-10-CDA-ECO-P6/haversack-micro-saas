@@ -68,13 +68,16 @@ Ce qui change par rapport à la préparation :
 
 ## Recherche du joueur
 
-Un joueur cherche dans ce qui lui est visible (UC-14 A4). Il n'existe pas de maquette.
+Un joueur cherche dans ce qui lui est visible (UC-14 A4).
+
+Maquette : [recherche du joueur](../../../conception/ux/maquettes/sv5-joueur/recherche-joueur/recherche-joueur.dc.html).
+
+- Le champ est en tête de la vue joueur. Les résultats remplacent la liste des documents ; effacer le texte la
+  ramène.
 
 - La zone de résultats ne montre ni visibilité, ni proposition de créer un document.
 - L'état vide dit seulement qu'aucun titre ne correspond. Il ne laisse pas penser qu'un document est
   caché.
-
-À décider : la place de la barre dans la vue joueur.
 
 ## Écarts avec la maquette
 

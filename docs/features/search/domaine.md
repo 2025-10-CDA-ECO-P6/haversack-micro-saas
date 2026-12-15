@@ -52,10 +52,12 @@ peut pas être vide : il ne convient ni au groupement, ni à un type absent
 
 ## Ce que la base doit offrir
 
-- Un index sur le titre qui serve une recherche au milieu du mot. Sous PostgreSQL, c'est un index GIN à
+- Un index sur le titre simplifié qui serve une recherche au milieu du mot. Sous PostgreSQL, c'est un index GIN à
   trigrammes, qui demande l'extension `pg_trgm`. Il appartient à library, avec la table.
-- Une comparaison sans casse qui marche hors de l'alphabet anglais (R-SEA-02). Le template compare octet
-  par octet : la collation de cette requête est à choisir.
+- Une comparaison sans casse ni accents, hors de l'alphabet anglais aussi (R-SEA-02). Library garde pour cela
+  une colonne `SearchTitle` : le titre en minuscules, accents retirés, « œ » écrit « oe ». Le texte cherché
+  passe par la même fonction. Le navigateur en a une jumelle pour le mode local, et les mêmes exemples testent
+  les deux.
 - Un texte d'un ou deux caractères ne profite pas de l'index. La requête reste bornée à un espace.
 
 Le texte cherché fait 100 caractères au plus, limite du template

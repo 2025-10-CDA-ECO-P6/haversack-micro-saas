@@ -309,14 +309,11 @@ l'identifiant de lot : une requête par espace n'a plus besoin de lot.
 Un import réussi lève les événements ordinaires de création, publiés après le commit et au plus une fois. La
 création des dossiers de départ, déclenchée par celle d'un espace, devra reconnaître un espace importé.
 
-## À décider
+## Limites du mode local au MVP
 
-- **Images.** Un bloc peut être une image. Dans le navigateur, elle serait gardée avec le document. En ligne,
-  elle relève de la feature [files](../files.md). La migration devrait alors envoyer les images d'abord.
-  Proposition : pas d'image en mode local au MVP.
-- **Corbeille en mode local.** La suppression passe par une corbeille de 30 jours en ligne. Le stockage local
-  n'en a pas. Proposition : en mode local, supprimer efface tout de suite, et l'écran le dit avant.
-- **Taille maximale d'un espace importé**, et ce que devient un espace qui la dépasse. Le relais de l'app
-  impose au plus 31 Mio.
-- **Version de format la plus ancienne acceptée.**
-- **Durée de vie du registre des imports.** Proposition : celle du compte ; il disparaît avec lui.
+- **Pas d'image.** Un bloc image demande un compte (R-LOC-33). La migration n'a donc aucun fichier à envoyer.
+- **Pas de corbeille.** Supprimer efface tout de suite, et l'écran le dit avant (R-LOC-34).
+- **10 Mio par espace importé** (R-LOC-35). Le relais de l'app laisse passer 31 Mio ; la route d'import demande
+  sa propre limite. Sans image, 10 Mio représentent des milliers de pages.
+- **Toutes les versions du format** publiées depuis la première sont acceptées au MVP.
+- **Le registre des imports** vit aussi longtemps que le compte, et disparaît avec lui.

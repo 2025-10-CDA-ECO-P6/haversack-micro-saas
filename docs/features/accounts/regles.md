@@ -16,6 +16,7 @@ n'existe.
 | R-ACC-01 | Aucun compte n'existe avant la preuve de l'adresse : par le code à huit chiffres, ou par Google. | UC-10 | tenue par le template ([inscription](../accounts.md#registration-and-email-confirmation)) |
 | R-ACC-02 | Inscription, connexion et réinitialisation ne disent jamais si une adresse a un compte. | UC-10 E1, E2 | tenue par le template ([même page](../accounts.md#registration-and-email-confirmation)) |
 | R-ACC-03 | L'écran d'inscription demande d'attester avoir 16 ans ou plus. Sans cela, rien n'est envoyé. | RGPD, article 8 | à coder |
+| R-ACC-15 | Avec Google, la même attestation est demandée sur l'écran du choix du nom : le nom n'est pas enregistré sans elle. Dans les deux cas, aucune autre trace n'est gardée. | Décision de décembre 2026 | à coder |
 | R-ACC-04 | Google est le seul fournisseur proposé. Son ajout est un réglage, sans code serveur. | UC-10 | à régler ([`ExternalIdentity`](../../reference/configuration.md#externalidentity)) |
 | R-ACC-05 | Un nouveau compte arrive là où UC-10 le dit, sans écran de bienvenue ([arrivées](besoin.md#où-lon-arrive)). | UC-10 | à coder |
 
@@ -49,8 +50,8 @@ La future feature profiles possède ce nom. Le compte du template ne le connaît
 | R-ACC-08 | Aucune feature ne recopie le nom d'un compte : elle le demande à profiles au moment d'afficher. | RB-10-16 | à coder |
 | R-ACC-09 | Le nom d'autrui ne se voit que dans un espace partagé avec lui. Aucune route ne donne le profil d'un autre compte. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
 
-À décider : ce que voient les autres si la personne ferme l'application avant d'avoir choisi son nom. La
-proposition est de le redemander à la connexion suivante, avant tout autre écran.
+Une personne qui ferme l'application avant d'avoir choisi son nom le choisit à la connexion suivante, avant tout
+autre écran. Les autres ne la voient donc jamais sans nom.
 
 ## Suppression du compte
 
@@ -66,9 +67,3 @@ proposition est de le redemander à la connexion suivante, avant tout autre écr
 
 Ce que chaque feature efface est dans [le domaine](domaine.md#ce-que-chaque-feature-fait). Les durées de
 conservation seront dans le dossier du projet.
-
-À décider :
-
-- **L'attestation avec Google** : où l'afficher, puisque la connexion Google peut créer un compte sans
-  passer par le formulaire.
-- **La preuve de l'attestation** : la garder ou non. Le template n'a pas de champ pour elle.

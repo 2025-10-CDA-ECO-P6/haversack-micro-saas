@@ -179,7 +179,9 @@ Tous visent le grand écran et la tablette (AR-07).
 |---|---|---|---|---|
 | [Accueil](../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html) | Tous | — | UC-01, UC-10 | local-mode |
 | [Inscription](../../conception/ux/maquettes/sv1-transversaux/inscription/inscription.dc.html) | Tous | — | UC-10, UC-01 | accounts |
+| [Saisie du code](../../conception/ux/maquettes/sv1-transversaux/saisie-code/saisie-code.dc.html) | Tous | — | UC-10 | accounts |
 | [Connexion](../../conception/ux/maquettes/sv1-transversaux/connexion/connexion.dc.html) | Tous | — | UC-10 | accounts |
+| [Nouveau mot de passe](../../conception/ux/maquettes/sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html) | Tous | — | UC-10 | accounts |
 | [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | UC-10 | accounts |
 | [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | UC-10 | accounts |
 | [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | UC-10, UC-01 | local-mode |
@@ -187,8 +189,10 @@ Tous visent le grand écran et la tablette (AR-07).
 | [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | UC-02 | spaces |
 | [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | UC-02 à UC-06, UC-08, UC-11 | spaces |
 | [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | UC-02, UC-06, UC-11 | spaces |
+| [Membres d'un espace](../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html) | MJ | Partagés | UC-11 | spaces |
 | [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | UC-01, UC-04 | spaces |
 | [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | UC-05 | library |
+| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ | Tous | UC-02, UC-04 | spaces, library |
 | [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | UC-04, UC-07 | library |
 | [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | UC-03 | library |
 | [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | UC-14 | search |
@@ -196,10 +200,11 @@ Tous visent le grand écran et la tablette (AR-07).
 | [Création rapide](../../conception/ux/maquettes/sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | MJ | Partagés | UC-07 | sessions |
 | [Accès par lien](../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | Joueur | Partagés | UC-09 | sessions |
 | [Vue joueur](../../conception/ux/maquettes/sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | Joueur | Partagés | UC-12, UC-06 | sessions |
+| [Recherche du joueur](../../conception/ux/maquettes/sv5-joueur/recherche-joueur/recherche-joueur.dc.html) | Joueur | Partagés | UC-14 | search |
 | [Erreur d'accès](../../conception/ux/maquettes/sv5-joueur/erreur-acces/erreur-acces.dc.html) | Joueur | Partagés | UC-09 | sessions |
 
-La vue session MJ est l'écran prioritaire : elle porte l'hypothèse H2. Sans maquette à ce jour : la saisie
-du code reçu par e-mail, l'écran complet des membres (UC-11, après le MVP) et la présentation de l'offre Pro.
+La vue session MJ est l'écran prioritaire : elle porte l'hypothèse H2. Sans maquette à ce jour : le
+choix du nom et la présentation de l'offre Pro.
 
 ## Arbitrages
 
@@ -359,7 +364,7 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 | Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
 | Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
-| Recherche | Toute surface du MJ. Celle du joueur (UC-14 A4) n'a pas encore de place à l'écran | Dans la feature search |
+| Recherche | Toute surface du MJ, et en tête de la vue joueur (UC-14 A4) | Dans la feature search |
 | Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature local-mode |
 | Statut de session et partage | Vue session | Dans la feature sessions |
 

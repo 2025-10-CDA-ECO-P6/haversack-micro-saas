@@ -64,7 +64,8 @@ identifiant.
 |---|---|---|
 | `Start` | — | Crée la session en `LIVE` (RB-06-01, RB-06-02) |
 | `Import` | — | Recrée une session `CLOSED` ou `ARCHIVED` venue du mode local, avec ses dates, si elles sont cohérentes (R-LOC-21) |
-| `Close` | `LIVE` | La termine (RB-06-18) |
+| `Close` | `LIVE` | La termine (RB-06-18), à la demande du MJ ou 24 heures après le lancement (R-SES-32) |
+| `Rename` | `LIVE`, `CLOSED` | Corrige le titre (R-SES-33) |
 | `Archive` | `CLOSED` | La fige (RB-06-20) |
 | `PinDocument`, `UnpinDocument` | `LIVE`, `CLOSED` | Change les épinglés (R-SES-12) |
 | `AttachNote` | `LIVE`, `CLOSED` | Rattache une note de session (R-SES-16) |
@@ -86,7 +87,7 @@ library possède ; la session ne garde que son identifiant.
 ```mermaid
 stateDiagram-v2
     [*] --> LIVE : Start
-    LIVE --> CLOSED : Close, par le MJ
+    LIVE --> CLOSED : Close, par le MJ ou après 24 heures
     CLOSED --> ARCHIVED : Archive, par le MJ
     ARCHIVED --> [*]
     note right of LIVE
@@ -104,6 +105,9 @@ stateDiagram-v2
         Lecture seule
     end note
 ```
+
+La fin automatique est un passage régulier, sous un [bail](../background-jobs.md#leases). Il lit les sessions
+`LIVE` par leur date de lancement, appelle `Close`, et les mêmes événements partent. Le délai est un réglage.
 
 Aucun retour n'est possible. « Rouvrir » une session terminée veut dire la compléter, pas la relancer.
 
@@ -127,7 +131,7 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 
 | Réponse | À qui | Pour |
 |---|---|---|
-| Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage de l'espace (R-SES-06) |
+| Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage et la suppression de l'espace (R-SES-06, R-SPA-40) |
 | Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
 | Quels documents sont liés à la session ? | search | Les classer en premier |
 | Lire toutes les sessions d'un espace et la configuration de sa vue | spaces | Exporter l'espace |

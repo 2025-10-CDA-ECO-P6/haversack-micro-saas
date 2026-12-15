@@ -209,6 +209,21 @@ Scénario : Le MJ termine la session
   Alors elle passe en CLOSED
   Et elle ne peut pas revenir en LIVE
 
+@US-06-06 @R-SES-32
+Scénario : Une session oubliée se termine d'elle-même
+  Étant donné une session en LIVE, lancée il y a plus de 24 heures, avec un invité
+  Quand le passage régulier a eu lieu
+  Alors elle est en CLOSED
+  Et l'accès de l'invité prend fin 24 heures plus tard
+  Et le MJ, à son retour, lit qu'elle s'est terminée d'elle-même
+
+@US-06-06 @R-SES-33
+Scénario : Le MJ corrige le titre d'une session
+  Étant donné une session en LIVE intitulée "Sénace 3"
+  Quand le MJ la renomme "Séance 3"
+  Alors le nouveau titre apparaît aussi dans la vue joueur
+  Et la session reste en LIVE
+
 @US-06-06 @RB-06-19 @CR-UC06-16
 Scénario : Le MJ ajoute une note après la fin
   Étant donné qu'une session est en CLOSED

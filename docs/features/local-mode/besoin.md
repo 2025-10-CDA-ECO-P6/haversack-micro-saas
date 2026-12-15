@@ -254,21 +254,15 @@ flowchart TD
 Le compte se propose quand il répond à un besoin : partager, changer d'appareil, manquer de place ou avoir
 perdu des données. Thomas, qui reste sans compte, ne doit pas être relancé à chaque geste.
 
-## Mesures et adresse de contact
+## Mesures
 
 L'application compte des usages pour valider le MVP, sans lire aucun contenu. Les compteurs restent dans le
 navigateur et partent avec la migration. La
 [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) les
 définit, et dit le biais qui en découle : on ne mesure que les personnes qui créent un compte.
 
-Une fois la préparation activée, l'application propose une seule fois de laisser une adresse de contact.
-Refuser ou ignorer la proposition vaut refus définitif, sans conséquence.
-
 À décider :
 
-- L'adresse ne part qu'à la création du compte, qui demande déjà une adresse vérifiée. Une personne qui ne
-  crée pas de compte ne sera donc jamais jointe. Proposition : retirer cette collecte, ou demander seulement,
-  à l'inscription, l'accord pour être recontacté.
 - La feature qui reçoit les compteurs côté serveur.
 
 ## Après le MVP

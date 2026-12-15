@@ -44,7 +44,9 @@ contexte, Google, formulaire, lien vers la connexion.
 
 ## Saisie du code
 
-Une personne prouve son adresse avec le code reçu. Il n'y a pas de maquette.
+Une personne prouve son adresse avec le code reçu.
+
+Maquette : [saisie du code](../../../conception/ux/maquettes/sv1-transversaux/saisie-code/saisie-code.dc.html).
 
 Couvre : UC-10, US-10-01, NFR-ACC-02.
 
@@ -65,7 +67,8 @@ Couvre : UC-10, US-10-01, NFR-ACC-02.
 - En attente : dit d'aller voir sa boîte, courrier indésirable compris. Ne dit pas si l'adresse était
   connue.
 - Code refusé : un seul message, qui propose de ressaisir ou de demander un autre code.
-- Plus d'essai ni de renvoi possible : proposer de recommencer l'inscription.
+- Plus d'essai ni de renvoi possible : proposer de recommencer l'inscription. Le serveur répond le même refus
+  dans tous les cas, donc l'écran compte lui-même les essais et les renvois.
 
 **Accessibilité** : un seul champ, et non huit. Le refus et l'envoi d'un nouveau code sont annoncés.
 
@@ -77,7 +80,8 @@ maquette.
 Couvre : UC-10, US-10-01, US-10-03, R-ACC-06, R-ACC-07.
 
 Un seul champ, de 100 caractères au plus, prérempli avec le nom de Google s'il existe. L'écran dit que ce
-nom se voit dans tous les espaces et se change dans le profil. Valider → suite du parcours.
+nom se voit dans tous les espaces et se change dans le profil. Une personne venue de Google y atteste aussi ses 16
+ans (R-ACC-15). Valider → suite du parcours.
 
 ## Connexion
 
@@ -111,7 +115,9 @@ de passe oublié, inscription.
 
 ## Nouveau mot de passe
 
-Une personne arrive du lien reçu par e-mail et choisit un mot de passe. Il n'y a pas de maquette.
+Une personne arrive du lien reçu par e-mail et choisit un mot de passe.
+
+Maquette : [nouveau mot de passe](../../../conception/ux/maquettes/sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html).
 
 Couvre : UC-10 A1, US-10-04. La page suit
 [le contrat des liens envoyés](../accounts.md#the-pages-the-mailed-links-open).
@@ -147,8 +153,8 @@ US-10-05, NFR-ACC-02.
 - Chargé : l'offre est « Gratuit » ou « Pro » (AR-21).
 - Erreur : nom vide ou trop long, mot de passe actuel faux, nouveau trop faible.
 
-Au MVP, l'API ne dit pas à l'écran si le compte a un mot de passe. À décider : l'ajouter, ou proposer les
-deux voies à tout le monde.
+Au MVP, l'API ne dit pas à l'écran si le compte a un mot de passe : l'écran propose donc les deux voies à tout
+le monde.
 
 **Accessibilité** : chaque confirmation et chaque refus sont annoncés. Ordre de lecture : informations, nom,
 mot de passe, actions sensibles.

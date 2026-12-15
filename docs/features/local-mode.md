@@ -65,19 +65,18 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 | Ne rien envoyer à l'API de Haversack | L'API est relayée sur la même origine : la politique ne la bloque pas | Un test qui échoue au premier appel à `/api/` (R-LOC-03) |
 | Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si un compte s'est déjà connecté ici (R-LOC-03) |
 | S'ouvrir sans réseau | Rien : l'app se charge depuis le serveur | Un service worker (R-LOC-04) |
-| Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Dépend du sort des images, voir [domaine](local-mode/domaine.md#à-décider) |
+| Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Sans effet au MVP : [pas d'image en mode local](local-mode/domaine.md#limites-du-mode-local-au-mvp) |
 | Interface en français, prête pour une autre langue | Aucun outil de traduction installé | Un choix commun à toute l'app (NFR-I18N-02) |
 
 ## Configure
 
 Rien n'est configurable dans l'app. Côté serveur, l'import demandera :
 
-- une taille maximale propre à sa route : la limite générale, `RequestLimits:MaxRequestBodyBytes`, est de
+- une taille maximale propre à sa route, 10 Mio (R-LOC-35) : la limite générale, `RequestLimits:MaxRequestBodyBytes`, est de
   64 Kio, et un espace pèse plusieurs mégaoctets. Le relais de l'app accepte 31 Mio ;
-- la version de format la plus ancienne acceptée ;
-- la durée de conservation du registre des imports.
+- la version de format la plus ancienne acceptée : la première, au MVP.
 
-Ces trois valeurs sont à décider avec le code ; aucune n'est dans la
+Le registre des imports dure autant que le compte. Aucune de ces valeurs n'est dans la
 [référence de configuration](../reference/configuration.md) aujourd'hui.
 
 ## Tests

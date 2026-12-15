@@ -63,7 +63,7 @@ Les données elles-mêmes sont dans [le modèle de données](donnees.md).
 | Le contrat OpenAPI est produit par le code, et le client web par le contrat | Fait | [HTTP API](../../architecture/http-api.md) |
 | Une ressource que l'appelant ne peut pas voir répond `404` | Fait pour les comptes et les fichiers, prévu pour les espaces | [404 ou 403](../../architecture/acces-aux-espaces.md#404-ou-403) |
 | Une création peut être renvoyée sans doublon | Fait | [Idempotency-Key](../../architecture/http-api.md#idempotency-key) |
-| L'import d'un espace dépasse la taille de requête permise par défaut | À décider | [Mode local](../../features/local-mode.md) |
+| L'import d'un espace dépasse la taille de requête permise par défaut | 10 Mio, sur la route d'import seule | [Mode local](../../features/local-mode.md) |
 
 ### Temps réel
 
@@ -101,7 +101,5 @@ local, seule la capacité de l'appareil limite.
 | Comment reconnaître un invité sans compte à chaque requête, et lui ouvrir le canal en direct | [Accès](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider), [temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
 | Comment la feature spaces apprend qu'un compte est né | [Comptes](../../features/accounts/domaine.md#sinscrire-par-e-mail) |
 | Comment un joueur lit l'image d'un document partagé | [Bibliothèque](../../features/library/domaine.md#à-décider) |
-| Comparer les titres sans casse ni accents | [Recherche](../../features/search/domaine.md#ce-que-la-base-doit-offrir) |
-| Taille maximale et images d'un espace importé | [Mode local](../../features/local-mode/domaine.md#à-décider) |
 | Où est notée l'offre d'un compte, gratuite ou Pro | Aucune table ne la porte encore ([modèle de données](donnees.md#à-décider)) |
 | L'hébergeur | [Note de cadrage](note-de-cadrage.md#à-décider) |

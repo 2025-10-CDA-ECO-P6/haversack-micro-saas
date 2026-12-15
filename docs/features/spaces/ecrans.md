@@ -44,10 +44,10 @@ Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : t
 
 **Accessibilité** : l'apparition de « session en cours » est annoncée sans déplacer le focus (NFR-ACC-02).
 
-**Mode local** : aucune limite, donc aucun compteur. Rien d'autre ne change.
+**Mode local** : aucune limite, donc aucun compteur. Pas de corbeille non plus : supprimer efface aussitôt,
+après confirmation (R-LOC-34).
 
-À décider : la place de la corbeille. La liste proposée ici, à côté des espaces archivés, n'est dessinée nulle
-part.
+La corbeille a sa propre [maquette](../../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html).
 
 ## Création d'un espace
 
@@ -165,7 +165,7 @@ marchent sans compte et sans limite.
 
 ### Gestion des membres
 
-Cet écran n'a pas de maquette (AR-10). UC-11 et ses quatre stories en ont besoin pour révoquer un lien, retirer
+Maquette : [membres](../../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html). UC-11 et ses quatre stories en ont besoin pour révoquer un lien, retirer
 un membre, associer un personnage et accepter un invité devenu titulaire d'un compte. Il doit montrer :
 
 - les membres, avec leur nom, leur état et leurs personnages ; un membre peut en avoir plusieurs ;
@@ -176,8 +176,7 @@ un membre, associer un personnage et accepter un invité devenu titulaire d'un c
 Retirer un membre affiche : « Le personnage de ce joueur reste dans l'espace. Seul l'accès est retiré. » Si un
 lien actif existe encore, l'écran propose aussi de le révoquer (R-SPA-23).
 
-À décider : dessiner cet écran pour le MVP, ou livrer d'abord les règles et une liste simple dans les
-paramètres.
+Cet écran fait partie du MVP : il s'ouvre depuis les paramètres.
 
 ## Espace personnel
 
@@ -216,17 +215,17 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 
 **Décision** : un lien se crée là où l'acte a lieu. Le lien de session est dans la vue session : on l'envoie en
 jouant. Le lien d'espace est dans les paramètres de campagne : on l'envoie en préparant. Il demande un compte et
-crée un membre ; seul le lien de session fait entrer un invité. L'écran complet des membres et la vue joueur
-enrichie sont dessinés plus tard.
+crée un membre ; seul le lien de session fait entrer un invité. L'écran des membres s'ouvre
+depuis les paramètres. La vue joueur enrichie est dessinée plus tard.
 
-**Raison** : partager avec des joueurs (UC-08, UC-09) demande au moins un lien et une vue joueur de base. Le
-reste relève d'UC-11 et d'UC-12, moins prioritaires. Un seul endroit par lien évite deux écrans qui se
+**Raison** : partager avec des joueurs (UC-08, UC-09) demande au moins un lien et une vue joueur de base. Révoquer
+et associer un personnage demandent l'écran des membres. Un seul endroit par lien évite deux écrans qui se
 contredisent.
 
 **Écarté** : tout dessiner d'emblée, sans avoir validé l'essentiel ; ne rien dessiner, car le partage ne
 marcherait pas ; proposer le même lien à plusieurs endroits.
 
-**Condition de retour** : quand UC-11 et UC-12 entrent en réalisation.
+**Condition de retour** : quand la vue joueur enrichie (UC-12) entre en réalisation.
 
 ### AR-14 — Surface réduite de l'espace personnel
 
@@ -293,11 +292,12 @@ dans les paramètres, qui sont ceux d'un espace déjà trouvé ; fermer l'accès
 | Maquette | Ce qui est décidé |
 |---|---|
 | Tableau de bord : « 2 / 3 » en mode local | Aucun compteur sans compte |
-| Tableau de bord : aucune corbeille | Les espaces supprimés s'y restaurent |
+| Tableau de bord : aucune corbeille | Les espaces supprimés s'y restaurent, comme le montre la maquette de la corbeille |
 | Création : aucun choix de type | Campagne par défaut, one-shot au choix (UC-02) |
 | Création : retour au tableau de bord | Le nouvel espace s'ouvre |
 | Vue campagne : perte du réseau montrée avec le mode local | Le mode local n'a pas de synchronisation ; ce message ne concerne que les comptes |
 | Paramètres : aucune suppression | Supprimer met en corbeille pour 30 jours |
 | Paramètres : expiration « 24 h » et 5 utilisations affichées | Aucune limite par défaut (RB-11-02) |
 
-À décider : ce que montre « Voir l'offre Pro » au MVP, puisque Pro n'est pas encore en vente.
+Au MVP, « Voir l'offre Pro » ouvre une page qui décrit l'offre et dit qu'elle n'est pas encore en vente. Elle ne
+demande ni adresse, ni paiement.

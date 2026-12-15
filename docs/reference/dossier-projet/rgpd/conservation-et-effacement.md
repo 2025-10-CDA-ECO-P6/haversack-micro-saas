@@ -22,13 +22,12 @@ juriste doit les valider avant l'ouverture au public.
 | Journaux techniques d'un invité | 30 jours au plus après la fin de l'accès | Tâche de fond | Prévu |
 | Journal de sécurité | 90 jours, réglable | Tâche de fond | Fait |
 | Sauvegardes | 30 jours | Rotation | À décider avec l'hébergement |
-| Mesures d'usage | À décider | À décider | Prévu |
+| Mesures d'usage | 12 mois au plus, le temps de juger les hypothèses. À valider | Tâche de fond | Prévu |
 | Données du mode local | La personne décide | Elle-même, ou son navigateur | Prévu |
 
 **Session jamais terminée.** Les durées d'un invité partent de la fin de son accès, donc de la clôture de la
-session. Une session oubliée n'a pas de fin, et ses données d'invités n'en auraient pas non plus. Une clôture
-automatique est à décider avant l'ouverture au public
-([sessions](../../../features/sessions/regles.md#ce-qui-reste-à-décider)).
+session. Une session oubliée se termine d'elle-même après 24 heures
+([R-SES-32](../../../features/sessions/regles.md)) : ces durées commencent donc toujours.
 
 **Sauvegardes.** Le socle n'en fait aucune. La durée de 30 jours est l'objectif. Une donnée effacée peut donc
 rester dans une sauvegarde pendant ce temps. Après une restauration, les effacements faits depuis la
@@ -95,8 +94,8 @@ ensuite. Si l'envoi échoue, la suppression a lieu quand même.
 L'âge minimal est de 16 ans. Il est attesté à l'inscription et avant de donner un nom d'invité. Rien ne le
 vérifie. C'est un choix de prudence, pas une règle de la loi : l'article 8 fixe un âge (16 ans, 15 en France)
 seulement pour un traitement fondé sur le consentement, et les nôtres reposent surtout sur le contrat et
-l'intérêt légitime. À décider : où placer l'attestation avec Google,
-et s'il faut en garder une preuve.
+l'intérêt légitime. Avec Google, l'attestation est
+sur l'écran du nom. Aucune preuve à part n'est gardée : sans elle, le nom n'est pas enregistré.
 
 ## Contenu qui parle d'autres personnes
 

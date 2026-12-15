@@ -190,6 +190,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `FolderId` | uuid | Oui | Dossier qui le range |
 | `TypeId` | uuid | Non | Type |
 | `Title` | texte, 500 | Oui | Titre |
+| `SearchTitle` | texte, 500 | Oui | Titre sans casse ni accents, pour la recherche |
 | `Slug` | texte, 300 | Oui | Titre court, pour l'adresse de la page |
 | `Properties` | JSON | Non | Propriétés du type |
 | `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE` |

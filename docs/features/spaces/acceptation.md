@@ -250,6 +250,13 @@ Fonctionnalité: Corbeille des espaces
     Et la campagne est introuvable pour le membre
     Et le propriétaire la retrouve dans la restauration
 
+  @R-SPA-40
+  Scénario: Ne pas supprimer pendant une session
+    Étant donné une campagne qui a une session LIVE
+    Quand son propriétaire la supprime
+    Alors la demande est refusée, et l'écran propose de terminer la session
+    Et la campagne ne change pas
+
   @R-SPA-13
   Scénario: Restaurer pendant 30 jours
     Étant donné une campagne archivée, puis supprimée il y a 29 jours
@@ -503,6 +510,14 @@ Fonctionnalité: Accès invité
     Quand 24 heures ont passé depuis la clôture de la session
     Alors il n'a plus accès à la session
     Et sa demande attend toujours l'accord du MJ
+
+  @R-SPA-41 @RB-11-18
+  Scénario: Un invité garde son personnage en devenant membre
+    Étant donné un invité associé au personnage "Veran", qui a créé son compte
+    Quand le MJ veut associer "Veran" à un autre joueur
+    Alors l'association est refusée, car la demande de l'invité le réserve
+    Quand le MJ accepte la demande
+    Alors le nouveau membre est associé à "Veran"
 
   @R-SPA-09 @RB-09-21
   Scénario: Membres et invités comptent ensemble

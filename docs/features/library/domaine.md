@@ -479,6 +479,7 @@ erDiagram
         uuid FolderId FK
         uuid TypeId FK "nullable"
         varchar Title "500"
+        varchar SearchTitle "sans casse ni accents"
         varchar Slug "300"
         jsonb Properties "nullable"
         varchar Visibility "GM_ONLY par défaut"
@@ -513,7 +514,7 @@ template.
 | `Documents` : unique sur `SpaceId`, `TypeId`, `Slug`, valeurs nulles comparées entre elles (`NULLS NOT DISTINCT`) | R-LIB-06, documents sans type compris |
 | `Documents` : `FolderId`, lignes `ACTIVE` | Ouvrir un dossier |
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
-| `Documents` : `Title` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
+| `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
 | `DocumentBlocks` : `DocumentId`, `Order` | Lire un document |

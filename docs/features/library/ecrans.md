@@ -48,14 +48,16 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 **Accessibilité** : l'ajout et le déplacement d'un document sont annoncés sans déplacer le focus
 (NFR-ACC-02). Tout se fait au clavier (NFR-ACC-01). Ordre de lecture : dossiers, puis documents.
 
-**Mode local** : tout fonctionne sans compte.
+**Mode local** : tout fonctionne sans compte, sauf la corbeille : supprimer efface aussitôt, après confirmation
+(R-LOC-34).
 
 **Après le MVP** : réordonner les dossiers par glisser-déposer.
 
 **Écarts avec la maquette**
 
 - Elle dessine des poignées de déplacement sur les dossiers. Au MVP, l'ordre se règle par un numéro.
-- Elle n'a ni corbeille, ni réglage du type et du modèle d'un dossier.
+- Elle n'a pas de corbeille : une [maquette à part](../../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html)
+  la montre. Elle n'a pas non plus de réglage du type et du modèle d'un dossier.
 
 ## Éditeur de document
 

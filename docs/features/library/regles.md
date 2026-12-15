@@ -157,11 +157,10 @@ codée et testée dès le départ.
 Les espaces du compte supprimé partent avec lui : c'est R-LIB-32. L'ordre complet est dans la feature
 accounts.
 
-## À décider
+## Propriétés et tags au MVP
 
-- **Les propriétés des types autres que `SCENARIO`.** Elles sont vides au MVP ([types](domaine.md#types-de-document)).
-  La maquette et UC-05 en montrent pour un PNJ. Les ajouter plus tard ne casse rien.
-- **Les propriétés qu'un changement de type laisse sans place** : les retirer, ou refuser le changement tant
-  qu'elles sont remplies.
-- **Le plafond de tags par document.** Le besoin n'en veut pas, le `TagSet` du template en exige un : prendre
-  une valeur que personne n'atteindra.
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| R-LIB-38 | Seul le type `SCENARIO` a des propriétés au MVP ([types](domaine.md#types-de-document)). En ajouter aux autres plus tard ne casse rien | Décision de décembre 2026 | à coder |
+| R-LIB-39 | Changer de type retire les propriétés que le nouveau type n'a pas. L'écran les nomme avant, et demande de confirmer | Décision de décembre 2026 | à coder |
+| R-LIB-40 | Un document porte 50 tags au plus. Le besoin ne veut pas de limite, le `TagSet` du template en demande une : celle-ci ne gêne personne | Décision de décembre 2026 | à coder |

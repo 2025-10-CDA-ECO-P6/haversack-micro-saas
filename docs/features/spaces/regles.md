@@ -49,15 +49,15 @@ limites ne valent que pour les espaces en ligne.
 | RB-02-23 | Désarchiver est refusé si l'espace redevenu actif dépasse la limite. Sinon, archiver, créer puis désarchiver suffirait à la contourner. | UC-02 | à coder |
 | R-SPA-08 | Tout geste qui rend un espace actif passe le même contrôle : créer, désarchiver, restaurer, importer depuis le mode local. Deux demandes simultanées ne peuvent pas passer ensemble. | Domaine | à coder |
 | RB-09-21 | Sur un compte gratuit, une session a au plus 4 joueurs ayant un accès, membres et invités confondus. Le cinquième est refusé au moment où il demande son accès. | US-09-01 | à coder |
+| R-SPA-42 | Un compte gratuit garde au plus 500 Mo de fichiers déposés, tous ses espaces compris, corbeille comprise. Le texte des documents ne compte pas. Au-delà, un nouveau fichier est refusé ; rien n'est supprimé. | Décision de décembre 2026 | à coder |
 | R-SPA-09 | Pour RB-09-21, le MJ ne compte pas. Une personne compte une fois, même si elle passe d'invitée à membre. Un accès expiré, révoqué ou retiré ne compte plus. On compte les accès, pas les personnes connectées. | Domaine | à coder |
 
 - Un membre a accès à toutes les sessions : il compte donc dans chacune. Accepter un membre vérifie la
   session la plus remplie.
 - Le joueur refusé voit un message sobre, qui ne dit rien de l'espace. Le MJ voit que la limite est atteinte,
   avec la même invitation à passer à Pro.
-- Le stockage (500 Mo) se mesure par compte, espace personnel compris. Le template borne déjà les fichiers, mais
-  par catégorie ([Files](../files.md#quotas)) : le total par compte est à ajouter. À décider : ce qui compte.
-  Proposition : les fichiers déposés, pas le texte des documents.
+- Pour R-SPA-42, le template borne déjà les fichiers, mais par catégorie ([Files](../files.md#quotas)) : le
+  total par compte est à ajouter.
 
 ## Archiver
 
@@ -74,6 +74,7 @@ limites ne valent que pour les espaces en ligne.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-SPA-11 | Seul le propriétaire supprime un espace partagé. L'espace passe en corbeille (`TRASHED`) pendant 30 jours. | Domaine, décision de décembre 2026 | à coder |
+| R-SPA-40 | Un espace ne se supprime pas tant qu'une session y est `LIVE` : il faut d'abord la terminer. La suppression du compte, elle, n'attend pas. | Décision de décembre 2026 | à coder |
 | R-SPA-12 | Un espace en corbeille est introuvable pour tous, ses liens compris. Seul son propriétaire le voit, dans la restauration. | Domaine | à coder |
 | R-SPA-13 | Seul le propriétaire restaure l'espace, pendant 30 jours. L'espace reprend l'état qu'il avait, actif ou archivé ; s'il redevient actif, la limite s'applique (R-SPA-08). | Domaine | à coder |
 | R-SPA-14 | Après 30 jours, l'espace et tout son contenu sont effacés : documents, dossiers, sessions, membres, invitations, accès invités. Tout part en une fois, ou rien. Relancer l'effacement est sans risque. | Domaine | à coder |
@@ -168,6 +169,7 @@ Ce que l'invité peut lire est décidé dans
 | RB-09-16 | Devenir membre demande l'accord du MJ. Un lien d'espace vaut accord ; sinon, le MJ accepte la demande. Vérifier son adresse ne remplace pas cet accord. | US-09-04 | à coder |
 | RB-09-17 | La conversion est définitive. | US-09-04 | à coder |
 | R-SPA-31 | Un accès `CONVERTED` garde exactement ses droits d'invité, jamais ceux de `PLAYER`, jusqu'à l'accord du MJ. Son échéance ne change pas : 24 heures après la clôture de la session. | Domaine | à coder |
+| R-SPA-41 | Le personnage d'un invité le suit : sa demande `PENDING` le réserve (RB-11-18), puis il l'a en devenant membre. Un refus le libère à la fin de l'accès invité. | Décision de décembre 2026 | à coder |
 | R-SPA-37 | Seul l'`OWNER` accepte ou refuse un invité comme membre. | Décision de décembre 2026 | à coder |
 
 ## Données personnelles des invités
