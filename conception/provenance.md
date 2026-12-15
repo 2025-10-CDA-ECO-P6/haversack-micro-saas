@@ -2,9 +2,6 @@
 
 Où est parti chaque contenu de l'ancien corpus. Source : tag `archive/corpus-2026-10-09`, commit
 `c5f1e25`. Les anciens chemins n'existent plus dans ce dépôt.
-
-
-
 ## Écarts constatés à l'écriture
 
 Les tableaux donnent le plan. Là où l'écriture s'en est écartée, cette liste fait foi.
