@@ -1,0 +1,55 @@
+---
+type: feature
+title: "Recherche : règles"
+description: Ce que la recherche respecte toujours, règle par règle, avec sa source et son état.
+---
+
+# Recherche : règles
+
+Aucune de ces règles n'est codée. Une règle qui vit dans une autre feature n'est citée ici que par son
+identifiant.
+
+## Ce qui est cherché
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| RB-14-01 | La recherche porte sur les documents d'un seul espace, celui qui est ouvert. | UC-14, US-14-01 | à coder |
+| RB-14-04 | Les notes des sessions passées se trouvent comme tout document. | US-14-01 | à coder |
+| R-SEA-01 | Seul le titre est comparé. Le contenu, les propriétés et les étiquettes ne le sont pas. | UC-14 | à coder |
+| R-SEA-02 | Une partie du titre suffit, où qu'elle soit. Majuscules et minuscules se valent, dans toutes les langues. | US-14-01, NFR-I18N-03 | à coder |
+| R-SEA-03 | Les caractères spéciaux du texte cherché sont pris tels quels. | NFR-I18N-03 | à coder |
+| R-SEA-04 | Un document en corbeille n'est jamais trouvé. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
+| R-SEA-05 | Sans texte, il n'y a pas de recherche. | UC-14 | à coder |
+
+À décider : les accents. Aujourd'hui « foret » ne trouverait pas « Forêt », et la base du template ne
+rapproche pas « É » de « é », ce que R-SEA-02 demande ([texte et casse](../../architecture/persistence-model.md#text-and-time)).
+
+## Qui voit quoi
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| RB-14-02 | Le MJ trouve les documents `GM_ONLY` et `PUBLIC` de l'espace. | US-14-01 | à coder |
+| RB-14-03 | Un joueur trouve les documents `PUBLIC` et la fiche d'un personnage qui lui est associé. Un autre document `GM_ONLY` ne lui est jamais rendu. | US-14-01, UC-14 A4, RB-12-01 | à coder |
+| RB-14-09 | Les mêmes règles valent depuis la vue session. Épingler un document ne le rend pas visible. | US-14-03 | à coder |
+| R-SEA-06 | Un document `PLAYER_PRIVATE` n'est rendu qu'à son auteur, MJ compris. | RB-06-25 | à coder |
+| R-SEA-07 | Les totaux, les groupes et les filtres ne comptent que ce que l'appelant peut voir. | UC-14 E1 | à coder |
+| R-SEA-08 | Sans accès à l'espace, la réponse est celle d'un espace absent, pas une liste vide. | [Les listes](../../architecture/acces-aux-espaces.md#les-listes) | à coder |
+
+## Filtre et présentation
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| RB-14-05 | Le filtre de type s'ajoute à la recherche par titre. Il ne lève aucune règle de visibilité. | US-14-02 | à coder |
+| RB-14-06 | Les types proposés sont ceux de l'espace ouvert. | US-14-02 | à coder |
+| RB-14-10 | Les résultats arrivent par pages : les premiers d'abord, la suite à la demande. | US-14-03 | à coder |
+| R-SEA-09 | Les résultats sont regroupés par type. Un document sans type est dans « Sans type ». | UC-14 | à coder |
+
+À décider : le nombre de résultats par page.
+
+## Pendant une session
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| RB-14-07 | Un résultat s'ouvre dans un panneau latéral. La vue session reste active. | US-14-03 | à coder |
+| RB-14-08 | Les documents liés à la session viennent en tête : épinglés, notes de cette session, scénario associé et documents qu'il relie. | UC-14 A5, US-14-03 | à coder |
+| R-SEA-10 | La mise en tête ordonne, sans rien ajouter : un document lié dont le titre ne correspond pas n'apparaît pas. | US-14-03 | à coder |

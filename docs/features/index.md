@@ -11,11 +11,13 @@ edit the pages, then run it again.
 - [Espaces](spaces.md) - Ce que la feature spaces apportera, créer un espace, y inviter des joueurs et décider qui entre, et où lire son détail.
 - [Files](files.md) - How this project stores the files its users upload, checks them before anyone reads them, and serves them back.
 - [Observability](observability.md) - How to see what this project is doing through its logs, metrics, traces and health probes.
+- [Recherche](search.md) - Retrouver un document d'un espace par son titre, en préparation comme en session.
 - [Sessions](sessions.md) - Comment un MJ conduira une séance de jeu, et ce que ses joueurs en verront.
 - [Web front end](web-frontend.md) - How the web apps run beside the API, call it, and sign their users in.
 
 ## Folders
 
 - [Library](library/index.md)
+- [Search](search/index.md)
 - [Sessions](sessions/index.md)
 - [Spaces](spaces/index.md)
