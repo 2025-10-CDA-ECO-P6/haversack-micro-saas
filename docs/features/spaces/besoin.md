@@ -325,8 +325,8 @@ Ordre conseillé : US-11-01, US-11-02, US-11-03, US-11-04.
 
 | Sujet | Ce qui est prévu |
 |---|---|
-| US-02-02, one-shot express (A1) | Depuis le tableau de bord, un titre suffit (RB-02-07) et le MJ arrive dans l'éditeur en moins de 30 secondes. Attend UC-13 |
-| US-02-04, one-shot depuis un scénario (A1) | Le nom est repris du scénario et reste modifiable (RB-02-15), le MJ arrive dans la vue session sans étape (RB-02-16), et la limite s'applique (RB-02-17) |
+| US-02-02, one-shot express (A1) | « En tant que MJ, je veux lancer un one-shot avec un titre seul, afin de ne pas perdre de temps en configuration avant une partie. » Depuis le tableau de bord, un titre suffit (RB-02-07) et le MJ arrive dans l'éditeur en moins de 30 secondes. Attend UC-13 |
+| US-02-04, one-shot depuis un scénario (A1) | « En tant que MJ, je veux lancer un one-shot depuis un scénario de ma bibliothèque, afin de démarrer sans ressaisir le titre ni chercher l'espace. » Le nom est repris du scénario et reste modifiable (RB-02-15), le MJ arrive dans la vue session sans étape (RB-02-16), et la limite s'applique (RB-02-17) |
 | Offre Pro | Un compte Pro n'est jamais bloqué par la limite d'espaces (RB-02-14, CR-UC02-12) |
 | Transfert de propriété | Donner son espace à un autre membre, par exemple avant de supprimer son compte |
 | Rôle `GM` | Un co-MJ pourra inviter et retirer des joueurs ([UC-F08](../../../conception/vision/exclusions.md#uc-f08--rôle-gm-co-mj)) |

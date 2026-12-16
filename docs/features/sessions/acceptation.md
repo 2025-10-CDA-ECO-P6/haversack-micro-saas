@@ -713,6 +713,9 @@ Scénario : Le MJ retire un membre
 
 ### US-09-04 — Créer un compte depuis un accès invité
 
+En tant que joueur invité, je veux créer un compte depuis ma session, afin de garder mon accès à l'espace entre les
+séances.
+
 En tant qu'invité, je veux créer un compte depuis la vue joueur, afin de garder mon accès et de pouvoir
 devenir membre.
 

@@ -2,9 +2,30 @@
 
 ## What it is
 
-Replace this paragraph with what your product does, for whom, and what it is not.
+Haversack helps a game master prepare a role-playing game, run it at the table, and show the players what they
+choose. It is not a virtual tabletop: no battle map, no dice, no rules of any game system.
+[The vision](conception/vision/vision.md) says which problem it solves and for whom.
 
-Replace this line with the links your team owns: the build status, the environments, the issue tracker.
+### Where it stands
+
+The conception is written and the base runs: accounts, files, e-mail and the two web apps the template brings.
+**No feature of the product is coded yet.** Each page under `docs/features/` says what is coded and what is not.
+
+### Picking it up
+
+The product pages are in French. Read them in this order:
+
+| Question | Page |
+|---|---|
+| Why does it exist, and for whom? | [The vision](conception/vision/vision.md), then [the personas](conception/decouverte/personas/README.md) |
+| What is in the first version, and what waits? | [The priorities](conception/vision/matrice-de-priorites.md) |
+| What do I do next? | [The backlog](conception/backlog.md): the first ticket not marked « fait » |
+| What must a feature do, and how do I know it works? | Its folder in [the features](docs/features/index.md): `besoin.md`, `regles.md`, `acceptation.md`, `domaine.md`, `ecrans.md` |
+| What does a screen look like? | [The mockups](conception/ux/maquettes/README.md) |
+| Why was it decided this way? | [The product choices](conception/decisions-produit.md) and [the decisions](docs/decisions/README.md) |
+| What does this word mean? | [The glossary](docs/reference/glossaire.md) |
+
+### How it is built
 
 This project is a .NET 10 HTTP API on Clean Architecture, with PostgreSQL through EF Core, a problem
 document on every failure, and settings validated at start.

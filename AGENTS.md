@@ -120,7 +120,8 @@ a line that does not apply; a line still marked _to fill_ is no rule yet.
 - Domain and words: Haversack helps a game master prepare a role-playing game, run it and show the players
   what they choose. Read [the conception](conception/README.md) for why, and
   [the glossary](docs/reference/glossaire.md) before naming anything. The product pages are in French.
-- Systems it talks to: _to fill_, each outside service and who owns it.
+- Systems it talks to: none yet outside the local stack. Planned: Google sign-in, an e-mail relay to choose, and
+  OVH as the host ([the deployment view](docs/reference/dossier-projet/dossier-d-architecture.md#déploiement)).
 - Leave alone: _to fill_, a folder or behaviour not to change, and why.
 - Ask first: _to fill_, a change a person decides, such as a dependency or a public route.
 - Departures: _to fill_, where this project departs from the pages above, and the ADR that says why.

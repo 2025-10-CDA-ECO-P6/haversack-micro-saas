@@ -80,6 +80,23 @@ Validés le 15 décembre. Les solutions écartées et leurs raisons sont dans le
 | Ouvrir le temps réel sans jeton dans l'adresse | Un cookie `HttpOnly` limité au canal, avec contrôle de l'origine ([1005](../docs/decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md)) | [Temps réel](../docs/architecture/temps-reel.md#le-jeton-et-le-navigateur) |
 | Montrer l'image d'un document partagé | Passer par le document : le serveur vérifie le droit, puis envoie l'image ([1004](../docs/decisions/1004-l-acces-passe-par-l-espace.md)) | R-LIB-42 |
 
+## Socle du projet
+
+Choisi le 14 décembre, avant de générer le projet. Les valeurs et la version du template sont dans
+[la vue d'ensemble](../docs/getting-started/overview.md#how-this-project-was-generated) ; voici pourquoi.
+
+| Choix | Pourquoi |
+|---|---|
+| Repartir d'un template, et le suivre par défaut | Comptes, fichiers, e-mails, tests et contrôles existent déjà. Le temps va au métier |
+| Comptes locaux | L'adresse vérifiée et la rotation des jetons y sont déjà, et Google y est prévu. Discord vient après le MVP |
+| PostgreSQL | La base déjà retenue pour le projet |
+| Aucune feature d'exemple | On code le métier de Haversack, pas des exemples à retirer |
+| Le module de fichiers | Un document contient des images (UC-04) |
+| Les tâches de fond dans l'API, sans programme à part | Seules des purges sont prévues ; une seule instance suffit |
+| Docker Compose, sans Aspire | Une seule façon de lancer le projet ; Aspire peut s'ajouter |
+| GitHub, avec l'analyse Sonar | Le dépôt sera public, et Sonar est gratuit dans ce cas. Une mesure de qualité sert au dossier de formation |
+| Deux apps Angular : `App` et `Landing` | [La décision 1007](../docs/decisions/1007-angular-pour-les-deux-apps.md) |
+
 ## Hébergement
 
 | Choix | Pourquoi | État |

@@ -275,12 +275,14 @@ définit, et dit le biais qui en découle : on ne mesure que les personnes qui c
 
 ## Après le MVP
 
-- **US-01-08 — Réimporter un fichier de sauvegarde** (UC-01 A4b). Le MJ restaure un export sur un autre
-  navigateur, ou après une perte. Le fichier vient de l'extérieur : sa structure est contrôlée d'abord
+- **US-01-08 — Réimporter un fichier de sauvegarde** (UC-01 A4b). « En tant que MJ, je veux réimporter un fichier que
+  j'ai exporté, afin de retrouver mes campagnes sur un autre navigateur ou après une perte. » Le fichier vient de l'extérieur : sa structure est contrôlée d'abord
   (version, champs, types), puis son contenu est nettoyé, et seulement ensuite il est enregistré. Un fichier
   mal formé ou d'une version inconnue est refusé avec un message. Le nettoyage s'appuiera sur DOMPurify en
   plus des protections d'Angular. D'ici là, l'export et la migration servent de filet (NFR-OFF-02, NFR-OFF-03).
-- **US-01-03 — Comprendre le risque du mode local.** Story retirée : les deux bandeaux la couvrent (RB-01-14).
+- **US-01-03 — Comprendre le risque du mode local.** « En tant que MJ, je veux savoir que
+  le stockage local est fragile, afin de comprendre le risque sans être interrompu. » Story retirée : les deux bandeaux la
+  couvrent (RB-01-14).
 - **Chiffrer les données du navigateur.** Il faudrait un secret que le mode local n'a pas.
 - **Travailler hors connexion avec un compte, puis synchroniser.** C'est
   [UC-F04](../../../conception/vision/exclusions.md#uc-f04--application-desktop-avec-synchronisation-crdt), un projet à part entière.

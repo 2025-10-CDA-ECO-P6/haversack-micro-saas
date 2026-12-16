@@ -464,7 +464,7 @@ Le rang de chaque élément est dans la [matrice](../../../conception/vision/mat
 
 | Élément | Pourquoi plus tard |
 |---|---|
-| « Référencé par », US-04-06 et CR-UC04-18, avec sa variante pour un PNJ ou une scène, CR-UC03-16 : depuis un document, voir ceux qui le citent et les ouvrir ; section vide sans erreur si personne ne le cite | Arrive avec les [relations entre documents, UC-F06](../../../conception/vision/exclusions.md#uc-f06--relations-et-règles-entre-documents-typés) |
+| « Référencé par », US-04-06 et CR-UC04-18, avec sa variante pour un PNJ ou une scène, CR-UC03-16 : « en tant que MJ, je veux voir quels documents citent celui que je lis, afin de retrouver son contexte » ; depuis un document, voir ceux qui le citent et les ouvrir ; section vide sans erreur si personne ne le cite | Arrive avec les [relations entre documents, UC-F06](../../../conception/vision/exclusions.md#uc-f06--relations-et-règles-entre-documents-typés) |
 | Graphe visuel des liens | S'appuie sur « Référencé par » |
 | Types personnalisés. Leur validation sera souple : un type défini par le MJ ne bloque pas une valeur inattendue | [Could](../../../conception/vision/matrice-de-priorites.md#types-de-document-personnalisés) |
 | Filtrer et chercher par tag, proposer les tags déjà employés | UC-14 A3 |
@@ -514,6 +514,13 @@ personnel.
 - **E3, espace cible archivé** : la copie est refusée. Le MJ choisit un espace actif ou crée un one-shot.
 
 **Résultat** : une copie autonome dans l'espace cible, un original intact, une ligne d'historique.
+
+- **US-13-01** : en tant que MJ, je veux marquer un scénario comme réutilisable, afin de le garder dans mon espace personnel
+  et d'en tirer des copies sans toucher à l'original.
+- **US-13-02** : en tant que MJ, je veux créer une copie d'un scénario là où je le choisis, afin de le rejouer avec un
+  nouveau groupe sans modifier la source.
+- **US-13-03** : en tant que MJ, je veux voir les parties passées d'un scénario, afin de me souvenir de ce qui s'est passé
+  et de ne pas resservir les mêmes variantes au même groupe.
 
 | Story | Recette à écrire |
 |---|---|
