@@ -20,6 +20,8 @@ public sealed class FeatureDesignPagesTests
 
     private static readonly string[] _pages = ["besoin.md", _rules, _acceptance, "domaine.md", "ecrans.md"];
 
+    private static readonly string[] _citing = ["docs", "conception"];
+
     private static readonly Regex _story = new(
         @"^#+ (?<id>US-\d+-\d+[a-z]?) ",
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture | RegexOptions.Multiline,
@@ -32,6 +34,11 @@ public sealed class FeatureDesignPagesTests
 
     private static readonly Regex _tag = new(
         @"@(?<id>R(?:B|-[A-Z]+)-\d+(?:-\d+[a-z]?)?)(?=\s|$)",
+        RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
+        TimeSpan.FromSeconds(1));
+
+    private static readonly Regex _citation = new(
+        @"\bR-[A-Z]{3}-\d+\b",
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
         TimeSpan.FromSeconds(1));
 
@@ -73,6 +80,48 @@ public sealed class FeatureDesignPagesTests
         Dictionary<string, string> empty = Feature();
         empty["a/acceptation.md"] = empty["a/acceptation.md"].Replace("An architecture test.", "", StringComparison.Ordinal);
         Problems(empty).ShouldBe(["a/regles.md: R-LOC-02 has no scenario, and no row under 'Règles sans scénario'"]);
+    }
+
+    [Fact]
+    public void EveryRuleAPageCites_IsStatedInTheRulesOfAFeature()
+    {
+        string root = ProjectReferenceGraph.RepositoryRoot;
+        Dictionary<string, string> pages = _citing
+            .SelectMany(folder => RepositoryTree.SourceFiles(Path.Combine(root, folder), "*.md"))
+            .Select(file => (Path: RepositoryTree.Relative(root, file), File: file))
+            .Where(page => !page.Path.StartsWith("docs/plans/", StringComparison.Ordinal))
+            .ToDictionary(page => page.Path, page => File.ReadAllText(page.File), StringComparer.Ordinal);
+
+        pages.Keys.ShouldContain(
+            page => page.StartsWith("conception/", StringComparison.Ordinal),
+            "the rule reads conception/ and found no page.");
+
+        Unknown(pages).ShouldBeEmpty("A rule that is gone leaves every page that cites it, in the same commit.");
+    }
+
+    [Fact]
+    public void TheCitationRule_NamesThePageAndTheRule()
+    {
+        Dictionary<string, string> pages = new(StringComparer.Ordinal)
+        {
+            ["docs/features/a/regles.md"] = "| R-LOC-01 | A rule. | Domaine | à coder |\n",
+            ["conception/backlog.md"] = "See R-LOC-01, then R-LOC-99.",
+        };
+
+        Unknown(pages).ShouldBe(["conception/backlog.md: R-LOC-99 is stated in no regles.md"]);
+    }
+
+    private static IEnumerable<string> Unknown(Dictionary<string, string> pages)
+    {
+        HashSet<string> stated = [.. pages
+            .Where(page => page.Key.EndsWith($"/{_rules}", StringComparison.Ordinal))
+            .SelectMany(page => _rule.Matches(page.Value).Select(match => match.Groups["id"].Value))];
+
+        return pages.SelectMany(page => _citation.Matches(page.Value)
+            .Select(match => match.Value)
+            .Distinct(StringComparer.Ordinal)
+            .Where(id => !stated.Contains(id))
+            .Select(id => $"{page.Key}: {id} is stated in no regles.md"));
     }
 
     private static Dictionary<string, string> Feature() => new(StringComparer.Ordinal)
