@@ -13,26 +13,34 @@ mesurer de nouveau**. On mesure avant d'améliorer : après, la comparaison n'es
 | 1. Un document en ligne | Se connecter, créer et ouvrir une campagne, y écrire un document, le retrouver et le modifier | P1 compresser ; P4 un budget par écran ; P5 matériel ancien | Oui |
 | 2. Des images | Ajouter une image à un document, et la relire | P2 taille utile ; P3 ne pas retélécharger | Oui |
 | 3. En production | Mettre ces deux tranches en ligne sur le serveur à domicile, pour quelques testeurs, et choisir la taille de la machine d'OVH par un essai de charge | P6 une seule machine, sur mesure | Oui |
-| 4. Sans compte | Préparer dans le navigateur, puis passer au compte | Le budget s'applique aux nouveaux écrans | Si le temps le permet |
-| 5. La partie | Mener une session, avec sa vue et ses notes | Le budget de la vue session | Non |
-| 6. Les joueurs | Partager, inviter, mettre à jour en direct | Une session calme (NFR-ECO-04) | Non |
+| 4. Sans compte | Préparer dans le navigateur, exporter un espace, puis passer au compte | Le budget s'applique aux nouveaux écrans | Si le temps le permet |
+| 5. La partie | Mener une session, avec sa vue et ses notes, en ligne et sans compte | Le budget de la vue session | Non |
+| 6. Les joueurs | Après la [décision marché](../docs/reference/dossier-projet/note-de-cadrage.md#points-de-décision) : partager, inviter, mettre à jour en direct | Une session calme (NFR-ECO-04) | Non |
 
 Les six pratiques sont dans [le référentiel](../docs/reference/dossier-projet/ecoconception/referentiel.md). Après le
 sprint 3, les six sont appliquées : c'est ce que la certification peut demander, pour un examen fin mars ou début avril
 2027. Si le temps manque, on coupe dans la tranche, jamais dans les mesures.
 
-Les sprints 4 à 6 reprennent les jalons J1 à J3 de
+Les sprints 4, 5 et 6 sont les jalons J1, J2 et J3 de
 [la note de cadrage](../docs/reference/dossier-projet/note-de-cadrage.md#jalons). Le reste du MVP, comme la corbeille ou
 l'inscription à l'écran, se place à la préparation de chaque sprint, selon
 [la matrice de priorités](vision/matrice-de-priorites.md).
 
 **Seul le sprint en cours est découpé en tickets.** Découper les suivants maintenant serait deviner : ce qu'on apprend dans
-un sprint change le suivant. Quand le dépôt public existera, chaque ticket deviendra une issue.
+un sprint change le suivant. Quand le dépôt public existera, chaque ticket deviendra une issue. Cette page continue de
+faire foi : l'issue la recopie et suit l'avancement.
+
+Comment passer d'une idée à un ticket prêt est dans
+[concevoir une feature](../docs/guides/concevoir-une-feature.md).
 
 ### À savoir avant les sprints 2 et 3
 
 - **Sprint 2** : décider comment une image est envoyée et réduite
   ([library](../docs/features/library/domaine.md#à-décider)).
+- **Sprint 3** : faire d'abord le ticket de la [mesure d'usage](vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp),
+  avant les premiers testeurs. Il porte la préparation (R-LIB-46) ; la vue session (R-SES-31) et le partage (R-SES-36)
+  viennent avec leur sprint. À décider à ce moment : quelle feature reçoit les compteurs, et comment compter un compte créé
+  sans passer par le mode local.
 - **Sprint 3** : décrire le serveur à domicile (modèle, année, processeur, mémoire), prévoir un wattmètre et un nom de
   domaine. Les [précautions](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) sont dans la vue de
   déploiement. Le passage chez OVH et l'ouverture au public attendent
@@ -80,7 +88,10 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 - **Résultat** : une personne qui a un compte entre dans l'app et en sort.
 - **Scénarios** : [US-10-02](../docs/features/accounts/acceptation.md), sauf l'arrivée par un lien d'espace.
 - **Contenu** : [l'écran de connexion](../docs/features/accounts/ecrans.md#connexion) et le cadre commun des écrans. Le
-  serveur existe déjà.
+  serveur existe déjà. La déconnexion est dans [le profil](../docs/features/accounts/ecrans.md#profil) (R-ACC-16), réduit
+  ici à cette action.
+- **Pendant la tranche** : l'accueil n'existe pas, donc on revient à l'écran de connexion. Google, l'inscription et « Mot de
+  passe oublié ? » ne sont pas affichés, et le nom d'affichage n'est pas demandé.
 - **Terminé quand** : la connexion, son refus et la déconnexion sont testés dans un navigateur, et tout se fait au
   clavier (NFR-ACC-01).
 
@@ -88,19 +99,22 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 
 - **Résultat** : le tableau de bord liste mes espaces, et j'en crée un.
 - **Scénarios** : [US-02-00 et US-02-01](../docs/features/spaces/acceptation.md), hors mode local ; US-02-03 pour la
-  limite de trois espaces.
+  limite de trois espaces. Ce qu'ils disent des dossiers se joue en T4 ; l'archivage attend.
 - **Contenu** : la feature spaces, le port `ISpaceAccess`, la réponse `404`, l'effacement avec le compte ; les écrans
   [Tableau de bord](../docs/features/spaces/ecrans.md#tableau-de-bord) et
-  [Création](../docs/features/spaces/ecrans.md#création-dun-espace).
+  [Création](../docs/features/spaces/ecrans.md#création-dun-espace). L'espace créé s'ouvre sur une
+  [vue campagne](../docs/features/spaces/ecrans.md#vue-campagne) réduite à son nom et au retour ; T4 y ajoute les dossiers.
 - **Terminé quand** : une autre personne reçoit pour ma campagne la même réponse que pour un espace qui n'existe pas, et
   deux créations simultanées ne dépassent pas la limite.
 
 #### T4 — Ranger des documents
 
 - **Résultat** : une campagne naît avec ses dossiers, et j'y crée un document avec un simple titre.
-- **Scénarios** : [US-04-01](../docs/features/library/acceptation.md), pour créer et lire.
+- **Scénarios** : [US-04-01](../docs/features/library/acceptation.md), pour créer et lire ; les dossiers de départ de
+  US-02-00 et US-02-01.
 - **Contenu** : la feature library, avec dossiers de départ et documents sans type ; la
-  [navigation par dossiers](../docs/features/library/ecrans.md#navigation-par-dossiers).
+  [navigation par dossiers](../docs/features/library/ecrans.md#navigation-par-dossiers). Un petit formulaire demande le titre
+  (R-LIB-44). Le document s'ouvre en lecture : l'éditeur arrive en T5. Les dossiers n'ont pas encore de type par défaut.
 - **Terminé quand** : les accès directs par identifiant
   [prévus](../docs/architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant) sont testés pour un
   non-membre, et le test d'architecture sur `ISpaceAccess` a été vu échouer.
@@ -108,10 +122,12 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 #### T5 — Écrire dans un document
 
 - **Résultat** : j'écris dans un document, et l'écran me dit que c'est enregistré.
-- **Scénarios** : US-04-01, pour modifier ; R-LIB-11 à R-LIB-13 pour la sûreté du contenu.
-- **À trancher au début** : la liste des nœuds permis et la taille maximale d'un document, ouvertes dans
-  [library](../docs/features/library/domaine.md#à-décider). Proposition pour la tranche : paragraphe, titre, liste, gras
-  et italique.
+- **Scénarios** : US-04-01, pour modifier, coupure réseau comprise ; R-LIB-11 à R-LIB-13 pour la sûreté du contenu,
+  R-LIB-45 pour la taille, R-LIB-47 pour l'ordre des blocs.
+- **Contenu** : [l'éditeur de document](../docs/features/library/ecrans.md#éditeur-de-document), avec paragraphe, titre,
+  liste, gras et italique.
+- **À trancher au début** : un seul bloc de texte pendant la tranche, ou plusieurs ; le délai entre la frappe et
+  l'enregistrement ; ce que le MJ peut choisir en cas de conflit. Vérifier aussi 1 Mio avec un vrai long scénario.
 - **Terminé quand** : un contenu inconnu est refusé par le serveur, aucun script ne peut s'exécuter, et deux onglets qui
   modifient le même document ne s'écrasent pas en silence.
 
@@ -120,7 +136,8 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 - **Résultat** : je tape une partie du titre, et le document apparaît.
 - **Scénarios** : [US-14-01](../docs/features/search/acceptation.md), pour le MJ.
 - **Contenu** : la feature search et [son écran](../docs/features/search/ecrans.md#recherche-en-préparation), sans filtre
-  par type.
+  par type. La feature n'a pas de données à elle, mais le test d'isolation lui demande un port de lecture à son nom, dont
+  l'adaptateur passe par library ([domaine](../docs/features/search/domaine.md)).
 - **Terminé quand** : « foret » trouve « Forêt », et un document d'un autre espace n'apparaît jamais.
 
 #### T7 — Jouer le parcours entier, et le mesurer
@@ -144,7 +161,7 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 
 | Laissé pour plus tard | Conséquence pendant la tranche |
 |---|---|
-| Inscription à l'écran, Google, nom affiché | Le compte d'essai se crée par l'API |
+| Inscription à l'écran, Google, mot de passe oublié, nom affiché | Le compte d'essai se crée par l'API |
 | Mode local et migration | L'app demande de se connecter |
 | Invitations, partage, sessions, temps réel | Le MJ est seul dans sa campagne |
 | Images | Sprint 2 |
@@ -153,7 +170,9 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 
 Une règle d'une de ces lignes reste « à coder » dans la page de sa feature.
 
-### Avant de commencer T1
+### Avant de commencer T2
 
 - Vérifier si la version 10.2.0 du template est publiée : en 10.1.0, la commande `verify` échoue à l'étape du client web.
+  D'ici là, un ticket se termine avec les autres contrôles de `verify`, lancés un par un, et le compte rendu dit que cette
+  étape n'a pas tourné.
 - Lancer une fois `verify` et `coverage`, avec Docker, pour partir d'un état connu.
