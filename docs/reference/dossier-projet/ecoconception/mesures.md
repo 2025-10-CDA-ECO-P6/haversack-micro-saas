@@ -36,7 +36,7 @@ La dernière colonne vient d'une compression faite à part. Elle dit ce qu'on pe
 ## Second relevé, avec l'outil du projet
 
 Le même jour, cinq passes par page et par profil. Le fichier complet est
-`src/Web/packages/browser-smoke/measurements/2026-12-15T2232-35c30e0.json`.
+`src/Web/packages/browser-smoke/measurements/2026-12-15T2232-16a3268.json`.
 
 | Page | Profil | Requêtes | Transféré | Éléments | Chargement, médiane et extrêmes |
 |---|---|---|---|---|---|
@@ -106,8 +106,8 @@ Une ligne par campagne. **Ne jamais remplacer une ancienne ligne.**
 | Date | Commit | Parcours et profil | Requêtes | Transféré | Éléments | Pratiques validées | Écart et cause |
 |---|---|---|---|---|---|---|---|
 | 15 décembre 2026 | Non noté | Landing, page d'exemple, une passe | 4 | 297,8 ko | 48 | 0 sur 6 | Premier relevé |
-| 15 décembre 2026 | `35c30e0` | Landing, page d'exemple, cinq passes, deux profils | 4 | 297,8 ko | 48 | 0 sur 6 | Aucun : même page, autre outil |
-| 15 décembre 2026 | `35c30e0` | App, page d'exemple, cinq passes, deux profils | 4 | 97,6 ko | 47 | 0 sur 6 | Premier relevé daté d'un commit |
+| 15 décembre 2026 | `16a3268` | Landing, page d'exemple, cinq passes, deux profils | 4 | 297,8 ko | 48 | 0 sur 6 | Aucun : même page, autre outil |
+| 15 décembre 2026 | `16a3268` | App, page d'exemple, cinq passes, deux profils | 4 | 97,6 ko | 47 | 0 sur 6 | Premier relevé daté d'un commit |
 | À faire | | UF1, avant optimisation | | | | | |
 | À faire | | UF1, après optimisation | | | | | |
 
