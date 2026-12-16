@@ -65,8 +65,8 @@ Un document se lit si les deux couches disent oui.
 Une feature en atteint une autre par ses ports ou ses événements, jamais par ses tables
 ([features et ports](modules-and-boundaries.md#features-meet-through-ports-and-events)). La feature
 spaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
-persistance l'implémente. Les features library et sessions le prennent dans leurs handlers, comme
-le montre [le guide](../guides/reaching-another-feature.md#a-read-port).
+persistance l'implémente. Les features library, sessions et search le prennent dans leurs handlers, et le
+canal temps réel s'en sert aussi, comme le montre [le guide](../guides/reaching-another-feature.md#a-read-port).
 
 Esquisse, dont les noms restent à fixer avec le code :
 
@@ -79,7 +79,9 @@ public interface ISpaceAccess
 ```
 
 - `SpaceCaller` nomme un compte ou un accès invité.
-- `SpaceGrant` porte le rôle d'un membre ou la session d'un invité, les personnages associés, et dit si l'espace est en lecture seule.
+- `SpaceGrant` porte le rôle d'un membre ou la session d'un invité, les personnages associés et le type de
+  l'espace, et dit si l'espace est en lecture seule. Le type sert à refuser le partage et les sessions dans un espace
+  personnel.
 - `null` couvre d'un seul coup l'espace absent, l'espace en corbeille et l'appelant sans accès. Le use
   case ne peut pas les distinguer, donc la réponse non plus.
 
@@ -175,7 +177,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 
 - Un invité lit tous les documents `PUBLIC` de l'espace, pas seulement ceux de sa séance. Il
   lui manque l'historique des sessions et les dossiers (RB-12-04).
-- Les blocs, les images, les liens et les étiquettes suivent leur document. Une image se lit en passant par lui :
+- Les blocs, les images, les liens et les tags suivent leur document. Une image se lit en passant par lui :
   son droit est vérifié à chaque demande, et retirer le partage coupe l'accès. Un lien vers un document caché est
   absent de la réponse, sans rien qui le signale.
 - Un lien ne relie jamais deux espaces.

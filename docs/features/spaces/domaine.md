@@ -16,7 +16,7 @@ Un seul objet, `Space`, pour les trois types. Les différences sont dans le comp
 | Comportement | `CAMPAIGN` | `ONE_SHOT` | `PERSONAL` |
 |---|---|---|---|
 | Usage | Plusieurs séances, un groupe stable | Une séance, un groupe qui change | Le contenu hors campagne d'une personne |
-| Création | Par le MJ | Par le MJ, même formulaire | Automatique, avec le compte |
+| Création | Par le MJ | Par le MJ, même formulaire | Automatique, au premier accès du compte à ses espaces |
 | Membres et invités | Oui | Oui | Non, le propriétaire seul |
 | Sessions | Plusieurs | Une attendue, sans l'imposer | Aucune |
 | Archivage et suppression | Oui | Oui | Non |
@@ -160,7 +160,7 @@ classDiagram
 `FROZEN`, `GM` et `EMAIL` ne servent pas au MVP. Le gel est dans
 [UC-15](besoin.md#uc-15--geler-les-espaces-au-retour-en-gratuit).
 
-**`Space`** protège ses membres et ses invitations : un seul propriétaire, un personnage par joueur, aucune
+**`Space`** protège ses membres et ses invitations : un seul propriétaire, un seul joueur par personnage, aucune
 invitation dans un espace personnel (R-SPA-01, R-SPA-06, RB-11-18).
 
 **`SpaceMembership`** relie un compte à l'espace. Le propriétaire en a une aussi, avec le rôle `OWNER` ;
@@ -283,7 +283,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Fait | Source | Réaction | Rattrapage |
 |---|---|---|---|
 | `DocumentsPurged` | [library](../library/domaine.md) | Retirer les associations à un personnage effacé | Un passage régulier demande à library lesquels existent encore |
-| `UserAccountDeleted` | [Accounts](../accounts.md#deleting-an-account) | Effacer ses espaces, ses appartenances et ses accès invités | Le passage du template sur les données orphelines |
+| `UserAccountDeleted` | [Accounts](../accounts.md#deleting-an-account) | Effacer ses espaces, ses appartenances, ses accès invités et le registre de ses imports, puis prévenir les membres de ses espaces (R-SPA-45) | Le passage du template sur les données orphelines |
 | Une session est close | La feature sessions | Fixer la fin des accès invités à 24 heures plus tard | Un passage régulier relit les sessions closes |
 
 ## Ports
@@ -307,6 +307,8 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
 | Quel nom affiche ce compte ? | profiles | Lister les membres |
 | Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
+| Quelles sont l'adresse et la langue de ce compte ? | Accounts, par `IUserAccountDirectory` | Prévenir les membres d'un espace effacé avec un compte (R-SPA-45) |
+| Envoyer un e-mail | [Email](../email.md), du template | Le même envoi |
 | Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire. L'export dit ce que deviennent les images (R-LOC-14) |
 | Importer le contenu d'un espace local | library, sessions | Écrire dans le même commit que l'espace ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille, fichiers image compris (R-SPA-14) |
@@ -409,7 +411,7 @@ sequenceDiagram
 
     J->>S: Ouvrir le lien
     S->>S: Vérifier l'invitation, l'espace et la session
-    alt Inutilisable, ou compte déjà révoqué de cette session
+    alt Inutilisable, compte déjà révoqué de cette session, ou membre retiré après la création du lien
         S-->>J: Ce lien n'est pas utilisable
     else Membre de l'espace
         S-->>J: Ouvrir la session, avec ses droits de membre
@@ -448,8 +450,10 @@ sequenceDiagram
     S->>S: Accès CONVERTED et appartenance PENDING, avec son personnage, enregistrés ensemble
     S-->>J: Même session, mêmes droits, même échéance
     MJ->>S: Voir la demande dans la liste des membres
-    alt Le MJ accepte
-        S->>S: Vérifier la limite, puis appartenance ACTIVE
+    alt Le MJ accepte, sous la limite de 6 joueurs
+        S->>S: Appartenance ACTIVE
+    else Le MJ accepte, limite atteinte
+        S-->>MJ: Refus expliqué, la demande reste PENDING
     else Le MJ refuse
         S->>S: Appartenance REMOVED
     end
@@ -487,6 +491,7 @@ sequenceDiagram
             S->>S: Appartenance ACTIVE
         end
     end
+    Note over MJ,J: À la limite de 6 joueurs, les deux liens et l'acceptation sont refusés.
 ```
 
 ### Associer un personnage à un membre
@@ -519,6 +524,7 @@ sequenceDiagram
     participant L as Feature library
     participant V as Feature sessions
     participant A as Comptes
+    participant E as E-mail
 
     P->>S: Supprimer l'espace
     break Une session est LIVE
@@ -540,8 +546,10 @@ sequenceDiagram
     end
 
     A--)S: UserAccountDeleted
+    S->>A: Adresse et langue des autres membres, hors espaces en corbeille
     S->>S: Effacer de la même façon ses espaces, sans attendre
     S->>S: Effacer ses appartenances ailleurs
+    S--)E: Prévenir ces membres, une fois l'effacement enregistré
 ```
 
 - Les features partagent la même base métier : une seule transaction couvre tout l'espace. Un échec laisse
@@ -579,7 +587,9 @@ erDiagram
         timestamptz TrashedAt "facultatif"
         varchar StatusBeforeTrash "facultatif"
         timestamptz CreatedAt
-        timestamptz UpdatedAt
+        uuid CreatedBy "facultatif"
+        timestamptz LastModifiedAt "facultatif"
+        uuid LastModifiedBy "facultatif"
     }
     SpaceMemberships {
         uuid SpaceId PK, FK
@@ -639,6 +649,10 @@ erDiagram
   transaction, en verrouillant l'espace.
 - Les deux limites (espaces et joueurs) se comptent sur plusieurs lignes : il faut un verrou, par compte pour
   l'une, par espace pour l'autre. Une lecture suivie d'une écriture ne suffit pas.
+- La limite de 500 Mo (R-SPA-42) ne se vérifie pas ici : elle l'est au dépôt d'une image, par
+  [library](../library/domaine.md#ports) et [Files](../files.md#quotas).
+- Les espaces se trient sur `LastModifiedAt`, ou sur `CreatedAt` tant que l'espace n'a pas changé (R-SPA-46). Le
+  template remplit ces dates ([audit](../../architecture/persistence-model.md#the-save-pipeline)).
 - La version qui protège une écriture est celle du
   [template](../../architecture/persistence-model.md#concurrency).
 

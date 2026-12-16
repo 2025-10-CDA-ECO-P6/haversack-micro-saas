@@ -17,12 +17,13 @@ du code. Ce qui vient après le MVP est dans [le besoin](besoin.md#après-le-mvp
 | RB-02-01 | Le nom est obligatoire. La description et le système de jeu sont facultatifs. | US-02-01 | à coder |
 | RB-02-02 | L'espace a un seul propriétaire, son créateur, membre avec le rôle `OWNER`. | US-02-01 | à coder |
 | RB-02-04 | Sans système de jeu, l'espace est générique. C'est le cas par défaut ; aucun système n'est proposé d'avance. | US-02-01 | à coder |
-| RB-02-05 | Un espace créé en mode local est aussi complet qu'un espace en ligne, hors invitation et partage. | US-02-01 | à coder |
+| RB-02-05 | Un espace créé en mode local est aussi complet qu'un espace en ligne, hors invitation, partage, image et corbeille (R-LOC-33, R-LOC-34). | US-02-01 | à coder |
 | RB-02-06 | Un one-shot est un espace de type `ONE_SHOT`. Au MVP, il se comporte comme une campagne. | US-02-02 | à coder |
 | R-SPA-01 | Le propriétaire ne peut pas être retiré de son espace. | Domaine | à coder |
 | RB-10-03 | Un rôle vaut pour un espace. Un compte n'a aucun rôle de jeu : il peut être MJ ici et joueur ailleurs. | UC-02, UC-10 | à coder |
 | R-SPA-03 | Le contenu appartient à l'espace, pas à la personne qui l'a écrit. Seule exception : un document `PLAYER_PRIVATE`, qui suit son auteur. | Domaine | à coder |
 | R-SPA-04 | Le nom court (`slug`) d'un espace est unique chez son propriétaire. | Domaine | à coder |
+| R-SPA-46 | Les espaces se trient par dernière modification de l'espace, la plus récente d'abord. Compte ce qui change l'espace lui-même : nom, description, réglages, archivage. Écrire un document ne change pas cette date. | Décision de décembre 2026 | à coder |
 
 Les dossiers créés avec l'espace (RB-02-03, RB-02-20) sont tenus par la feature library.
 
@@ -30,7 +31,7 @@ Les dossiers créés avec l'espace (RB-02-03, RB-02-20) sont tenus par la featur
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| RB-02-18 | L'espace `PERSONAL` est créé avec le compte, sans action de la personne. En mode local, il existe dès le départ. | US-02-00 | à coder |
+| RB-02-18 | L'espace `PERSONAL` existe dès que le compte ouvre ses espaces, sans action de la personne. En mode local, il existe dès le départ. | US-02-00 | à coder |
 | R-SPA-05 | Un compte a toujours un espace personnel, et un seul. S'il manque, il est créé au premier accès du compte à ses espaces. | Domaine | à coder |
 | R-SPA-06 | Un espace personnel n'a qu'un membre, son propriétaire. Il refuse tout autre membre, toute invitation, tout invité et toute session. | Domaine | à coder |
 | R-SPA-07 | Un espace personnel est toujours `ACTIVE`. On ne peut ni l'archiver, ni le supprimer ; il disparaît avec le compte. | Domaine | à coder |
@@ -43,7 +44,7 @@ limites ne valent que pour les espaces en ligne.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | RB-02-10 | Un compte gratuit a au plus 3 espaces partagés actifs. Le serveur le vérifie. | US-02-03 | à coder |
-| RB-02-12 | Le refus dit que la limite de 3 est atteinte et invite à passer à Pro. Le mode local n'est jamais bloqué. | US-02-03 | à coder |
+| RB-02-12 | À la limite, « Nouvelle campagne » reste actif : il dit que la limite de 3 est atteinte et invite à passer à Pro. Le mode local n'est jamais bloqué. | US-02-03 | à coder |
 | RB-02-13 | Un espace archivé ne compte pas. Un espace en corbeille non plus. | US-02-03 | à coder |
 | RB-02-19 | L'espace personnel ne compte jamais, quelle que soit l'offre. | US-02-00 | à coder |
 | RB-02-23 | Désarchiver est refusé si l'espace redevenu actif dépasse la limite. Sinon, archiver, créer puis désarchiver suffirait à la contourner. | UC-02 | à coder |
@@ -57,7 +58,7 @@ limites ne valent que pour les espaces en ligne.
 - Le joueur refusé voit un message sobre, qui ne dit rien de l'espace. Le MJ voit que la limite est atteinte,
   avec la même invitation à passer à Pro.
 - Pour R-SPA-42, le template borne déjà les fichiers, mais par catégorie ([Files](../files.md#quotas)) : le
-  total par compte est à ajouter.
+  total par compte est à ajouter ([où et comment](../library/domaine.md#ports)).
 
 ## Archiver
 
@@ -114,6 +115,7 @@ serveur ne bloque pas. La suppression du compte elle-même suit
 | RB-09-09 | Ce message est sobre et invite à contacter le MJ. | US-09-02 | à coder |
 | RB-09-10 | Sans date ni nombre d'utilisations, un lien d'espace vaut jusqu'à sa révocation. | US-09-03 | à coder |
 | R-SPA-19 | Le jeton d'un lien est unique et impossible à deviner : un UUID v4 tiré d'un générateur cryptographique. Un UUID v7, qui commence par une date, est exclu. Le jeton ne change pas et n'est écrit dans aucun journal. | Domaine | à coder |
+| R-SPA-47 | Quand un lien est refusé, la vraie cause (lien expiré, révoqué ou mal formé, membre retiré) va dans les journaux, avec l'identifiant de l'invitation s'il existe, jamais le jeton (R-SPA-19). La réponse au joueur reste la même (RB-09-08). | US-09-02 | à coder |
 | R-SPA-20 | L'ouverture d'un lien a une limite de débit par adresse, contre les essais en série. | Domaine | à coder |
 | R-SPA-21 | Une invitation `SESSION` vise une seule session, de cet espace. Une invitation `SPACE` n'en vise aucune. | Domaine | à coder |
 | R-SPA-22 | Une invitation ne porte aucun rôle. Elle fait toujours entrer un `PLAYER`. | Domaine | à coder |
@@ -133,7 +135,7 @@ serveur ne bloque pas. La suppression du compte elle-même suit
 | RB-11-14 | Un membre retiré peut être réinvité, avec un nouveau lien. | US-11-03 | à coder |
 | RB-11-15 | Son personnage reste dans l'espace et peut être associé à quelqu'un d'autre. | US-11-03 | à coder |
 | R-SPA-24 | Un compte a une seule appartenance par espace. Réinvité, il garde la même : `REMOVED`, puis `PENDING`, puis `ACTIVE`. | Domaine, US-11-03 | à coder |
-| R-SPA-25 | Un membre retiré ne revient pas par un lien créé avant son retrait, même encore actif. | US-11-03 | à coder |
+| R-SPA-25 | Un membre retiré ne revient pas par un lien créé avant son retrait, même encore actif, que ce soit un lien d'espace ou de session. | US-11-03 | à coder |
 
 ## Associer un personnage
 
@@ -180,6 +182,15 @@ Ce que l'invité peut lire est décidé dans
 | R-SPA-31 | Un accès `CONVERTED` garde exactement ses droits d'invité, jamais ceux de `PLAYER`, jusqu'à l'accord du MJ. Son échéance ne change pas : 24 heures après la clôture de la session. | Domaine | à coder |
 | R-SPA-41 | Le personnage d'un invité le suit : sa demande `PENDING` le réserve (RB-11-18), puis il l'a en devenant membre. Un refus le libère à la fin de l'accès invité. | Décision de décembre 2026 | à coder |
 | R-SPA-37 | Seul l'`OWNER` accepte ou refuse un invité comme membre. | Décision de décembre 2026 | à coder |
+
+À décider : où une personne qui a créé son compte retrouve-t-elle sa session d'invité (RB-09-15) ? Par une carte au
+tableau de bord, ou seulement en rouvrant le lien ?
+
+À décider aussi, pour un ancien invité :
+
+- devenu membre puis retiré dans les 24 heures, garde-t-il son accès d'invité ? RB-11-12 coupe tout de suite, R-SPA-31
+  laisse courir l'échéance ;
+- refusé par le MJ, peut-il rouvrir son lien de session, alors que son accès dure encore ? R-SPA-25 dit non.
 
 ## Données personnelles des invités
 

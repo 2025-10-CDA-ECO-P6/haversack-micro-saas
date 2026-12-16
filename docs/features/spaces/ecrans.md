@@ -20,11 +20,12 @@ Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : t
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Espace personnel | Carte en tête, distincte, marquée « hors quota », avec « Vos notes et contenus, hors campagne » | Toujours visible, jamais grisée | Propriétaire |
-| Espaces partagés | Une carte par espace actif : nom, type, dernier accès d'abord | Toujours visible | MJ ; un joueur membre y voit aussi les espaces où il joue |
+| Espaces partagés | Une carte par espace actif, nom et type, triées par dernière modification (R-SPA-46) | Toujours visible | MJ ; un joueur membre y voit aussi les espaces où il joue |
 | Session en cours | Repère sur la carte, pour reprendre en un clic | Quand une session est `LIVE` | MJ |
 | Compteur | Espaces partagés actifs sur la limite, par exemple « 2 / 3 » | Avec un compte gratuit | MJ |
-| Nouvelle campagne | Ouvre la création | Toujours visible, désactivée à la limite | MJ |
-| Espaces archivés | Liste à part, repliée | S'il y en a au moins un | MJ |
+| Espaces sur cet appareil | Une carte par espace local pas encore migré, marquée « sur cet appareil » | Avec un compte, s'il en reste | MJ |
+| Nouvelle campagne | Ouvre la création ou, à la limite, explique la limite | Toujours visible et active | MJ |
+| Espaces archivés | Liste à part, repliée | S'il y en a au moins un | MJ ; un joueur membre, pour les espaces où il joue |
 | Corbeille | Espaces supprimés, avec leur date d'effacement | S'il y en a au moins un | Propriétaire |
 
 **Actions**
@@ -32,15 +33,19 @@ Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : t
 - Ouvrir une carte → l'espace s'ouvre, sur la préparation ou sur la vue joueur selon le rôle (UC-02)
 - Reprendre une session → la vue session s'ouvre en `LIVE`, sans réglage (UC-06, A5)
 - Créer, sous la limite → le formulaire de création s'ouvre (UC-02)
-- Créer, à la limite → un message non bloquant explique la limite et présente Pro (RB-02-12)
-- Ouvrir un espace archivé → il s'ouvre en lecture seule ; il se désarchive dans ses paramètres (AR-22)
+- Créer, à la limite → un message non bloquant explique la limite et présente Pro ; le formulaire ne s'ouvre pas
+  (RB-02-12)
+- Lancer ou reprendre la migration d'un espace de l'appareil → la
+  [confirmation de migration](../local-mode/ecrans.md) s'ouvre (R-LOC-15)
+- Ouvrir un espace archivé → il s'ouvre en lecture seule ; son propriétaire le désarchive dans ses
+  paramètres (AR-22)
 - Restaurer un espace supprimé → il revient dans l'état où il était, si la limite le permet (R-SPA-13)
 
 **États**
 
 - Vide : l'espace personnel, « Nouvelle campagne », et le compteur « 0 / 3 ».
-- Chargé : les cartes, les espaces partagés par dernier accès.
-- Limite atteinte : « Nouvelle campagne » est désactivée ; archiver ou supprimer un espace la réactive.
+- Chargé : les cartes, les espaces partagés par dernière modification.
+- Limite atteinte : « Nouvelle campagne » explique la limite ; archiver ou supprimer un espace libère une place.
 
 **Accessibilité** : l'apparition de « session en cours » est annoncée sans déplacer le focus (NFR-ACC-02).
 
@@ -70,8 +75,10 @@ Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 - Vide : le curseur est dans le champ du nom ; la validation est inactive.
 - Chargé : la validation est active dès qu'il y a un nom.
 - Erreur : le message s'affiche, la saisie reste, le MJ peut réessayer (E2).
+- Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le message du tableau de bord ; la
+  saisie reste.
 
-**Accessibilité** : les deux erreurs sont annoncées sans déplacer le focus (NFR-ACC-02).
+**Accessibilité** : les erreurs sont annoncées sans déplacer le focus (NFR-ACC-02).
 
 **Mode local** : l'écran est complet sans compte.
 
@@ -125,6 +132,7 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 |---|---|---|---|
 | Vue session | Aperçu des dossiers mis en avant, et renvoi vers leur réglage | Toujours visible | MJ |
 | Lien d'invitation | Créer et copier un lien d'espace, avec expiration et nombre d'utilisations | Toujours visible | `OWNER` |
+| Membres | Ouvre la [gestion des membres](#gestion-des-membres) | Toujours visible | `OWNER` |
 | Archivage | Archiver ou désarchiver | Repliée | `OWNER` |
 | Suppression | Mettre l'espace en corbeille | Repliée | `OWNER` |
 | Export | Télécharger l'espace dans un format ouvert (UC-01, A4a) | Secondaire | MJ |
@@ -136,7 +144,8 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
   confirmation (RB-02-22)
 - Désarchiver → l'espace redevient actif, ou un message explique la limite (RB-02-23)
 - Supprimer → l'écran dit que l'espace disparaît pour tous, jusqu'à quelle date il se restaure, puis demande
-  confirmation (R-SPA-11, R-SPA-16)
+  confirmation (R-SPA-11, R-SPA-16). Pendant une session `LIVE`, l'action est désactivée, avec l'explication et
+  l'accès à la session (R-SPA-40)
 - Exporter → un fichier est téléchargé
 
 **Modes**
@@ -147,7 +156,8 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 | Vue session | Renvoi vers la configuration | Consultable, non modifiable |
 | Lien d'invitation | Actif | Désactivé ; désarchiver le réactive |
 | Archivage | Désactivé pendant une session `LIVE`, avec l'explication (RB-02-21) | Remplacé par « Désarchiver » |
-| Suppression, export | Disponibles | Disponibles |
+| Suppression | Désactivée pendant une session `LIVE`, avec l'explication et l'accès à la session (R-SPA-40) | Disponible |
+| Export | Disponible | Disponible |
 
 **Partage** : un lien ouvre l'espace, il ne change la visibilité d'aucun document.
 
@@ -165,8 +175,9 @@ marchent sans compte et sans limite.
 
 ### Gestion des membres
 
-Maquette : [membres](../../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html). UC-11 et ses quatre stories en ont besoin pour révoquer un lien, retirer
-un membre, associer un personnage et accepter un invité devenu titulaire d'un compte. Il doit montrer :
+Maquette : [membres](../../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html). UC-11 et ses quatre
+stories en ont besoin pour révoquer un lien, retirer un membre, associer un personnage et accepter un invité devenu
+titulaire d'un compte. Il doit montrer :
 
 - les membres, avec leur nom, leur état et leurs personnages ; un membre peut en avoir plusieurs ;
 - les demandes `PENDING`, à accepter ou refuser ;
@@ -176,7 +187,10 @@ un membre, associer un personnage et accepter un invité devenu titulaire d'un c
 Retirer un membre affiche : « Le personnage de ce joueur reste dans l'espace. Seul l'accès est retiré. » Si un
 lien actif existe encore, l'écran propose aussi de le révoquer (R-SPA-23).
 
-Cet écran fait partie du MVP : il s'ouvre depuis les paramètres.
+Accepter une demande au-delà de la limite affiche : « La limite de 6 joueurs par session est atteinte. » La demande
+reste en attente, et l'écran présente Pro (RB-09-21).
+
+Cet écran fait partie du MVP : il s'ouvre depuis les paramètres. Un lien se crée dans les paramètres, pas ici.
 
 ## Espace personnel
 
@@ -190,6 +204,7 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 | Phrase d'intention | « Vos notes et contenus, hors campagne » | Toujours visible | Propriétaire |
 | Zone de navigation par dossiers | « Non classés » au départ, puis les dossiers de la personne | Toujours visible | Propriétaire |
 | Liste des documents | Documents du dossier courant, titre et type | Toujours visible | Propriétaire |
+| Export | Télécharger l'espace dans un format ouvert (RB-01-16) | Secondaire | Propriétaire |
 
 **Actions**
 
@@ -197,6 +212,7 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 - Ranger → créer, renommer ou supprimer un dossier, déplacer un document (UC-05)
 - Ranger un document dans une campagne → l'écran prévient que ses liens ne suivent pas et qu'il arrive en
   `GM_ONLY`, puis demande confirmation ; l'original va à la corbeille (R-LIB-37). En mode local, il est effacé
+- Exporter → un fichier est téléchargé
 
 **États**
 
@@ -294,12 +310,22 @@ dans les paramètres, qui sont ceux d'un espace déjà trouvé ; fermer l'accès
 | Maquette | Ce qui est décidé |
 |---|---|
 | Tableau de bord : « 2 / 3 » en mode local | Aucun compteur sans compte |
+| Tableau de bord : titre « Mes espaces de jeu » | « Mes espaces » : « espace de jeu » n'apparaît jamais à l'écran (AR-05) |
+| Tableau de bord : carte personnelle en dernier, « capture immédiate · préparation uniquement » | Carte en tête, avec « Vos notes et contenus, hors campagne » |
+| Tableau de bord : nombre de joueurs en mode local | Aucun joueur sans compte, donc aucun nombre |
+| Tableau de bord : « Nouvelle campagne » désactivée à la limite | Elle reste active et explique la limite (RB-02-12) |
+| Tableau de bord et paramètres : « Quota de 3 campagnes » | « 3 campagnes ou one-shots actifs » |
+| Tableau de bord : rien sur une migration en attente | Une carte par espace resté sur l'appareil |
 | Tableau de bord : aucune corbeille | Les espaces supprimés s'y restaurent, comme le montre la maquette de la corbeille |
 | Création : aucun choix de type | Campagne par défaut, one-shot au choix (UC-02) |
-| Création : retour au tableau de bord | Le nouvel espace s'ouvre |
-| Vue campagne : perte du réseau montrée avec le mode local | Le mode local n'a pas de synchronisation ; ce message ne concerne que les comptes |
+| Création : retour au tableau de bord | Le nouvel espace s'ouvre sur sa vue campagne |
+| Vue campagne : perte du réseau montrée avec le mode local | Le mode local n'a pas de synchronisation ; ce message ne concerne que les comptes, et l'exigence est NFR-OFF-05 |
 | Paramètres : aucune suppression | Supprimer met en corbeille pour 30 jours |
 | Paramètres : expiration « 24 h » et 5 utilisations affichées | Aucune limite par défaut (RB-11-02) |
+| Paramètres : aucune entrée vers les membres | La gestion des membres s'ouvre d'ici |
+| Paramètres : un lien déjà là, sans « Créer un lien » ni utilisations restantes | L'action et le nombre restant sont affichés |
+| Membres : limite de 4 joueurs par session | La limite est de 6 (RB-09-21) |
+| Espace personnel : aucun export | Il s'exporte aussi (RB-01-16) |
 
 Au MVP, « Voir l'offre Pro » ouvre une page qui décrit l'offre et dit qu'elle n'est pas encore en vente. Elle ne
 demande ni adresse, ni paiement.

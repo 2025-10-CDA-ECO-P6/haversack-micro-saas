@@ -41,7 +41,7 @@ d'accès sont [ici](regles.md#accès-invité).
 - **E2 — Erreur à la création** : un message le dit, la saisie est gardée, et aucun espace à moitié créé ne
   reste.
 - **Limite atteinte** : un compte gratuit qui a déjà 3 espaces partagés actifs ne peut pas en créer un autre.
-  Le message explique pourquoi (RB-02-12).
+  « Nouvelle campagne » le dit avant le formulaire (RB-02-12), et le serveur vérifie encore à la validation.
 
 **Résultat** : le MJ peut préparer son contenu. Son tableau de bord montre tous les espaces dont il est
 propriétaire ou membre, et il passe de l'un à l'autre.
@@ -98,7 +98,9 @@ flowchart TD
     E -->|Non, ou mode local| F[Saisir le nom<br/>description et système facultatifs<br/>type campagne ou one-shot]
     E -->|Oui| H[Refus expliqué<br/>invitation à passer à Pro]
     F --> I[Validation]
-    I --> J[Espace ouvert<br/>dossiers de départ présents]
+    I --> V{Encore sous la limite ?<br/>vérifié par le serveur}
+    V -->|Non| H
+    V -->|Oui, ou mode local| J[Espace ouvert<br/>dossiers de départ présents]
     J --> K[Ajouter du contenu]
     J --> L[Renommer les dossiers]
 
@@ -135,14 +137,16 @@ Antoine que l'outil accepte tous les systèmes. La limite est le moment naturel 
 ```mermaid
 flowchart TD
     A[MJ au tableau de bord] --> B{Action choisie}
-    B -- Nouvelle campagne --> C[Formulaire<br/>nom obligatoire]
+    B -- Nouvelle campagne --> G{Limite atteinte ?}
+    G -- Oui --> H[Refus et invitation à passer à Pro<br/>US-02-03]
+    G -- Non --> C[Formulaire<br/>nom obligatoire]
     B -. Lancer un one-shot, après le MVP .-> D{Scénario existant ?}
     C --> E{Nom présent ?}
     E -- Non --> F[Message sous le champ]
     F --> C
-    E -- Oui --> G{Limite atteinte ?}
-    G -- Oui --> H[Refus et invitation à passer à Pro<br/>US-02-03]
-    G -- Non --> I[Espace créé]
+    E -- Oui --> V{Encore sous la limite ?<br/>vérifié par le serveur}
+    V -- Non --> H
+    V -- Oui --> I[Espace créé]
     I --> J[La feature library crée<br/>4 dossiers et Non classés]
     I --> K[Ouverture du nouvel espace]
     D -. Non .-> L[Saisie du titre]
@@ -183,14 +187,15 @@ accès.
 
 **Scénario nominal — Inviter un joueur**
 
-1. Le MJ ouvre la gestion des membres de son espace.
-2. Il choisit « Inviter un joueur ».
+1. Dans la vue campagne, le MJ choisit « Inviter des joueurs » : les paramètres de la campagne s'ouvrent.
+2. Il choisit « Créer un lien ».
 3. S'il le souhaite, il fixe une date d'expiration et un nombre maximal d'utilisations.
 4. Le lien est créé. C'est un lien d'espace : il fait entrer un membre, dans la durée.
 5. Le MJ copie le lien et le partage où il veut : Discord, WhatsApp, e-mail.
 6. Le joueur ouvre le lien, se connecte ou crée son compte, et devient membre aussitôt.
 
-Le lien pour une seule séance se crée depuis la vue session (UC-09).
+Le lien pour une seule séance se crée depuis la vue session (UC-09). Les autres gestes partent de la gestion des
+membres, qui s'ouvre depuis les paramètres.
 
 **Alternatives**
 
@@ -206,6 +211,7 @@ Le lien pour une seule séance se crée depuis la vue session (UC-09).
 - **E1 — Joueur déjà membre** : le lien ouvre simplement l'espace, sans doublon.
 - **E2 — Invitation expirée** : elle ne se réactive pas. Le MJ en crée une autre.
 - **E3 — Espace archivé** : ses liens ne servent plus tant qu'il est archivé. Ses membres le lisent encore.
+- **E4 — Limite de 6 joueurs atteinte** : le lien n'ouvre rien, et une demande ne peut pas être acceptée (RB-09-21).
 
 **Résultat** : le lien est utilisable, ou le membre est retiré, ou le joueur a son personnage.
 
@@ -217,15 +223,15 @@ Le lien pour une seule séance se crée depuis la vue session (UC-09).
 journey
     title Gérer les membres d'un espace partagé
     section Émilie crée un lien en 30 secondes
-        Ouvrir la section Membres: 5: Émilie
-        Cliquer sur Inviter un joueur: 5: Émilie
-        Cliquer sur Générer le lien: 5: Émilie
+        Cliquer sur Inviter des joueurs: 5: Émilie
+        Arriver dans les paramètres: 5: Émilie
+        Cliquer sur Créer un lien: 5: Émilie
         Copier le lien et le coller dans Discord: 5: Émilie
     section Thomas règle une invitation
-        Ouvrir la section Membres: 5: Thomas
+        Ouvrir les paramètres: 5: Thomas
         Fixer la date d'expiration: 4: Thomas
         Fixer le nombre d'utilisations: 3: Thomas
-        Générer et copier le lien: 5: Thomas
+        Créer et copier le lien: 5: Thomas
     section Thomas associe un personnage
         Voir que le joueur a rejoint: 5: Thomas
         Ouvrir le membre dans la liste: 4: Thomas
@@ -245,30 +251,33 @@ journey
 
 ```mermaid
 flowchart TD
-    Start[MJ ouvre la gestion des membres] --> Action{Quelle action ?}
+    Start[MJ dans les paramètres de campagne] --> Action{Quelle action ?}
+    Action -->|Suivre les accès| Membres[Gestion des membres]
 
-    Action -->|Inviter| Options[Date et nombre d'utilisations<br/>facultatifs]
+    Action -->|Créer un lien| Options[Date et nombre d'utilisations<br/>facultatifs]
     Action -.->|Inviter pour une séance| LienSession[Depuis la vue session<br/>lien de session, UC-09]
     Options --> Lien[Lien d'espace créé<br/>US-11-01]
     Lien --> Copie[Le MJ copie et partage]
     Copie --> Ouvre{Le joueur ouvre le lien}
-    Ouvre -->|Avec un compte| Membre[Membre ACTIVE, vue UC-12]
+    Ouvre -->|Avec un compte| Place{Moins de 6 joueurs ?}
+    Place -->|Oui| Membre[Membre ACTIVE, vue UC-12]
+    Place -->|Non| Plein[Refus sobre<br/>le MJ voit la limite]
     Ouvre -->|Sans compte| Compte[Création du compte, UC-10]
-    Compte --> Membre
+    Compte --> Place
     Ouvre -->|Déjà membre| E1[L'espace s'ouvre<br/>aucun doublon]
     Ouvre -->|Expiré, révoqué<br/>ou espace archivé| Mort[Ce lien n'est pas utilisable<br/>rien n'est dit de l'espace]
 
-    Action -->|Révoquer| Rev[Confirmation<br/>US-11-02]
+    Membres -->|Révoquer| Rev[Confirmation<br/>US-11-02]
     Rev --> Revoquee[Invitation REVOKED]
     Revoquee -.-> Mort
 
-    Action -->|Retirer| Ret[Confirmation<br/>US-11-03]
+    Membres -->|Retirer| Ret[Confirmation<br/>US-11-03]
     Ret --> Retire[Membre REMOVED<br/>personnage conservé]
     Retire --> Encore{Réinviter ?}
     Encore -->|Oui| Options
     Encore -->|Non| Fin[Fin]
 
-    Action -->|Associer| Choix[Choisir un membre et un personnage<br/>US-11-04]
+    Membres -->|Associer| Choix[Choisir un membre et un personnage<br/>US-11-04]
     Choix --> Unique{Déjà associé ?}
     Unique -->|Oui| Refus[Refus, avec le nom du joueur]
     Unique -->|Non| Fait[Le joueur lit la fiche<br/>RB-12-01]
@@ -290,17 +299,20 @@ réunir membres, invitations et membres retirés dans un seul panneau.
 
 ```mermaid
 flowchart TD
-    MJ[MJ dans la gestion des membres] --> A{Action}
-    A -->|Inviter un joueur| B[Créer un lien d'espace<br/>US-11-01]
+    MJ[MJ dans les paramètres de campagne] --> A{Action}
+    A -->|Créer un lien| B[Créer un lien d'espace<br/>US-11-01]
     A -.->|Inviter pour une séance| E[Vue session<br/>lien de session, US-09-01]
     B --> G{Le joueur ouvre le lien}
-    G -->|Avec un compte| H[Membre ACTIVE]
+    G -->|Avec un compte| P{Moins de 6 joueurs ?}
+    P -->|Oui| H[Membre ACTIVE]
+    P -->|Non| R[Refus sobre<br/>le MJ voit la limite]
     G -->|Sans compte| I[Compte créé, UC-10]
-    I --> H
+    I --> P
     G -->|Lien expiré ou épuisé| J[Invitation EXPIRED<br/>en créer une autre]
-    A -->|Révoquer une invitation| L[REVOKED<br/>US-11-02]
-    A -->|Retirer un membre| M[REMOVED, données gardées<br/>US-11-03]
-    A -->|Associer un personnage| K[Membre et personnage<br/>US-11-04]
+    A -->|Suivre les accès| S[Gestion des membres]
+    S -->|Révoquer une invitation| L[REVOKED<br/>US-11-02]
+    S -->|Retirer un membre| M[REMOVED, données gardées<br/>US-11-03]
+    S -->|Associer un personnage| K[Membre et personnage<br/>US-11-04]
 ```
 
 ```mermaid
@@ -333,15 +345,7 @@ Ordre conseillé : US-11-01, US-11-02, US-11-03, US-11-04.
 | Lien d'invité par personnage | Un lien propre à un personnage, pour qu'un joueur sans compte retrouve sa fiche d'une séance à l'autre sans que le MJ la lui associe de nouveau |
 | Invitation par e-mail | Le MJ envoie lui-même son lien au MVP |
 | Notification et journal | Savoir quand un lien sert, et qui a rejoint quand ([matrice](../../../conception/vision/matrice-de-priorites.md#notification-au-mj-à-lutilisation-dune-invitation-uc-11)) |
-| Notes du joueur | Les règles ci-dessous ([matrice](../../../conception/vision/matrice-de-priorites.md#notes-personnelles-joueur)) |
-
-Au MVP, un joueur n'écrit rien. Quand il pourra prendre des notes :
-
-- **RB-09-14** : créer un compte depuis un accès invité garde toutes ses notes et l'historique de ses accès.
-- **RB-09-19** : à la fin d'un accès non converti, les notes de cet invité sont effacées sans délai. Seules les
-  siennes le sont ; la fiche du personnage reste.
-- **RB-09-22** : l'invité est prévenu à temps qu'il doit créer un compte pour garder ses notes.
-- Retirer un membre ou le dissocier de son personnage gardera ses notes, qu'il sera seul à pouvoir lire.
+| Notes du joueur | Au MVP, un joueur n'écrit rien. Ce qui est fixé est dans [sessions](../sessions/besoin.md#après-le-mvp). Retirer un membre ou le dissocier de son personnage gardera ses notes, qu'il sera seul à pouvoir lire |
 
 ### UC-15 — Geler les espaces au retour en gratuit
 

@@ -33,6 +33,12 @@ Fonctionnalité: Espace personnel par défaut
     Alors un espace PERSONAL est présent
     Et cet espace contient seulement le dossier « Non classés »
 
+  @US-02-00 @R-SPA-05
+  Scénario: L'espace personnel manquant est créé une seule fois
+    Étant donné un compte qui n'a pas encore d'espace PERSONAL
+    Quand il ouvre ses espaces dans deux onglets au même moment
+    Alors il a un espace PERSONAL, et un seul
+
   @US-02-00 @RB-02-19 @CR-UC02-03 @CR-TRANS-06
   Scénario: L'espace personnel ne compte pas dans la limite
     Étant donné un MJ avec un compte gratuit et son seul espace PERSONAL
@@ -134,6 +140,29 @@ Fonctionnalité: Création d'une campagne
     Alors un message d'erreur s'affiche
     Et sa saisie est conservée
     Et aucun espace incomplet n'est créé
+
+  @US-02-01 @R-SPA-04
+  Scénario: Deux campagnes du même nom
+    Étant donné un MJ propriétaire de la campagne "Les Brumes"
+    Quand il crée une autre campagne "Les Brumes"
+    Alors les deux campagnes existent
+    Et leurs noms courts sont différents
+```
+
+## Retrouver ses espaces
+
+Ce scénario vient de la règle ; aucune story ne le porte.
+
+```gherkin
+Fonctionnalité: Tri des espaces
+
+  @R-SPA-46
+  Scénario: Trier par dernière modification de l'espace
+    Étant donné un MJ dont la campagne "Le Phare" a été modifiée après "Les Brumes"
+    Quand il écrit un document dans "Les Brumes"
+    Alors son tableau de bord montre encore "Le Phare" en premier
+    Quand il change la description de "Les Brumes"
+    Alors "Les Brumes" passe en premier
 ```
 
 ## US-02-03 — Être bloqué et guidé à la limite
@@ -152,6 +181,13 @@ Fonctionnalité: Limite de 3 espaces partagés actifs
     Et un message dit que la limite de 3 est atteinte
     Et il est invité à passer à Pro
     Et son espace personnel n'est pas cité dans le compte
+
+  @US-02-03 @RB-02-12
+  Scénario: « Nouvelle campagne » explique la limite
+    Étant donné un MJ avec un compte gratuit et 3 espaces partagés actifs
+    Quand il choisit « Nouvelle campagne », qui est resté actif
+    Alors un message explique la limite et présente Pro
+    Et le formulaire de création ne s'ouvre pas
 
   @US-02-03 @RB-02-13 @CR-UC02-10
   Scénario: Archiver libère une place
@@ -325,7 +361,7 @@ Fonctionnalité: Création d'un lien d'invitation
   @US-11-01 @RB-11-01 @RB-11-02 @RB-11-04 @CR-UC11-01
   Scénario: Créer un lien d'espace
     Étant donné qu'Émilie est propriétaire de la campagne « Les Ombres du Passé »
-    Quand elle choisit « Inviter un joueur » puis « Générer le lien »
+    Quand elle choisit « Créer un lien » dans les paramètres de la campagne
     Alors un lien d'espace est créé
     Et elle peut le copier, avec un retour visible
     Et l'invitation est dans la liste, avec le statut ACTIVE et des utilisations illimitées
@@ -336,11 +372,19 @@ Fonctionnalité: Création d'un lien d'invitation
     Quand un joueur a rejoint par ce lien
     Alors la liste montre la date d'expiration et 4 utilisations restantes
 
-  @US-11-01 @RB-11-03 @RB-09-11 @RB-09-16
+  @US-11-01 @RB-11-03 @RB-09-11 @RB-09-16 @R-SPA-22
   Scénario: Rejoindre avec un compte
     Étant donné un lien d'espace valide et un joueur connecté
     Quand il ouvre le lien
     Alors il est membre ACTIVE avec le rôle PLAYER, sans autre accord du MJ
+
+  @US-11-01 @RB-09-21 @R-SPA-09
+  Scénario: Un lien d'espace à la limite de joueurs
+    Étant donné un compte gratuit dont une session a déjà 6 joueurs
+    Quand une personne connectée, non membre, ouvre un lien d'espace valide
+    Alors elle ne devient pas membre, et rien ne lui est dit de l'espace
+    Et le lien ne compte pas d'utilisation de plus
+    Et le MJ voit que la limite de 6 joueurs est atteinte
 
   @US-11-01 @RB-09-12
   Scénario: Rejoindre sans compte
@@ -409,6 +453,21 @@ Fonctionnalité: Révocation d'une invitation
     Alors il voit « Ce lien n'est pas utilisable », avec l'invitation à contacter le MJ
     Et la réponse est la même que pour un lien qui n'a jamais existé
 
+  @US-09-02 @R-SPA-47 @R-SPA-19 @RB-09-08
+  Plan du scénario: La cause d'un refus va dans les journaux
+    Étant donné un lien refusé parce que <cause>
+    Quand un joueur l'ouvre
+    Alors il voit « Ce lien n'est pas utilisable », sans la cause
+    Et les journaux donnent la cause et <identifiant>
+    Et le jeton n'y figure pas
+
+    Exemples:
+      | cause                                    | identifiant                    |
+      | sa date est passée                       | l'identifiant de l'invitation  |
+      | le MJ l'a révoqué                        | l'identifiant de l'invitation  |
+      | le joueur a été retiré après sa création | l'identifiant de l'invitation  |
+      | il est mal formé                         | aucun identifiant d'invitation |
+
   @US-11-02 @RB-11-10 @CR-UC11-07
   Scénario: Une invitation révoquée ne se réactive pas
     Étant donné une invitation REVOKED
@@ -456,6 +515,13 @@ Fonctionnalité: Retrait d'un membre
     Quand Julien l'ouvre
     Alors il voit « Ce lien n'est pas utilisable »
     Et il reste REMOVED
+
+  @US-11-03 @R-SPA-25
+  Scénario: Un ancien lien de session ne fait pas revenir un membre retiré
+    Étant donné un lien de session toujours actif, créé avant le retrait de Julien
+    Quand Julien l'ouvre avec son compte
+    Alors il voit « Ce lien n'est pas utilisable »
+    Et aucun accès invité n'est créé
 
   @US-11-03 @R-SPA-01
   Scénario: Le propriétaire ne se retire pas
@@ -576,6 +642,28 @@ Fonctionnalité: Accès invité
     Alors il n'a plus accès à la session
     Et sa demande attend toujours l'accord du MJ
 
+  @R-SPA-39 @RB-09-01
+  Scénario: Un lien de session ouvert deux heures après la clôture
+    Étant donné une session clôturée il y a 2 heures et son lien encore actif
+    Quand une personne sans compte ouvre le lien et donne son nom
+    Alors elle a accès à la session pendant encore 22 heures
+    Quand une autre personne ouvre le même lien 24 heures après la clôture
+    Alors elle voit « Ce lien n'est pas utilisable »
+
+  @R-SPA-32
+  Scénario: L'invité est informé avant de donner son nom
+    Étant donné une personne sans compte qui ouvre un lien de session valide
+    Quand l'écran d'entrée s'affiche
+    Alors elle lit qui garde ses données, pourquoi, combien de temps et comment exercer ses droits
+    Et rien n'est enregistré sur elle avant qu'elle valide
+
+  @RB-09-16 @R-SPA-37
+  Scénario: Le MJ refuse un ancien invité
+    Étant donné un invité qui a créé son compte, et sa demande PENDING
+    Quand le MJ la refuse
+    Alors la demande passe à REMOVED
+    Et cette personne n'est pas membre de l'espace
+
   @R-SPA-41 @RB-11-18
   Scénario: Un invité garde son personnage en devenant membre
     Étant donné un invité associé au personnage "Veran", qui a créé son compte
@@ -583,6 +671,13 @@ Fonctionnalité: Accès invité
     Alors l'association est refusée, car la demande de l'invité le réserve
     Quand le MJ accepte la demande
     Alors le nouveau membre est associé à "Veran"
+
+  @RB-09-21 @RB-09-16
+  Scénario: Accepter un invité au-delà de la limite
+    Étant donné un compte gratuit, une demande PENDING et une session où 6 autres joueurs ont un accès
+    Quand le MJ accepte la demande
+    Alors il voit que la limite de 6 joueurs est atteinte
+    Et la demande reste PENDING
 
   @R-SPA-09 @RB-09-21
   Scénario: Membres et invités comptent ensemble
@@ -700,3 +795,11 @@ Fonctionnalité: Accès direct par identifiant
     Quand ce membre tente de le lire ou de le restaurer
     Alors la réponse est 404
 ```
+
+## Règles sans scénario
+
+| Règle | Comment on la vérifie |
+|---|---|
+| R-SPA-03 | Un test d'intégration : après le départ d'un membre, les documents de l'espace sont tous là. Le cas `PLAYER_PRIVATE` attend les notes du joueur |
+| R-SPA-29 | Un test d'intégration : deux invités du même nom ont deux accès ; un test de composant pour le suffixe |
+| R-SPA-30 | Un test d'intégration : un membre et un invité lisent la même session en même temps |
