@@ -16,7 +16,7 @@ internal static class TableOfContents
         ("docs/reference", "Référence"),
         ("docs/guides", "Guides"),
         ("docs/decisions", "Décisions"),
-        ("docs/getting-started", "Démarrer"),
+        ("docs/prise-en-main", "Démarrer"),
     ];
 
     private static readonly Dictionary<string, string> _folderTitles = new(StringComparer.Ordinal)

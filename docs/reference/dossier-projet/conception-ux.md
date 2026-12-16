@@ -29,17 +29,17 @@ aucun n'est codé.
 | La surface du joueur est construite à part | Cacher des éléments de la vue du MJ finirait par en montrer un | [AR-03](../interface.md#ar-03--surface-joueur-à-part) |
 | La vue session est épurée au départ | Elle doit servir à qui ne règle rien | [AR-04](../interface.md#ar-04--vue-session-épurée-par-défaut) |
 | La densité d'un écran est limitée | Retrouver une information vite compte plus que tout voir | [AR-19](../interface.md#ar-19--densité-dun-écran) |
-| On écrit avant de s'inscrire | L'intérêt se voit avant d'ouvrir un compte | [Mode local](../../features/local-mode/besoin.md) |
+| On écrit avant de s'inscrire | L'intérêt se voit avant d'ouvrir un compte | [Mode local](../../features/mode-local/besoin.md) |
 
 L'accessibilité, la langue et la fluidité attendues sont dans les [exigences](../exigences.md).
 
 ## Les écrans
 
 La liste des écrans, avec leur maquette et leur public, est dans [l'interface](../interface.md#écrans). Le contenu de
-chacun est dans la page d'écrans de sa feature : [mode local](../../features/local-mode/ecrans.md),
-[espaces](../../features/spaces/ecrans.md), [bibliothèque](../../features/library/ecrans.md),
-[sessions](../../features/sessions/ecrans.md), [comptes](../../features/accounts/ecrans.md),
-[recherche](../../features/search/ecrans.md).
+chacun est dans la page d'écrans de sa feature : [mode local](../../features/mode-local/ecrans.md),
+[espaces](../../features/espaces/ecrans.md), [bibliothèque](../../features/bibliotheque/ecrans.md),
+[sessions](../../features/sessions/ecrans.md), [comptes](../../features/comptes/ecrans.md),
+[recherche](../../features/recherche/ecrans.md).
 
 La page d'écrans fait foi ; la maquette se corrige avec elle.
 

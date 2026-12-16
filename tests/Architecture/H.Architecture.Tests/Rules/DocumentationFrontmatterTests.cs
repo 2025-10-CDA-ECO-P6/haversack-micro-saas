@@ -20,7 +20,7 @@ public sealed class DocumentationFrontmatterTests
     private static readonly (string Folder, string Type)[] _typeOfFolder =
     [
         ("_page-templates/", "template"),
-        ("getting-started/", "guide"),
+        ("prise-en-main/", "guide"),
         ("guides/", "guide"),
         ("architecture/", "concept"),
         ("reference/", "reference"),
@@ -62,7 +62,7 @@ public sealed class DocumentationFrontmatterTests
 
         problems.ShouldBeEmpty(
             "every page under docs/ opens with a frontmatter at its first byte: type, title and description, "
-            + "and status on a decision; docs/README.md#adding-a-page says what each field holds.");
+            + "and status on a decision; docs/README.md#ajouter-une-page says what each field holds.");
     }
 
     [Fact]

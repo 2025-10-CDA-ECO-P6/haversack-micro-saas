@@ -18,7 +18,7 @@ Les tables des comptes et des fichiers existent. Celles de Haversack sont prévu
 ## Modèle conceptuel
 
 Les liens sont ceux du métier. Entre deux features, la base ne les vérifie pas : elle ne garde qu'un
-identifiant ([pourquoi](../../architecture/persistence-model.md#one-database-a-schema-per-feature)).
+identifiant ([pourquoi](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature)).
 
 ```mermaid
 erDiagram
@@ -60,19 +60,19 @@ erDiagram
   les distingue.
 - Un personnage n'est joué que par une personne à la fois.
 - En mode local, les mêmes données existent sans compte, appartenance, invitation ni accès invité. Leur
-  stockage est décrit dans [le mode local](../../features/local-mode/domaine.md#stockage-du-navigateur).
+  stockage est décrit dans [le mode local](../../features/mode-local/domaine.md#stockage-du-navigateur).
 
 ## Modèle logique
 
 | Schéma de base | Tables | État | Page |
 |---|---|---|---|
-| spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Prévu | [Espaces](../../features/spaces/domaine.md#données) |
-| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Prévu | [Bibliothèque](../../features/library/domaine.md#données) |
+| spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Prévu | [Espaces](../../features/espaces/domaine.md#données) |
+| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
 | sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
-| profiles | Profils | Prévu | [Comptes](../../features/accounts/domaine.md#données) |
-| identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/persistence-model.md#one-database-a-schema-per-feature) |
-| files | Fichiers déposés | Fait | [Files](../../features/files.md) |
-| platform | Clés contre les doublons | Fait | [HTTP API](../../architecture/http-api.md#idempotency-key) |
+| profiles | Profils | Prévu | [Comptes](../../features/comptes/domaine.md#données) |
+| identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature) |
+| files | Fichiers déposés | Fait | [Fichiers](../../features/fichiers.md) |
+| platform | Clés contre les doublons | Fait | [HTTP API](../../architecture/api-http.md#idempotency-key) |
 
 La recherche n'a pas de table.
 

@@ -6,29 +6,29 @@ description: <description>
 
 # <Feature>
 
-## What you get
+## Ce que cela apporte
 
-What a caller can do with it, in two or three sentences, and who may: <access>.
+Ce qu'un appelant peut en faire, en deux ou trois phrases, et qui y a droit : <access>.
 
-## How it works
+## Fonctionnement
 
-The rules it protects and the path of a request through the layers: <shape>.
+Les règles qu'elle protège et le chemin d'une requête à travers les couches : <shape>.
 
-## Use it
+## Utilisation
 
-Each endpoint with an example request, the codes it returns and the errors a client handles:
+Chaque endpoint avec un exemple de requête, les codes qu'il renvoie et les erreurs qu'un client traite :
 
 <endpoints>
 
-## Configure
+## Réglages
 
-Each setting it reads, as a row in the configuration reference, or "Nothing to configure."
+Chaque réglage qu'elle lit, en une ligne de la référence de configuration, ou « Rien à régler. »
 
 ## Tests
 
-What the tests prove beyond the shape, and where they live: <tests>.
+Ce que les tests prouvent au-delà de la forme, et où ils se trouvent : <tests>.
 
-## Decisions
+## Décisions
 
-The ADRs this feature rests on, linked here; a new one, numbered from 1000, only as a last resort, as
-[when to write one](../decisions/README.md#when-to-write-one) says.
+Les ADR sur lesquels cette feature repose, liés ici ; un nouveau, numéroté à partir de 1000, seulement en
+dernier recours, comme le dit [quand en écrire un](../decisions/README.md#quand-en-écrire-un).

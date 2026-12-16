@@ -56,7 +56,7 @@ Aucun entretien n'a eu lieu. Les hypothèses H1 à H5 restent à vérifier.
 
 | Point | Quand | Où va le résultat |
 |---|---|---|
-| Un vrai long scénario tient-il dans 1 Mio ? | Sprint 1, ticket T5 | [R-LIB-45](../../features/library/regles.md) |
+| Un vrai long scénario tient-il dans 1 Mio ? | Sprint 1, ticket T5 | [R-LIB-45](../../features/bibliotheque/regles.md) |
 | Poids et coût du parcours UF1, avant et après optimisation | Sprint 1, tickets T7 et T8 | [Mesures](ecoconception/mesures.md#relevés-suivants) |
 | Taille de la machine d'OVH | Sprint 3, par un essai de charge, avec les chiffres publiés par OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Intervalles et repli du canal en direct | Sprint 6 | [Temps réel](../../architecture/temps-reel.md) |

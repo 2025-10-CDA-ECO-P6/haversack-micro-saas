@@ -311,7 +311,7 @@ Pendant la session, Antoine veut partager des informations aux joueurs au bon mo
 
 Ces points viennent de la [fiche persona](../decouverte/personas/persona-05-antoine.md) et de UJ-UC-07.
 
-1. **Dashboard multi-campagnes** : la fiche persona pose directement la question « Y a-t-il un dashboard multi-campagnes ou faut-il naviguer campagne par campagne ? » Oui : le tableau de bord liste tous ses espaces et permet de passer de l'un à l'autre. Il est décrit dans les [écrans des espaces](../../docs/features/spaces/ecrans.md) et dans [l'interface](../../docs/reference/interface.md).
+1. **Dashboard multi-campagnes** : la fiche persona pose directement la question « Y a-t-il un dashboard multi-campagnes ou faut-il naviguer campagne par campagne ? » Oui : le tableau de bord liste tous ses espaces et permet de passer de l'un à l'autre. Il est décrit dans les [écrans des espaces](../../docs/features/espaces/ecrans.md) et dans [l'interface](../../docs/reference/interface.md).
 
 2. **Types personnalisés absents du MVP** : Antoine veut créer un type « Faction » avec les propriétés propres à
    Blades in the Dark. Les types personnalisés sont Could Have post-MVP

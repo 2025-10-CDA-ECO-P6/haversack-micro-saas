@@ -16,25 +16,25 @@ Each row links to the page that describes it.
 
 | Protection | Where it is described |
 |---|---|
-| Default-deny authorisation: an endpoint is protected unless it opts out, and an unknown route answers `401` to an anonymous caller | [Request pipeline › Authorisation](docs/architecture/request-pipeline.md#authorisation) |
-| Another caller's resource answers `404`, never `403`: the owner is in the query | [ADR 0004](docs/decisions/0004-ownership-is-in-the-query.md) |
-| Opaque refresh tokens that rotate on every use; a replay ends every session of the account | [Authentication › Access and refresh tokens](docs/features/authentication.md#access-and-refresh-tokens) |
-| Sessions an owner can list and end; a credential change ends the others | [Authentication › Sessions](docs/features/authentication.md#sessions) |
-| Two-factor sign-in and passkeys | [Authentication › Two-factor](docs/features/authentication.md#two-factor), [Authentication › Passkeys](docs/features/authentication.md#passkeys) |
-| A browser's refresh token in an `HttpOnly`, `SameSite=Strict` cookie, read only beside its header | [Authentication › Browsers](docs/features/authentication.md#browsers-the-refresh-token-cookie) |
-| An account exists only once its address proves a code mailed to it; registration and recovery reveal nothing about which addresses exist | [Accounts](docs/features/accounts.md#registration-and-email-confirmation) |
-| Password policy and lockout | [Authentication › Configure](docs/features/authentication.md#configure) |
-| A security log of sign-ins and credential changes, naming no address | [Accounts › The security log](docs/features/accounts.md#the-security-log) |
-| Rate limiting per client address, answering `429` with `Retry-After` | [Request pipeline › Rate limiting](docs/architecture/request-pipeline.md#rate-limiting) |
-| An oversized body refused before it is buffered, and logged; a timeout per request | [Request pipeline › Body size and timeouts](docs/architecture/request-pipeline.md#body-size-and-timeouts) |
-| Security headers on every response, a default-deny CSP, CORS that allows nothing until told | [Request pipeline › CORS and security headers](docs/architecture/request-pipeline.md#cors-and-security-headers) |
-| No exception text reaches a client; every refusal is a problem document with a `code` and a `traceId` | [Request pipeline › Problem details](docs/architecture/request-pipeline.md#problem-details) |
-| Request logs carry a fixed field list: never the `Authorization` header, cookies, the query or the body | [Request pipeline › Request logging](docs/architecture/request-pipeline.md#request-logging) |
-| Lost updates refused: the row version exposed as `ETag`, checked from `If-Match` | [Persistence model › Concurrency](docs/architecture/persistence-model.md#concurrency) |
-| Stored files keyed by a random key, bound to their digest, inspected from their bytes, served through narrow signed grants | [Files › Inspection and scanning](docs/features/files.md#inspection-and-scanning), [Files › Storage](docs/features/files.md#storage) |
-| A setting the host cannot use stops it at start, naming the key | [Deployment › Configuration and secrets](docs/guides/deployment.md#configuration-and-secrets) |
-| Every dependency pinned and audited, NuGet by `NuGetAudit` and the web packages by `pnpm audit`; any known advisory fails the build | [Build and CI › Supply chain](docs/guides/build-and-ci.md#supply-chain) |
-| An unprivileged image exposing 8080 only | [Deployment › The image](docs/guides/deployment.md#the-image) |
+| Default-deny authorisation: an endpoint is protected unless it opts out, and an unknown route answers `401` to an anonymous caller | [Request pipeline › Authorisation](docs/architecture/pipeline-des-requetes.md#autorisation) |
+| Another caller's resource answers `404`, never `403`: the owner is in the query | [ADR 0004](docs/decisions/0004-la-propriete-est-dans-la-requete.md) |
+| Opaque refresh tokens that rotate on every use; a replay ends every session of the account | [Authentication › Access and refresh tokens](docs/features/authentification.md#jetons-daccès-et-de-rafraîchissement) |
+| Sessions an owner can list and end; a credential change ends the others | [Authentication › Sessions](docs/features/authentification.md#sessions) |
+| Two-factor sign-in and passkeys | [Authentication › Two-factor](docs/features/authentification.md#second-facteur), [Authentication › Passkeys](docs/features/authentification.md#passkeys) |
+| A browser's refresh token in an `HttpOnly`, `SameSite=Strict` cookie, read only beside its header | [Authentication › Browsers](docs/features/authentification.md#navigateurs--le-cookie-du-jeton-de-rafraîchissement) |
+| An account exists only once its address proves a code mailed to it; registration and recovery reveal nothing about which addresses exist | [Accounts](docs/features/comptes.md#inscription-et-confirmation-de-ladresse-e-mail) |
+| Password policy and lockout | [Authentication › Configure](docs/features/authentification.md#réglages) |
+| A security log of sign-ins and credential changes, naming no address | [Accounts › The security log](docs/features/comptes.md#le-journal-de-sécurité) |
+| Rate limiting per client address, answering `429` with `Retry-After` | [Request pipeline › Rate limiting](docs/architecture/pipeline-des-requetes.md#limitation-de-débit) |
+| An oversized body refused before it is buffered, and logged; a timeout per request | [Request pipeline › Body size and timeouts](docs/architecture/pipeline-des-requetes.md#taille-du-corps-et-délais) |
+| Security headers on every response, a default-deny CSP, CORS that allows nothing until told | [Request pipeline › CORS and security headers](docs/architecture/pipeline-des-requetes.md#cors-et-en-têtes-de-sécurité) |
+| No exception text reaches a client; every refusal is a problem document with a `code` and a `traceId` | [Request pipeline › Problem details](docs/architecture/pipeline-des-requetes.md#documents-de-problème) |
+| Request logs carry a fixed field list: never the `Authorization` header, cookies, the query or the body | [Request pipeline › Request logging](docs/architecture/pipeline-des-requetes.md#log-des-requêtes) |
+| Lost updates refused: the row version exposed as `ETag`, checked from `If-Match` | [Persistence model › Concurrency](docs/architecture/modele-de-persistance.md#concurrence) |
+| Stored files keyed by a random key, bound to their digest, inspected from their bytes, served through narrow signed grants | [Files › Inspection and scanning](docs/features/fichiers.md#inspection-et-analyse), [Files › Storage](docs/features/fichiers.md#stockage) |
+| A setting the host cannot use stops it at start, naming the key | [Deployment › Configuration and secrets](docs/guides/deploiement.md#configuration-et-secrets) |
+| Every dependency pinned and audited, NuGet by `NuGetAudit` and the web packages by `pnpm audit`; any known advisory fails the build | [Build and CI › Supply chain](docs/guides/build-et-ci.md#chaîne-dapprovisionnement) |
+| An unprivileged image exposing 8080 only | [Deployment › The image](docs/guides/deploiement.md#limage) |
 
 ## Before you deploy
 
@@ -50,7 +50,7 @@ Required:
    the key with real entropy, rotated, given only to the hosts that issue sessions.
 4. **Set `Cors:AllowedOrigins`** only for a browser that calls the API from another origin, and **narrow `AllowedHosts`** from `*`.
 5. **Apply migrations as their own step**, with a principal that holds DDL rights, and give the API's
-   runtime user none: [Deployment › Migrations at release](docs/guides/deployment.md#migrations-at-release).
+   runtime user none: [Deployment › Migrations at release](docs/guides/deploiement.md#les-migrations-à-la-release).
 6. **Grant the runtime user least privilege**: DML on its own tables, no DDL, no superuser.
 
 Recommended:
@@ -76,7 +76,7 @@ Recommended:
   fifteen minutes, so about twenty requests an hour keep a chosen account shut.
 - **One symmetric key signs, with no `kid`**: during a rotation the keys of `Jwt:PreviousKeys` only
   validate, until the access-token lifetime has passed
-  ([rotating the signing key](docs/guides/rotating-the-signing-key.md)); a leaked key still ends every
+  ([rotating the signing key](docs/guides/remplacer-la-cle-de-signature.md)); a leaked key still ends every
   token signed with it at once, and no single access token can be revoked.
 - **A rotation whose response is lost ends every session**, since its retry reads as a replay.
 - **On `localhost`, web apps share one refresh-token cookie**, because cookies are not scoped by port.
@@ -84,7 +84,7 @@ Recommended:
   user.
 - **Domain events are delivered at most once, with no outbox.** A consumer whose effect cannot be
   re-derived later (mail, money, a third party) needs an outbox first:
-  [ADR 0002](docs/decisions/0002-events-after-commit-without-an-outbox.md).
+  [ADR 0002](docs/decisions/0002-les-evenements-apres-le-commit-sans-outbox.md).
 - **Nothing alerts when the background jobs stop.** `/health/ready` answers for HTTP only; alert on
   the job heartbeats instead.
 - **Idempotency keys expire only where the jobs run.** With the jobs off everywhere, a completed key
@@ -92,4 +92,4 @@ Recommended:
 - **`If-Match` is optional by default**: a write without it overwrites whatever is stored.
 - **Draining on `SIGTERM` is not proved by a test**; only the readiness flip is.
 - **A feature added without a deletion policy orphans its rows** when an account goes; the generator
-  makes the policy a required choice: [deleting an account](docs/features/accounts.md#deleting-an-account).
+  makes the policy a required choice: [deleting an account](docs/features/comptes.md#supprimer-un-compte).

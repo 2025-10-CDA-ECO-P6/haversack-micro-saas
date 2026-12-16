@@ -93,7 +93,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | La mesure d'usage est un ticket à part, avant les premiers testeurs | R-LIB-46, R-SES-31, R-SES-36 | Un usage non compté ne se rattrape pas |
 | Voir et fermer ses sessions de connexion attend l'après-MVP | — | Aucun écran ne le permet, donc aucune page ne le promet |
 | L'écran d'un lien montre l'espace et le MJ ; un lien inutilisable ne dit rien | R-SPA-49, R-ACC-09 | Le joueur reconnaît sa table et sait qui l'invite |
-| L'invite à créer un compte a un seul texte, et dit « votre compte », jamais « cloud » | [AR-13](../docs/features/local-mode/ecrans.md#ar-13--invite-à-créer-un-compte) | Un texte, un endroit ; un mot que tout le monde comprend |
+| L'invite à créer un compte a un seul texte, et dit « votre compte », jamais « cloud » | [AR-13](../docs/features/mode-local/ecrans.md#ar-13--invite-à-créer-un-compte) | Un texte, un endroit ; un mot que tout le monde comprend |
 | Un compte Google resté sans nom ni attestation est supprimé après 7 jours | R-ACC-17 | Ne pas garder de données inutiles |
 | Se déconnecter avec une saisie non envoyée : rester, ou partir et la perdre | R-ACC-18 | L'appareil peut être partagé |
 | Une connexion dure 30 jours au plus, et finit après 14 jours sans usage | R-ACC-19 | Borner l'usage d'un jeton volé, sans déconnecter un MJ qui joue chaque semaine |
@@ -134,7 +134,7 @@ Validés le 15 décembre. Les solutions écartées et leurs raisons sont dans le
 ## Socle du projet
 
 Choisi le 14 décembre, avant de générer le projet. Les valeurs et la version du template sont dans
-[la vue d'ensemble](../docs/getting-started/overview.md#how-this-project-was-generated) ; voici pourquoi.
+[la vue d'ensemble](../docs/prise-en-main/vue-d-ensemble.md#comment-ce-projet-a-été-généré) ; voici pourquoi.
 
 | Choix | Pourquoi |
 |---|---|

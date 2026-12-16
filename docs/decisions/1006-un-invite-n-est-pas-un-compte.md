@@ -9,13 +9,13 @@ status: Accepted
 
 Status: Accepted
 
-## Context
+## Contexte
 
 Un joueur de passage ouvre un lien, donne un nom et entre dans la partie. Lui demander un compte ferait fuir une
 partie de la table. Il faut pourtant le reconnaître d'une requête à l'autre, pouvoir le retirer sans toucher aux
 autres, et effacer ses données peu après la partie.
 
-## Decision
+## Décision
 
 - Le lien est une invitation. Chaque personne qui l'ouvre reçoit **son propre accès**, limité à une session.
 - Sans compte, cet accès est reconnu par un **cookie `HttpOnly` réservé aux invités**.
@@ -27,9 +27,9 @@ autres, et effacer ses données peu après la partie.
 - Dans le code, l'invité est porté par une abstraction à part de `ICurrentUser`, qui ne connaît que les comptes.
 
 Rien n'est codé. Des tests d'intégration vérifieront la révocation immédiate et le refus hors des routes d'invité. Les
-règles sont dans [la feature spaces](../features/spaces/regles.md).
+règles sont dans [la feature espaces](../features/espaces/regles.md).
 
-## Alternatives considered
+## Solutions écartées
 
 - **Un compte anonyme, créé en silence.** Tout le code des comptes servirait tel quel. Mais la base se remplirait de
   comptes sans adresse, et une seule route mal gardée leur ouvrirait ce qui est réservé aux vrais comptes.
@@ -38,7 +38,7 @@ règles sont dans [la feature spaces](../features/spaces/regles.md).
 - **Un jeton signé, gardé par le script de la page.** Pas de lecture en base, mais il resterait valable après une
   révocation, et un script malveillant pourrait le voler.
 
-## Consequences
+## Conséquences
 
 - L'API connaît deux sortes d'appelants. Chaque route dit si elle accepte les invités.
 - Un cookie part tout seul avec la requête : il faut une défense contre les requêtes venues d'un autre site.
@@ -47,11 +47,11 @@ règles sont dans [la feature spaces](../features/spaces/regles.md).
 - Effacer ses cookies fait perdre l'accès. Le lien permet d'en demander un autre.
 - Le serveur décide de la fin de l'accès, pas la durée du cookie.
 
-## When this decision does not apply
+## Quand cette décision ne s'applique pas
 
 - Une personne déjà connectée : son accès est relié à son compte, et le cookie d'invité ne sert pas.
 - Le lien d'un espace : il crée un membre, et demande toujours un compte.
 
-## Revisit when
+## À revoir quand
 
 Les invités doivent garder quelque chose d'une partie à l'autre sans créer de compte.

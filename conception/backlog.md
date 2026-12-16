@@ -90,9 +90,9 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 #### T2 — Se connecter et se déconnecter
 
 - **Résultat** : une personne qui a un compte entre dans l'app et en sort.
-- **Scénarios** : [US-10-02](../docs/features/accounts/acceptation.md), sauf l'arrivée par un lien d'espace.
-- **Contenu** : [l'écran de connexion](../docs/features/accounts/ecrans.md#connexion) et le cadre commun des écrans. Le
-  serveur existe déjà. La déconnexion est dans [le profil](../docs/features/accounts/ecrans.md#profil) (R-ACC-16), réduit
+- **Scénarios** : [US-10-02](../docs/features/comptes/acceptation.md), sauf l'arrivée par un lien d'espace.
+- **Contenu** : [l'écran de connexion](../docs/features/comptes/ecrans.md#connexion) et le cadre commun des écrans. Le
+  serveur existe déjà. La déconnexion est dans [le profil](../docs/features/comptes/ecrans.md#profil) (R-ACC-16), réduit
   ici à cette action.
 - **Pendant la tranche** : ni l'accueil ni le tableau de bord n'existent encore. Se connecter mène à une page vide, avec
   l'accès au profil ; T3 y met le tableau de bord. Se déconnecter ramène à l'écran de connexion. Google, l'inscription et
@@ -103,15 +103,15 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 #### T3 — Créer et ouvrir une campagne
 
 - **Résultat** : le tableau de bord liste mes espaces, et j'en crée un.
-- **Scénarios** : [US-02-00 et US-02-01](../docs/features/spaces/acceptation.md), hors mode local ; US-02-03 pour la
+- **Scénarios** : [US-02-00 et US-02-01](../docs/features/espaces/acceptation.md), hors mode local ; US-02-03 pour la
   limite de trois espaces. Ce qu'ils disent des dossiers se joue en T4 ; l'archivage attend.
-- **Contenu** : la feature spaces, le port `ISpaceAccess`, la réponse `404`, l'effacement avec le compte ; les écrans
-  [Tableau de bord](../docs/features/spaces/ecrans.md#tableau-de-bord) et
-  [Création](../docs/features/spaces/ecrans.md#création-dun-espace). L'espace créé s'ouvre sur une
-  [vue campagne](../docs/features/spaces/ecrans.md#vue-campagne) réduite à son nom et au retour ; T4 y ajoute les dossiers.
+- **Contenu** : la feature espaces, le port `ISpaceAccess`, la réponse `404`, l'effacement avec le compte ; les écrans
+  [Tableau de bord](../docs/features/espaces/ecrans.md#tableau-de-bord) et
+  [Création](../docs/features/espaces/ecrans.md#création-dun-espace). L'espace créé s'ouvre sur une
+  [vue campagne](../docs/features/espaces/ecrans.md#vue-campagne) réduite à son nom et au retour ; T4 y ajoute les dossiers.
 - **Pendant la tranche** : l'espace personnel existe sur le serveur, mais sa carte n'est pas affichée. À la limite, le
   message la donne sans proposer d'archiver, de supprimer ni de voir l'offre Pro : rien de cela n'existe encore. Le
-  serveur répond `409`, comme pour [les quotas de fichiers](../docs/features/files.md#quotas).
+  serveur répond `409`, comme pour [les quotas de fichiers](../docs/features/fichiers.md#quotas).
 - **Générateur** : son accès `owner` ne convient pas, car le droit vient de l'espace (ADR 1004). À regarder au début :
   partir de `owner` et remplacer le filtre, ou écrire la feature à la main.
 - **Terminé quand** : une autre personne reçoit pour ma campagne la même réponse que pour un espace qui n'existe pas, et
@@ -120,10 +120,10 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 #### T4 — Ranger des documents
 
 - **Résultat** : une campagne naît avec ses dossiers, et j'y crée un document avec un simple titre.
-- **Scénarios** : [US-04-01](../docs/features/library/acceptation.md), pour créer et lire ; les dossiers de départ de
+- **Scénarios** : [US-04-01](../docs/features/bibliotheque/acceptation.md), pour créer et lire ; les dossiers de départ de
   US-02-00 et US-02-01.
-- **Contenu** : la feature library, avec dossiers de départ et documents sans type. Les dossiers et leurs documents se
-  lisent dans la [vue campagne](../docs/features/spaces/ecrans.md#vue-campagne) ; l'écran de navigation par dossiers, qui
+- **Contenu** : la feature bibliothèque, avec dossiers de départ et documents sans type. Les dossiers et leurs documents se
+  lisent dans la [vue campagne](../docs/features/espaces/ecrans.md#vue-campagne) ; l'écran de navigation par dossiers, qui
   sert à les organiser, attend. Le passage de rattrapage crée les dossiers des campagnes faites en T3. Un petit formulaire demande le titre
   (R-LIB-44). Le document s'ouvre en lecture : l'éditeur arrive en T5. Les dossiers n'ont pas encore de type par défaut.
 - **Terminé quand** : les accès directs par identifiant
@@ -135,7 +135,7 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 - **Résultat** : j'écris dans un document, et l'écran me dit que c'est enregistré.
 - **Scénarios** : US-04-01, pour modifier, coupure réseau comprise ; R-LIB-11 à R-LIB-13 pour la sûreté du contenu,
   R-LIB-45 pour la taille, R-LIB-47 pour l'ordre des blocs.
-- **Contenu** : [l'éditeur de document](../docs/features/library/ecrans.md#éditeur-de-document), avec paragraphe, titre,
+- **Contenu** : [l'éditeur de document](../docs/features/bibliotheque/ecrans.md#éditeur-de-document), avec paragraphe, titre,
   liste, gras et italique.
 - **Pendant la tranche** : un document a un seul bloc de texte. La forme JSON des nœuds suit l'éditeur choisi.
 - **Décidé** : l'enregistrement (R-LIB-49), le conflit entre deux onglets (R-LIB-48), l'onglet fermé hors ligne
@@ -147,10 +147,10 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 #### T6 — Retrouver un document
 
 - **Résultat** : je tape une partie du titre, et le document apparaît.
-- **Scénarios** : [US-14-01](../docs/features/search/acceptation.md), pour le MJ.
-- **Contenu** : la feature search et [son écran](../docs/features/search/ecrans.md#recherche-en-préparation), sans filtre
+- **Scénarios** : [US-14-01](../docs/features/recherche/acceptation.md), pour le MJ.
+- **Contenu** : la feature recherche et [son écran](../docs/features/recherche/ecrans.md#recherche-en-préparation), sans filtre
   par type. La feature n'a pas de données à elle, mais le test d'isolation lui demande un port de lecture à son nom, dont
-  l'adaptateur passe par library ([domaine](../docs/features/search/domaine.md)).
+  l'adaptateur passe par library ([domaine](../docs/features/recherche/domaine.md)).
 - **Terminé quand** : « foret » trouve « Forêt », et un document d'un autre espace n'apparaît jamais.
 
 #### T7 — Jouer le parcours entier, et le mesurer

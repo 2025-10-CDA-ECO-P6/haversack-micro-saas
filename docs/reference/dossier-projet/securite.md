@@ -102,20 +102,20 @@ Le classement suit la méthode STRIDE. « — » : pas de menace notable retenue
 |---|---|---|
 | Un joueur change l'identifiant dans une requête | L'accès et la visibilité sont dans la requête à la base. Réponse `404` ([accès aux espaces](../../architecture/acces-aux-espaces.md)) | Mécanisme fait, décision par espace prévue |
 | Un joueur découvre qu'un document caché existe | Un lien caché est absent, les totaux l'ignorent ([listes](../../architecture/acces-aux-espaces.md#les-listes)) | Prévu |
-| Un invité transmet son lien à toute la table voisine | Le MJ voit chaque accès et peut en révoquer un seul, fermer le lien ou limiter ses utilisations ([règles](../../features/spaces/regles.md#accès-invité)) | Prévu |
+| Un invité transmet son lien à toute la table voisine | Le MJ voit chaque accès et peut en révoquer un seul, fermer le lien ou limiter ses utilisations ([règles](../../features/espaces/regles.md#accès-invité)) | Prévu |
 | Quelqu'un récupère un jeton dans une adresse ou un journal | Invité et canal en direct : un cookie `HttpOnly` chacun, réservé à son usage. Le serveur ne garde que l'empreinte du jeton d'un invité ([accès](../../architecture/acces-aux-espaces.md)). Aucun jeton du canal dans l'adresse ([temps réel](../../architecture/temps-reel.md#le-jeton-et-le-navigateur)) | Prévu |
 | Un autre site ouvre le canal avec le cookie de la personne | Le serveur contrôle l'origine de chaque ouverture | Prévu |
 | Un autre site écrit avec le cookie d'un invité | Cookie `SameSite=Lax`, et origine vérifiée à chaque écriture | Prévu |
 | Un joueur garde l'adresse d'une image après le retrait du partage | L'image passe par le document : le droit est vérifié à chaque demande | Prévu |
 | Un robot essaie des liens d'invitation | Jeton impossible à deviner, limite de débit, réponse unique | Prévu |
 | Un membre retiré garde une page ouverte | Le droit est relu à chaque envoi et à chaque lecture ([temps réel](../../architecture/temps-reel.md#la-fermeture)) | Prévu |
-| Un attaquant s'inscrit avec l'adresse d'autrui | Le compte naît après la preuve de l'adresse ([inscription](../../features/accounts.md#registration-and-email-confirmation)) | Fait |
-| Un attaquant vole un jeton de rafraîchissement | Rotation ; un rejeu termine toutes les sessions ([jetons](../../features/authentication.md#access-and-refresh-tokens)) | Fait |
+| Un attaquant s'inscrit avec l'adresse d'autrui | Le compte naît après la preuve de l'adresse ([inscription](../../features/comptes.md#inscription-et-confirmation-de-ladresse-e-mail)) | Fait |
+| Un attaquant vole un jeton de rafraîchissement | Rotation ; un rejeu termine toutes les sessions ([jetons](../../features/authentification.md#jetons-daccès-et-de-rafraîchissement)) | Fait |
 | Un collègue ouvre l'appareil du MJ | Bandeau de confidentialité, invite à créer un compte. Pas de chiffrement | Prévu, limite admise |
-| Une personne importe le travail d'une autre sur un poste partagé | Titres et dates montrés, confirmation exigée aussi par le serveur ([règles](../../features/local-mode/regles.md#migration--confirmer)) | Prévu. Ce n'est pas une preuve d'appartenance |
+| Une personne importe le travail d'une autre sur un poste partagé | Titres et dates montrés, confirmation exigée aussi par le serveur ([règles](../../features/mode-local/regles.md#migration--confirmer)) | Prévu. Ce n'est pas une preuve d'appartenance |
 | Un fichier de migration prétend venir d'un autre auteur | Le serveur attribue auteur, propriétaire et identifiants | Prévu |
 | Un document contient un script | Arbre de nœuds d'une liste fermée, jamais de HTML, contrôlé des deux côtés ; politique du navigateur stricte | Contrôle prévu, politique faite |
-| Quelqu'un supprime le compte d'une session laissée ouverte | Preuve d'identité juste avant ([règles](../../features/accounts/regles.md#suppression-du-compte)) | Fait |
+| Quelqu'un supprime le compte d'une session laissée ouverte | Preuve d'identité juste avant ([règles](../../features/comptes/regles.md#suppression-du-compte)) | Fait |
 
 ## OWASP Top 10
 
@@ -123,15 +123,15 @@ Catégories de l'édition 2021.
 
 | Catégorie | Ce qui est fait | Ce qui reste |
 |---|---|---|
-| A01 Contrôle d'accès | Refus par défaut ; propriétaire dans la requête ([ADR 0004](../../decisions/0004-ownership-is-in-the-query.md)) | L'accès par espace, la visibilité, les rôles |
-| A02 Cryptographie | Jetons de rafraîchissement hachés, mots de passe hachés par ASP.NET Core Identity, secrets hors du dépôt | HTTPS au déploiement ; chiffrement des disques avec l'hébergeur ; un certificat (`DataProtection:CertificatePath`), sans lequel les clés qui signent les liens de réinitialisation sont en clair dans la base ([détail](../../guides/deployment.md#the-key-ring-at-rest)) |
+| A01 Contrôle d'accès | Refus par défaut ; propriétaire dans la requête ([ADR 0004](../../decisions/0004-la-propriete-est-dans-la-requete.md)) | L'accès par espace, la visibilité, les rôles |
+| A02 Cryptographie | Jetons de rafraîchissement hachés, mots de passe hachés par ASP.NET Core Identity, secrets hors du dépôt | HTTPS au déploiement ; chiffrement des disques avec l'hébergeur ; un certificat (`DataProtection:CertificatePath`), sans lequel les clés qui signent les liens de réinitialisation sont en clair dans la base ([détail](../../guides/deploiement.md#le-trousseau-au-repos)) |
 | A03 Injection | Requêtes paramétrées ; politique qui refuse les scripts en ligne | Contrôle des blocs de contenu |
 | A04 Conception | Menaces décrites ici ; frontières vérifiées par des tests | Revoir cette page à chaque nouvelle surface |
-| A05 Configuration | En-têtes, CORS fermé, réglage invalide qui arrête le démarrage | [Liste avant la mise en ligne](../../guides/deployment.md#before-you-go-live) |
+| A05 Configuration | En-têtes, CORS fermé, réglage invalide qui arrête le démarrage | [Liste avant la mise en ligne](../../guides/deploiement.md#avant-la-mise-en-service) |
 | A06 Composants vulnérables | Dépendances figées et auditées à chaque construction | Suivre les alertes |
 | A07 Authentification | Politique de mot de passe, verrouillage, second facteur, clés d'accès, sessions révocables | Refus des mots de passe connus comme volés |
 | A08 Intégrité | Versions figées, audit | Format de migration versionné et revalidé |
-| A09 Journaux et alertes | [Journal de sécurité](../../features/accounts.md#the-security-log), journaux sans secret | Alertes et procédure de réponse |
+| A09 Journaux et alertes | [Journal de sécurité](../../features/comptes.md#le-journal-de-sécurité), journaux sans secret | Alertes et procédure de réponse |
 | A10 Requêtes vers l'intérieur | — | Aucune fonction ne va chercher une adresse fournie par une personne. À revoir si une telle fonction arrive |
 
 ## Comptes et sessions
@@ -168,7 +168,7 @@ Décidé, pas encore dans le code :
    qui a changé ; chaque lecteur relit avec ses propres droits.
 2. **Migration** : valider, contrôler le contenu, puis écrire, dans une transaction par espace.
 3. **Effacement** : supprimer le compte, puis les données de chaque feature. Un balayage régulier rattrape
-   un événement perdu ([décision](../../decisions/0002-events-after-commit-without-an-outbox.md)).
+   un événement perdu ([décision](../../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md)).
 4. **Mesure d'usage** : compter sans contenu, garder sur l'appareil, n'envoyer qu'avec une migration
    confirmée.
 

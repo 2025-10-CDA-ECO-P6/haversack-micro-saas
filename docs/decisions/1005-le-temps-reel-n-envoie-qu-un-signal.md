@@ -9,14 +9,14 @@ status: Accepted
 
 Status: Accepted
 
-## Context
+## Contexte
 
 Quand le MJ partage un document en pleine partie, les joueurs doivent le voir sans recharger la page. Une connexion
 reste alors ouverte des heures, et un accès peut être retiré entre-temps. Les événements du serveur peuvent aussi se
-perdre ([0002](0002-events-after-commit-without-an-outbox.md)). Enfin, un navigateur ne sait pas joindre l'en-tête de
+perdre ([0002](0002-les-evenements-apres-le-commit-sans-outbox.md)). Enfin, un navigateur ne sait pas joindre l'en-tête de
 connexion habituel à un flux.
 
-## Decision
+## Décision
 
 - Le canal dit **« la vue a changé »**, rien d'autre. Le joueur relit ensuite la vue par l'API, qui vérifie ses
   droits.
@@ -31,7 +31,7 @@ connexion habituel à un flux.
 Rien n'est codé. Les valeurs de départ sont dans [les réglages](../architecture/temps-reel.md#les-réglages), et les
 tests à écrire dans [les cas à tester](../architecture/temps-reel.md#les-cas-à-tester).
 
-## Alternatives considered
+## Solutions écartées
 
 - **Relire la vue à intervalle régulier, sans canal.** La solution la plus simple, et elle reste le secours. Seule,
   elle oblige à choisir entre un partage qui tarde et beaucoup de requêtes inutiles.
@@ -43,7 +43,7 @@ tests à écrire dans [les cas à tester](../architecture/temps-reel.md#les-cas-
 - **Un ticket à usage unique dans l'adresse.** Moins risqué, mais il en faut un à chaque reconnexion.
 - **Lire le flux avec `fetch`.** L'en-tête habituel passerait, mais la reconnexion de SignalR serait à réécrire.
 
-## Consequences
+## Conséquences
 
 - Un message perdu, ou reçu deux fois, ne fait aucun dégât.
 - Chaque signal provoque une lecture par personne qui le reçoit.
@@ -51,7 +51,7 @@ tests à écrire dans [les cas à tester](../architecture/temps-reel.md#les-cas-
   l'essai de charge montre une limite.
 - Le relais de l'app doit laisser passer le flux sans le garder en tampon.
 
-## Revisit when
+## À revoir quand
 
 Les joueurs doivent envoyer des messages par le canal, l'essai de charge montre qu'une instance ne suffit pas, ou
 le coût mesuré des connexions dépasse celui d'une relecture régulière.

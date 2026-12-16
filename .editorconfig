@@ -91,7 +91,7 @@ dotnet_naming_symbols.private_field_symbol.applicable_accessibilities = private
 dotnet_naming_style.underscore_camel.required_prefix = _
 dotnet_naming_style.underscore_camel.capitalization = camel_case
 
-#### Suppressions: each one has its row and its reason in docs/guides/build-and-ci.md ####
+#### Suppressions: each one has its row and its reason in docs/guides/build-et-ci.md ####
 
 [src/Application/H.Application.Core/Common/Results/Error.cs]
 dotnet_diagnostic.CA1716.severity = none

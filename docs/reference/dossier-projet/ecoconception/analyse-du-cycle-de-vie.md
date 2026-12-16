@@ -41,7 +41,7 @@ scénario est posé pour calculer, pas observé.
 | Donnée | Cas bas | Cas haut | D'où vient l'hypothèse |
 |---|---|---|---|
 | MJ actifs | 20 | 500 | 20 est la taille de [la cohorte pilote](../../../../conception/decouverte/plan-de-recrutement.md#deux-groupes-deux-moments). 500 est choisi pour voir l'effet du nombre |
-| Joueurs par MJ | 4 | 4 | Choisi. [L'offre gratuite](../../../features/spaces/regles.md#limites-de-loffre-gratuite) en accepte 6 |
+| Joueurs par MJ | 4 | 4 | Choisi. [L'offre gratuite](../../../features/espaces/regles.md#limites-de-loffre-gratuite) en accepte 6 |
 | UF1 par MJ et par mois | 8 | 20 | Choisi |
 | UF2 par joueur et par mois | 6 | 16 | 2 sessions de 3 documents, ou 4 sessions de 4 documents |
 | **Flux de UF1 par mois** | **160** | **10 000** | 20 × 8 ; 500 × 20 |

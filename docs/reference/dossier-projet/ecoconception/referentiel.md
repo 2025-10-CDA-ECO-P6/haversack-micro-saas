@@ -50,9 +50,9 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 
 - **Condition de réussite** : une image affichée pèse 300 ko au plus et ne dépasse pas deux fois sa largeur à l'écran.
   L'original s'ouvre seulement à la demande.
-- **Aujourd'hui** : PNG, JPEG et WebP jusqu'à 10 MiB, servis tels quels ([Files](../../../features/files.md#categories-and-visibility)).
+- **Aujourd'hui** : PNG, JPEG et WebP jusqu'à 10 MiB, servis tels quels ([Fichiers](../../../features/fichiers.md#catégories-et-visibilité)).
 - **Mise en œuvre** : étudier trois solutions, dans la décision sur l'image d'un document
-  ([R-LIB-42](../../../features/library/regles.md#images)) : réduire dans le navigateur avant l'envoi ; créer une version réduite sur le
+  ([R-LIB-42](../../../features/bibliotheque/regles.md#images)) : réduire dans le navigateur avant l'envoi ; créer une version réduite sur le
   serveur au dépôt ; refuser une image trop lourde avec un conseil clair. Mesurer le calcul et la place ajoutés.
 - **Place** : une version réduite ne compte pas dans les 500 Mo, et s'efface avec l'image (R-LIB-43).
 - **Test** : déposer une image de 10 MiB, ouvrir le document, vérifier la taille et la largeur reçues.
@@ -99,7 +99,7 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
   Limiter le processeur et la mémoire pour trouver la taille qui suffit.
 - **Mise en œuvre, chez OVH** : louer la plus petite offre qui couvre cette taille. Relever auprès d'OVH son PUE, son eau, son
   électricité et la durée de vie de son matériel. Compter aussi la base et le stockage de fichiers.
-- **Test** : lancer [l'essai de charge](../../../guides/testing.md#the-load-smoke) avec la limite de processeur et de mémoire de la machine choisie, et
+- **Test** : lancer [l'essai de charge](../../../guides/tester.md#le-smoke-test-de-charge) avec la limite de processeur et de mémoire de la machine choisie, et
   garder le relevé. L'essai actuel ne suffit pas : il faut y ajouter le parcours de UF1.
 - **Attention** : une vieille machine allumée jour et nuit peut consommer plus qu'une petite offre louée. La mesure le dira ;
   ne pas présenter le serveur à domicile comme plus écologique d'avance.
@@ -123,10 +123,10 @@ C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 | Pause de frappe avant la recherche et l'enregistrement automatique (RGESN 4.9) | L'éditeur et la recherche |
 | Polices limitées, composants légers (RGESN 2.9, 4.8) | Le choix de l'identité visuelle |
 | Code chargé par écran (RGESN 3.6, 6.5) | Plusieurs écrans. Peut devenir un moyen de P5 |
-| Landing préparée d'avance au lieu d'être calculée à chaque visite (RGESN 7.1) | Le code. C'est [décidé](../../../decisions/1007-angular-pour-les-deux-apps.md), et une autre protection contre les scripts reste à prouver avant ([raison](../../../features/web-frontend.md#images-and-headers)) |
+| Landing préparée d'avance au lieu d'être calculée à chaque visite (RGESN 7.1) | Le code. C'est [décidé](../../../decisions/1007-angular-pour-les-deux-apps.md), et une autre protection contre les scripts reste à prouver avant ([raison](../../../features/front-web.md#images-et-en-têtes)) |
 | Inspection des fichiers moins fréquente quand rien n'est déposé | Une mesure de sa consommation |
 | Essai de charge lancé seulement s'il y a du changement (RGESN 3.7) | Une décision sur la CI |
-| Taille maximale d'un document (RGESN 4.11) | L'éditeur. La limite est décidée : 1 Mio, images à part ([R-LIB-45](../../../features/library/regles.md)) |
+| Taille maximale d'un document (RGESN 4.11) | L'éditeur. La limite est décidée : 1 Mio, images à part ([R-LIB-45](../../../features/bibliotheque/regles.md)) |
 | Critères de l'hébergeur (RGESN 8.1 à 8.7) | Le choix de l'hébergeur, avec P6 |
 
 ## Plan d'action

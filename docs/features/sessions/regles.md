@@ -88,7 +88,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-35 | Une note rattachée à une session `ARCHIVED` se lit, mais ne change plus, y compris depuis la bibliothèque : ni son texte, ni son partage, ni mise en corbeille. Elle part seulement avec son espace ou son compte. Seule exception : une note déjà en corbeille au moment de l'archivage suit la corbeille. Elle se restaure pendant 30 jours, puis ne change plus, ou elle s'efface (R-SES-29). | Décision de décembre 2026 | à coder |
 
 Si le MJ se déconnecte avant l'envoi d'une saisie (RB-06-14), la règle est celle de toute saisie : R-ACC-18, dans
-[accounts](../accounts/regles.md).
+[comptes](../comptes/regles.md).
 
 ## Création à la volée
 
@@ -131,9 +131,9 @@ Si le MJ se déconnecte avant l'envoi d'une saisie (RB-06-14), la règle est cel
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| R-SES-26 | Terminer une session lance le délai de 24 heures de ses accès invités (RB-09-01). La feature spaces tient ce délai. | Domaine | à coder |
+| R-SES-26 | Terminer une session lance le délai de 24 heures de ses accès invités (RB-09-01). La feature espaces tient ce délai. | Domaine | à coder |
 | R-SES-27 | Atteindre un document par une session ne contourne rien : l'accès à l'espace et la visibilité sont vérifiés comme ailleurs. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
-| R-SES-37 | Après l'archivage d'une session, la zone des joueurs reste tant qu'un accès invité dure. Le MJ peut y révoquer un accès, et rien d'autre. La session ne change pas (RB-06-20) : l'accès appartient à la feature spaces. | Décision de décembre 2026 | à coder |
+| R-SES-37 | Après l'archivage d'une session, la zone des joueurs reste tant qu'un accès invité dure. Le MJ peut y révoquer un accès, et rien d'autre. La session ne change pas (RB-06-20) : l'accès appartient à la feature espaces. | Décision de décembre 2026 | à coder |
 
 ## Données et effacement
 
@@ -149,7 +149,7 @@ Si le MJ se déconnecte avant l'envoi d'une saisie (RB-06-14), la règle est cel
 
 | Règles | Feature |
 |---|---|
-| RB-06-08, RB-06-09, RB-06-25 ; RB-08-01 à RB-08-08 ; RB-12-01 | library, dans [ses règles](../library/regles.md) : qui lit quoi, et le partage |
-| RB-09-01 à RB-09-13, RB-09-15 à RB-09-18, RB-09-20, RB-09-21 | spaces, dans [ses règles](../spaces/regles.md) : liens, accès invités, membres |
+| RB-06-08, RB-06-09, RB-06-25 ; RB-08-01 à RB-08-08 ; RB-12-01 | library, dans [ses règles](../bibliotheque/regles.md) : qui lit quoi, et le partage |
+| RB-09-01 à RB-09-13, RB-09-15 à RB-09-18, RB-09-20, RB-09-21 | spaces, dans [ses règles](../espaces/regles.md) : liens, accès invités, membres |
 
 Les règles des notes du joueur attendent la fonction, [après le MVP](besoin.md#après-le-mvp).

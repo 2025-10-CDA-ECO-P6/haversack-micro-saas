@@ -9,15 +9,15 @@ status: Accepted
 
 Status: Accepted
 
-## Context
+## Contexte
 
-[La décision 0004](0004-ownership-is-in-the-query.md) met le propriétaire dans chaque requête. Elle prévoit d'être revue
+[La décision 0004](0004-la-propriete-est-dans-la-requete.md) met le propriétaire dans chaque requête. Elle prévoit d'être revue
 quand des ressources se partagent : c'est le cas ici. Un document se lit par son MJ, par des membres et par des invités,
 et chacun n'en voit qu'une partie. Une seule vérification oubliée montrerait aux joueurs ce que le MJ leur cache.
 
-## Decision
+## Décision
 
-- La feature spaces répond seule à la question « que peut faire cet appelant dans cet espace ? ». Les autres la posent par
+- La feature espaces répond seule à la question « que peut faire cet appelant dans cet espace ? ». Les autres la posent par
   le port `ISpaceAccess`.
 - La requête porte ensuite **l'espace et la visibilité**. Aucune ressource n'est chargée pour être refusée après.
 - Ce que l'appelant ne voit pas répond `404`, exactement comme une ressource absente. `403` n'existe que pour une action
@@ -29,19 +29,19 @@ et chacun n'en voit qu'une partie. Une seule vérification oubliée montrerait a
 d'utilisation d'un espace appelle le port, et des tests d'intégration joueront
 [les accès directs par identifiant](../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant).
 
-## Alternatives considered
+## Solutions écartées
 
 - **Une vérification écrite dans chaque route.** Simple au début, mais rien ne signale celle qu'on oublie.
 - **Le rôle dans le jeton de connexion.** Plus rapide, mais un joueur retiré garderait son accès jusqu'à la fin du jeton.
 - **Une copie des membres dans chaque feature, tenue par événements.** Une requête de moins par lecture, mais un
-  événement peut se perdre ([0002](0002-events-after-commit-without-an-outbox.md)) : un joueur retiré garderait son accès.
+  événement peut se perdre ([0002](0002-les-evenements-apres-le-commit-sans-outbox.md)) : un joueur retiré garderait son accès.
 - **Un filtre global de la base de données.** Il s'applique tout seul, mais il cache la règle, et chaque exception le
   désactive en entier.
 - **Pour une image, une adresse signée et temporaire.** Le serveur travaillerait moins, mais l'adresse marcherait encore
   après la fin du partage, et pour toute personne qui la reçoit.
 - **Pour une image, une adresse secrète mais permanente.** Même défaut, sans fin.
 
-## Consequences
+## Conséquences
 
 - Retirer un partage ou un joueur vaut dès la requête suivante.
 - Chaque lecture coûte une requête de plus, car le port et la feature lisent des schémas séparés.
@@ -49,11 +49,11 @@ d'utilisation d'un espace appelle le port, et des tests d'intégration joueront
 - Les images passent par l'API : il faudra les réduire et les revalider pour ne pas tout renvoyer
   ([pratiques P2 et P3](../reference/dossier-projet/ecoconception/referentiel.md)).
 
-## When this decision does not apply
+## Quand cette décision ne s'applique pas
 
 - Les ressources d'un seul compte, comme son profil ou ses fichiers : 0004 s'applique seule.
 - « Mes espaces » et la restauration d'un espace : spaces part des appartenances de l'appelant, sans passer par le port.
 
-## Revisit when
+## À revoir quand
 
 La lecture des droits pèse dans les mesures de performance, ou l'envoi des images occupe une part notable du serveur.

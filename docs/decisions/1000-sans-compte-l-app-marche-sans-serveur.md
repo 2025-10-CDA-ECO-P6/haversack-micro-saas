@@ -9,13 +9,13 @@ status: Accepted
 
 Status: Accepted
 
-## Context
+## Contexte
 
 Un MJ prépare et mène une partie sans créer de compte : c'est une promesse centrale du produit. Ses données restent dans
 son navigateur. Or les règles du métier sont écrites en C#, côté serveur, et une seule personne développe le projet. Il
 faut dire où ces règles s'exécutent quand il n'y a pas de serveur.
 
-## Decision
+## Décision
 
 - Sans compte, **l'app marche entièrement dans le navigateur** : préparer, chercher, mener une session, exporter. Elle
   n'appelle jamais le serveur, qui ne sert qu'à la partie en ligne.
@@ -27,9 +27,9 @@ faut dire où ces règles s'exécutent quand il n'y a pas de serveur.
 
 Rien n'est codé. Deux contrôles tiendront la décision : une règle de lint qui réserve IndexedDB aux services d'accès, et
 les tests d'import qui refusent un contenu invalide. Le détail est dans
-[le domaine du mode local](../features/local-mode/domaine.md#deux-régimes).
+[le domaine du mode local](../features/mode-local/domaine.md#deux-régimes).
 
-## Alternatives considered
+## Solutions écartées
 
 - **Appliquer dans le navigateur toutes les règles utiles à un MJ seul.** L'app ne laisserait passer aucun état
   incohérent. Mais ces règles seraient écrites deux fois, et des cas de test communs devraient les garder égales. C'est
@@ -41,7 +41,7 @@ les tests d'import qui refusent un contenu invalide. Le détail est dans
 - **Commencer par le compte, et ajouter le mode local plus tard.** Plus simple à construire, mais le produit perdrait ce
   qui le distingue : essayer sans rien donner.
 
-## Consequences
+## Conséquences
 
 - Le mode local est plus permissif que le serveur. Un espace accepté dans le navigateur peut être refusé à l'import : le
   MJ reçoit alors les raisons, et garde sa copie.
@@ -49,7 +49,7 @@ les tests d'import qui refusent un contenu invalide. Le détail est dans
 - Un contrôle du navigateur qui refuse ce que le serveur accepte est un défaut : on le retire du navigateur.
 - Le navigateur peut effacer ses données. L'export est la seule sauvegarde.
 
-## Revisit when
+## À revoir quand
 
 Des imports sont refusés à cause d'un état que l'app a laissé passer, ou un MJ sans compte se retrouve avec des données
 incohérentes. Ajouter alors les règles qui manquent, avec des cas de test joués des deux côtés.

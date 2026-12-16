@@ -51,7 +51,7 @@ Précisions :
 - **PR-10.** Le contenu est libre. Il peut contenir des données sensibles que Haversack ne cherche pas et ne
   lit pas.
 - **PR-11.** Ce journal ne contient jamais d'adresse e-mail
-  ([journal de sécurité](../../../features/accounts.md#the-security-log)).
+  ([journal de sécurité](../../../features/comptes.md#le-journal-de-sécurité)).
 - **Mode local.** Les données restent sur l'appareil et Haversack n'y a pas accès. Aucun traitement n'est
   inscrit pour elles ; à valider.
 

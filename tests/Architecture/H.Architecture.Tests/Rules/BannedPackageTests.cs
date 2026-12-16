@@ -17,11 +17,11 @@ public sealed class BannedPackageTests
         (
             "AutoMapper",
             "a mapping is written by hand, where the compiler checks it and a reader finds it. " +
-            "Write the mapping as a method on the type it produces (docs/architecture/layers-and-projects.md, under Mappings)."),
+            "Write the mapping as a method on the type it produces (docs/architecture/couches-et-projets.md, under Mappings)."),
         (
             "Riok.Mapperly",
             "it pairs members by name, so a property added on both sides crosses a boundary with no line naming it. " +
-            "Write the mapping as a method on the type it produces (docs/architecture/layers-and-projects.md, under Mappings)."),
+            "Write the mapping as a method on the type it produces (docs/architecture/couches-et-projets.md, under Mappings)."),
     ];
 
     [Fact]

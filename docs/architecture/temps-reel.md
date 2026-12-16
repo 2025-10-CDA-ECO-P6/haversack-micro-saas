@@ -44,7 +44,7 @@ qui reste ouverte. WebSocket ne se justifie que si les joueurs envoient un jour 
 Trois réglages du projet comptent :
 
 - L'endpoint du flux désactive le délai maximal des requêtes, de cinq minutes par défaut, avec
-  `[DisableRequestTimeout]` ([délais](request-pipeline.md#body-size-and-timeouts)).
+  `[DisableRequestTimeout]` ([délais](pipeline-des-requetes.md#taille-du-corps-et-délais)).
 - Le relais `src/Web/apps/App/nginx.conf` ne transmet pas les en-têtes `Upgrade` et `Connection` que
   demande WebSocket. Il coupe aussi une réponse muette pendant 60 secondes, la valeur par défaut de
   nginx. L'intervalle entre deux messages de maintien reste donc plus court que le plus petit délai
@@ -62,7 +62,7 @@ dans les journaux des proxys et dans les liens copiés.
 **Cette règle et SSE ne vont pas ensemble sans précaution.** Dans un navigateur, `EventSource` et
 `WebSocket` ne savent pas envoyer l'en-tête `Authorization`. Le client JavaScript de SignalR met alors
 le jeton dans le paramètre `access_token` de l'URL. Le journal du template
-[n'écrit pas la chaîne de requête](request-pipeline.md#request-logging), mais un proxy placé devant
+[n'écrit pas la chaîne de requête](pipeline-des-requetes.md#log-des-requêtes), mais un proxy placé devant
 peut l'écrire.
 
 **Le choix est un cookie** `HttpOnly`, limité au canal, de même origine que l'app. Il est prévu, pas encore codé. Les
@@ -139,7 +139,7 @@ sequenceDiagram
 ## Les messages perdus
 
 Un événement part après le commit, en mémoire et au plus une fois
-([événements sans outbox](../decisions/0002-events-after-commit-without-an-outbox.md)). Un arrêt du
+([événements sans outbox](../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md)). Un arrêt du
 serveur ou une coupure du réseau peut donc perdre un signal. Le canal accélère l'affichage, il ne le
 garantit pas :
 
@@ -180,7 +180,7 @@ en ajouter une :
   choisira quand la limite sera connue.
 
 Si un worker est ajouté un jour, il sera un processus à part : un événement levé par un de ses jobs
-n'atteindra pas les connexions de l'API. [Le déploiement](../guides/deployment.md#several-instances)
+n'atteindra pas les connexions de l'API. [Le déploiement](../guides/deploiement.md#plusieurs-instances)
 liste les autres effets de plusieurs instances.
 
 ## Le coût et le repli
@@ -195,7 +195,7 @@ déclenche. Le coût se mesure par session concurrente.
 Deux points à prévoir :
 
 - Les joueurs d'une même table partagent souvent une adresse, et
-  [la limite de débit](request-pipeline.md#rate-limiting) compte par adresse. Les reconnexions et les
+  [la limite de débit](pipeline-des-requetes.md#limitation-de-débit) compte par adresse. Les reconnexions et les
   relectures de toute la table s'additionnent.
 - En HTTP/1.1, un navigateur ouvre au plus six connexions par origine. Plusieurs onglets avec chacun
   un flux SSE peuvent bloquer l'app.

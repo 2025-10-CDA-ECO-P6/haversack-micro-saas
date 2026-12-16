@@ -9,11 +9,11 @@ public sealed class SilencedDiagnosticTests
 {
     private const string _anyDiagnostic = "*";
 
-    private const string _tableHeader = "| Diagnostic | Where | Why |";
+    private const string _tableHeader = "| Diagnostic | Où | Pourquoi |";
 
     private static readonly string _root = ProjectReferenceGraph.RepositoryRoot;
 
-    private static readonly string _page = Path.Combine("docs", "guides", "build-and-ci.md");
+    private static readonly string _page = Path.Combine("docs", "guides", "build-et-ci.md");
 
     private static readonly string[] _projectExtensions = [".csproj", ".props", ".targets"];
 
@@ -97,7 +97,7 @@ public sealed class SilencedDiagnosticTests
         string[] unlisted = [.. found.Except(listed).Select(Describe).Order(StringComparer.Ordinal)];
 
         unlisted.ShouldBeEmpty(
-            $"A diagnostic is silenced only by a row of the table under 'The gate' in {_page}, with its reason. "
+            $"A diagnostic is silenced only by a row of the table under 'La barrière' in {_page}, with its reason. "
             + "Fix the code each line names, or give the silence its row.");
     }
 
@@ -109,7 +109,7 @@ public sealed class SilencedDiagnosticTests
         string[] dead = [.. ListedSilences().Except(found).Select(Describe).Order(StringComparer.Ordinal)];
 
         dead.ShouldBeEmpty(
-            $"These rows of the table under 'The gate' in {_page} silence nothing in the tree any more: remove each one.");
+            $"These rows of the table under 'La barrière' in {_page} silence nothing in the tree any more: remove each one.");
     }
 
     [Fact]

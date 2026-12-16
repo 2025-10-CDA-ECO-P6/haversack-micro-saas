@@ -1,146 +1,141 @@
 ---
 type: feature
-title: Email
-description: How this project sends mail, and how it picks the language a mail is written in.
+title: E-mail
+description: Comment ce projet envoie les e-mails, et comment il choisit la langue dans laquelle un e-mail est écrit.
 ---
 
-# Email
+# E-mail
 
-How this project sends mail, and how it picks the language a mail is written in.
+Comment ce projet envoie les e-mails, et comment il choisit la langue dans laquelle un e-mail est écrit.
 
-## Sending
+## Envoi
 
-Every mail goes through one port, `IEmailSender`
-(`src/Application/H.Application.Core/Common/Ports/IEmailSender.cs`), and one adapter
-chosen by `Email:Transport` at start-up:
+Chaque e-mail passe par un seul port, `IEmailSender`
+(`src/Application/H.Application.Core/Common/Ports/IEmailSender.cs`), et un seul adaptateur choisi par
+`Email:Transport` au démarrage :
 
-| `Email:Transport` | Adapter | Settings it reads |
+| `Email:Transport` | Adaptateur | Réglages qu'il lit |
 |---|---|---|
-| `Smtp` (default) | MailKit over SMTP | `Email:Smtp`: host, port, security, credentials |
-| `Postmark` | Postmark's HTTP API | `Email:Postmark`: server token, stream |
-| `None` | none | nothing |
+| `Smtp` (par défaut) | MailKit sur SMTP | `Email:Smtp` : hôte, port, sécurité, identifiants |
+| `Postmark` | l'API HTTP de Postmark | `Email:Postmark` : jeton du serveur, flux |
+| `None` | aucun | rien |
 
-Pick `Postmark` where the host blocks outbound SMTP, as most do. `Email:FromAddress` and
-`Email:FromName` apply to both transports that send. `None` is for a host that sends no mail:
-start-up asks for neither a relay nor a sender, and the first mail anything sends throws, naming
-`Email:Transport` (`NoTransportEmailSenderTests`); `EmailTransportTests` refuses it in a host's
-`appsettings.json` while a type that takes an `IEmailSender` or an `IBackgroundEmailSender` ships.
-Each transport is one entry of `EmailTransports`
-(`src/Infrastructure/H.Infrastructure.Email/Common/Options/EmailTransports.cs`), which registers its
-adapter and its settings: a new transport is a new entry, and an unknown name stops start-up with
-one message naming the transports there are (`EmailModuleTests`). SMTP refuses, against any host
-other than loopback, a mode that could send in clear, unless `Email:Smtp:AllowInsecureTransport`
-says so explicitly, which only Development accepts. Each SMTP operation (connecting,
-authenticating, sending) gets ten seconds, not MailKit's default two minutes, so a stalled relay
-fails the send instead of holding whoever waits for it; `MailKitEmailSenderTests` holds the bound.
+Choisir `Postmark` là où l'hébergeur bloque le SMTP sortant, comme la plupart le font. `Email:FromAddress` et
+`Email:FromName` valent pour les deux transports qui envoient. `None` est pour un host qui n'envoie aucun e-mail : le
+démarrage ne demande ni relais ni expéditeur, et le premier e-mail que quoi que ce soit envoie lève une exception qui
+nomme `Email:Transport` (`NoTransportEmailSenderTests`) ; `EmailTransportTests` le refuse dans l'`appsettings.json`
+d'un host tant qu'un type qui prend un `IEmailSender` ou un `IBackgroundEmailSender` est livré. Chaque transport est
+une entrée d'`EmailTransports` (`src/Infrastructure/H.Infrastructure.Email/Common/Options/EmailTransports.cs`), qui
+enregistre son adaptateur et ses réglages : un nouveau transport est une nouvelle entrée, et un nom inconnu arrête le
+démarrage avec un seul message qui nomme les transports existants (`EmailModuleTests`). SMTP refuse, contre tout hôte
+autre que la boucle locale, un mode qui pourrait envoyer en clair, sauf si `Email:Smtp:AllowInsecureTransport` le dit
+explicitement, ce que seul Development accepte. Chaque opération SMTP (connexion, authentification, envoi) a dix
+secondes, pas les deux minutes par défaut de MailKit, donc un relais bloqué fait échouer l'envoi au lieu de retenir
+qui l'attend ; `MailKitEmailSenderTests` vérifie la borne.
 
-This project sends mail, so every host's `appsettings.json` sets `Email:Transport` to `Smtp`, and
-Compose runs Mailpit to catch it.
+Ce projet envoie des e-mails, donc l'`appsettings.json` de chaque host fixe `Email:Transport` à `Smtp`, et Compose
+lance Mailpit pour les intercepter.
 
-The SMTP sender keeps one connection for the scope it lives in: it connects on the first mail,
-reuses the connection for the next ones and says `QUIT` when the scope ends, so whatever sends
-several mails in one scope pays for one connection. Closing never fails the scope: MailKit drops a
-connection whose relay no longer answers `QUIT`, and the sender closes as well from a scope
-disposed synchronously, which refuses a service that is only `IAsyncDisposable`.
-Each batch the account-mail queue drains shares one scope too, and one connection.
+L'expéditeur SMTP garde une seule connexion pour le scope où il vit : il se connecte au premier e-mail, réutilise la
+connexion pour les suivants et dit `QUIT` à la fin du scope, donc ce qui envoie plusieurs e-mails dans un scope paie
+une seule connexion. La fermeture ne fait jamais échouer le scope : MailKit abandonne une connexion dont le relais ne
+répond plus à `QUIT`, et l'expéditeur se ferme aussi depuis un scope libéré de façon synchrone, qui refuse un service
+seulement `IAsyncDisposable`. Chaque lot que vide la file des e-mails de compte partage aussi un seul scope, et une
+seule connexion.
 
-A relay may close an idle connection. Before reusing one, the sender asks with `NOOP` and
-reconnects once if the relay has gone; the mail is not yet written, so it cannot leave twice. A
-reconnection that fails, like any failed send, fails as it would on a fresh connection, and the next
-mail starts on a new one. `MailKitEmailSenderTests` holds each of these against a relay double.
+Un relais peut fermer une connexion inactive. Avant d'en réutiliser une, l'expéditeur demande avec `NOOP` et se
+reconnecte une fois si le relais est parti ; l'e-mail n'est pas encore écrit, donc il ne peut pas partir deux fois.
+Une reconnexion qui échoue, comme tout envoi raté, échoue comme elle le ferait sur une connexion neuve, et l'e-mail
+suivant en ouvre une nouvelle. `MailKitEmailSenderTests` vérifie chacun de ces points contre une doublure de relais.
 
-There is one transport and no fallback, and a failed send is not retried: sending is a `POST`, and
-the outbound policy retries safe verbs only.
+Il y a un seul transport et aucun repli, et un envoi raté n'est pas réessayé : envoyer est un `POST`, et la politique
+des appels sortants ne réessaie que les verbes sûrs.
 
-## Account mails leave after the answer
+## Les e-mails de compte partent après la réponse
 
-`register`, `register/resend` and `forgot-password` mail only some addresses, so a mail sent
-during the request would make the answer slower for an address that has an account. Their
-handler writes the mail in the request, in the request's language, `register/resend` in that of
-the `register` it resends, whatever the resend asks for, and hands it to
-`IBackgroundEmailSender`
-(`src/Application/H.Application.Core/Common/Ports/IBackgroundEmailSender.cs`); the answer leaves
-at once, and `EmailDelivery` sends the mail through `IEmailSender` from a background scope.
-`AccountMailDeliveryTests` holds both: the answer comes while the relay still holds the mail, and
-a resent mail is in the language its registration asked for, not in the background's.
+`register`, `register/resend` et `forgot-password` n'envoient un e-mail qu'à certaines adresses, donc un e-mail envoyé
+pendant la requête rendrait la réponse plus lente pour une adresse qui a un compte. Leur handler écrit l'e-mail dans
+la requête, dans la langue de la requête, `register/resend` dans celle du `register` qu'il renvoie, quoi que demande
+le renvoi, et le remet à `IBackgroundEmailSender`
+(`src/Application/H.Application.Core/Common/Ports/IBackgroundEmailSender.cs`) ; la réponse part aussitôt, et
+`EmailDelivery` envoie l'e-mail par `IEmailSender` depuis un scope de fond. `AccountMailDeliveryTests` vérifie les
+deux : la réponse arrive alors que le relais retient encore l'e-mail, et un e-mail renvoyé est dans la langue que son
+inscription a demandée, pas dans celle du fond.
 
-The queue is in memory and holds 1,000 mails. A full queue drops the new mail and logs a warning
-rather than make the request wait, which would bring the timing back
-(`BackgroundEmailSenderTests`). When the host stops, the queue closes and drains within the host's
-shutdown timeout; what is still queued when that timeout elapses, the mail the relay holds
-included, is lost and counted in a warning, and what is queued when the process crashes is lost.
-A mail that fails while the host runs, a send cancelled by its own timeout included, is logged and
-the next one still leaves (`EmailDeliveryTests`). There is no outbox: a caller who missed an
-account mail asks for it again with `register/resend` or `forgot-password`, and registration
-answers the same whether or not the mail left.
+La file est en mémoire et contient 1 000 e-mails. Une file pleine abandonne le nouvel e-mail et journalise un
+avertissement plutôt que de faire attendre la requête, ce qui ramènerait l'écart de temps
+(`BackgroundEmailSenderTests`). Quand le host s'arrête, la file se ferme et se vide dans le délai d'arrêt du host ; ce
+qui est encore en file quand ce délai s'écoule, e-mail que retient le relais compris, est perdu et compté dans un
+avertissement, et ce qui est en file quand le processus plante est perdu. Un e-mail qui échoue pendant que le host
+tourne, envoi annulé par son propre délai compris, est journalisé et le suivant part quand même
+(`EmailDeliveryTests`). Il n'y a pas d'outbox : un appelant qui n'a pas reçu un e-mail de compte le redemande avec
+`register/resend` ou `forgot-password`, et l'inscription répond la même chose que l'e-mail soit parti ou non.
 
-Every host that composes local accounts (the API, and the portal, the MCP server and the worker
-where they exist) registers the queue and drains its own: a mail queued in one process cannot leave
-from another. The drain is no job. It lives under `Common/Email`, not a `Jobs` folder, so it stays
-in its host when the jobs move to the worker, and it takes no lease, since no other process holds
-the mails it sends. The host tests that keep jobs out of the portal and the MCP server count the
-hosted services under a `Jobs` folder, which leaves it out.
+Chaque host qui compose les comptes locaux (l'API, et le portail, le serveur MCP et le worker là où ils existent)
+enregistre la file et vide la sienne : un e-mail mis en file dans un processus ne peut pas partir d'un autre. Ce
+vidage n'est pas une tâche de fond. Il vit sous `Common/Email`, pas dans un dossier `Jobs`, donc il reste dans son
+host quand les tâches partent vers le worker, et il ne prend aucun bail, puisqu'aucun autre processus ne détient les
+e-mails qu'il envoie. Les tests de host qui gardent les tâches hors du portail et du serveur MCP comptent les services
+hébergés sous un dossier `Jobs`, ce qui le laisse de côté.
 
-## Templates and languages
+## Templates et langues
 
-A mail is one HTML template per language, `<Mail>EmailTemplate.<tag>.html`, embedded in the
-module that sends it. Its subject is the template's `<title>`, so a subject and its body are
-always in the same language. English and French ship, and English is required for every mail.
+Un e-mail est un template HTML par langue, `<Mail>EmailTemplate.<tag>.html`, embarqué dans le module qui l'envoie. Son
+objet est le `<title>` du template, donc un objet et son corps sont toujours dans la même langue. L'anglais et le
+français sont livrés, et l'anglais est obligatoire pour chaque e-mail.
 
-A placeholder is written `{{Key}}`, in the body or in the `<title>`. `EmailTemplate`
-(`src/Infrastructure/H.Infrastructure.Core/Common/Templating/EmailTemplate.cs`) fills them in one
-pass: each value is read once, HTML-encoded in the body, kept on one line in the subject, and never
-read again, so a value that looks like a placeholder stays as typed. A placeholder given no value,
-a misspelled one among them, stops the render with an exception naming the mail and the key rather
-than send `{{Key}}`. The same render derives the text part from the filled HTML: the words without
-the markup, each link as `text (url)`. A mail travels as one `EmailMessage` that holds both parts,
-and every transport sends both, for a reader without HTML and for the spam filters that mark down
-a mail with no text part. `EmailTemplateTests` holds the rendering, and each transport's tests the
-two parts.
+Un emplacement s'écrit `{{Key}}`, dans le corps ou dans le `<title>`. `EmailTemplate`
+(`src/Infrastructure/H.Infrastructure.Core/Common/Templating/EmailTemplate.cs`) les remplit en une seule passe :
+chaque valeur est lue une fois, encodée en HTML dans le corps, gardée sur une seule ligne dans l'objet, et jamais
+relue, donc une valeur qui ressemble à un emplacement reste telle que saisie. Un emplacement sans valeur, y compris un
+emplacement mal orthographié, arrête le rendu avec une exception qui nomme l'e-mail et la clé plutôt que d'envoyer
+`{{Key}}`. Le même rendu tire la partie texte du HTML rempli : les mots sans le balisage, chaque lien sous la forme
+`text (url)`. Un e-mail voyage comme un seul `EmailMessage` qui tient les deux parties, et chaque transport envoie les
+deux, pour un lecteur sans HTML et pour les filtres antispam qui pénalisent un e-mail sans partie texte.
+`EmailTemplateTests` vérifie le rendu, et les tests de chaque transport les deux parties.
 
-| The language comes from | |
+| La langue vient de | |
 |---|---|
-| A request to the API | its `Accept-Language`: the well-formed tag with the highest `q` |
-| A request to the API naming none | `Localization:DefaultCulture` |
-| A background job, in any host | `Localization:DefaultCulture`, always |
-| A language with no template | its parent (`fr-CA` reaches `fr`), then English |
+| Une requête à l'API | son `Accept-Language` : l'étiquette bien formée au `q` le plus élevé |
+| Une requête à l'API qui n'en nomme aucune | `Localization:DefaultCulture` |
+| Une tâche de fond, dans n'importe quel host | `Localization:DefaultCulture`, toujours |
+| Une langue sans template | son parent (`fr-CA` atteint `fr`), puis l'anglais |
 
-A mail asks `ICurrentLanguage` for its language, a BCP-47 tag rather than a `CultureInfo`: this
-project builds with invariant globalization, so the tag chooses the text and nothing else.
-Outside a request, every host answers with `Localization:DefaultCulture`.
-The API answers from the request's header while it serves one, as
-[the request pipeline](../architecture/request-pipeline.md#language-of-the-answer) says.
+Un e-mail demande sa langue à `ICurrentLanguage`, une étiquette BCP-47 plutôt qu'un `CultureInfo` : ce projet se
+construit avec la globalisation invariante, donc l'étiquette choisit le texte et rien d'autre. Hors d'une requête,
+chaque host répond avec `Localization:DefaultCulture`. L'API répond d'après l'en-tête de la requête tant qu'elle en
+sert une, comme le dit [le pipeline des requêtes](../architecture/pipeline-des-requetes.md#langue-de-la-réponse).
 
-Adding a language is adding one template per mail, in the folders below; there is no list to
-update. An embedded `*.fr.html` needs `WithCulture="false"` in its `.csproj`, already set for these
-folders, or MSBuild compiles it into a satellite assembly.
-`EmailTemplateCoverageTests` refuses a language that one mail has and another lacks, two
-languages of one mail sharing a subject, and markup a mail client would drop: a row or a cell no
-`<table>` holds, or a tag left open. It finds the mails by walking `src` for
-`*EmailTemplate.*.html`, so a new mail or a new folder of mails is checked with no list to update.
+Ajouter une langue, c'est ajouter un template par e-mail, dans les dossiers ci-dessous ; il n'y a aucune liste à
+mettre à jour. Un `*.fr.html` embarqué a besoin de `WithCulture="false"` dans son `.csproj`, déjà posé pour ces
+dossiers, sinon MSBuild le compile dans un assembly satellite. `EmailTemplateCoverageTests` refuse une langue qu'un
+e-mail a et qui manque à un autre, deux langues d'un e-mail qui partagent un objet, et un balisage qu'un client de
+messagerie abandonnerait : une ligne ou une cellule qu'aucun `<table>` ne contient, ou une balise laissée ouverte. Il
+trouve les e-mails en parcourant `src` à la recherche de `*EmailTemplate.*.html`, donc un nouvel e-mail ou un nouveau
+dossier d'e-mails est vérifié sans aucune liste à mettre à jour.
 
-## The mails
+## Les e-mails
 
-| Mail | Sent when | Template folder |
+| E-mail | Envoyé quand | Dossier du template |
 |---|---|---|
-| `RegistrationCode` | an address no account holds registers, or asks for a fresh code | `src/Infrastructure/H.Infrastructure.Auth/Features/Accounts/Resources/Templates/` |
-| `AlreadyRegistered` | an address an account holds registers, is named by an address change, or is taken once its code was mailed | same |
-| `PasswordReset` | `forgot-password` names an account | same |
-| `EmailChange` | `change-email` names a free address | same |
-| `AddressChanged` | an address change is confirmed, to the previous address | same |
+| `RegistrationCode` | une adresse qu'aucun compte ne détient s'inscrit, ou demande un nouveau code | `src/Infrastructure/H.Infrastructure.Auth/Features/Accounts/Resources/Templates/` |
+| `AlreadyRegistered` | une adresse qu'un compte détient s'inscrit, est nommée par un changement d'adresse, ou est prise après l'envoi de son code | le même |
+| `PasswordReset` | `forgot-password` nomme un compte | le même |
+| `EmailChange` | `change-email` nomme une adresse libre | le même |
+| `AddressChanged` | un changement d'adresse est confirmé, à l'adresse précédente | le même |
 
-## Mailpit locally
+## Mailpit en local
 
-Compose runs Mailpit as `mailpit`: every mail the API sends lands at <http://localhost:8025>,
-none leaves the machine. The API reaches it at `mailpit:1025` with `Email:Smtp:Security` = `None`
-and `Email:Smtp:AllowInsecureTransport` = `true`; on the host, `appsettings.Development.json` points at
-`localhost:1025`, where loopback needs no opt-in.
+Compose lance Mailpit sous le nom `mailpit` : chaque e-mail que l'API envoie arrive à <http://localhost:8025>, aucun
+ne quitte la machine. L'API le joint à `mailpit:1025` avec `Email:Smtp:Security` = `None` et
+`Email:Smtp:AllowInsecureTransport` = `true` ; sur la machine hôte, `appsettings.Development.json` pointe vers
+`localhost:1025`, où la boucle locale ne demande aucune autorisation explicite.
 
-## Configure
+## Réglages
 
-| Section | What it sets |
+| Section | Ce qu'elle règle |
 |---|---|
-| [`Email`](../reference/configuration.md#email) | the transport and the sender |
-| [`Email:Smtp`](../reference/configuration.md#emailsmtp) | the SMTP server |
-| [`Email:Postmark`](../reference/configuration.md#emailpostmark) | the Postmark token, base URL and stream |
-| [`Localization`](../reference/configuration.md#localization) | the default language |
+| [`Email`](../reference/configuration.md#email) | le transport et l'expéditeur |
+| [`Email:Smtp`](../reference/configuration.md#emailsmtp) | le serveur SMTP |
+| [`Email:Postmark`](../reference/configuration.md#emailpostmark) | le jeton, l'URL de base et le flux de Postmark |
+| [`Localization`](../reference/configuration.md#localization) | la langue par défaut |

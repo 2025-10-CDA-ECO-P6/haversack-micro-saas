@@ -1,7 +1,7 @@
 # Agents: the web workspace
 
 What a change under `src/Web` needs beyond [the root AGENTS.md](../../AGENTS.md), which still applies.
-[The web front end](../../docs/features/web-frontend.md) says how the apps run and call the API.
+[The web front end](../../docs/features/front-web.md) says how the apps run and call the API.
 
 ## Commands
 
@@ -37,11 +37,11 @@ the API's last build instead.
 - An app calls the API through `@haversack/api-client`, typed from the API's document, and never
   imports another app.
 - In a single-page app the access token lives in a variable, never in storage, and the refresh token
-  stays in the API's `HttpOnly` cookie ([Authentication](../../docs/features/authentication.md#browsers-the-refresh-token-cookie));
+  stays in the API's `HttpOnly` cookie ([Authentication](../../docs/features/authentification.md#navigateurs--le-cookie-du-jeton-de-rafraîchissement));
   a server-rendered app keeps both on its server, and its pages send `X-CSRF: 1` through
   `serverSessionMiddleware`.
 - A new app or package comes from `dotnet cleanarch add web-app` or `dotnet cleanarch add web-package`,
-  which make every edit it needs outside its folder, as [more apps and packages](../../docs/features/web-frontend.md#more-apps-and-packages) says.
+  which make every edit it needs outside its folder, as [more apps and packages](../../docs/features/front-web.md#dautres-apps-et-paquets) says.
 
 ## Done means
 

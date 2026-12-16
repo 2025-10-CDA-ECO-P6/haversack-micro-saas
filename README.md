@@ -33,9 +33,9 @@ This project is a .NET 10 HTTP API on Clean Architecture, with PostgreSQL throug
 document on every failure, and settings validated at start.
 Callers sign in with local accounts: rotating refresh tokens, two-factor and passkeys.
 This project's code lives in four layers under `src/`, mirrored under `tests/`;
-[project layout](docs/reference/project-layout.md) says where a file goes.
+[project layout](docs/reference/organisation-du-projet.md) says where a file goes.
 The web apps live in the pnpm workspace `src/Web`.
-[The overview](docs/getting-started/overview.md) lists what it contains and the options it was
+[The overview](docs/prise-en-main/vue-d-ensemble.md) lists what it contains and the options it was
 generated with.
 
 ## Run it
@@ -58,7 +58,7 @@ docker compose up -d --build --wait
 | Web app, App | <http://localhost:4200> |
 | Public site, Landing | <http://localhost:8082> |
 
-[First run](docs/getting-started/first-run.md) continues from there: running on the host, a first call
+[First run](docs/prise-en-main/premier-lancement.md) continues from there: running on the host, a first call
 to the API, the tests and a first feature.
 
 ## Everyday commands

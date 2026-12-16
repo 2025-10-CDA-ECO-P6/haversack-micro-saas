@@ -130,7 +130,7 @@ public sealed class LayoutConventionTests
         offenders.Order(StringComparer.Ordinal).ShouldBeEmpty(
             "Common/ is the half of a project that knows no feature (in the authentication application, " +
             "the rules its features share, which see a feature through its Ports alone), and a word " +
-            "invented there is read by everyone. Adding one is an edit to this list and to docs/reference/project-layout.md's " +
+            "invented there is read by everyone. Adding one is an edit to this list and to docs/reference/organisation-du-projet.md's " +
             "folder map, argued for in the pull request.");
     }
 
@@ -146,7 +146,7 @@ public sealed class LayoutConventionTests
         offenders.ShouldBeEmpty(
             "Http/ is the half of Presentation.Core that only the hosts serving HTTP take, the one place it " +
             "may name ASP.NET Core. A word invented there is read by every such host: adding one is an " +
-            "edit to this list and to docs/reference/project-layout.md's folder map.");
+            "edit to this list and to docs/reference/organisation-du-projet.md's folder map.");
     }
 
     private static IEnumerable<string> VocabularyOffenders(string project, string folderName, string[] allowed)
@@ -256,7 +256,7 @@ public sealed class LayoutConventionTests
             $"past that project and passes. Give a project with Common/ an entry in {nameof(_commonVocabulary)}, " +
             $"one with Features/ an entry in {nameof(_vocabulary)}, or, when its features hold their " +
             $"files side by side as Email and InMemory do, a line in {nameof(_flatFeatureProjects)}; " +
-            "and write the words into docs/reference/project-layout.md's folder map.");
+            "and write the words into docs/reference/organisation-du-projet.md's folder map.");
     }
 
     private static IEnumerable<string> UnlistedFolders(string project)

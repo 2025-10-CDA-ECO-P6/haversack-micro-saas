@@ -87,7 +87,7 @@ Colonnes, onglets ou accordéon sont l'affaire de l'écran.
 
 Deux règles dépassent un agrégat. « Une seule session `LIVE` par espace » (R-SES-02) est vérifiée par le use
 case et garantie par un index unique, pour deux lancements simultanés. « Le dossier est du même espace »
-(R-SES-08) demande la feature library.
+(R-SES-08) demande la feature bibliothèque.
 
 **La note de session** n'est pas un objet d'ici. C'est un document de type `LIVE_NOTE`, que la feature
 library possède ; la session garde son identifiant et, si elle vient du mode local, sa date locale
@@ -117,7 +117,7 @@ stateDiagram-v2
     end note
 ```
 
-La fin automatique est un passage régulier, sous un [bail](../background-jobs.md#leases). Il lit les sessions
+La fin automatique est un passage régulier, sous un [bail](../taches-de-fond.md#baux). Il lit les sessions
 `LIVE` par la date de la dernière action du MJ (`LastGameMasterActionAt`), appelle `Close`, et les mêmes événements
 partent. Le délai est un réglage. En mode local, l'app fait de même à son ouverture, et note comme date de fin la
 dernière action plus 24 heures (R-SES-32).
@@ -127,7 +127,7 @@ Aucun retour n'est possible. « Rouvrir » une session terminée veut dire la co
 ## Les échanges
 
 Une feature en atteint une autre par ses ports ou ses événements, et le port appartient à la feature qui possède la
-donnée ([features et ports](../../architecture/modules-and-boundaries.md#features-meet-through-ports-and-events)).
+donnée ([features et ports](../../architecture/modules-et-frontieres.md#les-features-se-rencontrent-par-des-ports-et-des-événements)).
 
 ### Ports demandés
 
@@ -137,7 +137,7 @@ donnée ([features et ports](../../architecture/modules-and-boundaries.md#featur
 | library | Lire les documents visibles d'un dossier, d'une liste ou de tout l'espace, fiches associées comprises ; vérifier un dossier, un scénario ou un document ; créer un document ; le partager |
 
 La création à la volée et le partage passent par un
-[port d'écriture](../../guides/reaching-another-feature.md#a-write-port) : le document et son épinglage sont
+[port d'écriture](../../guides/appeler-une-autre-feature.md#un-port-décriture) : le document et son épinglage sont
 enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manquer à la session.
 
 ### Ports offerts
@@ -151,7 +151,7 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | Quels documents sont liés à la session ? | search | Les classer en premier pour le MJ, jamais pour un joueur (RB-14-08) |
 | Cette note est-elle figée ? | library | Refuser de modifier, de partager, de rendre privée ou de mettre en corbeille la note d'une session `ARCHIVED`. La restaurer depuis la corbeille reste permis (R-SES-35) |
 | Lire toutes les sessions d'un espace et la configuration de sa vue | spaces | Exporter l'espace |
-| Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../local-mode/domaine.md#import-dun-espace)) |
+| Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../mode-local/domaine.md#import-dun-espace)) |
 | Effacer le contenu d'un espace, par le port commun à toutes les features | spaces | Vider la corbeille dans une seule transaction (R-SES-28) |
 
 ### Le canal en direct
@@ -169,7 +169,7 @@ aucune autre feature : les événements de spaces et de library arrivent à sess
 | `DocumentPinned`, `DocumentUnpinned` | `PinDocument`, `UnpinDocument` | Personne : les joueurs ne savent pas ce qui est épinglé (R-SES-21) |
 
 Un événement sans consommateur figure dans
-[la liste que tient un test](../../guides/reaching-another-feature.md#leave-it-unconsumed).
+[la liste que tient un test](../../guides/appeler-une-autre-feature.md#le-laisser-non-consommé).
 
 `Rename` n'émet rien : le nouveau titre apparaît à la relecture suivante de la vue joueur.
 
@@ -193,7 +193,7 @@ L'archivage et le désarchivage d'un espace n'entraînent rien ici (R-SES-05).
 ### Un événement perdu
 
 Un événement part après l'enregistrement, au plus une fois
-([décision 0002](../../decisions/0002-events-after-commit-without-an-outbox.md)). Chaque réaction qui compte
+([décision 0002](../../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md)). Chaque réaction qui compte
 a donc son rattrapage :
 
 | Perte | Rattrapage |
@@ -419,12 +419,12 @@ sequenceDiagram
 ```
 
 Après une connexion, l'entrée reprend au début (R-SPA-50) : la personne est peut-être déjà membre.
-L'entrée appartient à la feature spaces ; son détail est dans [son domaine](../spaces/domaine.md).
+L'entrée appartient à la feature espaces ; son détail est dans [son domaine](../espaces/domaine.md).
 
 ## Les données
 
 Un schéma propre à la feature, sans clé étrangère vers une autre, ni vers le compte
-([un schéma par feature](../../architecture/persistence-model.md#one-database-a-schema-per-feature)).
+([un schéma par feature](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature)).
 
 ```mermaid
 erDiagram
@@ -434,10 +434,10 @@ erDiagram
 
     Sessions {
         uuid Id PK
-        uuid SpaceId "espace, feature spaces"
+        uuid SpaceId "espace, feature espaces"
         varchar Title
         varchar Status
-        uuid ScenarioId "document, feature library"
+        uuid ScenarioId "document, feature bibliothèque"
         text Summary
         timestamptz StartedAt
         timestamptz ClosedAt
@@ -450,16 +450,16 @@ erDiagram
     }
     SessionPinnedDocuments {
         uuid SessionId PK, FK
-        uuid DocumentId PK "document, feature library"
+        uuid DocumentId PK "document, feature bibliothèque"
     }
     SessionLiveNotes {
         uuid SessionId PK, FK
-        uuid DocumentId PK "document, feature library"
+        uuid DocumentId PK "document, feature bibliothèque"
         timestamptz LocalCreatedAt "vide hors import"
     }
     SessionViewConfigs {
         uuid Id PK
-        uuid SpaceId UK "espace, feature spaces"
+        uuid SpaceId UK "espace, feature espaces"
         timestamptz CreatedAt
         uuid CreatedBy "compte"
         timestamptz LastModifiedAt
@@ -467,7 +467,7 @@ erDiagram
     }
     SessionViewFolders {
         uuid SessionViewConfigId PK, FK
-        uuid FolderId PK "dossier, feature library"
+        uuid FolderId PK "dossier, feature bibliothèque"
         int Order
     }
 ```

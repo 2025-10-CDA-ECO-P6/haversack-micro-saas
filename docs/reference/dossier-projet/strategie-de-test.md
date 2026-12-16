@@ -9,7 +9,7 @@ description: Ce que le projet vérifie d'abord, avec quels tests, sur quelles do
 ## Objet
 
 Cette page dit quoi vérifier et dans quel ordre. La façon d'écrire et de lancer les tests est dans
-[Testing](../../guides/testing.md).
+[Tester](../../guides/tester.md).
 
 - Les critères d'acceptation vivent dans la page `acceptation` de chaque feature, en scénarios Gherkin. Ils
   ne sont recopiés nulle part.
@@ -95,7 +95,7 @@ l'espace, un invité actif, un invité expiré, un compte Google sans mot de pas
 | Rôle | Responsabilité |
 |---|---|
 | Développement | Écrit les tests avec le code, les exécute, corrige |
-| Intégration continue | Bloque un changement dont un contrôle échoue ([chaîne](../../guides/build-and-ci.md#the-gate)) |
+| Intégration continue | Bloque un changement dont un contrôle échoue ([chaîne](../../guides/build-et-ci.md#la-barrière)) |
 | Porteur du projet | Tranche les points ouverts, prononce la recette |
 | Juriste | Valide ce qu'aucun test ne prouve |
 

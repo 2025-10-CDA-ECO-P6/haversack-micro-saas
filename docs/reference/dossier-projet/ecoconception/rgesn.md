@@ -52,11 +52,11 @@ la simplicité ou la confidentialité.
 |---|---|---|---|---|---|
 | 2.1 | Prioritaire | Liste des profils de matériels | Oui | Absent | [AR-07](../../interface.md#ar-07--forme-cible-des-écrans) donne des tailles d'écran, pas un matériel minimal. Il est dans [NFR-ECO-06](../../exigences.md#écoconception) |
 | 2.2 | Prioritaire | Utilisable sur d'anciens terminaux (processeur de dix ans ou plus) | Oui | Absent | Exigence acceptée, jamais essayée : [NFR-ECO-06](../../exigences.md#écoconception) |
-| 2.3 | Recommandé | Bas débit ou hors connexion | Oui | Prévu | Hors connexion : [Exigences non fonctionnelles, « NFR-OFF-01 — Utilisation intégrale sans connexion en mode local »](../../exigences.md#nfr-off-01--utilisation-intégrale-sans-connexion-en-mode-local), [Mode local : règles, « Rien ne sort du navigateur »](../../../features/local-mode/regles.md#rien-ne-sort-du-navigateur). Le mode en ligne n'a pas d'essai à 512 kbit/s |
+| 2.3 | Recommandé | Bas débit ou hors connexion | Oui | Prévu | Hors connexion : [Exigences non fonctionnelles, « NFR-OFF-01 — Utilisation intégrale sans connexion en mode local »](../../exigences.md#nfr-off-01--utilisation-intégrale-sans-connexion-en-mode-local), [Mode local : règles, « Rien ne sort du navigateur »](../../../features/mode-local/regles.md#rien-ne-sort-du-navigateur). Le mode en ligne n'a pas d'essai à 512 kbit/s |
 | 2.4 | Prioritaire | Anciens navigateurs (jusqu'à deux ans) | Oui | Absent | Aucune liste décidée. Angular vise par défaut « baseline widely available » : c'est un réglage de l'outil, pas une décision. Voir [la veille](veille.md#relevé-du-15-décembre-2026) |
 | 2.5 | Prioritaire | Adaptation aux types d'écran | Oui | Partiel | [Interface, « AR-07 — Forme cible des écrans »](../../interface.md#ar-07--forme-cible-des-écrans) : ordinateur et tablette ; téléphone hors MVP |
 | 2.6 | Recommandé | Revue de conception et de code avec l'empreinte | Oui | Absent | [Contributing, « Pull requests »](../../../../CONTRIBUTING.md#pull-requests) ne cite pas ce sujet |
-| 2.7 | Prioritaire | Maintenance et décommissionnement | Oui | Partiel | Mises à jour : [Upgrading](../../../guides/upgrading.md), `.github/dependabot.yml`. Rien sur l'arrêt du service |
+| 2.7 | Prioritaire | Maintenance et décommissionnement | Oui | Partiel | Mises à jour : [Upgrading](../../../guides/mettre-a-jour-le-template.md), `.github/dependabot.yml`. Rien sur l'arrêt du service |
 | 2.8 | Prioritaire | Exigences envers les fournisseurs | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) : OVH choisi pour l'ouverture, aucune exigence écrite ; service d'e-mail à choisir |
 | 2.9 | Modéré | Impact des composants d'interface prêts à l'emploi | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : aucune bibliothèque choisie. Bon moment pour décider |
 | 2.10 | Prioritaire | Impact des services tiers | Oui | Absent | Google et e-mail : [Registre des traitements, « Transferts hors de l'Union européenne »](../rgpd/registre-des-traitements.md#transferts-hors-de-lunion-européenne) |
@@ -78,16 +78,16 @@ la simplicité ou la confidentialité.
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
 | 4.1 | Prioritaire | Pas de lecture automatique | Oui | Non écrit | Aucune vidéo ni son dans les fiches lues, mais aucune règle ne l'interdit |
-| 4.2 | Prioritaire | Pas de défilement infini | Oui | Prévu en partie | Recherche par pages, à la demande : [Recherche : règles, « Filtre et présentation »](../../../features/search/regles.md#filtre-et-présentation). Pas de règle générale |
+| 4.2 | Prioritaire | Pas de défilement infini | Oui | Prévu en partie | Recherche par pages, à la demande : [Recherche : règles, « Filtre et présentation »](../../../features/recherche/regles.md#filtre-et-présentation). Pas de règle générale |
 | 4.3 | Recommandé | Parcours de navigation optimisé | Oui | Prévu | Durées cibles : [Stratégie de test et de recette, « Accessibilité et performance »](../strategie-de-test.md#accessibilité-et-performance) |
-| 4.4 | Recommandé | Choix d'activer un service tiers | Oui | Prévu | Google est un choix de la personne : [Comptes : domaine, « Entrer avec Google »](../../../features/accounts/domaine.md#entrer-avec-google) |
+| 4.4 | Recommandé | Choix d'activer un service tiers | Oui | Prévu | Google est un choix de la personne : [Comptes : domaine, « Entrer avec Google »](../../../features/comptes/domaine.md#entrer-avec-google) |
 | 4.5 | Modéré | Composants natifs | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : rien n'est décidé |
 | 4.6 | Recommandé | Vidéo, son et animation utiles seulement | Oui | Non écrit | Même situation que 4.1 |
-| 4.7 | Modéré | Choix le plus sobre entre texte, image, son, vidéo | Oui | Prévu en partie | Le produit est surtout du texte ; pas d'image en mode local : [Mode local : domaine, « Limites du mode local au MVP »](../../../features/local-mode/domaine.md#limites-du-mode-local-au-mvp) |
+| 4.7 | Modéré | Choix le plus sobre entre texte, image, son, vidéo | Oui | Prévu en partie | Le produit est surtout du texte ; pas d'image en mode local : [Mode local : domaine, « Limites du mode local au MVP »](../../../features/mode-local/domaine.md#limites-du-mode-local-au-mvp) |
 | 4.8 | Modéré | Nombre de polices limité | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : polices à choisir. Celles des maquettes viennent de Google et n'engagent rien |
-| 4.9 | Modéré | Requêtes limitées pendant la saisie | Oui | Prévu | Pause de frappe avant recherche : [Recherche : besoin, « Séquence de recherche »](../../../features/search/besoin.md#séquence-de-recherche). Sa durée n'est pas fixée, ni le rythme de l'enregistrement automatique ([Bibliothèque : besoin, « Le parcours d'UC-04 »](../../../features/library/besoin.md#le-parcours-duc-04)) |
+| 4.9 | Modéré | Requêtes limitées pendant la saisie | Oui | Prévu | Pause de frappe avant recherche : [Recherche : besoin, « Séquence de recherche »](../../../features/recherche/besoin.md#séquence-de-recherche). Sa durée n'est pas fixée, ni le rythme de l'enregistrement automatique ([Bibliothèque : besoin, « Le parcours d'UC-04 »](../../../features/bibliotheque/besoin.md#le-parcours-duc-04)) |
 | 4.10 | Modéré | Format de saisie annoncé | Oui | Prévu en partie | Contrôles simples dans le navigateur : [Spécifications techniques, « Principes propres à Haversack »](../specifications-techniques.md#principes-propres-à-haversack) |
-| 4.11 | Modéré | Poids et formats de fichier annoncés avant l'envoi | Oui | Absent | Le serveur limite ([Files, « Categories and visibility »](../../../features/files.md#categories-and-visibility)) ; aucune règle d'écran trouvée |
+| 4.11 | Modéré | Poids et formats de fichier annoncés avant l'envoi | Oui | Absent | Le serveur limite ([Fichiers, « Catégories et visibilité »](../../../features/fichiers.md#catégories-et-visibilité)) ; aucune règle d'écran trouvée |
 | 4.12 | Recommandé | Fonction à fort impact signalée | Oui | Absent | Rien trouvé |
 | 4.13 | Prioritaire | Notifications limitées et désactivables | Oui | Décidé | Aucune notification active au MVP : [Matrice de priorités, « Notification du joueur au partage d'un document (UC-12) »](../../../../conception/vision/matrice-de-priorites.md#notification-du-joueur-au-partage-dun-document-uc-12). Raison : priorité, pas sobriété |
 | 4.14 | Recommandé | Pas de procédé manipulatoire | Oui | Prévu en partie | Compte « proposé et jamais imposé » : [Exigences non fonctionnelles, « NFR-CONF-04 — Transparence sur un appareil partagé »](../../exigences.md#nfr-conf-04--transparence-sur-un-appareil-partagé). Pas de règle générale |
@@ -97,13 +97,13 @@ la simplicité ou la confidentialité.
 
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
-| 5.1 | Recommandé | Format d'image adapté | Oui | Partiel | PNG, JPEG et WebP acceptés tels quels : [Files, « Categories and visibility »](../../../features/files.md#categories-and-visibility). Ni AVIF ni conversion. Étude : [P2](referentiel.md#p2--servir-une-image-à-sa-taille-utile) |
+| 5.1 | Recommandé | Format d'image adapté | Oui | Partiel | PNG, JPEG et WebP acceptés tels quels : [Fichiers, « Catégories et visibilité »](../../../features/fichiers.md#catégories-et-visibilité). Ni AVIF ni conversion. Étude : [P2](referentiel.md#p2--servir-une-image-à-sa-taille-utile) |
 | 5.2 | Recommandé | Compression des images | Oui | Absent | Une image est acceptée jusqu'à 10 MiB. Étude : [P2](referentiel.md#p2--servir-une-image-à-sa-taille-utile) |
 | 5.3 | Prioritaire | Définition des vidéos | N/A | - | Aucune vidéo. La fiche limite le cas N/A au multicast : à justifier |
 | 5.4 | Prioritaire | Compression des vidéos | N/A | - | Aucune vidéo |
 | 5.5 | Prioritaire | Mode « écoute seule » | N/A | - | Aucune vidéo |
 | 5.6 | Modéré | Compression du son | N/A | - | Aucun contenu audio |
-| 5.7 | Modéré | Format adapté pour chaque document | Oui | Partiel | PDF, CSV, texte : [Files, « Categories and visibility »](../../../features/files.md#categories-and-visibility). Plafond de 50 MiB, sans choix propre au produit |
+| 5.7 | Modéré | Format adapté pour chaque document | Oui | Partiel | PDF, CSV, texte : [Fichiers, « Catégories et visibilité »](../../../features/fichiers.md#catégories-et-visibilité). Plafond de 50 MiB, sans choix propre au produit |
 | 5.8 | Recommandé | Archivage et suppression des contenus | Oui | Prévu en partie | Corbeille de 30 jours, images effacées avec leur document : [durées](../rgpd/conservation-et-effacement.md#durées). Mais une session ne se supprime pas au MVP ([R-SES-33](../../../features/sessions/regles.md#cycle-de-vie)) : elle vit avec son espace. Un compte inactif est prévenu, puis effacé |
 
 ## 6. Frontend
@@ -122,7 +122,7 @@ la simplicité ou la confidentialité.
 
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
-| 7.1 | Recommandé | Cache serveur | Oui | Partiel | `HybridCache` : [Architecture, « The stack »](../../../architecture/README.md#the-stack). La Landing est recalculée à chaque visite : `src/Web/apps/Landing/src/server.ts`. Des fichiers fixes sont [décidés](../../../decisions/1007-angular-pour-les-deux-apps.md) |
+| 7.1 | Recommandé | Cache serveur | Oui | Partiel | `HybridCache` : [Architecture, « La pile »](../../../architecture/README.md#la-pile). La Landing est recalculée à chaque visite : `src/Web/apps/Landing/src/server.ts`. Des fichiers fixes sont [décidés](../../../decisions/1007-angular-pour-les-deux-apps.md) |
 | 7.2 | Recommandé | Durées de conservation | Oui | Partiel | Faites pour les comptes et le journal de sécurité, prévues ailleurs : [durées](../rgpd/conservation-et-effacement.md#durées) |
 | 7.3 | Modéré | Traitement en arrière-plan signalé | Oui | Prévu | État de synchronisation : [Interface, « Châssis commun »](../../interface.md#châssis-commun) |
 | 7.4 | Prioritaire | Mécanisme de consensus sobre | N/A | - | Aucun registre distribué |
@@ -140,7 +140,7 @@ la simplicité ou la confidentialité.
 | 8.7 | Recommandé | Chaleur des serveurs | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.8 | Modéré | Données « chaudes » et « froides » séparées | N/A | - | N/A sous 10 To. À revoir si le volume dépasse ce seuil |
 | 8.9 | Recommandé | Duplication au strict nécessaire | Oui | Absent | Sauvegardes prévues, gardées 30 jours : [Conservation et effacement, « Durées »](../rgpd/conservation-et-effacement.md#durées). Une seule instance limite la duplication, sans que ce soit la raison |
-| 8.10 | Recommandé | Calculs différés hors des pics | Oui | Absent | Les tâches suivent un intervalle fixe, sans heure : [Background jobs, « The jobs »](../../../features/background-jobs.md#the-jobs) |
+| 8.10 | Recommandé | Calculs différés hors des pics | Oui | Absent | Les tâches suivent un intervalle fixe, sans heure : [Tâches de fond, « Les tâches »](../../../features/taches-de-fond.md#les-tâches) |
 
 ## 9. Algorithmie
 

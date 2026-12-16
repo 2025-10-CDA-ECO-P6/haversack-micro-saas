@@ -1,0 +1,330 @@
+---
+type: guide
+title: Tester
+description: Quel type de test tient quel risque, où va un nouveau test, et comment les suites se lancent.
+---
+
+# Tester
+
+Chaque risque que porte ce projet est tenu par un seul type de test, le moins coûteux qui puisse échouer pour sa
+vraie cause. Un second type ne s'ajoute que s'il peut échouer pour une cause que le premier ne voit pas
+([les risques que ce projet tient](#les-risques-que-ce-projet-tient)). Les outils sont xUnit v3 sur
+Microsoft.Testing.Platform, Shouldly, NSubstitute, NetArchTest pour les règles d'architecture, l'API de syntaxe
+de Roslyn pour les règles qui lisent du source C#, afin qu'un commentaire ou une chaîne ne compte jamais comme
+du code, et Testcontainers pour PostgreSQL. Ces outils sont des lignes de
+[la pile technique](../architecture/README.md#la-pile).
+
+## Les types de test
+
+| Type | Ce qu'il prouve ici | Jamais utilisé pour | Emplacement |
+|---|---|---|---|
+| Unitaire | une décision d'un seul type : un invariant, un refus avec son témoin, un choix que fait un mapper ou une politique | le câblage, une garantie du framework ou du compilateur, un argument transmis, l'isolation entre propriétaires | `tests/<Layer>/<Initials>.<Layer>[.<Module>].UnitTests/Features/<Feature>/`, qui reflète `src/` |
+| Architecture | une propriété d'une population (« chaque use case… », « aucun type du domaine… ») et la composition du vrai host | le comportement d'un seul type | `tests/Architecture/H.Architecture.Tests` |
+| Intégration | ce que seule la vraie pile décide : l'authentification, la propriété dans la requête, les courses, le schéma, les vrais stores | une logique qu'un test unitaire décide déjà branche par branche | `tests/Integration/` |
+| Contrat | la surface dont dépend un client : les routes, les statuts, les `code` des problèmes, le document OpenAPI, chaque membre de réponse tel qu'il est transmis | les détails internes | `tests/Integration/H.Api.IntegrationTests/OpenApi/`, les tests des codes d'erreur, une lecture de la réponse transmise par feature |
+| Bout en bout | la pile telle qu'elle est livrée se compose et fonctionne : le fichier Compose, les images, les migrations au démarrage, le trajet des mails, le stockage d'objets, le relais web | tout ce qu'un type inférieur peut prouver | `tests/EndToEnd/H.EndToEnd.Tests`, en HTTP contre la pile Compose |
+| Smoke test de charge | rien ne se défait sous la concurrence | une barrière ; il ne fait jamais échouer un build | `tests/Load/smoke.js`, un script k6 contre une pile en marche |
+| Smoke test du navigateur | ce qu'un navigateur bloque ou casse dans chaque application web servie : une violation de la Content-Security-Policy, une erreur de console, une exception non interceptée, un appel au relais qui échoue, un premier chargement au-dessus de son budget | ce qu'un type inférieur peut prouver ; un parcours ou le contenu d'un écran | `src/Web/packages/browser-smoke`, Playwright dans Chromium contre la pile Compose |
+
+Les tests unitaires et d'architecture n'ont besoin de rien et durent quelques secondes. Les tests d'intégration
+et de contrat ont besoin de Docker et durent quelques minutes. La suite de bout en bout a besoin de toute la
+pile, construite et démarrée, et se lance à part des deux autres. Le smoke test du navigateur a besoin de la
+pile et de Chromium, et se lance avec la suite de bout en bout.
+
+## Les risques que ce projet tient
+
+Un risque, un type : un second type de test ne tient un risque que pour une cause que le premier ne voit pas.
+Une suite qui grossit par habitude, une ligne par membre d'enum, un test par garde contre null, un test de
+mapping par champ, oblige chaque changement à toucher des tests qui n'échouent que si la ligne qu'ils recopient
+est modifiée exprès. Pendant ce temps, les risques qu'un client rencontre, un contrat changé, une route laissée
+ouverte, une doublure qui s'est écartée de son adaptateur, restent sans test ; un nombre de tests ou un objectif
+de couverture récompenserait exactement cette croissance. Le tableau est relu quand un défaut atteint un
+déploiement alors qu'un test d'un autre type l'aurait attrapé, ou quand la suite d'intégration devient trop
+lente pour se lancer à chaque changement.
+
+| Risque | Type | Tenu par |
+|---|---|---|
+| Invariants du domaine et réhydratation | unitaire | les suites du domaine, un test par invariant et par ligne refusée |
+| Les décisions d'un use case | unitaire | les suites de l'application, un test par branche de son handler, chaque refus avec son témoin |
+| Un message que son validateur refuse n'atteint jamais son handler | unitaire ; architecture pour « chaque message » et « chaque validateur » | `UseCasePipelineTests` ; `ContainerCompositionTests`, `ValidatorTargetTests` |
+| Validation des requêtes et de la configuration | unitaire ; architecture pour « chaque section a un validateur » | les tests des validateurs, lignes aux bornes seulement ; `ConfigurationSurfaceTests` |
+| Couches, dossiers, listes fermées, composition | architecture | `tests/Architecture/H.Architecture.Tests`, dont `ContainerCompositionTests` |
+| Un record écrit un secret dans un log | architecture | `SecretPrintingTests` |
+| Le contrat HTTP | contrat | `OpenApiDocumentTests` face à la référence commitée ; `ErrorCodeTableTests` et `ErrorCodeStatusTests` face à [la référence de l'API](../reference/api.md#error-codes) |
+| Refus par défaut | intégration sur chaque endpoint mappé ; architecture pour la liste des anonymes | `DefaultDenyAuthorizationTests`, `HttpSurfaceTests` |
+| Propriété des données, dans la requête ([ADR 0004](../decisions/0004-la-propriete-est-dans-la-requete.md)) | intégration, chaque point d'entrée qui nomme une ligne ; architecture pour la signature du chargement par propriétaire | les tests de propriété de chaque feature dans la suite d'intégration ; `OwnedAggregateLoadTests` |
+| Connexion, sessions, double authentification, passkeys, verrouillage | intégration ; unitaire pour les refus de chaque use case | les dossiers d'intégration `Security/` et `Auth/`, `tests/Integration/H.Infrastructure.Auth.IntegrationTests` |
+| Les routes anonymes ne révèlent rien ([inscription](../features/comptes.md#inscription-et-confirmation-de-ladresse-e-mail)) | intégration | `LoginUniformityTests`, `RegistrationFlowTests` et les tests « répond comme un absent » |
+| Concurrence optimiste | intégration là où deux écritures se rencontrent ; unitaire pour la décision de précondition | les tests de concurrence de chaque feature, `ApiControllerBaseTests` |
+| Idempotence | intégration pour le bail ; architecture pour l'adhésion explicite des `POST` | `IdempotencyLeaseTests`, `IdempotentActionTests` |
+| Migrations et écart du modèle | unitaire, et chaque passage d'intégration migre une vraie base | `PendingModelChangesTests` |
+| Tâches de fond sous un bail | intégration ; architecture pour les services hébergés | `LeaderLeaseTests`, `BackgroundWorkTests` |
+| Des doublures qui disent la vérité | des tests de contrat lancés contre la doublure et chaque adaptateur | `FileContentStoreContract`, `FileContentInventoryContract` |
+| Sûreté des fichiers stockés : clés, autorisations, inspection | unitaire pour la politique et la machine à états ; intégration pour les stores | les suites des fichiers ([stockage](../features/fichiers.md#stockage)) |
+| La pile telle qu'elle est livrée | bout en bout, un test par parcours | `tests/EndToEnd/H.EndToEnd.Tests` |
+| Ce que le navigateur bloque ou casse dans une application web | smoke test du navigateur, un test par application | `src/Web/packages/browser-smoke` |
+
+Une feature qui apporte un risque à elle ajoute une ligne ici.
+
+## Où vont les tests d'une nouvelle feature
+
+- **Domaine :** un test par invariant, un par réhydratation refusée.
+- **Use case :** un test par branche de décision, chaque refus avec le témoin qui montre le même appel réussir.
+- **Validateurs :** un test par règle, à ses bornes.
+- **Intégration :** la propriété sur chaque point d'entrée qui nomme une ligne ; la concurrence là où deux
+  écritures se rencontrent ; un test qui lit chaque membre de chaque réponse que sert la feature.
+- **Contrat :** les codes de la feature, en lignes de [la référence de l'API](../reference/api.md#error-codes),
+  et la référence OpenAPI réécrite par `dotnet cleanarch openapi` et lue pendant la revue.
+- **Bout en bout :** rien, sauf si la feature change ce que la pile fait tourner : un nouveau service, un mail,
+  un relais.
+- **Rien** pour la composition, le refus par défaut ou les conventions de dossiers : les tests sur toute la
+  surface prennent la feature en compte.
+
+## Ce qu'il ne faut pas tester
+
+- Une propriété d'une population avec une ligne par membre : écrire un seul test qui trouve les membres et nomme
+  chaque fautif.
+- Une garantie du framework ou du compilateur : un `ThrowIfNull`, la nullabilité, le conteneur qui résout.
+- Une constante, un modificateur ou une signature répétés.
+- Un argument transmis à un substitut, jeton d'annulation compris : CA2016 fait échouer le build.
+- La propriété face à un substitut qui renvoie tout ce que le test a préparé.
+- Tout ce qui est écrit pour le chiffre de couverture.
+
+## Doublures
+
+Remplacer un port avec NSubstitute quand le test ne fait que préparer une réponse. Écrire une doublure à la main
+quand le test dépend d'un comportement qu'un substitut devrait simuler : un logger qui enregistre, un store en
+mémoire. Une doublure écrite à la main qui remplace un adaptateur passe les tests de contrat de cet adaptateur,
+pour qu'elle ne puisse pas s'écarter de ce qu'elle remplace. Les bases de contrat se trouvent sous
+`tests/Infrastructure/H.Infrastructure.Storage.UnitTests/Features/Files/Contracts/` et sont liées dans les
+suites en mémoire et d'intégration.
+
+## Les lancer
+
+```bash
+dotnet cleanarch test                                          # la solution
+dotnet cleanarch test --no-integration                         # les projets qui n'ont pas besoin de Docker
+dotnet test --project tests/Architecture/H.Architecture.Tests # les règles d'architecture seules
+dotnet cleanarch openapi                                       # réécrit la référence OpenAPI après un changement de contrat
+dotnet cleanarch end-to-end                                    # la suite de bout en bout contre une pile à elle
+```
+
+Hors de Windows, `test`, `check`, `coverage` et `verify` laissent de côté un projet de test qui cible Windows et
+le nomment avant et après le passage, comme le dit
+[les tests qui ne tournent que sous Windows](build-et-ci.md#les-tests-qui-ne-tournent-que-sous-windows).
+
+Chaque projet d'intégration démarre un conteneur PostgreSQL et un host pour toute la suite, et chaque classe
+rejoint une même collection : les tests se lancent donc l'un après l'autre. boîte aux lettres, le log capturé et l'horloge avant chaque test ; `TestDatabase` vide les schémas qu'il liste, et un schéma qu'il ne liste pas
+laisse fuir des lignes dans le test suivant. La suite `Storage/` démarre le stockage d'objets que la pile fait
+tourner, sur l'image que `ComposeImages.Of` lit dans `docker-compose.yml`.
+
+`global.json` désigne Microsoft.Testing.Platform comme exécuteur : chaque projet de test est une application
+console, et la plateforme lance les modules que liste la solution. Un projet de test absent de `Haversack.slnx`
+ne se lance jamais : un nouveau projet a donc besoin de `<IsTestProject>true</IsTestProject>` et d'une entrée
+dans la solution ; la CI échoue quand il en manque une.
+
+Avec cet exécuteur, `dotnet test` prend la solution par `--solution <path>` et un projet par
+`--project <path>` ;
+[la référence de l'exécuteur](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-mtp) liste les
+deux depuis le SDK 10.0.100, et un SDK plus récent refuse le chemin positionnel. `DotnetTestTargetTests` lit les
+tâches, les workflows, les scripts et les pages, et échoue sur un `dotnet test` qui nomme sa cible d'une autre
+façon.
+
+Un passage tué brutalement laisse ses conteneurs derrière lui, car le nettoyeur de ressources est désactivé
+(`ResourceReaperSwitch`). Les supprimer par label :
+
+```bash
+docker rm -f $(docker ps -aq --filter label=org.testcontainers=true)
+```
+
+## La suite de bout en bout
+
+`dotnet cleanarch end-to-end` vérifie le manifeste Compose face à `.env.example`, construit les images et
+vérifie que celle de chaque host tourne sous un autre utilisateur que root et n'expose que le port 8080, démarre
+la pile sous un nom de projet à elle, et attend que chaque host qui sert du HTTP réponde à `/health` depuis
+l'extérieur, puisqu'aucun host .NET ne déclare de healthcheck. La commande lance ensuite la suite, affiche les
+logs de la pile en cas d'échec, et supprime la pile avec ses volumes. `--keep-stack` la laisse tourner, et
+`--wait-timeout` borne chaque attente, à 300 secondes par défaut. La pile de développement garde ses données,
+mais elle occupe les mêmes ports : l'arrêter d'abord. Un host qui ne sert pas de HTTP, comme un worker, est vu
+en marche une fois la pile démarrée, et rien de plus : qu'il termine ou non une passe se voit dans ses logs, pas
+dans cette vérification.
+
+La suite lit les ports dans l'environnement, puis dans `.env.example`, comme le fait Compose : une variable
+définie avant la commande déplace donc la pile et la suite ensemble. Elle trouve chaque application web par sa
+ligne `WEB_<APP>_HOST_PORT`. La commande et la suite atteignent la pile sur `localhost`, ou sur l'hôte que nomme
+`STACK_HOST`, pour un démon Docker placé dans un autre conteneur, dont la pile publie ses ports sur l'adresse
+que nomme `STACK_PUBLISH_ADDRESS`. Elle règle l'inspection des fichiers sur un passage toutes les dix secondes,
+pour qu'un dépôt devienne lisible en quelques secondes.
+
+| Classe de test | Risque qu'elle tient |
+|---|---|
+| `StackTests` | la pile démarre, migre et se déclare prête ; une route non mappée est refusée avec le code de problème de l'API |
+| `SessionTests` | le mail d'inscription atteint Mailpit avec un code qui crée le compte ; la connexion, `/auth/me`, le rafraîchissement et la déconnexion fonctionnent sur la vraie pile, et le jeton de rafraîchissement est refusé après la déconnexion |
+| `FileTransferTests` | un dépôt sur l'autorisation signée atteint le stockage d'objets, la passe d'inspection se lance, et le contenu revient par son URL signée |
+| `WebAppTests` | chaque application web sert sa page et relaie `/api` vers l'API |
+
+Le projet met `IsTestingPlatformApplication` à `false` : `dotnet test` sur la solution, et avec lui `verify` et
+`coverage`, le laisse donc de côté ; il reste dans `Haversack.slnx`, donc il est construit et formaté avec le
+reste. `test --no-integration` et `check` le construisent, avec chaque projet qui a besoin de Docker, et le
+nomment comme construit et non lancé ; `test --no-integration` ne lance que les projets qui définissent
+`IsTestProject` et n'ont pas besoin de Docker. La CI lance la commande dans le job `end-to-end`, et échoue sur
+un test rouge.
+
+## Le smoke test de charge
+
+`tests/Load/smoke.js` fait monter dix utilisateurs virtuels de k6 contre une pile en marche, sous des seuils qui
+décrivent un système cassé : moins de 1 % de requêtes en échec, 99 % de vérifications réussies, et le 95e
+centile sous dix secondes. Sa préparation inscrit un compte, le vérifie avec le code du mail que garde mailpit,
+lu par l'API de mailpit comme un utilisateur le lit, et se connecte ; chaque utilisateur lit ensuite les
+endpoints de santé et une page de la première feature d'exemple que contient le projet, listes de tâches, notes
+ou fichiers. Un `429` y compte comme une réponse : tous les utilisateurs envoient depuis une seule adresse,
+au-delà de ce que le limiteur de débit lui accorde. Le limiteur répond avant la vérification du jeton et de la
+route : la préparation lit donc d'abord une page, et arrête le passage si elle n'obtient pas un `200`.
+
+```bash
+k6 run -e BASE_URL=http://localhost:8080 -e MAILPIT_URL=http://localhost:8025 tests/Load/smoke.js
+```
+
+Chaque utilisateur lit les endpoints de santé et, avec le jeton que lui donne `ACCESS_TOKEN`, émis par votre
+fournisseur d'identité, une page de la première feature d'exemple que contient le projet, listes de tâches,
+notes ou fichiers. Un `429` y compte comme une réponse : tous les utilisateurs envoient depuis une seule
+adresse, au-delà de ce que le limiteur de débit lui accorde. Le limiteur répond avant la vérification du jeton
+et de la route : la préparation lit donc d'abord une page, et arrête le passage si elle n'obtient pas un `200`.
+Sans jeton, il ne lit que les endpoints de santé, et le dit dans sa sortie.
+
+```bash
+k6 run -e BASE_URL=http://localhost:8080 -e ACCESS_TOKEN=<token> tests/Load/smoke.js
+```
+
+En CI, `load.yml` donne au smoke test le secret de dépôt `LOAD_ACCESS_TOKEN` comme jeton, et démarre la pile sur
+le fournisseur que nomment les variables de dépôt `EXTERNAL_AUTH_AUTHORITY` et `EXTERNAL_AUTH_AUDIENCE` ; sans
+elles, elle démarre sur un fournisseur fictif qu'aucun jeton ne satisfait. Ce seul jeton sert à chaque passage
+hebdomadaire : le fournisseur doit donc l'émettre pour cet usage et pour assez longtemps, car un jeton expiré
+arrête le passage dès sa préparation.
+
+## Le smoke test du navigateur
+
+Après la suite de bout en bout, `end-to-end` pilote chaque application web dans Chromium, par
+`pnpm --filter "*browser-smoke" smoke` dans `src/Web`. Le paquet lit les applications que `cleanarch.json`
+enregistre et le port de chacune dans `WEB_<APP>_HOST_PORT`, dans l'environnement puis dans `.env.example` : une
+application ajoutée plus tard est donc pilotée sans modification. Il ouvre chaque application sur `127.0.0.1`,
+ou sur l'hôte que nomme `STACK_HOST`, que Chromium traite alors comme une origine sûre, comme il traite la
+boucle locale. Pour chaque application, un premier test :
+
+- charge `/`, qui répond avec un statut de succès et affiche du texte ;
+- échoue sur tout `securitypolicyviolation` que lève la page, toute erreur de console et toute exception non
+  interceptée ;
+- appelle `/api/v1/relay-check` depuis la page et attend la réponse de problème de l'API, `route.notFound` ou
+  `auth.required`, pour que le relais et le `connect-src` de la page soient tous deux tenus.
+
+Un second test pèse le premier chargement de `/` avec un cache vide, et échoue au-delà des requêtes ou des
+kilo-octets que permet `src/Web/packages/browser-smoke/page-budget.json`. Une application dont le dépassement
+est connu y nomme sa propre limite, avec la raison ; une fois revenue sous le budget commun à toutes, le test
+échoue jusqu'au retrait de cette ligne, pour que l'exception ne survive pas à sa cause.
+
+`pnpm --filter "*browser-smoke" measure` fait la même pesée cinq fois par application, sur un profil de bureau
+et sur un profil lent (processeur ralenti quatre fois, 512 kbit/s), et écrit un fichier par passage dans le
+dossier `measurements` du paquet, avec le commit, le navigateur et chaque passe. La commande pèse la pile qui
+tourne : construire d'abord ses images depuis le commit. Ce n'est pas une barrière, et la CI ne la lance pas.
+
+Une page rendue sur le serveur est pilotée de la même façon, au port de son serveur Node. Le smoke test a besoin
+de la pile, donc `pnpm test` le laisse de côté ; `pnpm test` lance les tests unitaires de la recherche des
+applications et de leurs ports.
+
+`pnpm install` n'installe pas Chromium. L'installer une fois par machine avec
+`pnpm --filter "*browser-smoke" exec playwright install --only-shell chromium` dans `src/Web`, en ajoutant
+`--with-deps` sur un Linux auquel manquent les bibliothèques système qu'il charge.
+
+`end-to-end` échoue avec cette commande dans son message quand le navigateur manque, et n'a pas d'option pour
+sauter le smoke test. La CI installe Chromium dans le job `end-to-end` et le met en cache selon la version de
+Playwright que résout le lockfile.
+
+## Couverture
+
+```bash
+dotnet cleanarch coverage
+```
+
+La commande lance la suite avec la couverture et compare la couverture de lignes fusionnée au plancher de
+`coverage.minimum`. Elle fusionne les rapports Cobertura de chaque module en une union sur (fichier, ligne) : un
+assembly que deux modules exercent compte donc une seule fois. Les réglages atteignent la plateforme par
+`--coverage-settings` ; `--settings` est accepté et ignoré.
+
+`coverage.runsettings` laisse de côté les assemblies de test, les migrations, ce qu'un générateur de source a
+écrit sous `obj/`, le code que Kiota écrit pour un client .NET, les auto-propriétés et un membre marqué
+`[ExcludeFromCodeCoverage]`. Chaque source laissé de côté est nommé par son dossier sous le projet, car le
+collecteur compare le chemin complet d'un source sans tenir compte de la casse : un projet extrait sous un
+dossier nommé generated serait sinon écarté en entier. Il garde les types que génère le compilateur : une
+méthode async, un itérateur et une lambda ont leur corps dans l'un d'eux, et les exclure fait sortir du rapport
+un fichier dont tout le code est async. `CoverageSettingsTests` tient cette règle.
+
+Le plancher est une alarme : il attrape une zone livrée sans aucun test, ce qu'aucune revue de tests isolés ne
+voit. Il est mesuré, jamais inventé : un passage en Debug avec Docker présent, les deux suites d'intégration
+prises en compte, quelques points sous le chiffre. La CI applique le plancher à un passage en Release : le
+chiffre est donc celui mesuré en local, et la barrière celle que la CI impose. Le mesurer à nouveau quand votre
+propre code arrive, dans les mêmes conditions. Il n'est jamais relevé pour récompenser des tests, et une baisse
+se traite en nommant le risque désormais sans test, pas par un test écrit pour le chiffre.
+
+Le profileur de couverture ne démarre pas depuis une copie de travail dont le chemin est long, ce qu'un worktree
+imbriqué ou un dossier temporaire profond provoque facilement : lancer `coverage` depuis un chemin court, et
+sous WSL garder aussi `TMPDIR` court.
+
+## Règles de la maison
+
+Un test qui achète une garantie doit pouvoir échouer : casser le code de production, regarder le test passer au
+rouge, rétablir le code, et vérifier que l'échec nommait bien ce qui était visé.
+
+| Règle | Exemple |
+|---|---|
+| Une propriété d'une population est un seul test qui nomme chaque fautif | `ErrorCodeTableTests` |
+| Une règle d'architecture prouve que son ensemble de candidats n'est pas vide avant d'affirmer | `RuleAssertions.RequireTypes` |
+| Une population est mesurée dans l'arborescence, jamais saisie comme un nombre | les planchers de `BackgroundWorkTests` |
+| Une limite est comparée une fois à un littéral ; tous les autres tests lisent la constante | les tests de longueur et de plafond de la suite du domaine |
+| Un test fixe ce qu'une règle laisse exprès sans contrôle | les validateurs des routes anonymes, qui ne vérifient que la présence |
+| Un test de refus porte son témoin : le même appel qui réussit, ou une lecture qui montre que rien n'a changé | les tests de propriété et de refus de la suite de l'API |
+| Une réponse est lue en texte brut puis analysée ; deux documents de problème se comparent sans leur `traceId` | `ApiJson` |
+| Un test atteint le stockage par un port ou par du SQL, jamais par un type de persistance | les aides de chargement des tests d'intégration |
+| Une course est rendue certaine avec `Rendezvous`, jamais espérée avec `Task.WhenAll` | les tests de concurrence des suites d'intégration |
+| Une garantie que produit le framework se prouve à travers le framework | les réponses polymorphes, lues telles qu'elles sont transmises |
+| Une doublure garde le vrai comportement dont dépend une garantie | les constructeurs d'agrégats sous `TestDoubles` |
+| Une doublure écrite à la main remplace un substitut qui cacherait ce qui est testé | les loggers qui enregistrent |
+| La réhydratation est testée comme un acte à part : elle ne lève aucun événement et refuse une ligne impossible | la suite du domaine |
+| Les tests d'instruments affirment avec `ShouldContain` sur une file concurrente | les tests d'observabilité |
+| Un test de configuration écrit le budget qu'il affirme | les tests de la politique HTTP sortante |
+| Une valeur lue hors du dépôt est ancrée au nom du type | les noms des sections de configuration |
+| Un projet de présentation n'ouvre ses éléments internes qu'à ses propres tests unitaires | un `InternalsVisibleTo` chacun |
+| Une partie retirée emporte ses faits, jamais un fichier de test dont les autres faits tiennent encore | le fait qui a besoin de la partie s'en va, les faits voisins restent |
+| Les routes anonymes sont testées sur l'uniformité de leurs réponses, pas seulement sur le refus | `LoginUniformityTests` |
+| Un changement d'identifiants se prouve en rejouant le jeton en circulation | `SecurityStampRotationTests` |
+
+Les appels async passent `TestContext.Current.CancellationToken` ; les arguments génériques de NSubstitute
+utilisent `Arg.Any<CancellationToken>()`.
+
+## Pièges
+
+- `Result<TValue>.Value` lève une exception sur un échec : un motif qui le lit pendant le filtrage lève donc
+  aussi. Tester d'abord `IsFailure`.
+- FluentValidation lance les règles suivantes d'une propriété après l'échec de `NotNull()` ; un `Must` qui
+  déréférence a besoin de `.Cascade(CascadeMode.Stop)`.
+- `Arg.Is<T>` prend un arbre d'expression, qui refuse le filtrage par motif (CS8122).
+- L'horloge injectable ne déplace ni la validation des jetons ni le store des comptes, qui lisent l'horloge
+  système. Un test qui fait vieillir une session recule l'horloge avant de se connecter, puis l'avance, pour que
+  chaque jeton qu'il émet soit déjà valide à l'horloge système.
+- La fenêtre du limiteur de débit suit le temps réel ; `RateLimiting:Window` permet à un host de test de
+  l'élargir.
+- La suite de bout en bout appelle les routes de connexion jusqu'à neuf fois, sous les dix par minute que
+  `RateLimiting:AuthenticationPermitLimit` permet à une adresse : un second passage contre une pile conservée,
+  dans la même minute, échoue avec `429`.
+- Un dossier qui porte le nom du type qu'il contient rend la recherche de nom ambiguë (CS0118), et un dossier
+  `Options/` masque `Options.Create` : utiliser `new OptionsWrapper<T>(…)`.
+- Une cérémonie de passkey a besoin d'un en-tête `Origin`, que TestServer n'envoie pas ; `PasskeyTestSupport`
+  l'ajoute.
+- Un mail de compte part après la réponse : un test le lit donc avec `RequireLastEmailToAsync`, qui attend que
+  la file se vide, et appelle `Fixture.SettleMailAsync()` avant d'affirmer qu'aucun mail n'est parti.
+- Un projet de tests unitaires sans aucun test se termine avec le code 8 ; les projets du domaine et de
+  l'application ne l'ignorent que tant qu'ils ne contiennent aucun dossier de test.
+- Les fichiers `.cs` sont en UTF-8 avec BOM, et un fichier sans BOM fait échouer `format --check` ; les fichiers
+  `.md` sont en UTF-8 sans BOM, et un fichier qui en a un, ou qui contient un CR, fait échouer
+  `MarkdownEncodingTests`.
+- Un `using` inutilisé et un `<see cref="…"/>` périmé font échouer le build, puisque chaque projet génère son
+  fichier de documentation.

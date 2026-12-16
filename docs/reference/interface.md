@@ -249,21 +249,21 @@ Un arbitrage qui touche un seul domaine vit avec lui. Les autres sont ici.
 | AR-05 | Mots « campagne » et « Espace personnel » | [Ici](#ar-05--mots-campagne-et-espace-personnel) |
 | AR-06 | Partage en direct côté joueur | La feature sessions |
 | AR-07 | Forme cible des écrans | [Ici](#ar-07--forme-cible-des-écrans) |
-| AR-08 | Place des scénarios réutilisables | La feature library |
+| AR-08 | Place des scénarios réutilisables | La feature bibliothèque |
 | AR-09 | Trois modes de la vue session | [Ici](#ar-09--trois-modes-de-la-vue-session) |
-| AR-10 | Place du lien d'invitation | La feature spaces |
+| AR-10 | Place du lien d'invitation | La feature espaces |
 | AR-11 | Navigation dans le contenu | [Ici](#ar-11--navigation-dans-le-contenu) |
 | AR-12 | Partager n'est pas épingler | La feature sessions |
-| AR-13 | Invite à créer un compte | La feature local-mode |
-| AR-14 | Surface réduite de l'espace personnel | La feature spaces |
-| AR-15 | Capture immédiate à la première ouverture | La feature spaces |
-| AR-16 | Dossiers de l'espace personnel | La feature library |
-| AR-17 | Espace personnel hors du compteur | La feature spaces |
+| AR-13 | Invite à créer un compte | La feature mode local |
+| AR-14 | Surface réduite de l'espace personnel | La feature espaces |
+| AR-15 | Capture immédiate à la première ouverture | La feature espaces |
+| AR-16 | Dossiers de l'espace personnel | La feature bibliothèque |
+| AR-17 | Espace personnel hors du compteur | La feature espaces |
 | AR-18 | Configuration dans la vue session seule | La feature sessions |
 | AR-19 | Densité d'un écran | [Ici](#ar-19--densité-dun-écran) |
-| AR-20 | Dossiers par défaut modifiables | La feature library |
-| AR-21 | Libellé « Pro » | La feature spaces |
-| AR-22 | Espaces archivés | La feature spaces |
+| AR-20 | Dossiers par défaut modifiables | La feature bibliothèque |
+| AR-21 | Libellé « Pro » | La feature espaces |
+| AR-22 | Espaces archivés | La feature espaces |
 
 ### AR-01 — Ossature de navigation
 
@@ -396,8 +396,8 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 | Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
 | Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
-| Recherche | Toute surface du MJ dans un espace ouvert, et en tête de la vue joueur (UC-14 A4) | Dans la feature search |
-| Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature local-mode |
+| Recherche | Toute surface du MJ dans un espace ouvert, et en tête de la vue joueur (UC-14 A4) | Dans la feature recherche |
+| Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature mode local |
 | Statut de session et partage | Vue session | Dans la feature sessions |
 
 L'état de synchronisation et les bandeaux du mode local sont distincts : le premier parle du réseau, les

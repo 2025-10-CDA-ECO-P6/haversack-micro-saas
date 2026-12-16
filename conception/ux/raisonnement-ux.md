@@ -81,7 +81,7 @@ L'espace personnel ne se présente pas par un texte d'explication. Son modèle e
 
 L'analyse de l'architecture de l'information révèle un socle cohérent, avec trois points de force structurants.
 
-**Châssis mode local appliqué à la lettre** — Le [mode local](../../docs/features/local-mode/regles.md) (règles RB-01-NN et R-LOC-NN) est présent sur toutes les surfaces MJ sans exception. L'utilisateur sans compte accède au même espace de travail qu'un utilisateur connecté, avec des limites progressivement exposées (AR-13, AR-17). Aucune surface ne court-circuite ce modèle.
+**Châssis mode local appliqué à la lettre** — Le [mode local](../../docs/features/mode-local/regles.md) (règles RB-01-NN et R-LOC-NN) est présent sur toutes les surfaces MJ sans exception. L'utilisateur sans compte accède au même espace de travail qu'un utilisateur connecté, avec des limites progressivement exposées (AR-13, AR-17). Aucune surface ne court-circuite ce modèle.
 
 **Frontière MJ/joueur étanche et tenue bout-en-bout** — La séparation entre la surface MJ et la surface joueur est un déterminant de premier ordre (AR-03, NFR-CONF-01). Cette séparation n'est pas une option d'implémentation — c'est une garantie de conception. Elle est vérifiable sur chaque écran : aucune surface MJ n'expose de structure invisible depuis la surface joueur, et inversement.
 

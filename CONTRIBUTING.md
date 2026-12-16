@@ -5,8 +5,8 @@ What has to be true before a change is done, and where each rule is written.
 ## The gate
 
 A change is done when `dotnet cleanarch verify`, then `dotnet cleanarch coverage`,
-pass without overrides; [build and CI](docs/guides/build-and-ci.md#the-gate) says what each step
-checks, and [first run](docs/getting-started/first-run.md) what the machine needs.
+pass without overrides; [build and CI](docs/guides/build-et-ci.md#la-barrière) says what each step
+checks, and [first run](docs/prise-en-main/premier-lancement.md) what the machine needs.
 
 ## Rules and where they live
 
@@ -16,13 +16,13 @@ Each rule has one home, and a test holds it wherever a test can.
 |---|---|
 | How to work here: the commands, where code goes, what done means | [AGENTS.md](AGENTS.md) |
 | What may depend on what | [Architecture](docs/architecture/README.md), held by `tests/Architecture` |
-| Which project and folder a file goes in, and its name | [Project layout](docs/reference/project-layout.md) |
-| A feature's shape: an aggregate, or a service over a store | [Feature shapes](docs/architecture/feature-shapes.md) |
-| The contract every endpoint offers | [HTTP API](docs/architecture/http-api.md) |
-| Clean comments: the code reads by itself; a comment only says what the code cannot | [AGENTS.md › Changing code](AGENTS.md#changing-code), [the stack](docs/architecture/README.md#the-stack) |
+| Which project and folder a file goes in, and its name | [Project layout](docs/reference/organisation-du-projet.md) |
+| A feature's shape: an aggregate, or a service over a store | [Feature shapes](docs/architecture/formes-d-une-feature.md) |
+| The contract every endpoint offers | [HTTP API](docs/architecture/api-http.md) |
+| Clean comments: the code reads by itself; a comment only says what the code cannot | [AGENTS.md › Changing code](AGENTS.md#changing-code), [the stack](docs/architecture/README.md#la-pile) |
 | Extract an abstraction only once two real cases prove it | [AGENTS.md › Changing code](AGENTS.md#changing-code) |
-| How tests are written | [Testing › House rules](docs/guides/testing.md#house-rules) |
-| Adding and removing a feature | [Adding a feature](docs/guides/adding-a-feature.md), [Removing features](docs/guides/removing-features.md) |
+| How tests are written | [Testing › House rules](docs/guides/tester.md#règles-de-la-maison) |
+| Adding and removing a feature | [Adding a feature](docs/guides/ajouter-une-feature.md), [Removing features](docs/guides/retirer-une-feature.md) |
 | Migrations | [Migrations](docs/guides/migrations.md) |
 | Every setting | [Configuration](docs/reference/configuration.md), held by `ConfigurationSurfaceTests` |
 | How a page is written, and which pages move with the code | [AGENTS.md › Writing docs](AGENTS.md#writing-docs), [AGENTS.md › Done means](AGENTS.md#done-means) |
@@ -37,7 +37,7 @@ Each rule has one home, and a test holds it wherever a test can.
   it.
 - A constraint you checked by hand becomes a rule in `tests/Architecture`.
 - A choice goes on the page it concerns, with its reason; an ADR only as a last resort, as
-  [when to write one](docs/decisions/README.md#when-to-write-one) says.
+  [when to write one](docs/decisions/README.md#quand-en-écrire-un) says.
 - Commits and pull requests name their human author only, with no `Co-Authored-By` or "Generated
   with" line naming an AI tool; the author answers for every line and can explain it. Where a tool
   wrote code, an `Assisted-by: <tool>:<model>` trailer and the pull request's Assistance section are

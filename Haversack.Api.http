@@ -499,7 +499,7 @@ GET {{host}}/health/ready
 # 36. Rate limiting. The auth policy allows 10 requests per minute per client address; run this
 #     block repeatedly to get a 429 carrying Retry-After and a ProblemDetails body.
 #     Behind a proxy this partitions correctly only when ReverseProxy:Enabled is configured —
-#     otherwise every caller shares the proxy's single window. See docs/architecture/request-pipeline.md.
+#     otherwise every caller shares the proxy's single window. See docs/architecture/pipeline-des-requetes.md.
 POST {{api}}/auth/login
 Content-Type: application/json
 

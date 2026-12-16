@@ -17,7 +17,7 @@ Aucun juriste n'a encore été saisi : il le sera pendant J2. L'ouverture se fai
 | 2 | Haversack est-il sous-traitant du MJ pour le contenu qui décrit d'autres personnes (art. 28) ? L'espace personnel est-il concerné ? | Sous-traitant, au moins pour les espaces partagés | Haversack devient responsable, et doit informer ces personnes |
 | 3 | L'intérêt légitime tient-il pour le nom des invités, et pour les contributions gardées après un départ ? | Oui, données minimes et autres membres à protéger ([arguments](#le-nom-dun-invité)) | Revoir la base du nom, ou effacer les contributions |
 | 4 | Peut-on effacer tout l'espace personnel avec le compte, sans délai (art. 17) ? | Oui, personne d'autre n'y a accès | Prévoir un délai ou un avertissement |
-| 5 | Comment traiter une adresse utilisée par quelqu'un qui ne la possède pas ? | La question a presque disparu : un compte naît après la preuve de l'adresse ([inscription](../../../features/accounts.md#registration-and-email-confirmation)) | Confirmer que rien ne reste à traiter |
+| 5 | Comment traiter une adresse utilisée par quelqu'un qui ne la possède pas ? | La question a presque disparu : un compte naît après la preuve de l'adresse ([inscription](../../../features/comptes.md#inscription-et-confirmation-de-ladresse-e-mail)) | Confirmer que rien ne reste à traiter |
 
 ### Le nom d'un invité
 
@@ -60,9 +60,9 @@ flowchart LR
 |---|---|---|---|
 | 1 | Base légale de chaque traitement | [Registre](registre-des-traitements.md) | Proposée |
 | 2 | Réponses aux cinq questions | Cette page | À valider |
-| 3 | Accord de sous-traitance | [Plan](dpa-skeleton.md) | À rédiger |
+| 3 | Accord de sous-traitance | [Plan](plan-de-l-accord-de-sous-traitance.md) | À rédiger |
 | 4 | Politique de confidentialité | [Brouillon](public/politique-confidentialite.md) | Brouillon |
-| 5 | Textes courts à l'inscription et à l'entrée d'un invité | [Règles](../../../features/spaces/regles.md#données-personnelles-des-invités) | À rédiger |
+| 5 | Textes courts à l'inscription et à l'entrée d'un invité | [Règles](../../../features/espaces/regles.md#données-personnelles-des-invités) | À rédiger |
 | 6 | Registre | [Registre](registre-des-traitements.md) | Conception |
 
 Cet ordre est une proposition ; le juriste peut le changer. Les

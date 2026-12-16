@@ -11,13 +11,13 @@ before reading code to find the answer. Before you:
 
 | Do this | Read |
 |---|---|
-| Add your first type | [the overview](docs/getting-started/overview.md), then [the architecture](docs/architecture/README.md) |
-| Design a feature, or change what one must do | [designing a feature](docs/guides/concevoir-une-feature.md), in French, as the product pages |
-| Code a feature | [adding a feature](docs/guides/adding-a-feature.md), [feature shapes](docs/architecture/feature-shapes.md) |
-| Call another feature | [reaching another feature](docs/guides/reaching-another-feature.md) |
+| Add your first type | [the overview](docs/prise-en-main/vue-d-ensemble.md), then [the architecture](docs/architecture/README.md) |
+| Design a feature, or change what one must do | [designing a feature](docs/guides/concevoir-une-feature.md) |
+| Code a feature | [adding a feature](docs/guides/ajouter-une-feature.md), [feature shapes](docs/architecture/formes-d-une-feature.md) |
+| Call another feature | [reaching another feature](docs/guides/appeler-une-autre-feature.md) |
 | Change the model | [migrations](docs/guides/migrations.md) |
-| Add a setting | [adding a setting](docs/guides/adding-a-setting.md) |
-| Write a test | [the house rules](docs/guides/testing.md#house-rules) |
+| Add a setting | [adding a setting](docs/guides/ajouter-un-reglage.md) |
+| Write a test | [the house rules](docs/guides/tester.md#règles-de-la-maison) |
 | Ask why a choice was made | [the decisions](docs/decisions/README.md) |
 
 When two sources disagree, the first wins and the other is a defect to fix in the same change: tests
@@ -57,19 +57,19 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 - `--dry-run` first: it writes everything or nothing, and refuses while a model change awaits a migration.
 - Without `--fields`, the fields are `Name` and `Description`: placeholders to rewrite.
 - `add use-case` and `add event` need the rich shape; promote a simple feature first.
-- To change the code it writes: `templates copy`, [the guide](docs/guides/changing-generated-code.md).
+- To change the code it writes: `templates copy`, [the guide](docs/guides/changer-le-code-genere.md).
 
 ## Where code goes
 
 - Domain references nothing; Application, the domain; Infrastructure, the application; Presentation,
   the application, and only a host references the infrastructure modules.
-- [Project layout](docs/reference/project-layout.md): the project, folder and name of each file.
-- [Feature shapes](docs/architecture/feature-shapes.md): an aggregate when the feature has rules that
+- [Project layout](docs/reference/organisation-du-projet.md): the project, folder and name of each file.
+- [Feature shapes](docs/architecture/formes-d-une-feature.md): an aggregate when the feature has rules that
   protect a state, a service over a store otherwise; size does not enter into it.
-- [Modules and boundaries](docs/architecture/modules-and-boundaries.md): how features meet.
-- [HTTP API](docs/architecture/http-api.md): the contract every endpoint offers.
+- [Modules and boundaries](docs/architecture/modules-et-frontieres.md): how features meet.
+- [HTTP API](docs/architecture/api-http.md): the contract every endpoint offers.
 - A registration, an anonymous endpoint, a folder word, a domain event or a project joins a list a
-  test reads: [the closed lists](docs/guides/adding-a-feature.md#the-closed-lists-a-feature-joins).
+  test reads: [the closed lists](docs/guides/ajouter-une-feature.md#les-listes-fermées-quune-feature-rejoint).
 
 ## Changing code
 
@@ -83,20 +83,25 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 ## Never
 
 - Silence a diagnostic with `#pragma`, `<NoWarn>`, a lowered severity or a skipped test: fix the
-  code, or ask. [The gate](docs/guides/build-and-ci.md#the-gate) lists the silences kept.
+  code, or ask. [The gate](docs/guides/build-et-ci.md#la-barrière) lists the silences kept.
 - Edit by hand what a command writes: `.feature-manifest/`, `code-templates/manifest.json`,
   `cleanarch.json`, `docs/<folder>/index.md`; nor rewrite a migration a database has applied.
-- Lower `coverage.minimum` to pass: [re-measure it](docs/guides/testing.md#coverage).
+- Lower `coverage.minimum` to pass: [re-measure it](docs/guides/tester.md#couverture).
 - Answer `403` for another caller's record: it answers `404`, the owner being in the query
-  ([ADR 0004](docs/decisions/0004-ownership-is-in-the-query.md)).
+  ([ADR 0004](docs/decisions/0004-la-propriete-est-dans-la-requete.md)).
 
 ## Writing docs
 
+- `docs/` and `conception/` are in French: text, titles, page and folder names. Everything else is in English: code,
+  comments, commits, `.github/`, this file and every page outside those two folders. `DocumentationLanguageTests`
+  holds it. A code name stays as it is: the feature `Spaces` has its page in `docs/features/espaces.md`.
+- A generator writes its page and its table rows in English, under the code's name: translate and rename them in the
+  same change. [The project tool](docs/reference/cli.md#ce-que-loutil-lit-mot-pour-mot) lists what must stay in English.
 - One question per page, in the voice of "this project": no history, no plan vocabulary.
-- A page starts from `docs/_page-templates/` with [its frontmatter](docs/README.md#adding-a-page),
+- A page starts from `docs/_page-templates/` with [its frontmatter](docs/README.md#ajouter-une-page),
   then `dotnet cleanarch docs-index` lists it.
 - A choice goes on the page it concerns; an ADR only as a last resort, as
-  [the criteria](docs/decisions/README.md#when-to-write-one) say.
+  [the criteria](docs/decisions/README.md#quand-en-écrire-un) say.
 - Every path in backticks exists; write an illustration as a placeholder (`<Feature>`) or as prose.
 
 ## Done means
@@ -119,7 +124,7 @@ Written by this project's team: what no page above holds.
 
 - Domain and words: Haversack helps a game master prepare a role-playing game, run it and show the players
   what they choose. Read [the conception](conception/README.md) for why, and
-  [the glossary](docs/reference/glossaire.md) before naming anything. The product pages are in French.
+  [the glossary](docs/reference/glossaire.md) before naming anything.
 - Systems it talks to: none yet outside the local stack. Planned: Google sign-in, an e-mail relay to choose, and
   OVH as the host ([the deployment view](docs/reference/dossier-projet/dossier-d-architecture.md#déploiement)).
 - Leave alone: `conception/ux/maquettes/support.js`, which is generated and shared by every mockup; and the meaning of

@@ -9,30 +9,31 @@ status: Proposed
 
 Status: Proposed
 
-## Context
+## Contexte
 
-The forces at play, in a few sentences: what has to be decided and what constrains it: <context>.
+Les forces en jeu, en quelques phrases : ce qu'il faut décider et ce qui le contraint : <context>.
 
-## Decision
+## Décision
 
-The choice, stated as a rule the code follows, one bullet per face when it has several, and the
-test that holds it: <decision>.
+Le choix, énoncé comme une règle que le code suit, une puce par face quand il en a plusieurs, et le
+test qui la tient : <decision>.
 
-## Alternatives considered
+## Solutions écartées
 
-Each option a competent team would have weighed, one bullet each, named and followed by the reason
-it lost; leaving things as they are counts when it was one: <alternatives>.
+Chaque option qu'une équipe compétente aurait pesée, une puce pour chacune, nommée et suivie de la raison
+qui l'a fait perdre ; laisser les choses en l'état compte quand c'en était une : <alternatives>.
 
-## Consequences
+## Conséquences
 
-What becomes easier, what becomes harder, and what a maintainer must know before changing it; if it
-changes a row of [the stack](../architecture/README.md#the-stack), the row it changes: <consequences>.
+Ce qui devient plus facile, ce qui devient plus difficile, et ce qu'un mainteneur doit savoir avant d'y
+toucher ; si elle change une ligne de [la pile](../architecture/README.md#la-pile), la ligne
+qu'elle change : <consequences>.
 
-## When this decision does not apply
+## Quand cette décision ne s'applique pas
 
-Optional, and left out when the decision has no exception: each case it does not govern, one bullet
-each, with what governs it instead: <exceptions>.
+Facultatif, et omis quand la décision n'a pas d'exception : chaque cas qu'elle ne régit pas, une puce pour
+chacun, avec ce qui le régit à la place : <exceptions>.
 
-## Revisit when
+## À revoir quand
 
-The condition under which this decision should be looked at again: <trigger>.
+La condition qui doit faire réexaminer cette décision : <trigger>.

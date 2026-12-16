@@ -45,7 +45,7 @@ navigateur peut les effacer. Vous pouvez les exporter à tout moment.
 - Vous pouvez exporter chaque espace dans un format ouvert.
 - Vous répondez de ce que vous écrivez et partagez, y compris des droits d'auteur d'un livre de jeu et de ce
   qui concerne d'autres personnes. N'écrivez rien de sensible sur une personne réelle.
-- Si votre contenu décrit d'autres personnes, un [accord de sous-traitance](../dpa-skeleton.md) s'applique. Vous
+- Si votre contenu décrit d'autres personnes, un [accord de sous-traitance](../plan-de-l-accord-de-sous-traitance.md) s'applique. Vous
   l'acceptez avec ces conditions (à valider).
 - Un contenu illégal peut être retiré. Le signalement et le retrait sont à rédiger par un juriste.
 

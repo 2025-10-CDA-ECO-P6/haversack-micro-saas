@@ -41,14 +41,14 @@ rester dans une sauvegarde pendant ce temps. Après une restauration, les efface
 sauvegarde doivent être rejoués : la procédure est à écrire.
 
 **Journaux ordinaires.** Ils ne contiennent ni adresse e-mail, ni adresse IP, ni contenu de requête
-([journal des requêtes](../../../architecture/request-pipeline.md#request-logging)). Aucun journal ne doit
+([journal des requêtes](../../../architecture/pipeline-des-requetes.md#log-des-requêtes)). Aucun journal ne doit
 relier un compte à son adresse. Leur durée se fixe au déploiement.
 
 ## Supprimer son compte
 
 La suppression est immédiate et définitive. Les règles sont dans
-[la feature accounts](../../../features/accounts/regles.md#suppression-du-compte), le détail de chaque feature
-dans [son domaine](../../../features/accounts/domaine.md#ce-que-chaque-feature-fait).
+[la feature comptes](../../../features/comptes/regles.md#suppression-du-compte), le détail de chaque feature
+dans [son domaine](../../../features/comptes/domaine.md#ce-que-chaque-feature-fait).
 
 | Donnée | Sort | Raison |
 |---|---|---|
@@ -82,7 +82,7 @@ Si l'équilibre n'est pas retenu, il faudra offrir l'effacement de ces textes à
 
 | Droit | Titulaire d'un compte | Invité |
 |---|---|---|
-| Information (art. 13) | Politique de confidentialité, et rappel à l'inscription | À côté du champ de nom ([règles](../../../features/spaces/regles.md#données-personnelles-des-invités)) |
+| Information (art. 13) | Politique de confidentialité, et rappel à l'inscription | À côté du champ de nom ([règles](../../../features/espaces/regles.md#données-personnelles-des-invités)) |
 | Accès (art. 15) | Ses pages et l'export de ses espaces ; le reste sur demande | [Procédure](procedure-droits-invites.md) |
 | Rectification (art. 16) | Dans l'application | Procédure |
 | Effacement (art. 17) | Suppression du compte | Procédure |
@@ -108,7 +108,7 @@ sur l'écran du nom. Aucune preuve à part n'est gardée : sans elle, le nom n'e
 
 Un MJ peut écrire sur ses joueurs. Pour ce contenu, Haversack se voit comme sous-traitant du MJ. Cette
 position, et son application à l'espace personnel, sont à valider. Le contrat est préparé dans
-[le plan de l'accord](dpa-skeleton.md).
+[le plan de l'accord](plan-de-l-accord-de-sous-traitance.md).
 
 ## Points ouverts
 

@@ -20,7 +20,7 @@ Tous dans [les diagrammes de cas d'utilisation](cas-d-utilisation.md) :
 | Modèle | État | Où |
 |---|---|---|
 | Conceptuel (MCD) | Fait | [Modèle conceptuel](donnees.md#modèle-conceptuel) |
-| Logique (MLD) | Fait, un par feature | [spaces](../../features/spaces/domaine.md#données), [library](../../features/library/domaine.md#données), [sessions](../../features/sessions/domaine.md#les-données), [accounts](../../features/accounts/domaine.md#données), [mode local](../../features/local-mode/domaine.md#stockage-du-navigateur) |
+| Logique (MLD) | Fait, un par feature | [espaces](../../features/espaces/domaine.md#données), [bibliothèque](../../features/bibliotheque/domaine.md#données), [sessions](../../features/sessions/domaine.md#les-données), [comptes](../../features/comptes/domaine.md#données), [mode local](../../features/mode-local/domaine.md#stockage-du-navigateur) |
 | Physique (MPD) | **Manque** pour Haversack | Il se tire de la vraie base, après les premières migrations ([pourquoi](donnees.md#modèle-physique)) |
 
 La recherche n'a pas de données à elle.
@@ -29,10 +29,10 @@ La recherche n'a pas de données à elle.
 
 | Feature | Classes | États |
 |---|---|---|
-| spaces | [Agrégats](../../features/spaces/domaine.md#agrégats) | [Espace](../../features/spaces/domaine.md#espace), [invitation](../../features/spaces/domaine.md#invitation), [membre](../../features/spaces/domaine.md#membre), [accès invité](../../features/spaces/domaine.md#accès-invité) |
-| library | [Agrégats](../../features/library/domaine.md#agrégats) | [Document](../../features/library/domaine.md#états) |
+| spaces | [Agrégats](../../features/espaces/domaine.md#agrégats) | [Espace](../../features/espaces/domaine.md#espace), [invitation](../../features/espaces/domaine.md#invitation), [membre](../../features/espaces/domaine.md#membre), [accès invité](../../features/espaces/domaine.md#accès-invité) |
+| library | [Agrégats](../../features/bibliotheque/domaine.md#agrégats) | [Document](../../features/bibliotheque/domaine.md#états) |
 | sessions | [Les objets](../../features/sessions/domaine.md#les-objets) | [Session](../../features/sessions/domaine.md#les-états-dune-session) |
-| mode local | Aucun : le domaine reste sur le serveur | [Migration](../../features/local-mode/domaine.md#migration-vue-par-le-navigateur) |
+| mode local | Aucun : le domaine reste sur le serveur | [Migration](../../features/mode-local/domaine.md#migration-vue-par-le-navigateur) |
 
 Les comptes viennent du socle et la recherche ne fait que lire : ni l'un ni l'autre n'a de diagramme de classes.
 
@@ -41,12 +41,12 @@ Les comptes viennent du socle et la recherche ne fait que lire : ni l'un ni l'au
 | Sujet | Où |
 |---|---|
 | Une partie entière | [Conception détaillée](conception-detaillee.md#une-partie-de-bout-en-bout) |
-| Comptes : inscription, connexion, Google, mot de passe, suppression | [accounts](../../features/accounts/domaine.md) |
-| Espaces : création, invitation, liens, personnage, effacement | [spaces](../../features/spaces/domaine.md) |
-| Documents : dossiers, scénario, partage, réutilisation | [library](../../features/library/domaine.md) |
+| Comptes : inscription, connexion, Google, mot de passe, suppression | [comptes](../../features/comptes/domaine.md) |
+| Espaces : création, invitation, liens, personnage, effacement | [espaces](../../features/espaces/domaine.md) |
+| Documents : dossiers, scénario, partage, réutilisation | [bibliothèque](../../features/bibliotheque/domaine.md) |
 | Session : configuration, lancement, épinglage, fin, vue joueur | [sessions](../../features/sessions/domaine.md) |
-| Import d'un espace local | [mode local](../../features/local-mode/domaine.md#import-dun-espace) |
-| Recherche | [search](../../features/search/besoin.md#séquence-de-recherche) |
+| Import d'un espace local | [mode local](../../features/mode-local/domaine.md#import-dun-espace) |
+| Recherche | [recherche](../../features/recherche/besoin.md#séquence-de-recherche) |
 | Canal en direct | [Temps réel](../../architecture/temps-reel.md#la-séquence) |
 
 ## Flux et activités
@@ -56,7 +56,7 @@ Les comptes viennent du socle et la recherche ne fait que lire : ni l'un ni l'au
 | Flux de données et frontières de confiance | [Sécurité](securite.md#flux-de-données-et-frontières-de-confiance) |
 | Navigation entre les écrans | [Interface](../interface.md#navigation), en résumé dans [le cahier des charges](cahier-des-charges.md#carte-de-navigation) |
 | Déroulement de chaque cas, et parcours des personas | La page `besoin.md` de chaque [feature](../../features/index.md) |
-| Gel des espaces, après le MVP | [Espaces, UC-15](../../features/spaces/besoin.md#uc-15--geler-les-espaces-au-retour-en-gratuit) |
+| Gel des espaces, après le MVP | [Espaces, UC-15](../../features/espaces/besoin.md#uc-15--geler-les-espaces-au-retour-en-gratuit) |
 | Décision d'accès à un espace | [Accès aux espaces](../../architecture/acces-aux-espaces.md#la-décision) |
 
 ## Architecture

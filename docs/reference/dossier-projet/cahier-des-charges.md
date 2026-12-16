@@ -37,12 +37,12 @@ Chaque feature a ses pages : le besoin, les règles, les critères d'acceptation
 
 | Feature | Cas d'utilisation | Besoin | Règles |
 |---|---|---|---|
-| Mode local | UC-01 | [besoin](../../features/local-mode/besoin.md) | [règles](../../features/local-mode/regles.md) |
-| Espaces | UC-02, UC-11 | [besoin](../../features/spaces/besoin.md) | [règles](../../features/spaces/regles.md) |
-| Bibliothèque | UC-03, UC-04, UC-05, UC-13 | [besoin](../../features/library/besoin.md) | [règles](../../features/library/regles.md) |
+| Mode local | UC-01 | [besoin](../../features/mode-local/besoin.md) | [règles](../../features/mode-local/regles.md) |
+| Espaces | UC-02, UC-11 | [besoin](../../features/espaces/besoin.md) | [règles](../../features/espaces/regles.md) |
+| Bibliothèque | UC-03, UC-04, UC-05, UC-13 | [besoin](../../features/bibliotheque/besoin.md) | [règles](../../features/bibliotheque/regles.md) |
 | Sessions | UC-06 à UC-09, UC-12 | [besoin](../../features/sessions/besoin.md) | [règles](../../features/sessions/regles.md) |
-| Comptes | UC-10 | [besoin](../../features/accounts/besoin.md) | [règles](../../features/accounts/regles.md) |
-| Recherche | UC-14 | [besoin](../../features/search/besoin.md) | [règles](../../features/search/regles.md) |
+| Comptes | UC-10 | [besoin](../../features/comptes/besoin.md) | [règles](../../features/comptes/regles.md) |
+| Recherche | UC-14 | [besoin](../../features/recherche/besoin.md) | [règles](../../features/recherche/regles.md) |
 
 ### Les cas d'utilisation
 
@@ -105,9 +105,9 @@ flowchart TB
 
 - `accounts` vient du socle technique. Les autres features sont à coder.
 - Le schéma montre l'essentiel. La page de domaine de chaque feature donne la liste complète de ses ports et
-  de ses événements, par exemple [celle des espaces](../../features/spaces/domaine.md).
+  de ses événements, par exemple [celle des espaces](../../features/espaces/domaine.md).
 - Aucune feature ne lit les tables d'une autre : elle passe par un port ou un événement
-  ([modules et frontières](../../architecture/modules-and-boundaries.md)).
+  ([modules et frontières](../../architecture/modules-et-frontieres.md)).
 - `spaces` décide seule de l'accès à un espace
   ([accès aux espaces](../../architecture/acces-aux-espaces.md)).
 
@@ -140,7 +140,7 @@ que d'autres documents existent. La liste des écrans et les arbitrages sont dan
 ## Offres et limites
 
 Valeurs lues dans [la vision](../../../conception/vision/vision.md#3-modèle-de-monétisation) ; l'absence d'image et de
-corbeille sans compte, dans [les règles du mode local](../../features/local-mode/regles.md).
+corbeille sans compte, dans [les règles du mode local](../../features/mode-local/regles.md).
 
 | Façon d'utiliser | Pour entrer | Ce qu'elle permet | Limites |
 |---|---|---|---|

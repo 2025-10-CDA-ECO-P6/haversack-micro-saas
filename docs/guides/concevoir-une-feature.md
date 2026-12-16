@@ -9,7 +9,7 @@ description: Comment passer d'une idée à des tickets prêts à coder, quelles 
 ## Quand
 
 Une idée arrive, ou une feature écrite doit changer. À la fin, les pages disent quoi coder et comment savoir que c'est bon.
-La suite, le code, est dans [adding a feature](adding-a-feature.md).
+La suite, le code, est dans [adding a feature](ajouter-une-feature.md).
 
 ## Choisir la taille
 
@@ -42,8 +42,8 @@ L'ordre compte : chaque étape s'appuie sur la précédente. Revenir en arrière
 | 9. Les tickets | Quelle est la plus petite tranche qui se montre ? | [Un ticket](#écrire-un-ticket) dans [le backlog](../../conception/backlog.md) |
 
 Les cinq pages vivent dans `docs/features/<feature>/`, à côté de la page de synthèse `<feature>.md`, faite sur
-[le gabarit du socle](../_page-templates/feature.md). Deux exemples : [la recherche](../features/search.md), courte et sans
-données à elle, et [les espaces](../features/spaces.md), avec des états et des tables.
+[le gabarit du socle](../_page-templates/feature.md). Deux exemples : [la recherche](../features/recherche.md), courte et sans
+données à elle, et [les espaces](../features/espaces.md), avec des états et des tables.
 
 **Sans preuve**, l'idée reste une hypothèse : le dire dans la matrice, et ajouter une question
 [au guide d'entretien](../../conception/decouverte/guide-d-entretien.md). Ne jamais inventer un besoin ni un chiffre. Le
@@ -55,7 +55,7 @@ restent sous « À décider » de `besoin.md`, ou de `domaine.md` si elle est te
 **Après le MVP**, une idée tient en une ligne de la section « Après le MVP » de `besoin.md`. Ni règle, ni scénario, ni écran
 avant d'être programmée. Deux cas font exception, UC-13 et UC-15 : leurs règles sont déjà écrites, dans `besoin.md`.
 
-**Un choix technique** va sur la page qu'il concerne. [Un ADR](../decisions/README.md#when-to-write-one) reste le dernier
+**Un choix technique** va sur la page qu'il concerne. [Un ADR](../decisions/README.md#quand-en-écrire-un) reste le dernier
 recours.
 
 ### Chercher ce que l'idée contredit
@@ -95,9 +95,9 @@ coupe entre le serveur et l'écran.
 | Une feature voisine donne ou reçoit un port, un événement ? | Le `domaine.md` des deux, [la carte](../reference/dossier-projet/dossier-d-architecture.md) et [la conception détaillée](../reference/dossier-projet/conception-detaillee.md) |
 | Qui a le droit de lire, par quel identifiant ? | [L'accès aux espaces](../architecture/acces-aux-espaces.md) |
 | Une donnée personnelle, une durée, un stockage du navigateur ? | [Conservation et effacement](../reference/dossier-projet/rgpd/conservation-et-effacement.md), [le registre](../reference/dossier-projet/rgpd/registre-des-traitements.md), [la politique de confidentialité](../reference/dossier-projet/rgpd/public/politique-confidentialite.md) et [celle des cookies](../reference/dossier-projet/rgpd/public/politique-cookies.md) |
-| Que devient la donnée quand le compte disparaît ? | [Ce que chaque feature efface](../features/accounts/domaine.md#ce-que-chaque-feature-fait) |
+| Que devient la donnée quand le compte disparaît ? | [Ce que chaque feature efface](../features/comptes/domaine.md#ce-que-chaque-feature-fait) |
 | Une table ou une colonne ? | [Les données](../reference/dossier-projet/donnees.md) |
-| Cela marche-t-il sans compte ? | [Le mode local](../features/local-mode.md) |
+| Cela marche-t-il sans compte ? | [Le mode local](../features/mode-local.md) |
 | Un écran, un mot ou une exigence de plus ? | [L'interface](../reference/interface.md), [le glossaire](../reference/glossaire.md), [les exigences](../reference/exigences.md) |
 | Une nouvelle feature, ou un cas d'utilisation de plus ? | [La conception](../../conception/README.md#où-trouver-un-identifiant), [les cas d'utilisation](../reference/dossier-projet/cas-d-utilisation.md), [le cahier des charges](../reference/dossier-projet/cahier-des-charges.md) |
 | Un persona fait-il autrement ? | Son [parcours](../../conception/parcours/README.md) |

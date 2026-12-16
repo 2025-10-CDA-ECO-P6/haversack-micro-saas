@@ -6,11 +6,11 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 
 # Accès aux espaces
 
-**Rien de ce que décrit cette page n'est codé.** Les features spaces, library et sessions, le port
+**Rien de ce que décrit cette page n'est codé.** Les features espaces, library et sessions, le port
 `ISpaceAccess` et les types cités avec lui restent à écrire. La page fixe la règle que leur code
 devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
 
-En bref : un use case demande à la feature spaces ce que l'appelant peut faire dans l'espace, puis
+En bref : un use case demande à la feature espaces ce que l'appelant peut faire dans l'espace, puis
 met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond
 `404`, comme une ressource absente. Les raisons sont dans
 [la décision 1004](../decisions/1004-l-acces-passe-par-l-espace.md), et pour les invités dans
@@ -30,7 +30,7 @@ retirée (`PENDING`, `REMOVED`), un accès expiré ou révoqué (`EXPIRED`, `REV
 
 - Le rôle dépend de l'espace. C'est une donnée lue en base, jamais un rôle ni un claim du jeton : le
   template interdit à un use case de lire un rôle de compte
-  ([autorisation](request-pipeline.md#authorisation)).
+  ([autorisation](pipeline-des-requetes.md#autorisation)).
 - Un accès invité vaut pour une séance, et jusqu'à 24 heures après sa clôture (RB-09-01). Un accès
   durable à l'espace demande un compte (RB-09-11) : le lien d'espace crée un membre, jamais un invité.
 - Le [cookie d'invité](#le-cookie-dinvité) n'est accepté que sur les routes ouvertes aux invités ; ailleurs, il est
@@ -55,9 +55,9 @@ Il est prévu, pas codé.
 
 Un document se lit si les deux couches disent oui.
 
-1. **L'appartenance**, dans la feature spaces : cet appelant a-t-il accès à cet espace, avec quel
+1. **L'appartenance**, dans la feature espaces : cet appelant a-t-il accès à cet espace, avec quel
    rôle ou pour quelle session, et quels personnages lui sont associés ?
-2. **La visibilité**, dans la feature library : ce document est-il visible pour cet accès ?
+2. **La visibilité**, dans la feature bibliothèque : ce document est-il visible pour cet accès ?
 
 | Visibilité | MJ | Joueur membre ou invité |
 |---|---|---|
@@ -75,11 +75,11 @@ Un document se lit si les deux couches disent oui.
 ## Le port ISpaceAccess
 
 Une feature en atteint une autre par ses ports ou ses événements, jamais par ses tables
-([features et ports](modules-and-boundaries.md#features-meet-through-ports-and-events)). La feature
+([features et ports](modules-et-frontieres.md#les-features-se-rencontrent-par-des-ports-et-des-événements)). La feature
 spaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
-persistance l'implémente. Les features library, sessions et search le prennent dans leurs handlers, et le
+persistance l'implémente. Les features bibliothèque, sessions et search le prennent dans leurs handlers, et le
 canal en direct, dans sessions, s'en sert aussi, comme le montre
-[le guide](../guides/reaching-another-feature.md#a-read-port).
+[le guide](../guides/appeler-une-autre-feature.md#un-port-de-lecture).
 
 Esquisse, dont les noms restent à fixer avec le code :
 
@@ -100,9 +100,9 @@ public interface ISpaceAccess
 
 La feature écrit ensuite une seule requête, qui porte l'identifiant de la ressource, l'espace et la
 visibilité. Elle ne charge jamais une ressource pour la refuser après : c'est
-[la propriété dans la requête](../decisions/0004-ownership-is-in-the-query.md), étendue au partage.
+[la propriété dans la requête](../decisions/0004-la-propriete-est-dans-la-requete.md), étendue au partage.
 L'appartenance, elle, est lue par le port, dans une requête à part, car
-[aucune jointure ne relie deux schémas](persistence-model.md#one-database-a-schema-per-feature).
+[aucune jointure ne relie deux schémas](modele-de-persistance.md#une-seule-base-un-schéma-par-feature).
 
 Trois conséquences :
 
@@ -111,8 +111,8 @@ Trois conséquences :
 - L'appel au port est écrit dans le handler. Aucun comportement commun du médiateur ne le fait à sa
   place, et aucun filtre global ne cache les ressources en corbeille : la corbeille est un état du
   domaine, que chaque requête filtre, car
-  [le template n'a pas de suppression logique](persistence-model.md#deleting-removes-rows).
-- La réponse du port ne passe jamais par [le cache](shared-mechanisms.md#cache) : une révocation vaut
+  [le template n'a pas de suppression logique](modele-de-persistance.md#supprimer-retire-les-lignes).
+- La réponse du port ne passe jamais par [le cache](mecanismes-partages.md#cache) : une révocation vaut
   dès la requête suivante.
 
 ## La décision
@@ -228,7 +228,7 @@ restaure ; là, `ISpaceAccess` s'applique, et un espace archivé refuse la resta
 
 - **`404`** : l'appelant ne peut pas voir la ressource. La réponse est la même que pour un identifiant
   qui n'existe pas, code et texte compris : un `403` confirmerait que la ressource existe
-  ([erreurs et codes](http-api.md#errors-and-codes)).
+  ([erreurs et codes](api-http.md#erreurs-et-codes)).
 - **`403`** : l'appelant voit la ressource, mais l'action lui est interdite. Par exemple, un joueur
   veut modifier un document `PUBLIC`. La réponse ne lui apprend rien. Le template sait la produire :
   une erreur de type `Forbidden` devient `403`, dans
@@ -252,7 +252,7 @@ ses compteurs ignorent aussi les éléments cachés.
   répond `404`, pas une liste vide.
 - **Recherche** : elle reste dans l'espace courant (RB-14-01).
 - **Sans espace unique**, comme « mes espaces » ou le tableau de bord : la requête part des
-  appartenances de l'appelant, dans la feature spaces ; le tableau de bord y ajoute ses accès invités en cours,
+  appartenances de l'appelant, dans la feature espaces ; le tableau de bord y ajoute ses accès invités en cours,
   reliés à son compte (RB-09-15). Une autre feature qui en a besoin demande les
   espaces accessibles à un port de spaces. Ces use cases forment une courte liste fermée.
 
@@ -291,5 +291,5 @@ Les autres cas d'un invité supposent une route qui lui est ouverte, ou un invit
 
 Une écriture sur une ressource invisible répond comme sur une ressource absente : `404` avec un ETag
 précis, `412` avec `If-Match: *`
-([ETag et If-Match](http-api.md#etag-and-if-match)). Les cas propres à la diffusion sont dans
+([ETag et If-Match](api-http.md#etag-et-if-match)). Les cas propres à la diffusion sont dans
 [le temps réel](temps-reel.md#les-cas-à-tester).

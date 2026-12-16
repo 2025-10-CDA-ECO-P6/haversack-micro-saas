@@ -73,7 +73,7 @@ beside the form's fields; `session.signOut()` ends the session and clears the co
 ### The pages the mailed links open
 
 Password-reset and email-change mails link to pages this app does not have yet. Add
-`/reset-password` and `/confirm-email-change` as the contract in `docs/features/accounts.md`
+`/reset-password` and `/confirm-email-change` as the contract in `docs/features/comptes.md`
 ("The pages the mailed links open") describes, then point `PasswordReset:ResetPasswordUrl` and
 `EmailChange:ConfirmEmailChangeUrl` at this app's origin. The registration mail carries a code
 rather than a link: a registration page asks for it and posts it with the `registrationId` that
@@ -100,47 +100,7 @@ Under Compose, from the project root with the stack's `.env` in place, `docker c
 ## Join the stack
 
 `docker compose up` starts the app once `docker-compose.yml` includes it and `.env.example` names
-its port, two of the lines listed under "Joining a project generated without one" below.
+its port.
 
 Removing the app is deleting this folder, its `include:` line and its port in `.env.example`, then
 running `pnpm install` in `src/Web`.
-
-## Joining a project generated without one
-
-A project whose workspace holds other apps takes this one later, at the project root:
-
-```bash
-dotnet new cleanarch-webapp -n App --framework <framework> --scope haversack
-dotnet cleanarch add web-app --name App --framework <framework>
-```
-
-`src/Web/README.md` gives the first app's command, with the workspace. The lines `--web` writes for
-this app in files the item template cannot edit are listed below, each placed by the lines it goes
-beside. The command makes them all, leaves those in place already, or makes none when one of those
-lines is not found exactly once, then records the app in `cleanarch.json`.
-
-The edits:
-
-- in `docker-compose.yml`, after the line:
-
-  ```yaml
-  include:
-  ```
-
-  add:
-
-  ```yaml
-    - path: src/Web/apps/App/compose.yml
-  ```
-
-- in `.env.example`, after the line:
-
-  ```bash
-  # Web apps, loopback only: one port per app, named after its folder.
-  ```
-
-  add:
-
-  ```bash
-  WEB_APP_HOST_PORT=4200
-  ```

@@ -96,7 +96,7 @@ pèsent le plus : un bon résultat ici ne suffit donc pas.
 Aucun outil ne mesure toute l'empreinte. Le lien entre les octets et les impacts se fait dans l'analyse.
 
 **État** : l'outil est intégré. À chaque passage, la chaîne pèse le premier chargement de chaque app et refuse un dépassement
-([fonctionnement](../../../guides/testing.md#the-browser-smoke)). Il ne sait pas encore jouer un parcours : les écrans
+([fonctionnement](../../../guides/tester.md#le-smoke-test-du-navigateur)). Il ne sait pas encore jouer un parcours : les écrans
 n'existent pas.
 
 ## Relevés suivants

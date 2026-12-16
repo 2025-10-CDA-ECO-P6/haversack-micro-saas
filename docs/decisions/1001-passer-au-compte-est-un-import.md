@@ -9,13 +9,13 @@ status: Accepted
 
 Status: Accepted
 
-## Context
+## Contexte
 
 Un MJ qui crée un compte veut y retrouver ce qu'il a préparé sans compte. Le contenu vient d'un navigateur : le serveur
 ne peut pas lui faire confiance, ni prouver à qui il appartient. Une coupure peut tomber au pire moment, entre
 l'enregistrement et la réponse. Personne ne doit perdre sa campagne.
 
-## Decision
+## Décision
 
 - Chaque espace passe **une fois, en entier, du navigateur vers le serveur**. Il n'y a ni retour, ni fusion.
 - Une requête porte un seul espace. Tout est enregistré, ou rien.
@@ -24,10 +24,10 @@ l'enregistrement et la réponse. Personne ne doit perdre sa campagne.
 - La copie locale n'est effacée qu'après un succès confirmé. Le serveur garde une empreinte de chaque import, pour
   reconnaître une reprise et ne rien effacer de plus récent.
 
-Rien n'est codé. Les [scénarios du mode local](../features/local-mode/acceptation.md) diront si la décision est tenue,
+Rien n'est codé. Les [scénarios du mode local](../features/mode-local/acceptation.md) diront si la décision est tenue,
 dont la reprise après une coupure et le refus sans écriture.
 
-## Alternatives considered
+## Solutions écartées
 
 - **Synchroniser en continu.** L'app marcherait hors ligne avec un compte, mais il faudrait un journal de modifications et
   une façon de régler chaque conflit. C'est un produit en soi.
@@ -36,7 +36,7 @@ dont la reprise après une coupure et le refus sans écriture.
 - **Demander une preuve que le contenu appartient au MJ.** Impossible : le navigateur ne partage aucun secret avec le
   serveur. Une confirmation à l'écran répond au risque réel, celui d'un ordinateur partagé.
 
-## Consequences
+## Conséquences
 
 - Aucun conflit à résoudre, et aucun état intermédiaire à réparer.
 - Le même format sert deux usages : un changement du format touche l'export et l'import.
@@ -44,6 +44,6 @@ dont la reprise après une coupure et le refus sans écriture.
 - Une fois en ligne, l'espace demande le réseau. Garder une saisie pendant une coupure est un autre sujet
   (NFR-OFF-04, dans [les exigences](../reference/exigences.md)).
 
-## Revisit when
+## À revoir quand
 
 Des MJ demandent à préparer hors ligne **avec** leur compte, et l'abandon du mode local pour cette raison est mesuré.

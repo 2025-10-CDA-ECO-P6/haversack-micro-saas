@@ -25,7 +25,7 @@ les schémas, un cadre en pointillés n'est pas encore codé.
 | [Un invité n'est pas un compte](../../decisions/1006-un-invite-n-est-pas-un-compte.md) | Un compte anonyme créé en silence | Prévu |
 | Un événement part après l'enregistrement, et un passage régulier rattrape les pertes | Un bus de messages à exploiter | Fait |
 
-Les choix du socle et leurs raisons sont dans [l'architecture](../../architecture/README.md#the-stack). Les
+Les choix du socle et leurs raisons sont dans [l'architecture](../../architecture/README.md#la-pile). Les
 raisons des choix propres à Haversack sont dans leur page de décision, qui donne aussi son statut.
 
 ## Contexte
@@ -98,11 +98,11 @@ flowchart LR
 |---|---|---|
 | App | L'application du MJ et la surface du joueur | Structure faite, écrans à écrire |
 | Landing | La page publique | Structure faite, contenu à écrire. Le code la rend encore par Node.js ; les fichiers fixes sont prévus ([décision](../../decisions/1007-angular-pour-les-deux-apps.md)) |
-| API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/background-jobs.md)) | Socle fait, features à écrire |
+| API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/taches-de-fond.md)) | Socle fait, features à écrire |
 | Canal en direct | Prévenir les joueurs et le MJ connectés. Son code sera dans la feature sessions, et il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
 | PostgreSQL | Toutes les données en ligne | Fait |
-| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/library/domaine.md)). Une image s'envoie aussi par l'API, qui vérifie droit, taille et format. L'App n'emploie pas l'envoi direct par adresse signée que propose [Files](../../features/files.md) | Fait, images des documents prévues |
-| Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/local-mode/domaine.md#stockage-du-navigateur)) |
+| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/bibliotheque/domaine.md)). Une image s'envoie aussi par l'API, qui vérifie droit, taille et format. L'App n'emploie pas l'envoi direct par adresse signée que propose [Fichiers](../../features/fichiers.md) | Fait, images des documents prévues |
+| Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/mode-local/domaine.md#stockage-du-navigateur)) |
 
 Les frontières de confiance entre ces blocs sont dessinées dans
 [la sécurité](securite.md#flux-de-données-et-frontières-de-confiance).
@@ -152,7 +152,7 @@ flowchart TB
 ```
 
 Le détail des projets et le trajet d'une requête sont dans
-[l'architecture du code](../../architecture/README.md#how-a-request-travels).
+[l'architecture du code](../../architecture/README.md#le-trajet-dune-requête).
 
 ## Les features et leurs échanges
 
@@ -163,11 +163,11 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 
 | Feature qui répond | Question ou action | Feature qui demande |
 |---|---|---|
-| [spaces](../../features/spaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
+| [espaces](../../features/espaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
 | spaces | Quels espaces cet appelant peut-il ouvrir ? | Une feature qui lit sur plusieurs espaces |
 | spaces | Quels joueurs, membres et invités, ont accès à cette session ? | sessions |
 | spaces | Quels espaces existent, et de quel type, par petits lots ? | library, pour créer les dossiers manquants et retirer le contenu d'un espace effacé |
-| [library](../../features/library/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
+| [bibliothèque](../../features/bibliotheque/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
 | library | Lire les documents visibles d'une liste, d'un dossier ou de tout l'espace ; les dossiers ; vérifier un scénario | sessions |
 | library | Créer ou partager un document, avec l'épinglage, en une fois | sessions |
 | library | Quels documents et dossiers existent encore ? | sessions et spaces, pour rattraper un événement perdu |
@@ -176,9 +176,9 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 | sessions | Quels documents sont liés à cette session ? | search |
 | sessions | Cette note est-elle figée par une session archivée ? (R-SES-35) | library |
 | library, sessions | Lire tout le contenu d'un espace, pour l'export | spaces |
-| library, sessions | Écrire le contenu d'un espace importé ([import](../../features/local-mode/domaine.md#import-dun-espace)) | spaces |
+| library, sessions | Écrire le contenu d'un espace importé ([import](../../features/mode-local/domaine.md#import-dun-espace)) | spaces |
 | library, sessions | Effacer tout le contenu d'un espace, par un port commun | spaces |
-| [profiles](../../features/accounts/domaine.md#la-feature-profiles) | Quels noms affichent ces comptes ? | spaces |
+| [profiles](../../features/comptes/domaine.md#la-feature-profiles) | Quels noms affichent ces comptes ? | spaces |
 | Comptes, du socle | Quels comptes existent encore ? Quelle adresse et quelle langue a ce compte ? | spaces |
 | E-mail, du socle | Prévenir les membres d'un espace effacé (R-SPA-45) | spaces |
 | Fichiers, du socle | Recevoir l'image d'un document, la lire, l'effacer avec lui | library |
@@ -265,12 +265,12 @@ flowchart TB
 ```
 
 - **Les images** viennent d'un même commit. Elles tournent sans droits d'administration
-  ([l'image](../../guides/deployment.md#the-image)).
+  ([l'image](../../guides/deploiement.md#limage)).
 - **Les migrations** s'appliquent avant l'API, avec un compte de base de données à part
-  ([détail](../../guides/deployment.md#migrations-at-release)).
-- **HTTPS** s'arrête au proxy placé devant ([détail](../../guides/deployment.md#behind-a-proxy)).
+  ([détail](../../guides/deploiement.md#les-migrations-à-la-release)).
+- **HTTPS** s'arrête au proxy placé devant ([détail](../../guides/deploiement.md#derrière-un-proxy)).
 - **Une seule instance de l'API** tourne jusqu'à ce que l'essai de charge montre une limite. Plusieurs demandent des
-  réglages ([liste](../../guides/deployment.md#several-instances)), et un relais pour le canal en direct, à choisir
+  réglages ([liste](../../guides/deploiement.md#plusieurs-instances)), et un relais pour le canal en direct, à choisir
   alors ([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
 - **Sur une machine de développement**, `docker-compose.yml` lance tout, avec des services de remplacement. Ce
   n'est pas un modèle de production.

@@ -3,15 +3,15 @@
 Written by `dotnet cleanarch docs-index` from the frontmatter of each page:
 edit the pages, then run it again.
 
-- [Architecture](README.md) - How this project is layered, which way its source dependencies point, and which tests hold the rule.
+- [Architecture](README.md) - Comment ce projet est découpé en couches, dans quel sens pointent ses dépendances de source, et quels tests tiennent la règle.
+- [API HTTP](api-http.md) - Le contrat que chaque endpoint offre à un client, de la gestion des versions et du format d'erreur aux écritures conditionnelles, aux nouvelles tentatives sans risque et aux collections.
 - [Accès aux espaces](acces-aux-espaces.md) - Comment Haversack décide qui peut lire ou modifier une ressource d'un espace, et ce que l'API répond sinon.
-- [Domain and results](domain-and-results.md) - How an aggregate enforces its rules, how a use case reports an expected failure as a value, and how a fact becomes a domain event.
-- [Feature shapes](feature-shapes.md) - Which of the two shapes a feature takes, an aggregate with use cases or a service over a store, and the one question that chooses.
-- [HTTP API](http-api.md) - The contract every endpoint offers a client, from versioning and the error format to conditional writes, safe retries and collections.
-- [Layers and projects](layers-and-projects.md) - Which projects make up each layer, what each holds, and how a project declares what it references.
-- [Modules and boundaries](modules-and-boundaries.md) - What a feature or an infrastructure module may depend on, so that each one stays removable.
-- [Persistence model](persistence-model.md) - How this project stores its data, from the schema per feature and the rows apart from the aggregates to the save, deletion and concurrency.
-- [Ports and adapters](ports-and-adapters.md) - How the application reaches storage and the outside world only through ports, where each port is declared and what implements it.
-- [Request pipeline](request-pipeline.md) - The pipeline every request crosses, in its order, and why each step sits where it does.
-- [Shared mechanisms](shared-mechanisms.md) - The mechanisms a feature composes without writing them, such as the cache, the outbound HTTP budget, the clock and the current caller.
+- [Couches et projets](couches-et-projets.md) - Quels projets composent chaque couche, ce que contient chacun, et comment un projet déclare ce qu'il référence.
+- [Domaine et résultats](domaine-et-resultats.md) - Comment un agrégat fait respecter ses règles, comment un use case rend un échec attendu sous forme de valeur, et comment un fait devient un événement du domaine.
+- [Formes d'une feature](formes-d-une-feature.md) - Laquelle des deux formes prend une feature, un agrégat avec des use cases ou un service sur un store, et la seule question qui en décide.
+- [Modules et frontières](modules-et-frontieres.md) - De quoi une feature ou un module d'infrastructure peut dépendre, pour que chacun reste retirable.
+- [Modèle de persistance](modele-de-persistance.md) - Comment ce projet stocke ses données, du schéma par feature et des lignes séparées des agrégats à la sauvegarde, à la suppression et à la concurrence.
+- [Mécanismes partagés](mecanismes-partages.md) - Les mécanismes qu'une feature compose sans les écrire, comme le cache, le budget HTTP sortant, l'horloge et l'appelant courant.
+- [Pipeline des requêtes](pipeline-des-requetes.md) - Le pipeline que traverse chaque requête, dans son ordre, et pourquoi chaque étape est à sa place.
+- [Ports et adaptateurs](ports-et-adaptateurs.md) - Comment l'application n'atteint le stockage et le monde extérieur que par des ports, où chaque port est déclaré et ce qui l'implémente.
 - [Temps réel](temps-reel.md) - Comment les joueurs voient un partage sans recharger la page pendant une session, et ce qui protège ce canal.

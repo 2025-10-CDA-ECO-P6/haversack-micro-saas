@@ -314,9 +314,9 @@ UC-15 n'est pas classé : il attend l'offre payante.
 
 | Cas | Où le lire |
 |---|---|
-| UC-01 | [Mode local](../../features/local-mode/besoin.md) |
-| UC-02, UC-11, UC-15 | [Espaces](../../features/spaces/besoin.md) |
-| UC-03, UC-04, UC-05, UC-13 | [Bibliothèque](../../features/library/besoin.md) |
+| UC-01 | [Mode local](../../features/mode-local/besoin.md) |
+| UC-02, UC-11, UC-15 | [Espaces](../../features/espaces/besoin.md) |
+| UC-03, UC-04, UC-05, UC-13 | [Bibliothèque](../../features/bibliotheque/besoin.md) |
 | UC-06, UC-07, UC-08, UC-09, UC-12 | [Sessions](../../features/sessions/besoin.md) |
-| UC-10 | [Comptes](../../features/accounts/besoin.md) |
-| UC-14 | [Recherche](../../features/search/besoin.md) |
+| UC-10 | [Comptes](../../features/comptes/besoin.md) |
+| UC-14 | [Recherche](../../features/recherche/besoin.md) |

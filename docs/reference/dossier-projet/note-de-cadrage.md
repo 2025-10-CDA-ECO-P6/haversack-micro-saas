@@ -115,7 +115,7 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 | Un produit complet d'emblée rend un échec difficile à expliquer | Non coté | Une mesure séparée pour chaque pilier |
 | Le joueur se contente mal d'une vue en lecture seule (H4) | Non coté | Mesure du partage et entretiens |
 | Le one-shot reste servi comme une campagne | Non coté | Choix assumé au MVP ; la création accélérée vient après |
-| Un navigateur efface les données locales | Très élevé | Demande de conservation, bandeau, export ([règles](../../features/local-mode/regles.md)) |
+| Un navigateur efface les données locales | Très élevé | Demande de conservation, bandeau, export ([règles](../../features/mode-local/regles.md)) |
 | Un secret du MJ arrive chez un joueur, par un contrôle d'accès oublié | Élevé | [Sécurité](securite.md) et [stratégie de test](strategie-de-test.md) |
 | La validation juridique arrive tard | Non coté | Saisir le juriste pendant J2, en parallèle du code |
 | Le coût de l'offre gratuite est inconnu | Non coté | La méthode de calcul est dans la [note business](../../../conception/vision/note-business.md) ; les chiffres demandent une mesure |
@@ -126,7 +126,7 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 - Le porteur du projet tranche le périmètre et les points ouverts.
 - Une règle du produit vit dans la page de sa feature, un choix technique dans la page ou
   [la décision](../../decisions/README.md) concernée.
-- Un changement passe par les contrôles de [la chaîne de construction](../../guides/build-and-ci.md).
+- Un changement passe par les contrôles de [la chaîne de construction](../../guides/build-et-ci.md).
 
 ## Points ouverts
 

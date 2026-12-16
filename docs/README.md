@@ -1,74 +1,74 @@
 ---
 type: reference
 title: Documentation
-description: Which page answers a question about this project, and where a new page goes.
+description: Quelle page répond à une question sur ce projet, et où va une nouvelle page.
 ---
 
 # Documentation
 
-Which page answers your question, and where a new page goes.
+Quelle page répond à une question, et où va une nouvelle page.
 
-## How these pages are organised
+## Comment ces pages sont rangées
 
-| Folder | A page belongs here when the reader is |
+| Dossier | Une page y a sa place quand le lecteur |
 |---|---|
-| [getting-started](getting-started/index.md) | new to this project, reading once and in order, from [the overview](getting-started/overview.md) |
-| [architecture](architecture/index.md) | learning the rules every layer, feature and endpoint follows |
-| [features](features/index.md) | using, configuring or removing one capability |
-| [guides](guides/index.md) | doing a task again: add, remove, migrate, test, ship |
-| [reference](reference/index.md) | looking up a setting, a route, a code or a folder |
-| [decisions](decisions/index.md) | asking why a choice was made |
+| [prise-en-main](prise-en-main/index.md) | découvre ce projet et lit une fois, dans l'ordre, à partir de [la vue d'ensemble](prise-en-main/vue-d-ensemble.md) |
+| [architecture](architecture/index.md) | apprend les règles que suivent chaque couche, chaque feature et chaque endpoint |
+| [features](features/index.md) | utilise, règle ou retire une capacité |
+| [guides](guides/index.md) | refait une tâche : ajouter, retirer, migrer, tester, livrer |
+| [reference](reference/index.md) | cherche un réglage, une route, un code ou un dossier |
+| [decisions](decisions/index.md) | demande pourquoi un choix a été fait |
 
-[The index](index.md) links each folder's own index, which lists its pages by their title and
-their description. `dotnet cleanarch docs-index` writes every index from the frontmatter of
-the pages this project holds, so a page appears there once it exists, and leaves once it is gone.
+[L'index](index.md) mène à l'index de chaque dossier, qui liste ses pages par leur titre et
+leur description. `dotnet cleanarch docs-index` écrit chaque index à partir du frontmatter des
+pages que ce projet contient : une page y apparaît donc dès qu'elle existe, et en sort dès qu'elle disparaît.
 
-## Decisions
+## Décisions
 
-[The decisions](decisions/README.md) say when a choice deserves an ADR, and
-[their index](decisions/index.md) lists every one with its status.
-[The stack](architecture/README.md#the-stack) records the choices this project started
-with.
+[Les décisions](decisions/README.md) disent quand un choix mérite un ADR, et
+[leur index](decisions/index.md) les liste toutes avec leur statut.
+[La pile](architecture/README.md#la-pile) consigne les choix avec lesquels ce projet a
+commencé.
 
-## Adding a page
+## Ajouter une page
 
-| You add | Where | Start from |
+| Ce qu'on ajoute | Où | Partir de |
 |---|---|---|
-| A feature | `features/<feature>.md` | [the feature template](_page-templates/feature.md); `add feature` writes it for you |
-| The design of a feature | `features/<feature>/`, five pages | [the design guide](guides/concevoir-une-feature.md), which names the template of each |
-| A how-to | `guides/<task>.md` | [the how-to template](_page-templates/how-to.md) |
-| A decision | `decisions/NNNN-<title>.md`, numbered from 1000 | [the ADR template](_page-templates/adr.md) |
-| A setting | a section in the configuration reference | the table shape there |
-| A route or a code | a row in the API reference | the table shape there |
+| Une feature | `features/<feature>.md` | [le gabarit de feature](_page-templates/feature.md) ; `add feature` l'écrit sous le nom du code, à renommer en français |
+| La conception d'une feature | `features/<feature>/`, cinq pages | [le guide de conception](guides/concevoir-une-feature.md), qui nomme le gabarit de chacune |
+| Un mode d'emploi | `guides/<task>.md` | [le gabarit de mode d'emploi](_page-templates/guide.md) |
+| Une décision | `decisions/NNNN-<title>.md`, numérotée à partir de 1000 | [le gabarit d'ADR](_page-templates/adr.md) |
+| Un réglage | une section de la référence de configuration | la forme de tableau qui s'y trouve |
+| Une route ou un code | une ligne de la référence de l'API | la forme de tableau qui s'y trouve |
 
-Then run `dotnet cleanarch docs-index`, which lists the new page in its folder's index;
-`add feature` and `remove feature --apply` run it for the page they write or delete. `verify` fails
-while an index no longer lists its folder's pages as their frontmatter says.
+Lancer ensuite `dotnet cleanarch docs-index`, qui liste la nouvelle page dans l'index de son dossier ;
+`add feature` et `remove feature --apply` le lancent pour la page qu'ils écrivent ou suppriment. `verify` échoue
+tant qu'un index ne liste plus les pages de son dossier comme le dit leur frontmatter.
 
-The pages form a bundle in the [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
-(OKF v0.2), so a reader, an agent or a tool learns what a page is and what it answers from its
-frontmatter, without opening it, and each folder's index is written from that frontmatter rather
-than kept by hand. Every page opens with its frontmatter, at the first byte of the file, before its
-`# ` heading:
+Les pages forment un ensemble au format [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+(OKF v0.2) : un lecteur, un agent ou un outil apprend donc ce qu'est une page et à quoi elle répond par son
+frontmatter, sans l'ouvrir, et l'index de chaque dossier est écrit à partir de ce frontmatter au lieu
+d'être tenu à la main. Chaque page s'ouvre sur son frontmatter, au premier octet du fichier, avant son
+titre `# ` :
 
 ```yaml
 ---
 type: guide
-title: Adding a feature
-description: How to add a feature of your own, in the shape its rules call for, with its tests and its page.
+title: Ajouter une feature
+description: Comment ajouter une feature à soi, dans la forme que ses règles demandent, avec ses tests et sa page.
 ---
 ```
 
-| Field | Holds |
+| Champ | Contient |
 |---|---|
-| `type` | the folder's: `guide` under getting-started and guides, `concept` under architecture, `reference` under reference, `feature` under features, `decision` under decisions; a folder's `README.md` takes the one that fits it |
-| `title` | the page's `# ` heading, word for word; the index lists the page under it |
-| `description` | one sentence: the question the page answers, which the index shows beside its title |
-| `status` | on a decision only: the state its `Status:` line opens with, such as `Proposed`, `Accepted` or `Superseded` |
-| `tags` | optional, a list such as `[persistence, http]`; left out rather than empty |
+| `type` | celui du dossier : `guide` sous prise-en-main et guides, `concept` sous architecture, `reference` sous reference, `feature` sous features, `decision` sous decisions ; le `README.md` d'un dossier prend celui qui lui convient |
+| `title` | le titre `# ` de la page, mot pour mot ; l'index liste la page sous ce titre |
+| `description` | une phrase : la question à laquelle la page répond, que l'index montre à côté de son titre |
+| `status` | sur une décision seulement : l'état par lequel commence sa ligne `Status:`, comme `Proposed`, `Accepted` ou `Superseded` |
+| `tags` | facultatif, une liste comme `[persistence, http]` ; omis plutôt que vide |
 
-A template carries `type: template` and a placeholder in each other field: set the type of the page's
-folder and replace every placeholder. `DocumentationFrontmatterTests` fails on a page whose
-frontmatter is missing, holds a type outside the list, or disagrees with its heading or its status.
+Un gabarit porte `type: template` et un marqueur dans chaque autre champ : mettre le type du dossier de la page et
+remplacer chaque marqueur. `DocumentationFrontmatterTests` échoue sur une page dont le
+frontmatter manque, contient un type hors de la liste, ou contredit son titre ou son statut.
 
-[AGENTS.md › Writing docs](../AGENTS.md#writing-docs) holds the rules for writing them.
+[AGENTS.md › Writing docs](../AGENTS.md#writing-docs) contient les règles pour les écrire.

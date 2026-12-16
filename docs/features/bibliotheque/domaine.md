@@ -1,0 +1,640 @@
+---
+type: feature
+title: "Bibliothèque : domaine"
+description: Les objets de la feature bibliothèque, leurs états, les événements et les ports qui la relient aux autres, et ses tables.
+---
+
+# Bibliothèque : domaine
+
+Rien n'est codé : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
+permis ou refusé est dans les [règles](regles.md).
+
+## Le modèle documentaire
+
+Un document a deux couches : des **blocs**, le contenu libre, et des **liens** ordonnés vers d'autres
+documents. Le reste est facultatif.
+
+| Élément | Ce que c'est | Ce que ce n'est pas |
+|---|---|---|
+| Document sans type | Un titre et des blocs. La forme la plus légère | Un document incomplet |
+| Type | Une catégorie, avec parfois des propriétés à côté des blocs | Une contrainte sur le contenu |
+| Modèle | Un document marqué `isReusable`, dont on part pour en créer un autre | Un lien durable : la copie ne suit pas |
+| Tag | Un mot librement posé sur un document | Un dossier, un type, une taxonomie |
+| Note | Un document, souvent sans type ou de type note | Un objet à part |
+| Fiche de PNJ, lieu, faction, objet | Un document, typé ou non | Un objet métier : il n'en faudrait un que pour un comportement propre |
+
+Type et modèle sont indépendants. Un document peut avoir l'un, l'autre, les deux ou aucun.
+
+Quatre façons d'employer le même modèle :
+
+```text
+Scénario avec scènes
+  SCENARIO « La Crypte Maudite »        blocs : introduction
+    1. SCENE « Entrée de la crypte »    blocs : description
+         1. NPC « Le gardien zombie »
+         2. LOCATION « Carte de l'entrée »
+    2. SCENE « La salle du trône »
+    3. SCENE « Le boss final »
+
+Scénario d'un seul tenant
+  SCENARIO « One-shot express »         blocs : tout le contenu, aucun lien
+
+Scénario qui en contient d'autres
+  SCENARIO « Campagne épique, acte 1 »
+    1. SCENARIO « Chapitre 1, la forêt »
+    2. SCENARIO « Chapitre 2, la ville »
+
+Scène avec révélations
+  SCENE « Entrée de la crypte »         GM_ONLY
+    1. REVEAL « Inscription sur la porte »   GM_ONLY, puis PUBLIC au partage
+    2. REVEAL « Carte partielle »            GM_ONLY, puis PUBLIC au partage
+    3. NPC « Le gardien zombie »             GM_ONLY
+```
+
+## Agrégats
+
+Dans la feature, chaque objet a son type d'identifiant : le compilateur refuse un dossier à la place d'un document. Ce
+qui vient d'une autre feature reste un `Guid`, car aucune ne référence les types d'une autre.
+
+```mermaid
+classDiagram
+    class Document {
+        <<agrégat>>
+        +DocumentId Id
+        +Guid SpaceId
+        +FolderId FolderId
+        +string Title
+        +DocumentTypeId? TypeId
+        +DocumentProperties? Properties
+        +Visibility Visibility
+        +DocumentState State
+        +Slug Slug
+        +TagSet Tags
+        +bool IsReusable
+        +DateTimeOffset? TrashedAt
+        +UserId? AuthorId
+        +Create(space, folder, title, type)$
+        +CreateFromTemplate(template, folder, title)$
+        +Rename(title)
+        +ChangeType(type)
+        +SetProperties(properties)
+        +ReplaceBlocks(blocks)
+        +MoveTo(folder)
+        +Link(target, order)
+        +Unlink(target)
+        +Share()
+        +Unshare()
+        +SetReusable(reusable)
+        +Trash(now)
+        +Restore()
+        +CanBeReadBy(reader)
+    }
+    class DocumentBlock {
+        <<entité>>
+        +DocumentBlockId Id
+        +int Order
+        +BlockType Type
+        +BlockContent Content
+    }
+    class DocumentLink {
+        <<objet valeur>>
+        +DocumentId TargetId
+        +int Order
+    }
+    class DocumentProperties {
+        <<objet valeur>>
+        +Create(type, values)$
+    }
+    class Folder {
+        <<agrégat>>
+        +FolderId Id
+        +Guid SpaceId
+        +string Name
+        +int Order
+        +bool IsSystem
+        +bool IsVirtual
+        +FolderRole? Role
+        +DocumentTypeId? DefaultTypeId
+        +DocumentId? TemplateId
+        +Create(space, name, order)$
+        +CreateInitial(space, kind)$
+        +Rename(name)
+        +SetDefaultType(type)
+        +SetTemplate(template)
+        +ClearTemplate()
+        +MoveTo(order)
+        +EnsureCanBeDeleted()
+    }
+    class DocumentType {
+        <<référence>>
+        +DocumentTypeId Id
+        +string Slug
+        +string Name
+        +PropertiesSchema? Schema
+    }
+    class Visibility {
+        <<énumération>>
+        GM_ONLY
+        PUBLIC
+        PLAYER_PRIVATE
+    }
+    class DocumentState {
+        <<énumération>>
+        ACTIVE
+        TRASHED
+    }
+    class BlockType {
+        <<énumération>>
+        TEXT
+        TABLE
+        IMAGE
+        DIVIDER
+    }
+    Document "1" *-- "0..*" DocumentBlock : contenu
+    Document "1" *-- "0..*" DocumentLink : liens sortants
+    Document *-- "0..1" DocumentProperties
+    Document "0..*" --> "1" Folder : rangé dans
+    Document "0..*" --> "0..1" DocumentType : typé par
+    Folder "0..*" --> "0..1" DocumentType : type par défaut
+    Folder "0..*" --> "0..1" Document : modèle
+    Document --> Visibility
+    Document --> DocumentState
+    DocumentBlock --> BlockType
+```
+
+Les objets se citent par identifiant. Une règle qui touche plusieurs agrégats vit dans le use case, qui les
+enregistre en une fois : supprimer un dossier et ranger ses documents, créer une scène et la lier, vider le
+réglage des dossiers quand un modèle est supprimé, ranger un document de l'espace personnel dans une campagne
+(R-LIB-37). Ce dernier cas touche deux espaces : il demande l'accès aux deux.
+
+- **`Document`** porte la visibilité, la corbeille, les liens, les tags et le contenu. Un scénario et une
+  scène n'ont pas de classe à eux.
+- **`Folder`** porte le nom, l'ordre, le rôle et les réglages par défaut. `IsSystem` dit seulement que le
+  dossier a été créé avec l'espace. `IsVirtual` désigne « Non classés » : c'est lui qui permet à un document
+  d'avoir toujours un dossier. `Role` ne connaît qu'une valeur, `NOTES`.
+- **`Slug`** est une version courte et lisible du titre, pour l'adresse de la page. L'identifiant reste la
+  seule clé de l'API.
+- **`AuthorId`** sert à décider qui lit un document `PLAYER_PRIVATE`. Il est distinct de l'audit du template,
+  qui dit qui a écrit la ligne. Il est vide quand le compte n'existe plus.
+
+Aucun bloc ne se verrouille : le MVP n'en a pas l'usage.
+
+## Blocs
+
+Le contenu d'un bloc est un arbre de nœuds typés. Il n'a pas de schéma propre, à la différence des
+propriétés : seule la liste des nœuds permis est fermée.
+
+| `BlockType` | Ce que le MJ ajoute | Contenu |
+|---|---|---|
+| `TEXT` | Texte, description, liste, puis checklist | Paragraphes, titres, listes, texte gras et italique ; puis cases à cocher |
+| `TABLE` | Tableau, dans un second temps | Lignes et cellules |
+| `IMAGE` | Image | L'identifiant d'un fichier de la feature [fichiers](../fichiers.md), et un texte de remplacement |
+| `DIVIDER` | Séparateur | Rien |
+
+La liste de départ des nœuds est paragraphe, titre à deux niveaux, liste à puces, liste numérotée, texte gras et texte
+italique. Les cases à cocher et la table viennent ensuite, dans le MVP. Allonger la liste ne casse aucun
+document déjà écrit (R-LIB-12).
+
+## Types de document
+
+Huit types sont fournis, créés par une migration et les mêmes pour tous les espaces.
+
+| Type | Slug | À l'écran | Propriétés au MVP |
+|---|---|---|---|
+| `SCENARIO` | `scenario` | Scénario | Résumé, contexte, objectif narratif, statut |
+| `SCENE` | `scene` | Scène | Aucune ; l'ordre est porté par le lien |
+| `NPC` | `npc` | PNJ | Aucune |
+| `LOCATION` | `location` | Lieu | Aucune |
+| `NOTE` | `note` | Note | Aucune |
+| `PLAYER_CHARACTER` | `player_character` | Personnage joueur | Aucune |
+| `LIVE_NOTE` | `live_note` | Note de session | Aucune |
+| `REVEAL` | `reveal` | Révélation | Aucune |
+
+Le statut s'appelle `scenarioStatus` : `DRAFT` (brouillon, au départ), `READY` (prêt), `PLAYED` (joué),
+`ARCHIVED` (archivé). Il est distinct du statut de l'espace et de celui de la session.
+
+`DocumentProperties` est le seul chemin d'écriture des propriétés : il les vérifie contre le schéma du type.
+Une propriété sert à afficher et à filtrer. Ce que le MJ écrit librement va dans les blocs.
+
+Un document sans propriétés se résume donc à son titre et à son type. Au MVP, la vue session ne montre pas le rôle
+d'un PNJ sans l'ouvrir, et aucune liste ne filtre les PNJ par faction (R-LIB-38).
+
+## États
+
+```mermaid
+stateDiagram-v2
+    state "Actif" as Actif {
+        state "GM_ONLY, privé MJ" as GmOnly
+        state "PUBLIC, visible par les joueurs" as Public
+        state "PLAYER_PRIVATE, auteur seul" as PlayerPrivate
+        [*] --> GmOnly : création
+        GmOnly --> Public : partager
+        Public --> GmOnly : retirer le partage
+        [*] --> PlayerPrivate : note de joueur, après le MVP
+    }
+    state "En corbeille" as Corbeille
+    [*] --> Actif
+    Actif --> Corbeille : supprimer
+    Corbeille --> Actif : restaurer avant 30 jours, même visibilité
+    Corbeille --> [*] : effacer après 30 jours
+    Actif --> [*] : espace effacé, ou PLAYER_PRIVATE d'un compte supprimé
+```
+
+La visibilité et la corbeille sont deux dimensions séparées : un document en corbeille garde sa visibilité.
+`TRASHED` est un état du domaine, que chaque requête filtre, et non un drapeau de suppression
+([supprimer retire les lignes](../../architecture/modele-de-persistance.md#supprimer-retire-les-lignes)). L'effacement,
+lui, retire vraiment les lignes.
+
+## Qui peut lire
+
+`ISpaceAccess` rend l'accès de l'appelant dans l'espace. La feature en tire un lecteur : MJ ou joueur, son
+compte s'il en a un, et les personnages qui lui sont associés. La décision tient en un tableau :
+
+| Visibilité | MJ | Joueur ou invité |
+|---|---|---|
+| `PUBLIC` | oui | oui |
+| `GM_ONLY` | oui | seulement si c'est la fiche d'un de ses personnages |
+| `PLAYER_PRIVATE` | s'il en est l'auteur | s'il en est l'auteur |
+
+Les dossiers n'ont pas de visibilité : seul le MJ les lit (R-LIB-36). Un joueur reçoit des documents, jamais
+leur rangement.
+
+Cette règle de lecture existe à deux endroits, pour deux usages : un filtre dans la requête SQL, pour ne jamais charger
+ce qui est caché, et `Document.CanBeReadBy`, pour un document déjà chargé. Un test compare les deux sur toutes
+les combinaisons, pour qu'ils ne divergent pas.
+
+## Ports
+
+Les signatures exactes se fixeront avec le code. Chaque port appartient à la feature qui possède la donnée
+([features et ports](../../architecture/modules-et-frontieres.md#les-features-se-rencontrent-par-des-ports-et-des-événements)).
+
+**Demandés**
+
+| Port | Feature | Usage |
+|---|---|---|
+| `ISpaceAccess` | [espaces](../espaces/domaine.md) | Accès, type d'espace, personnages associés et lecture seule, à chaque use case. Le type sert à refuser un partage dans l'espace personnel (R-LIB-27) |
+| Espaces existants | [espaces](../espaces/domaine.md) | Énumérer les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, dire ceux qui existent encore, pour effacer le contenu d'espaces disparus |
+| Contenu et effacement d'un fichier | [fichiers](../fichiers.md) | Recevoir une image par l'API, après contrôle du droit, de la taille et du format (R-LIB-53). Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42). Énumérer les images et effacer celles qui ne servent plus, avec leur version réduite (R-LIB-43, R-LIB-54, R-LIB-55). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
+| Place occupée par les fichiers d'un compte | [fichiers](../fichiers.md) | Refuser une image de trop, sans compter les versions réduites (R-SPA-42, R-LIB-55). À ajouter : aujourd'hui, files compte par catégorie |
+| Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser de la modifier, de la partager, d'en retirer le partage ou de la supprimer. Une note déjà en corbeille à l'archivage se restaure encore pendant 30 jours (R-SES-35) |
+
+Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'espace est en lecture seule.
+
+La limite de 500 Mo se vérifie au dépôt d'une image, pour le compte propriétaire de l'espace. files additionne les
+tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte, comme le font déjà
+[ses quotas](../fichiers.md#quotas) : deux dépôts simultanés ne peuvent pas passer ensemble.
+
+Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'` reste tel quel
+(`src/Web/apps/App/nginx.conf`). La lire ne demande rien de plus : elle vient de l'adresse de l'application
+(R-LIB-42), et `img-src 'self'` suffit.
+
+**Offerts**
+
+| Besoin | Pour | Réponse |
+|---|---|---|
+| Vérifier une fiche de personnage | espaces, pour associer un personnage à un joueur | Ce document est-il un `PLAYER_CHARACTER` de cet espace, hors corbeille ? |
+| Lire les documents visibles parmi une liste | sessions, pour les épinglés | Ceux que ce lecteur voit, sans dire combien manquent |
+| Lire tous les documents de l'espace que ce lecteur voit, et ses fiches associées | sessions, pour la vue joueur | Ces documents, sans dire combien manquent |
+| Créer ou partager un document | sessions, pour UC-07 et UC-08 | Le document, préparé dans la même transaction que l'épinglage |
+| Lister et vérifier les dossiers | sessions, pour la vue du MJ | Les dossiers de l'espace, et les documents de l'un d'eux. Réservé au MJ |
+| Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
+| Documents et dossiers existants | sessions et espaces, pour leur passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, corbeille comprise |
+| Chercher par titre | search | Les documents que ce lecteur voit |
+| Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
+| Importer le contenu d'un espace local | espaces, pour la [migration](../mode-local/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
+| Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers, liens et fichiers image sont effacés |
+| Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
+
+## Événements
+
+Un événement part après le commit, en mémoire et au plus une fois
+([événements du domaine](../../architecture/domaine-et-resultats.md#événements-du-domaine-après-le-commit)). Seuls
+existent ceux que quelqu'un écoute.
+
+**Émis**
+
+| Événement | Quand | Qui réagit |
+|---|---|---|
+| `DocumentVisibilityChanged` | partage, retrait du partage | sessions : signal aux joueurs connectés |
+| `DocumentTrashed` | suppression | sessions : signal aux joueurs, document absent des épinglés |
+| `DocumentRestored` | restauration | sessions : signal aux joueurs |
+| `DocumentsPurged` | effacement définitif | sessions : retire ses références (R-SES-29) ; spaces : retire l'association à un personnage |
+| `SharedDocumentChanged` | modification d'un document que des joueurs peuvent lire, fiche associée comprise | sessions : signal aux joueurs concernés |
+| `InitialFoldersCreated` | dossiers de départ d'un espace partagé créés | sessions : crée la configuration de la vue avec ces dossiers (RB-06-07) |
+| `FolderDeleted` | suppression d'un dossier | sessions : retire le dossier de la configuration de la vue |
+
+Créer un document privé, le lier ou ajouter un dossier n'émet rien : personne n'en a besoin. Une création à la volée
+passe par un port, pas par un événement.
+
+**Reçus**
+
+| Événement | De | Réaction | Si l'événement se perd |
+|---|---|---|---|
+| `SpaceCreated` | espaces | Crée les dossiers de départ, sauf si l'espace en a déjà | Le passage de rattrapage crée ceux d'un espace qui n'a pas de « Non classés » |
+| `UserAccountDeleted` | comptes | Efface les `PLAYER_PRIVATE` | Le passage d'effacement du template |
+
+Chaque réaction vérifie d'abord ce qui reste à faire : la rejouer ne change rien.
+
+Un import crée l'espace et ses dossiers dans une seule transaction. Quand `SpaceCreated` arrive, l'espace a donc déjà son
+« Non classés », et la réaction n'ajoute rien.
+
+**Passages réguliers**, dans [les tâches de fond](../taches-de-fond.md) : effacer la corbeille de plus de 30 jours,
+créer les dossiers manquants, effacer le contenu des espaces disparus, effacer les images que plus rien ne cite. Ce
+dernier note d'abord la date où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24
+heures plus tard ; une image citée de nouveau perd cette date (R-LIB-54). Chacun travaille par petits lots et
+reprend où il s'est arrêté.
+
+## Flux
+
+### Créer les dossiers d'un espace
+
+```mermaid
+sequenceDiagram
+    participant S as Feature spaces
+    participant L as Réaction de library
+    participant DB as Schéma library
+
+    S->>S: Créer l'espace, puis commit
+    S--)L: SpaceCreated, avec le type d'espace
+    L->>DB: « Non classés » existe-t-il déjà ?
+    alt Déjà créé
+        L->>L: Ne rien faire
+    else Campagne ou one-shot
+        L->>DB: Personnages, Joueurs, Scénarios, Notes avec le rôle NOTES, Non classés
+    else Espace personnel
+        L->>DB: Non classés seul
+    end
+    Note over L,DB: Une seule transaction. Le passage de rattrapage fait de même si l'événement s'est perdu
+```
+
+Les dossiers nommés supposent une table de jeu : « Joueurs » n'a pas de sens pour une personne seule.
+
+### Cycle de vie d'un document
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant L as Use cases de library
+    participant A as Port ISpaceAccess
+    participant DB as Schéma library
+
+    Note over MJ: Un petit formulaire demande le titre
+    MJ->>L: Créer un document (titre, dossier ?, type ?)
+    L->>A: Accès du MJ à l'espace ?
+    A-->>L: MJ, espace modifiable
+    opt Le dossier a un modèle
+        L->>DB: Lire le modèle
+        L->>L: Copier blocs, propriétés et liens
+    end
+    L->>DB: Document GM_ONLY, dossier choisi ou dossier par défaut (R-LIB-03)
+    L-->>MJ: Document créé, éditeur ouvert
+    MJ->>L: Modifier les blocs, les tags, les liens
+    alt Plus de 1 Mio
+        L-->>MJ: Refusé, le texte reste à l'écran
+    else Taille permise
+        L->>DB: Enregistrer, si la version lue est toujours la bonne
+    end
+    MJ->>L: Supprimer
+    L->>DB: État TRASHED, réglage des dossiers vidé si c'était un modèle
+    alt Restauré avant 30 jours
+        MJ->>L: Restaurer
+        L->>DB: État Active, même dossier, même visibilité
+    else Après 30 jours
+        L->>DB: Le passage de fond efface le document, ses liens et ses images
+    end
+```
+
+Un document modifié dans deux onglets ne s'écrase pas en silence : la seconde écriture est refusée
+([ETag et If-Match](../../architecture/api-http.md#etag-et-if-match)). L'éditeur relit alors la version enregistrée, et
+le MJ choisit laquelle garder (R-LIB-48). « Garder ma version » renvoie sa saisie avec l'ETag relu.
+
+L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document (R-LIB-49). Hors ligne, la
+saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant de le fermer (R-LIB-50).
+
+Enregistrer remplace tous les blocs. La route devra donc accepter un peu plus que 1 Mio (R-LIB-45), et non les 64 Kio
+[par défaut](../../architecture/pipeline-des-requetes.md#taille-du-corps-et-délais).
+
+### Créer un scénario et ses scènes
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant L as Use cases de library
+    participant DB as Schéma library
+
+    MJ->>L: Créer un scénario (titre, saisi dans un petit formulaire)
+    L->>DB: Document SCENARIO, statut brouillon
+    L-->>MJ: Scénario créé, éditeur ouvert
+    loop Pour chaque scène
+        MJ->>L: Ajouter une scène (titre, place)
+        L->>DB: Document SCENE et lien ordonné, en un seul commit
+        L-->>MJ: Scène ajoutée
+    end
+```
+
+### Citer un PNJ depuis une scène
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant L as Use case de library
+    participant DB as Schéma library
+
+    Note over MJ: Le PNJ existe déjà dans l'espace
+    MJ->>L: Lier le PNJ à la scène
+    L->>DB: Charger la scène, vérifier le PNJ dans le même espace et hors corbeille
+    alt PNJ introuvable dans cet espace
+        L-->>MJ: Refusé
+    else PNJ trouvé
+        L->>DB: Ajouter le lien à sa place
+        L-->>MJ: PNJ cité par la scène
+    end
+```
+
+### Partager un document avec les joueurs
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant L as Use case de library
+    participant A as Port ISpaceAccess
+    participant DB as Schéma library
+    participant S as Feature sessions
+    actor J as Joueurs connectés
+
+    MJ->>L: Partager le document
+    L->>A: Accès du MJ à l'espace ?
+    A-->>L: MJ, espace partagé et modifiable
+    alt Déjà PUBLIC
+        L-->>MJ: Rien à changer, déjà visible
+    else GM_ONLY
+        L->>DB: Visibilité PUBLIC, puis commit
+        L-->>MJ: Document partagé
+        L--)S: DocumentVisibilityChanged
+        S--)J: Signal sans contenu : la vue a changé
+        J->>S: Relire la vue joueur
+        S->>L: Documents visibles de ce joueur
+        L-->>S: Le document partagé, entre autres
+        S-->>J: La vue à jour
+    end
+    Note over L,J: Le partage dure. Un joueur absent le lira plus tard, sans le signal
+```
+
+Retirer le partage suit le même chemin dans l'autre sens. Le signal et ses garanties sont dans
+[le temps réel](../../architecture/temps-reel.md).
+
+## Données
+
+Schéma `library`. Ni clé étrangère ni jointure vers une autre feature ou vers un compte : `SpaceId` et
+`AuthorId` sont de simples identifiants
+([modèle de persistance](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature)).
+
+```mermaid
+erDiagram
+    Folders ||--o{ Documents : "range"
+    DocumentTypes |o--o{ Documents : "type"
+    DocumentTypes |o--o{ Folders : "type par défaut"
+    Documents |o--o{ Folders : "sert de modèle à"
+    Documents ||--o{ DocumentBlocks : "contient"
+    Documents ||--o{ DocumentLinks : "cite"
+    Documents ||--o{ DocumentLinks : "est cité par"
+    Documents ||--o{ DocumentTags : "porte"
+
+    Folders {
+        uuid Id PK
+        uuid SpaceId "sans clé étrangère"
+        varchar Name "200"
+        int Order
+        bool IsSystem
+        bool IsVirtual
+        varchar Role "NOTES ou vide"
+        uuid DefaultTypeId FK "nullable"
+        uuid TemplateId FK "nullable"
+    }
+    DocumentTypes {
+        uuid Id PK
+        varchar Slug UK "50"
+        varchar Name "100"
+        jsonb PropertiesSchema "nullable"
+    }
+    Documents {
+        uuid Id PK
+        uuid SpaceId "sans clé étrangère"
+        uuid FolderId FK
+        uuid TypeId FK "nullable"
+        varchar Title "500"
+        varchar SearchTitle "sans casse ni accents"
+        varchar Slug "300"
+        jsonb Properties "nullable"
+        varchar Visibility "GM_ONLY par défaut"
+        varchar State "ACTIVE ou TRASHED"
+        timestamptz TrashedAt "nullable"
+        bool IsReusable
+        uuid AuthorId "nullable, sans clé étrangère"
+    }
+    DocumentBlocks {
+        uuid Id PK
+        uuid DocumentId FK
+        int Order
+        varchar Type "20"
+        jsonb Content
+    }
+    DocumentLinks {
+        uuid SourceId PK, FK
+        uuid TargetId PK, FK
+        int Order
+    }
+    UncitedImages {
+        uuid FileId PK "sans clé étrangère"
+        timestamptz Since "première fois vue sans document"
+    }
+    DocumentTags {
+        uuid DocumentId PK, FK
+        varchar Value PK "50"
+    }
+```
+
+La date d'un partage n'est pas gardée. Un futur [historique des
+partages](../../../conception/vision/matrice-de-priorites.md#historique-des-partages-uc-08) ne retrouvera donc pas
+les partages déjà faits.
+
+`Folders` et `Documents` portent aussi les dates et auteurs d'audit, et la version de la ligne, fournis par le
+template.
+
+| Index | Sert à |
+|---|---|
+| `Documents` : unique sur `SpaceId`, `TypeId`, `Slug`, valeurs nulles comparées entre elles (`NULLS NOT DISTINCT`) | R-LIB-06, documents sans type compris |
+| `Documents` : `FolderId`, lignes `ACTIVE` | Ouvrir un dossier |
+| `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
+| `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
+| `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
+| `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
+| `DocumentBlocks` : unique sur `DocumentId`, `Order` | Lire un document, et R-LIB-47 |
+| `DocumentLinks` : `TargetId` | Effacer les liens vers un document, puis « Référencé par » |
+| `Folders` : unique sur `SpaceId`, lignes `IsVirtual` | R-LIB-21 : un seul « Non classés », même si la réaction et le rattrapage se croisent |
+| `Folders` : unique sur `SpaceId`, `Role`, lignes qui ont un rôle | R-LIB-23 : un seul dossier de rôle `NOTES` |
+
+`Documents` et `Folders` se citent mutuellement, par le dossier et par le modèle. `TemplateId` est donc vidé
+avant d'effacer les documents d'un espace, puis ses dossiers.
+
+Les index sur `Documents` commencent par l'espace ou le dossier, et non par un propriétaire : un document
+appartient à un espace, pas à un compte.
+
+## Après le MVP
+
+### Instancier un scénario réutilisable
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant L as Use case de library
+    participant A as Port ISpaceAccess
+    participant DB as Schéma library
+
+    MJ->>L: Rejouer ce scénario dans un espace cible
+    L->>A: Accès à l'espace personnel et à l'espace cible ?
+    break Espace cible archivé, ou scénario non réutilisable
+        L-->>MJ: Refusé
+    end
+    L->>DB: Lire le scénario, ses scènes et les documents liés
+    L->>L: Copier, et refaire les liens entre les copies
+    L->>DB: Enregistrer toutes les copies en un seul commit
+    L-->>MJ: Copie prête dans l'espace cible
+    Note over L,DB: L'original reste intact dans l'espace personnel
+```
+
+- Les liens internes à la copie mènent aux documents copiés. Ceux qui en sortent sont abandonnés, car un lien
+  ne relie jamais deux espaces.
+- « Marquer comme réutilisable » est aussi une copie, vers l'espace personnel : un document ne change pas
+  d'espace.
+- Une copie n'est pas réutilisable à sa naissance. Le MJ peut la marquer ensuite.
+- La copie garde `sourceDocumentId`, pour information. Il est vidé quand l'original est effacé.
+  Les copies faites au MVP depuis un modèle de dossier ne gardent pas cette origine.
+- L'historique s'appuie sur ce qui est noté au moment de la copie : titre de l'original, date, nom de l'espace.
+  Il survit à la suppression de l'original, pas à celle de l'espace cible.
+
+Il n'y a pas d'objet « bibliothèque » : la vue « Mes scénarios » liste les documents réutilisables de l'espace
+personnel. Un modèle de dossier, lui, est au MVP et reste dans son espace.
+
+### Consulter « Référencé par »
+
+```mermaid
+sequenceDiagram
+    actor MJ
+    participant L as Use case de library
+    participant DB as Schéma library
+
+    MJ->>L: Quels documents citent ce PNJ ?
+    L->>DB: Liens qui mènent au PNJ, dont la source est visible par l'appelant
+    DB-->>L: Documents sources
+    L-->>MJ: « Cité par 3 scènes »
+```
+
+La liste est calculée à la lecture, jamais enregistrée. Elle ne compte ni ne nomme un document que l'appelant
+ne voit pas : sinon, elle révélerait qu'un document `PLAYER_PRIVATE` existe.
+
+### Notes de joueur
+
+Elles ajouteront à `Documents` le personnage rattaché et l'accès invité auteur, en vraies colonnes et non dans
+les propriétés, car elles servent à décider d'un droit. L'auteur décide seul de la lecture : le personnage
+n'ouvre rien, donc un nouveau joueur du même personnage n'hérite d'aucune note.

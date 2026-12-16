@@ -63,7 +63,7 @@ qui mesure une page aussi. Les fonctions propres à Haversack sont conçues, pas
 | Quels risques pour les personnes ? | [Analyse d'impact](rgpd/analyse-d-impact.md) |
 | Comment un invité sans compte exerce-t-il ses droits ? | [Procédure pour les droits des invités](rgpd/procedure-droits-invites.md) |
 | Que doit valider un juriste avant l'ouverture ? | [Validation juridique avant l'ouverture](rgpd/cadrage-validation-pre-lancement-eu.md) |
-| Quel contrat si Haversack est sous-traitant ? | [Plan de l'accord de sous-traitance](rgpd/dpa-skeleton.md) |
+| Quel contrat si Haversack est sous-traitant ? | [Plan de l'accord de sous-traitance](rgpd/plan-de-l-accord-de-sous-traitance.md) |
 
 Textes destinés au public. Ce sont des brouillons : aucun ne se publie avant l'avis d'un juriste.
 

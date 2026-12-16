@@ -38,7 +38,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 - Valider le lancement → la session passe en `LIVE`, les joueurs peuvent entrer (UC-06). Sans titre, rien n'est créé
   et le formulaire le dit.
 - Reprendre une session en cours → la vue s'ouvre en `LIVE`, telle qu'elle était (UC-06 A5).
-- Ouvrir une session passée, depuis la [vue campagne](../spaces/ecrans.md#vue-campagne) → la vue s'ouvre en `CLOSED`,
+- Ouvrir une session passée, depuis la [vue campagne](../espaces/ecrans.md#vue-campagne) → la vue s'ouvre en `CLOSED`,
   ou en lecture pour une session `ARCHIVED`.
 - Choisir et ordonner les panneaux → enregistré aussitôt, gardé d'un mode à l'autre (AR-18).
 - Ouvrir un document → il se lit sur place, sans quitter la vue. Échap ramène aux panneaux. « Ouvrir dans
@@ -88,7 +88,7 @@ les deux. La vue du MJ ne contient pas la vue joueur, et inversement (NFR-CONF-0
 
 **Mode local.** Notes, dossiers, recherche, épinglés et création à la volée marchent sans compte. Le partage
 et le lien de session sont désactivés ; les choisir affiche
-l'[invite à créer un compte](../local-mode/ecrans.md#ar-13--invite-à-créer-un-compte) (AR-13).
+l'[invite à créer un compte](../mode-local/ecrans.md#ar-13--invite-à-créer-un-compte) (AR-13).
 
 **Accessibilité.** Sont annoncés sans déplacer le focus : un changement de mode, une note ou un document
 créé, une visibilité changée, des résultats de recherche, l'état de synchronisation (NFR-ACC-02). De loin, on
@@ -212,7 +212,7 @@ Rien ne lui dit qu'un document est épinglé (R-SES-21), et rien ne lui dit qu'u
 documents, puis la fiche (NFR-ACC-04).
 
 **Recherche.** Un champ en tête de la vue cherche dans les titres visibles
-([recherche du joueur](../search/ecrans.md#recherche-du-joueur)).
+([recherche du joueur](../recherche/ecrans.md#recherche-du-joueur)).
 
 **Après le MVP** : la zone des notes du joueur.
 

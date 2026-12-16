@@ -1,249 +1,293 @@
 ---
 type: reference
-title: Project tool
-description: What the project tool, dotnet cleanarch, offers this project, command by command, the options each takes and when it is refused.
+title: Outil du projet
+description: Ce que l'outil du projet, dotnet cleanarch, offre à ce projet, commande par commande, les options de chacune et les cas où elle est refusée.
 ---
 
-# Project tool
+# Outil du projet
 
-`dotnet cleanarch` is this project's own .NET tool, pinned in `.config/dotnet-tools.json` at the
-version of the template the project came from and restored with the other local tools. This page
-lists what each of its commands does, the options it takes and when it is refused.
+`dotnet cleanarch` est l'outil .NET propre à ce projet, épinglé dans `.config/dotnet-tools.json` à la
+version du template dont le projet est issu, et restauré avec les autres outils locaux. Cette page
+dit ce que fait chacune de ses commandes, les options qu'elle prend et quand elle est refusée.
 
-The first step in a generated project is `dotnet tool restore`, then `dotnet cleanarch bootstrap`;
-the project's launcher runs both.
+La première étape dans un projet généré est `dotnet tool restore`, puis `dotnet cleanarch bootstrap` ;
+le lanceur du projet exécute les deux.
 
-## Running it
+## Le lancer
 
-The tool finds this project by `cleanarch.json`, in the working directory or the nearest folder
-above it, and runs every command from the folder that holds it. Outside a project it says so and
-fails, and a `cleanarch.json` it cannot read is named with the reason.
+L'outil trouve ce projet par `cleanarch.json`, dans le dossier de travail ou le dossier le plus proche
+au-dessus, et exécute chaque commande depuis le dossier qui le contient. Hors d'un projet, il le dit et
+échoue ; un `cleanarch.json` qu'il ne peut pas lire est nommé avec la raison.
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `dotnet cleanarch` | names this project, the template package and version it came from, and its root |
-| `dotnet cleanarch --help`, `dotnet cleanarch help` | lists the commands this project has, built-in and its own |
-| `dotnet cleanarch help --json` | the same as JSON: each command with its options, and for one of this project's own its `local` file, with `replacesBuiltIn` true where it replaces a built-in command |
-| `dotnet cleanarch --version` | the tool's version, which is the template's |
-| `dotnet cleanarch bootstrap` | sets the project up once, right after generation, as [below](#bootstrap) says |
-| `dotnet cleanarch adopt` | writes `cleanarch.json` for a project generated before the tool, as [below](#ejecting-a-command) says |
-| `dotnet cleanarch eject <command>` | copies a built-in command's source into `tools/`, as [below](#ejecting-a-command) says |
-| `dotnet cleanarch templates copy <generator>` | copies a generator's code templates into `code-templates/`, as [below](#code-templates) says |
+| `dotnet cleanarch` | nomme ce projet, le paquet du template et la version dont il est issu, et sa racine |
+| `dotnet cleanarch --help`, `dotnet cleanarch help` | liste les commandes de ce projet, intégrées et propres à lui |
+| `dotnet cleanarch help --json` | la même chose en JSON : chaque commande avec ses options, et pour une commande propre à ce projet son fichier `local`, avec `replacesBuiltIn` à true quand elle remplace une commande intégrée |
+| `dotnet cleanarch --version` | la version de l'outil, qui est celle du template |
+| `dotnet cleanarch bootstrap` | prépare le projet une fois, juste après la génération, comme le dit [la section plus bas](#bootstrap) |
+| `dotnet cleanarch adopt` | écrit `cleanarch.json` pour un projet généré avant l'outil, comme le dit [la section plus bas](#éjecter-une-commande) |
+| `dotnet cleanarch eject <command>` | copie la source d'une commande intégrée dans `tools/`, comme le dit [la section plus bas](#éjecter-une-commande) |
+| `dotnet cleanarch templates copy <generator>` | copie les templates de code d'un générateur dans `code-templates/`, comme le dit [la section plus bas](#templates-de-code) |
 
-## The rules every command keeps
+## Les règles que suit chaque commande
 
-- A command that runs an external tool prints the exact line it runs, runs it at the project root
-  and forwards its exit code, so the printed line gives the same result without the tool.
-- A command takes the name the tool its users know gives it: `add` and `remove` as `dotnet add`
-  has them, `migrations add` and `database update` as `dotnet ef` has them.
-- A command that keeps a file in step takes `--check`, which fails where it would write and writes
-  nothing: `format`, `migrations add` and `openapi`.
-- A command that creates files takes `--dry-run`, which prints what it would write and writes and
-  runs nothing: each `add` command, `templates copy`, `eject` and `adopt`. A command that deletes
-  reports by default and writes only with `--apply`: `remove feature`.
-- A command that walks the project's tree skips the same folders, the ones tools write and nothing
-  reads as the project's: `bin`, `obj`, `node_modules`, `dist`, `TestResults`, `artifacts` and the
-  state folders of git, the IDEs, NuGet, SonarQube and the coding agents; it follows no link. A
-  command that skips more says so: `format` leaves the plans, `code-templates` and every folder
-  whose name starts with a dot but `.github`, `.gitlab` and `.template.config`; `remove feature`
-  leaves generated code, migrations, the feature manifests and the root `tools` folder.
-- `help` lists only what `cleanarch.json` makes true. A command that does not apply to this project
-  is hidden from it, and running it prints the reason and fails.
+- Une commande qui lance un outil externe affiche la ligne exacte qu'elle exécute, l'exécute à la racine du
+  projet et transmet son code de sortie : la ligne affichée donne donc le même résultat sans l'outil.
+- Une commande prend le nom que lui donne l'outil que ses utilisateurs connaissent : `add` et `remove` comme
+  dans `dotnet add`, `migrations add` et `database update` comme dans `dotnet ef`.
+- Une commande qui tient un fichier à jour prend `--check`, qui échoue là où elle écrirait et n'écrit
+  rien : `format`, `migrations add` et `openapi`.
+- Une commande qui crée des fichiers prend `--dry-run`, qui affiche ce qu'elle écrirait, n'écrit rien et
+  ne lance rien : chaque commande `add`, `templates copy`, `eject` et `adopt`. Une commande qui supprime fait
+  un rapport par défaut et n'écrit qu'avec `--apply` : `remove feature`.
+- Une commande qui parcourt l'arborescence du projet saute toujours les mêmes dossiers, ceux que des outils
+  écrivent et que rien ne lit comme appartenant au projet : `bin`, `obj`, `node_modules`, `dist`, `TestResults`,
+  `artifacts` et les dossiers d'état de git, des IDE, de NuGet, de SonarQube et des agents de code ; elle ne suit
+  aucun lien. Une commande qui en saute davantage le dit : `format` laisse de côté les plans, `code-templates` et
+  tout dossier dont le nom commence par un point, sauf `.github`, `.gitlab` et `.template.config` ;
+  `remove feature` laisse de côté le code généré, les migrations, les manifestes de features et le dossier racine
+  `tools`.
+- `help` ne liste que ce que `cleanarch.json` rend vrai. Une commande qui ne s'applique pas à ce projet
+  y est cachée, et la lancer affiche la raison et échoue.
 
-## Building and testing
+## Compiler et tester
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `build` | `dotnet build` of the solution |
-| `test` | `dotnet test` of the solution; `--no-integration` builds every test project and runs only the ones that need no Docker daemon, naming each one it built and did not run |
-| `coverage` | the tests with coverage under `TestResults`, then their reports merged as a union over (file, line) and held to the floor `coverage.minimum` states; `--reports-only` judges the reports already there without running the tests, `--summary <file>` appends the coverage table as Markdown, `--json <file>` writes the merged totals |
-| `check` | while you work, over what `git diff` touches since the merge base with `origin/develop`, or the first of `origin/HEAD`, `origin/main`, `origin/master`, `develop`, `main` and `master` that exists, with the files not yet tracked: the format of the C# files touched, the build of what they reach, then the unit and architecture tests that cover them; a test project that needs Docker or Windows is built and named, not run |
-| `docs-index` | the index of each folder under `docs/`, written from each page's frontmatter; `--check` fails where an index differs from what it would write or indexes a folder that holds no page, and writes nothing |
-| `verify` | the whole gate, below |
-| `format` | `dotnet format` of the solution, every Markdown file saved as UTF-8 without a BOM with LF endings, then each name that breaks a naming rule (IDE1006), which `dotnet format` cannot rename; it fails while one is left |
-| `format --check` | `dotnet format --verify-no-changes` over the style rules the build does not enforce (IDE0003, IDE0049), then each Markdown file `format` would save; it writes nothing |
+| `build` | `dotnet build` de la solution |
+| `test` | `dotnet test` de la solution ; `--no-integration` compile tous les projets de test et ne lance que ceux qui n'ont pas besoin d'un démon Docker, en nommant chacun de ceux qu'elle a compilés sans les lancer |
+| `coverage` | les tests avec la couverture sous `TestResults`, puis leurs rapports fusionnés en une union sur (fichier, ligne) et comparés au plancher que fixe `coverage.minimum` ; `--reports-only` juge les rapports déjà présents sans lancer les tests, `--summary <file>` ajoute le tableau de couverture en Markdown, `--json <file>` écrit les totaux fusionnés |
+| `check` | pendant le travail, sur ce que `git diff` touche depuis la base de fusion avec `origin/develop`, ou avec la première qui existe parmi `origin/HEAD`, `origin/main`, `origin/master`, `develop`, `main` et `master`, avec les fichiers pas encore suivis : le format des fichiers C# touchés, le build de ce qu'ils atteignent, puis les tests unitaires et d'architecture qui les couvrent ; un projet de test qui a besoin de Docker ou de Windows est compilé et nommé, pas lancé |
+| `docs-index` | l'index de chaque dossier sous `docs/`, écrit d'après le frontmatter de chaque page ; `--check` échoue quand un index diffère de ce qu'elle écrirait ou indexe un dossier qui ne contient aucune page, et n'écrit rien |
+| `verify` | toute la barrière, décrite plus bas |
+| `format` | `dotnet format` de la solution, chaque fichier Markdown enregistré en UTF-8 sans BOM avec des fins de ligne LF, puis chaque nom qui enfreint une règle de nommage (IDE1006), que `dotnet format` ne sait pas renommer ; elle échoue tant qu'il en reste un |
+| `format --check` | `dotnet format --verify-no-changes` sur les règles de style que le build n'impose pas (IDE0003, IDE0049), puis chaque fichier Markdown que `format` enregistrerait ; elle n'écrit rien |
 
-`build`, `test`, `coverage` and `verify` take `--configuration` (`-c`), Debug by default, and
-`-m:<N>`, which caps the build's nodes and the test modules run at once on a machine short of
-memory; with it, `test` builds first, then runs the tests it built. Off Windows, `test`, `coverage`
-and `verify` leave out a test project that targets Windows alone, and say so.
+`build`, `test`, `coverage` et `verify` prennent `--configuration` (`-c`), Debug par défaut, et
+`-m:<N>`, qui limite les nœuds du build et les modules de test lancés en même temps sur une machine à court de
+mémoire ; avec cette option, `test` compile d'abord, puis lance les tests compilés. Hors de Windows, `test`,
+`coverage` et `verify` laissent de côté un projet de test qui ne vise que Windows, et le disent.
 
-`verify` refuses to start while a database context has no initial migration. It then runs, stopping
-at the first step that fails: the documentation index check `docs-index --check` runs, the comparison of the .NET client with what
-Kiota writes from the OpenAPI reference where the project holds the client, the web workspace's
-schema check, `pnpm audit`, `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` and
-`pnpm build` where `cleanarch.json` records a web workspace, then the restore of the solution,
-`dotnet format --verify-no-changes` over IDE0003 and IDE0049, the build, every test, the
-pending-model-changes check of each context and the vulnerable-packages listing.
+`verify` refuse de démarrer tant qu'un contexte de base de données n'a pas de migration initiale. Elle exécute
+ensuite, en s'arrêtant à la première étape qui échoue : le contrôle de l'index de la documentation que fait
+`docs-index --check`, la comparaison du client .NET avec ce que Kiota écrit d'après la référence OpenAPI quand le
+projet contient le client, le contrôle du schéma de l'espace de travail web, `pnpm audit`,
+`pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm test` et
+`pnpm build` quand `cleanarch.json` enregistre un espace de travail web, puis la restauration de la solution,
+`dotnet format --verify-no-changes` sur IDE0003 et IDE0049, le build, tous les tests, le
+contrôle des changements de modèle en attente de chaque contexte et la liste des paquets vulnérables.
 
-## The database
+## La base de données
 
-Each command targets the business context, or the identity context with `--context auth`.
+Chaque commande vise le contexte métier, ou le contexte d'identité avec `--context auth`.
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `migrations add <Name>` | `dotnet ef migrations add`; `--no-build` reads the model from the context's last build. A migration with nothing in it, since the model has not changed, is deleted with what it wrote, the model snapshot restored, and the command fails |
-| `migrations add --check` | `dotnet ef migrations has-pending-model-changes`: fails while the model holds a change no migration holds; it takes no name |
-| `migrations bundle` | one self-contained bundle per context under `artifacts/migrate`, for the machine's platform or the one `--target-runtime` names, as in `linux-x64`; takes `--configuration` |
+| `migrations add <Name>` | `dotnet ef migrations add` ; `--no-build` lit le modèle dans le dernier build du contexte. Une migration vide, parce que le modèle n'a pas changé, est supprimée avec ce qu'elle a écrit, l'instantané du modèle est restauré, et la commande échoue |
+| `migrations add --check` | `dotnet ef migrations has-pending-model-changes` : échoue tant que le modèle contient un changement qu'aucune migration ne contient ; elle ne prend aucun nom |
+| `migrations bundle` | un bundle autonome par contexte sous `artifacts/migrate`, pour la plateforme de la machine ou celle que nomme `--target-runtime`, comme `linux-x64` ; prend `--configuration` |
 | `database update` | `dotnet ef database update` |
 
-Each of them is refused, running nothing, while a context it targets has no initial migration yet,
-and names `bootstrap`, which creates it.
+Chacune est refusée, sans rien lancer, tant qu'un contexte qu'elle vise n'a pas encore de migration initiale,
+et nomme `bootstrap`, qui la crée.
 
 ## Bootstrap
 
-`bootstrap` sets this project up once, right after generation.
-It runs, in this order and stopping at the first step that fails: the pages of each presentation
-project still holding its scaffold file, `dotnet format` of the usings and the whitespace (IDE0005
-and IDE0055), `docs-index`, the OpenAPI reference as `openapi` writes it, `dotnet tool restore`,
-the initial migration of each context whose `Migrations` folder holds none, the .NET client as
-`openapi` writes it where the project holds the client, then the pages of each web app still
-holding its scaffold file where `cleanarch.json` records a web app.
-A context that has its migrations
-keeps them as they are. When a step fails, it names that step, says what is done and what is not,
-and forwards the step's exit code; what is done stays done, and `bootstrap` runs again once the
-cause is fixed. On success it says what it did, to commit before anything else.
+`bootstrap` prépare ce projet une fois, juste après la génération.
+Elle exécute, dans cet ordre et en s'arrêtant à la première étape qui échoue : les pages de chaque projet de
+présentation qui contient encore son fichier d'échafaudage, `dotnet format` des usings et des espaces (IDE0005
+et IDE0055), `docs-index`, la référence OpenAPI comme l'écrit `openapi`, `dotnet tool restore`,
+la migration initiale de chaque contexte dont le dossier `Migrations` n'en contient aucune, le client .NET comme
+l'écrit `openapi` quand le projet contient le client, puis les pages de chaque application web qui contient encore
+son fichier d'échafaudage quand `cleanarch.json` enregistre une application web.
+Un contexte qui a ses migrations
+les garde telles quelles. Quand une étape échoue, la commande nomme cette étape, dit ce qui est fait et ce qui ne
+l'est pas, et transmet le code de sortie de l'étape ; ce qui est fait reste fait, et `bootstrap` se relance une fois
+la cause corrigée. En cas de succès, elle dit ce qu'elle a fait, à committer avant toute autre chose.
 
-It does not install itself: the tool that runs it is the one this project pins in
-`.config/dotnet-tools.json` from the generation on, which `dotnet tool restore` fetches, as
-[the first run](../getting-started/first-run.md) says.
+Elle ne s'installe pas elle-même : l'outil qui l'exécute est celui que ce projet épingle dans
+`.config/dotnet-tools.json` dès la génération, et que `dotnet tool restore` récupère, comme le dit
+[le premier lancement](../prise-en-main/premier-lancement.md).
 
-## The API
+## L'API
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `openapi` | builds the API and writes the OpenAPI reference it describes itself with, then everything written from it: the .NET client's `Generated/` folder through Kiota where the project holds the client, and the web workspace's schema with `pnpm api <reference>` where the workspace holds the `api-client` package; `pnpm api`, run by hand in the workspace, calls this command and then writes the schema |
-| `openapi --no-build` | the same from the API's last build, refused while it has none |
-| `openapi --check` | fails where the reference, the client or the web schema differs from what it would write, and writes nothing |
-| `openapi --no-web` | leaves the web workspace's schema out, on a machine without Node.js and pnpm; the web workflow checks it |
-| `run` | `dotnet run` of the API |
+| `openapi` | compile l'API et écrit la référence OpenAPI par laquelle elle se décrit, puis tout ce qui en découle : le dossier `Generated/` du client .NET par Kiota quand le projet contient le client, et le schéma de l'espace de travail web avec `pnpm api <reference>` quand celui-ci contient le paquet `api-client` ; `pnpm api`, lancé à la main dans l'espace de travail, appelle cette commande puis écrit le schéma |
+| `openapi --no-build` | la même chose d'après le dernier build de l'API, refusée tant qu'il n'y en a pas |
+| `openapi --check` | échoue quand la référence, le client ou le schéma web diffère de ce qu'elle écrirait, et n'écrit rien |
+| `openapi --no-web` | laisse de côté le schéma de l'espace de travail web, sur une machine sans Node.js ni pnpm ; le workflow web le contrôle |
+| `run` | `dotnet run` de l'API |
 
-## The stack
+## La pile
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
 | `compose up` | `docker compose up -d --wait` |
 | `compose down` | `docker compose down` |
-| `end-to-end` | the Compose manifest checked against `.env.example`, the images built and each host's checked to run as a user other than root and expose 8080 alone, the stack started under a project name of its own, its migrations first, each host that serves HTTP waited for until it answers `/health`, the end-to-end tests against it, then with a web app the browser smoke, the stack's logs on a failure, and the stack and its volumes removed; `--keep-stack` leaves it running, `--wait-timeout` bounds each wait, `--configuration` sets the tests' |
-| `sonar` | starts the SonarQube service of the Compose file, then scans from its scanner |
+| `end-to-end` | le manifeste Compose comparé à `.env.example`, les images construites et celle de chaque host contrôlée pour s'exécuter sous un autre utilisateur que root et n'exposer que 8080, la pile démarrée sous un nom de projet à elle, ses migrations d'abord, chaque host qui sert du HTTP attendu jusqu'à ce qu'il réponde à `/health`, les tests de bout en bout contre elle, puis avec une application web le test rapide dans le navigateur, les journaux de la pile en cas d'échec, et la pile et ses volumes supprimés ; `--keep-stack` la laisse tourner, `--wait-timeout` borne chaque attente, `--configuration` règle la configuration des tests |
+| `sonar` | démarre le service SonarQube du fichier Compose, puis analyse depuis son scanner |
 
-## Adding and removing
+## Ajouter et retirer
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `add feature <Features> <Feature>` | a feature in every layer, its manifest under `.feature-manifest/` and its page, composed; `--access owner` with `--deletion delete` or `anonymise`, or `--access shared`; `--operations`, `--model record` or `aggregate`, `--concurrency none` or `etag`, `--fields` |
-| `add field <Features> "<fields>"` | fields added to a feature `add feature` wrote, each that cannot be null with the default the stored rows receive |
-| `add use-case <Features> <UseCase>` | one operation on a feature of the rich shape; `--kind command` or `query`, `--input` |
-| `add setting <Features> <Section>` | a feature's options class and validator, registered, with its required keys in each host's `appsettings.json` and its table in the configuration reference; `--keys` |
-| `add event <Features> <Event>` | a domain event of a feature of the rich shape, with `--consumer <Features>:<Reaction>` or `--unconsumed "<reason>"`, and `--fields` |
-| `remove feature <Features>` | reports what removing the feature involves and writes nothing; with `--apply`, refused while what it changes is not committed, removes it as its manifest records it |
+| `add feature <Features> <Feature>` | une feature dans chaque couche, son manifeste sous `.feature-manifest/` et sa page, composée ; `--access owner` avec `--deletion delete` ou `anonymise`, ou `--access shared` ; `--operations`, `--model record` ou `aggregate`, `--concurrency none` ou `etag`, `--fields` |
+| `add field <Features> "<fields>"` | des champs ajoutés à une feature écrite par `add feature`, chaque champ qui ne peut pas être nul avec la valeur par défaut que reçoivent les lignes déjà stockées |
+| `add use-case <Features> <UseCase>` | une opération sur une feature de forme riche ; `--kind command` ou `query`, `--input` |
+| `add setting <Features> <Section>` | la classe d'options d'une feature et son validateur, enregistrés, avec ses clés obligatoires dans l'`appsettings.json` de chaque host et son tableau dans la référence de configuration ; `--keys` |
+| `add event <Features> <Event>` | un événement du domaine d'une feature de forme riche, avec `--consumer <Features>:<Reaction>` ou `--unconsumed "<reason>"`, et `--fields` |
+| `remove feature <Features>` | dit ce qu'implique le retrait de la feature et n'écrit rien ; avec `--apply`, refusé tant que ce qu'il change n'est pas committé, la retire comme l'enregistre son manifeste |
 
-Each writes every file and edit or none, and `--dry-run` prints them and writes and runs nothing.
-The edits that compose a feature are lines placed beside a line each shared file holds, rather than
-features discovered by reflection, which would leave no composition to read in `<Host>Composition.cs`, or edits
-made in part, which would leave a tree that neither builds nor says what is missing.
-[Adding a feature](../guides/adding-a-feature.md) and [removing features](../guides/removing-features.md)
-give the steps around them.
+Chacune écrit tous les fichiers et toutes les modifications, ou rien, et `--dry-run` les affiche, n'écrit rien et
+ne lance rien. Les modifications qui composent une feature sont des lignes placées à côté d'une ligne que contient
+chaque fichier partagé. L'autre choix, des features découvertes par réflexion, ne laisserait aucune composition à
+lire dans `<Host>Composition.cs` ; et des modifications faites en partie laisseraient une arborescence qui ne
+compile pas et ne dit pas ce qui manque.
+[Ajouter une feature](../guides/ajouter-une-feature.md) et [retirer des features](../guides/retirer-une-feature.md)
+donnent les étapes autour d'elles.
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `add web-app` | installs the template package at the version `cleanarch.json` records, runs `dotnet new cleanarch-webapp`, makes the edits its `README.md` lists outside its folders where the framework asks for them, records the app in `cleanarch.json`, then creates the app from its framework's official CLI |
-| `add web-package` | the same with `cleanarch-webpackage`, which has nothing to create; it exists once `cleanarch.json` records a web workspace |
-| `add presentation` | the same with `cleanarch-presentation`: the edits its `README.md` lists, the record in `cleanarch.json`, then its pages |
+| `add web-app` | installe le paquet de templates à la version qu'enregistre `cleanarch.json`, lance `dotnet new cleanarch-webapp`, fait les modifications que son `README.md` liste hors de ses dossiers quand le framework les demande, enregistre l'application dans `cleanarch.json`, puis crée l'application avec la CLI officielle de son framework |
+| `add web-package` | la même chose avec `cleanarch-webpackage`, qui n'a rien à créer ; elle existe une fois que `cleanarch.json` enregistre un espace de travail web |
+| `add presentation` | la même chose avec `cleanarch-presentation` : les modifications que liste son `README.md`, l'enregistrement dans `cleanarch.json`, puis ses pages |
 
-They ask the item template's questions and answer the ones about this project from `cleanarch.json`.
-Each takes `--name` (`-n`), `--yes` (`-y`) for the default of every option not given,
-`--template-source` for a checkout of the template or a `.nupkg`, `--hive` for the template engine's
-settings folder, `--dry-run`, and one `--<option>` per option of its template, such as `--framework`, `--audience`,
-`--rendering` and `--port` for a web app. Run where the item's
-folder already exists, as after `dotnet new` or a copy, they complete it instead: the same edits,
-record and creation, each skipped where it is done. A run with nothing left to do is refused and
-says so.
+Elles posent les questions du template d'élément et répondent à celles qui portent sur ce projet d'après
+`cleanarch.json`. Chacune prend `--name` (`-n`), `--yes` (`-y`) pour la valeur par défaut de chaque option non
+donnée, `--template-source` pour une copie de travail du template ou un `.nupkg`, `--hive` pour le dossier de
+réglages du moteur de templates, `--dry-run`, et une `--<option>` par option de son template, comme `--framework`,
+`--audience`, `--rendering` et `--port` pour une application web. Lancées là où le
+dossier de l'élément existe déjà, comme après `dotnet new` ou une copie, elles le complètent au lieu de le créer :
+les mêmes modifications, le même enregistrement et la même création, chacun sauté s'il est déjà fait. Une exécution
+qui n'a plus rien à faire est refusée et le dit.
 
-## This project's own commands
+## Les commandes propres à ce projet
 
-A file-based app `tools/<name>.cs` runs as `dotnet cleanarch <name>`, through
-`dotnet run tools/<name>.cs -- <arguments>`, which the tool prints and runs from the working
-directory; the app receives every argument after its name and the tool forwards its exit code. A new
-name adds a command, and a built-in name replaces the built-in command, even one `cleanarch.json`
-refuses; `help` says which is which.
+Une application à fichier unique `tools/<name>.cs` se lance par `dotnet cleanarch <name>`, à travers
+`dotnet run tools/<name>.cs -- <arguments>`, que l'outil affiche et exécute depuis le dossier de
+travail ; l'application reçoit chaque argument placé après son nom et l'outil transmet son code de sortie. Un nom
+nouveau ajoute une commande, et un nom intégré remplace la commande intégrée, même une que `cleanarch.json`
+refuse ; `help` dit laquelle est laquelle.
 
-Only a file named as a command is one: lower-case words joined by hyphens, as `end-to-end` is.
-A file named in PascalCase stays a script run with `dotnet run`, and a
-file named `help` is no command: `help` stays the tool's, since it says which commands are this
-project's own.
+Seul un fichier nommé comme une commande en est une : des mots en minuscules joints par des traits d'union, comme
+`end-to-end`. Un fichier nommé en PascalCase reste un script lancé par `dotnet run`, et un
+fichier nommé `help` n'est pas une commande : `help` reste à l'outil, puisqu'elle dit quelles commandes sont
+propres à ce projet.
 
-## Code templates
+## Templates de code
 
-`dotnet cleanarch templates copy <generator> [<template>...]` copies the code templates a generator
-writes its files from into `code-templates/<generator>/`, each at the path of the file it writes for
-the generator's reference, with `.txt` after it; a `<template>` names one by that path or by its end
-after a `/`, such as its file name, and none copies them all. The generator then writes from this
-project's copy, and a copy left unchanged writes what the tool does. A template already there is
-never overwritten, and a run where every one named exists is refused: move one aside to copy it
-again. `--dry-run` lists what it would copy and writes nothing; it takes no `--check`, since it
-creates files once rather than keeping them in step. `<generator>` is one of:
+`dotnet cleanarch templates copy <generator> [<template>...]` copie les templates de code d'où un générateur
+tire ses fichiers dans `code-templates/<generator>/`, chacun au chemin du fichier qu'il écrit pour
+la référence du générateur, suivi de `.txt` ; un `<template>` en nomme un par ce chemin ou par sa fin
+après un `/`, comme son nom de fichier, et sans aucun nom tous sont copiés. Le générateur écrit ensuite d'après la
+copie de ce projet, et une copie laissée telle quelle écrit ce qu'écrit l'outil. Un template déjà présent n'est
+jamais écrasé, et une exécution où tous ceux qui sont nommés existent est refusée : en mettre un de côté pour le
+copier de nouveau. `--dry-run` liste ce qu'elle copierait et n'écrit rien ; elle ne prend pas `--check`, puisqu'elle
+crée des fichiers une fois au lieu de les tenir à jour. `<generator>` est l'un de ceux-ci :
 
-- `add-feature`, the templates `add feature` and `add field` write a feature's files from, at the
-  paths of the reference feature `Placeholders`, and the report of `add feature`;
-- `add-field`, the report of `add field`, its one template;
-- `add-use-case`, those of `add use-case`, at the paths of the reference command
-  `ApprovePlaceholder` and query `GetPlaceholderTotals`, and its report;
-- `add-event`, those `add event` writes an event, its consumer and their tests from, and its report;
-- `add-setting`, the two `add setting` writes an options class and its tests from, and its report.
+- `add-feature`, les templates d'où `add feature` et `add field` tirent les fichiers d'une feature, aux
+  chemins de la feature de référence `Placeholders`, et le rapport de `add feature` ;
+- `add-field`, le rapport de `add field`, son seul template ;
+- `add-use-case`, ceux de `add use-case`, aux chemins de la commande de référence
+  `ApprovePlaceholder` et de la requête de référence `GetPlaceholderTotals`, et son rapport ;
+- `add-event`, ceux d'où `add event` tire un événement, son consommateur et leurs tests, et son rapport ;
+- `add-setting`, les deux d'où `add setting` tire une classe d'options et ses tests, et son rapport.
 
-Each generator's report is `report.txt` at the root of its folder: a copy changes what the
-generator prints after a run, and [reports](../guides/changing-generated-code.md#reports) says what
-it holds.
+Le rapport de chaque générateur est `report.txt`, à la racine de son dossier : une copie change ce que le
+générateur affiche après une exécution, et [les rapports](../guides/changer-le-code-genere.md#rapports) dit ce
+qu'il contient.
 
-`code-templates/manifest.json` records each copy's path, the tool's version and the digest of the
-tool's text when it was copied: it is the tool's to write, while the `.txt` copies are the team's to
-edit. A manifest the tool cannot read refuses the copy until it is repaired or moved aside.
+`code-templates/manifest.json` enregistre le chemin de chaque copie, la version de l'outil et l'empreinte du
+texte de l'outil au moment de la copie : c'est à l'outil de l'écrire, alors que les copies `.txt` sont à l'équipe,
+qui les modifie. Un manifeste que l'outil ne peut pas lire refuse la copie tant qu'il n'est pas réparé ou mis de
+côté.
 
-When a newer tool changes the text of a template this project holds a copy of, the generator still
-writes from the copy and warns on the error output, under `--dry-run` too, without changing its exit
-code; [changing generated code](../guides/changing-generated-code.md#when-the-tool-changes-a-template)
-says how to take the change. The report of each generator lists the copies it wrote its files from,
-except when it refuses.
+Quand un outil plus récent change le texte d'un template dont ce projet a une copie, le générateur écrit toujours
+d'après la copie et avertit sur la sortie d'erreur, sous `--dry-run` aussi, sans changer son code de
+sortie ; [changer le code généré](../guides/changer-le-code-genere.md#quand-loutil-change-un-template)
+dit comment reprendre le changement. Le rapport de chaque générateur liste les copies d'où il a tiré ses fichiers,
+sauf quand il refuse.
 
-## Ejecting a command
+## Éjecter une commande
 
-`dotnet cleanarch eject <command>` copies a built-in command's source into `tools/<command>.cs`, a
-file-based app this project then owns and runs in place of the built-in one; that command stops
-following the tool's releases. `--dry-run` says what it would write and writes nothing.
+`dotnet cleanarch eject <command>` copie la source d'une commande intégrée dans `tools/<command>.cs`, une
+application à fichier unique qui appartient alors à ce projet et s'exécute à la place de la commande intégrée ;
+cette commande cesse de suivre les versions de l'outil. `--dry-run` dit ce qu'elle écrirait et n'écrit rien.
 
-`help`, `eject`, `adopt`, `add`, `remove` and `templates` stay the tool's: `help` says which commands
-are this project's own, `eject` makes them, `adopt` runs before the tool knows the project, and `add`,
-`remove` and `templates` run on libraries and templates a file-based app does not carry. A command
-`cleanarch.json` refuses has nothing to eject, and a `tools/<command>.cs` already there is never
-overwritten.
+`help`, `eject`, `adopt`, `add`, `remove` et `templates` restent à l'outil : `help` dit quelles commandes
+sont propres à ce projet, `eject` les crée, `adopt` s'exécute avant que l'outil connaisse le projet, et `add`,
+`remove` et `templates` reposent sur des bibliothèques et des templates qu'une application à fichier unique ne porte
+pas. Une commande que `cleanarch.json` refuse n'a rien à éjecter, et un `tools/<command>.cs` déjà présent n'est
+jamais écrasé.
 
-`dotnet cleanarch adopt` writes `cleanarch.json` for a project generated before the tool, from its
-files, and is refused where one exists; `--dry-run` prints it, and `--template-version` gives the
-version where `docs/getting-started/overview.md` no longer names it. It reads `targetFramework` from
-`Directory.Build.props`, and writes nothing when that file sets none. It records `agentFilesExample`
-as `false`: the lines that option writes are the team's to replace, so no file says it was given.
+`dotnet cleanarch adopt` écrit `cleanarch.json` pour un projet généré avant l'outil, d'après ses
+fichiers, et est refusée s'il en existe un ; `--dry-run` l'affiche, et `--template-version` donne la
+version quand `docs/prise-en-main/vue-d-ensemble.md` ne la nomme plus. Elle lit `targetFramework` dans
+`Directory.Build.props`, et n'écrit rien quand ce fichier n'en fixe aucun. Elle enregistre `agentFilesExample`
+à `false` : les lignes qu'écrit cette option sont à remplacer par l'équipe, donc aucun fichier ne dit qu'elle a été
+donnée.
 
-## Taking a newer version
+## Prendre une version plus récente
 
-| Command | Does |
+| Commande | Effet |
 |---|---|
-| `upgrade-report` | generates the project's options at the version `cleanarch.json` records and at the target, then classifies each file between the two and this project, names each setting an appsettings file here still sets that the target no longer ships, and, from `.feature-manifest/`, each file of a generated feature that still holds code the generator no longer writes, without writing in the project; `--to` names the target, by default the latest stable version that still generates the `targetFramework` recorded, and a version that no longer generates it is refused; `--source` reads a `.nupkg` or a folder of them in place of the NuGet sources, `--json` writes the report outside the project, `--keep <folder>` keeps both generations there |
+| `upgrade-report` | génère les options du projet à la version qu'enregistre `cleanarch.json` et à la version cible, puis classe chaque fichier entre les deux et ce projet, nomme chaque réglage qu'un fichier appsettings d'ici définit encore et que la cible ne livre plus et, d'après `.feature-manifest/`, chaque fichier d'une feature générée qui contient encore du code que le générateur n'écrit plus, sans écrire dans le projet ; `--to` nomme la cible, par défaut la dernière version stable qui génère encore le `targetFramework` enregistré, et une version qui ne le génère plus est refusée ; `--source` lit un `.nupkg` ou un dossier qui en contient à la place des sources NuGet, `--json` écrit le rapport hors du projet, `--keep <folder>` garde les deux générations dans ce dossier |
 
-[Upgrading](../guides/upgrading.md) says how to read the report and take the version.
+[Mettre à jour le template](../guides/mettre-a-jour-le-template.md) dit comment lire le rapport et prendre la version.
 
-## What the commands run
+## Ce que lancent les commandes
 
-A command that writes files calls the others where its result needs them, and prints each call:
+Une commande qui écrit des fichiers appelle les autres quand son résultat en a besoin, et affiche chaque appel :
 
-- `add feature` and `remove feature --apply` run `migrations add --check` before they write, then
-  `docs-index`, `build`, `migrations add <Name> --no-build` from that build, and `openapi`. `add field`
-  runs `build` and `migrations add <Name> --no-build`, then `openapi`, and `add use-case` runs
-  `openapi` alone.
-- `openapi` writes the OpenAPI reference, the .NET client where the project holds it, and calls
-  `pnpm api <reference>` where the web workspace holds the `api-client` package.
+- `add feature` et `remove feature --apply` lancent `migrations add --check` avant d'écrire, puis
+  `docs-index`, `build`, `migrations add <Name> --no-build` d'après ce build, et `openapi`. `add field`
+  lance `build` et `migrations add <Name> --no-build`, puis `openapi`, et `add use-case` lance
+  `openapi` seule.
+- `openapi` écrit la référence OpenAPI, le client .NET quand le projet le contient, et appelle
+  `pnpm api <reference>` quand l'espace de travail web contient le paquet `api-client`.
 
-`test --summary <file>` writes a TRX report of each test module under `TestResults`, totals them and
-appends the totals as Markdown to the file, and `test --reports-only` totals the reports already
-there; a run that executed no test fails. `coverage --reports-only`, `--summary` and `--json` do the
-same for the coverage floor. `verify` runs `docs-index --check` and the restore as steps of its own.
+`test --summary <file>` écrit un rapport TRX de chaque module de test sous `TestResults`, en fait le total et
+ajoute les totaux en Markdown au fichier, et `test --reports-only` fait le total des rapports déjà
+présents ; une exécution qui n'a lancé aucun test échoue. `coverage --reports-only`, `--summary` et `--json` font
+de même pour le plancher de couverture. `verify` lance `docs-index --check` et la restauration comme des étapes à
+part.
+
+## Ce que l'outil lit mot pour mot
+
+`docs/` et `conception/` sont en français, mais `dotnet cleanarch` et ses générateurs écrivent en anglais. Ces textes
+restent donc tels quels, sinon une commande échoue ou écrit au mauvais endroit :
+
+| Page | Texte gardé | Qui le lit |
+|---|---|---|
+| [API](api.md) | les titres `Routes`, `Error codes`, `Files` et `Resources`, l'amorce `Under` devant un préfixe, la valeur `any`, les en-têtes de tableau | `add feature`, `add use-case`, les tests d'architecture |
+| [Configuration](configuration.md) | les titres `Files` et `Beyond the sections`, le titre de chaque section, les en-têtes de tableau qui commencent par `Key` | `add setting`, les tests d'architecture |
+
+Une ligne qu'un générateur ajoute arrive en anglais : la traduire dans le même changement. Il écrit la page d'une
+feature sous le nom du code, qui est en anglais : la renommer en français, puis lancer `dotnet cleanarch docs-index`.
+
+`add presentation` place ses lignes dans la documentation en cherchant des phrases anglaises qui n'y sont plus. Il
+s'arrête alors avant de modifier un fichier existant, laisse les fichiers du nouveau projet et liste les lignes à
+placer : les placer à la main, en français dans `docs/`.
+
+## Les pages que l'outil cite sous un autre nom
+
+Les messages de l'outil et `upgrade-report` nomment les pages comme le template les nomme :
+
+| L'outil dit | La page est |
+|---|---|
+| getting-started/overview | [vue d'ensemble](../prise-en-main/vue-d-ensemble.md) |
+| architecture/feature-shapes | [formes d'une feature](../architecture/formes-d-une-feature.md) |
+| architecture/http-api | [API HTTP](../architecture/api-http.md) |
+| architecture/layers-and-projects | [couches et projets](../architecture/couches-et-projets.md) |
+| architecture/request-pipeline | [pipeline des requêtes](../architecture/pipeline-des-requetes.md) |
+| decisions/0004, avec un titre anglais | [ADR 0004](../decisions/0004-la-propriete-est-dans-la-requete.md) |
+| features/accounts, files, web-frontend | [comptes](../features/comptes.md), [fichiers](../features/fichiers.md), [front web](../features/front-web.md) |
+| guides/adding-a-feature | [ajouter une feature](../guides/ajouter-une-feature.md) |
+| guides/adding-a-setting | [ajouter un réglage](../guides/ajouter-un-reglage.md) |
+| guides/removing-features | [retirer une feature](../guides/retirer-une-feature.md) |
+| guides/rotating-the-signing-key | [remplacer la clé de signature](../guides/remplacer-la-cle-de-signature.md) |
+| guides/testing | [tester](../guides/tester.md) |
+| guides/upgrading | [mettre à jour le template](../guides/mettre-a-jour-le-template.md) |
+| reference/project-layout | [organisation du projet](organisation-du-projet.md) |

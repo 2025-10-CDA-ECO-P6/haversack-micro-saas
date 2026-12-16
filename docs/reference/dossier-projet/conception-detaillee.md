@@ -15,12 +15,12 @@ Seuls les comptes sont codés. Le reste est prévu.
 
 | Feature | Ce qu'elle protège | Conception |
 |---|---|---|
-| spaces | Les espaces, leurs membres, les invitations, l'accès des invités | [Domaine](../../features/spaces/domaine.md) |
-| library | Les documents, leur visibilité, les dossiers, la corbeille | [Domaine](../../features/library/domaine.md) |
+| spaces | Les espaces, leurs membres, les invitations, l'accès des invités | [Domaine](../../features/espaces/domaine.md) |
+| library | Les documents, leur visibilité, les dossiers, la corbeille | [Domaine](../../features/bibliotheque/domaine.md) |
 | sessions | Le déroulement d'une séance, les épinglés, la vue du MJ | [Domaine](../../features/sessions/domaine.md) |
-| search | Rien : elle interroge les autres | [Domaine](../../features/search/domaine.md) |
-| accounts et profiles | Le compte, la connexion, le nom d'affichage | [Domaine](../../features/accounts/domaine.md) |
-| local-mode | Le stockage du navigateur et l'import d'un espace | [Domaine](../../features/local-mode/domaine.md) |
+| search | Rien : elle interroge les autres | [Domaine](../../features/recherche/domaine.md) |
+| accounts et profiles | Le compte, la connexion, le nom d'affichage | [Domaine](../../features/comptes/domaine.md) |
+| local-mode | Le stockage du navigateur et l'import d'un espace | [Domaine](../../features/mode-local/domaine.md) |
 
 Les ports et les événements qui les relient sont réunis dans
 [le dossier d'architecture](dossier-d-architecture.md#les-features-et-leurs-échanges).
@@ -31,9 +31,9 @@ Les ports et les événements qui les relient sont réunis dans
 |---|---|
 | Décider qui lit et qui écrit | [Accès aux espaces](../../architecture/acces-aux-espaces.md) |
 | Prévenir les joueurs et le MJ en direct | [Temps réel](../../architecture/temps-reel.md) |
-| Effacer un espace après sa corbeille | [Espaces](../../features/spaces/domaine.md#supprimer-puis-effacer-un-espace) |
-| Effacer un compte | [Comptes](../../features/accounts/domaine.md#supprimer-le-compte) |
-| Passer du mode local au compte | [Mode local](../../features/local-mode/domaine.md#import-dun-espace) |
+| Effacer un espace après sa corbeille | [Espaces](../../features/espaces/domaine.md#supprimer-puis-effacer-un-espace) |
+| Effacer un compte | [Comptes](../../features/comptes/domaine.md#supprimer-le-compte) |
+| Passer du mode local au compte | [Mode local](../../features/mode-local/domaine.md#import-dun-espace) |
 
 ## Une partie, de bout en bout
 

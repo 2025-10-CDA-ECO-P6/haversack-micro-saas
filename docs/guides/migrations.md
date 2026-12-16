@@ -1,76 +1,76 @@
 ---
 type: guide
 title: Migrations
-description: How to create, check and apply the migrations of each database context.
+description: Comment créer, vérifier et appliquer les migrations de chaque contexte de base de données.
 ---
 
 # Migrations
 
-## When
+## Quand
 
-The model changed: a feature, a column, an index. Each context keeps its own history, and each
-project holds exactly one context, so naming the project names the context.
+Le modèle a changé : une feature, une colonne, un index. Chaque contexte garde son propre historique, et chaque
+projet contient exactement un contexte : nommer le projet, c'est donc nommer le contexte.
 
-| Context | Project | History table |
+| Contexte | Projet | Table d'historique |
 |---|---|---|
-| `AppDbContext`, the business schemas and `platform` | `src/Infrastructure/H.Infrastructure.Persistence` | `public.__EFMigrationsHistory` |
-| `AuthDbContext`, the `identity` schema | `src/Infrastructure/H.Infrastructure.Auth` | `identity.__EFMigrationsHistory` |
+| `AppDbContext`, les schémas métier et `platform` | `src/Infrastructure/H.Infrastructure.Persistence` | `public.__EFMigrationsHistory` |
+| `AuthDbContext`, le schéma `identity` | `src/Infrastructure/H.Infrastructure.Auth` | `identity.__EFMigrationsHistory` |
 
-[The persistence model](../architecture/persistence-model.md) says why the data is split this way.
+[Le modèle de persistance](../architecture/modele-de-persistance.md) dit pourquoi les données sont réparties ainsi.
 
-## The tool
+## L'outil
 
-`dotnet-ef` is a local tool, pinned in `.config/dotnet-tools.json` and restored by bootstrap. The
-design-time factories read `ConnectionStrings__Default` from the environment and fall back to the
-Compose database's address without credentials, so adding or checking a migration needs no running
-host. `database update` connects: set `ConnectionStrings__Default` to the connection string of
-`appsettings.Development.json`, or of the database you migrate, before running it.
+`dotnet-ef` est un outil local, épinglé dans `.config/dotnet-tools.json` et restauré par bootstrap. Les
+fabriques de conception lisent `ConnectionStrings__Default` dans l'environnement et se rabattent sur l'adresse
+de la base Compose, sans identifiants : ajouter ou vérifier une migration ne demande donc aucun host en marche.
+`database update` se connecte : avant de la lancer, donner à `ConnectionStrings__Default` la chaîne de connexion
+de `appsettings.Development.json`, ou celle de la base à migrer.
 
-## The initial migration
+## La migration initiale
 
-This project ships no migration. `bootstrap` creates each context's first one, `InitialCreate`,
-under its project's `Migrations` folder, for this project's own model and database; commit it. Its
-step is a command of its own:
+Ce projet ne livre aucune migration. `bootstrap` crée la première de chaque contexte, `InitialCreate`, dans le
+dossier `Migrations` de son projet, pour le modèle et la base propres à ce projet ; la committer. Son étape est
+une commande à part :
 
 ```bash
 dotnet cleanarch bootstrap
 ```
 
-The migration is written for this project's database provider and is not portable to another one.
-A context that already has a model snapshot is left alone, so a second run changes nothing. Until the
-initial migration exists, `migrations add`, `database update`, `migrations bundle` and `verify` refuse,
-and `PendingModelChangesTests` fails.
+La migration est écrite pour le fournisseur de base de données de ce projet et n'est pas portable vers un autre.
+Un contexte qui a déjà un instantané du modèle est laissé tel quel : un second passage ne change donc rien. Tant
+que la migration initiale n'existe pas, `migrations add`, `database update`, `migrations bundle` et `verify`
+refusent, et `PendingModelChangesTests` échoue.
 
-While no database has applied it, change it rather than stacking migrations: delete the context's
-`Migrations` folder and run `bootstrap` again. Once a database has applied it, add a named migration
-instead. Why the first migration is born here is a row of [the stack](../architecture/README.md#the-stack).
+Tant qu'aucune base ne l'a appliquée, la changer plutôt que d'empiler des migrations : supprimer le dossier
+`Migrations` du contexte et relancer `bootstrap`. Dès qu'une base l'a appliquée, ajouter plutôt une migration
+nommée. La raison pour laquelle la première migration naît ici est une ligne de
+[la pile technique](../architecture/README.md#la-pile).
 
-## Add a migration
+## Ajouter une migration
 
 ```bash
 dotnet cleanarch migrations add <Name>
 ```
 
-The command targets the business context.
-`--context auth` targets the identity context instead:
+La commande vise le contexte métier. `--context auth` vise à la place le contexte d'identité :
 
 ```bash
 dotnet cleanarch migrations add <Name> --context auth
 ```
 
-When the model has not changed since the context's last migration, the command deletes the empty
-migration `dotnet ef` wrote, restores the model snapshot and fails, so nothing is written: a new entity
-needs a configuration the context applies first. The business context applies every
-`IEntityTypeConfiguration` of its assembly, found by a scan.
-The identity context applies those of its own assembly by the same scan.
+Quand le modèle n'a pas changé depuis la dernière migration du contexte, la commande supprime la migration vide
+qu'a écrite `dotnet ef`, rétablit l'instantané du modèle et échoue : rien n'est donc écrit. Une nouvelle entité
+a d'abord besoin d'une configuration que le contexte applique. Le contexte métier applique chaque
+`IEntityTypeConfiguration` de son assembly, trouvée par un balayage. Le contexte d'identité applique celles de
+son propre assembly par le même balayage.
 
-A column that cannot be null, added to a table that already holds rows, needs the value those rows
-take. `dotnet ef` writes the type's empty value as the `defaultValue` of its `AddColumn`, which the
-field's rule may refuse, an empty string or a zero below a bound: set the one the rule accepts in
-the migration before a database applies it.
-`add field` sets it itself, from the default each field declares.
+Une colonne qui ne peut pas être nulle, ajoutée à une table qui contient déjà des lignes, a besoin de la valeur
+que prennent ces lignes. `dotnet ef` écrit la valeur vide du type comme `defaultValue` de son `AddColumn`, et la
+règle du champ peut la refuser : une chaîne vide, ou un zéro sous une borne. Mettre dans la migration la valeur
+que la règle accepte, avant qu'une base l'applique. `add field` la met lui-même, d'après la valeur par défaut
+que déclare chaque champ.
 
-## Check it against the model
+## La vérifier face au modèle
 
 ```bash
 dotnet ef migrations has-pending-model-changes \
@@ -81,53 +81,53 @@ dotnet ef migrations has-pending-model-changes \
   --startup-project src/Infrastructure/H.Infrastructure.Auth
 ```
 
-It compares the snapshot with the model and needs no database. `verify` runs it for every context,
-and `PendingModelChangesTests` proves the same inside the suite, which is how CI catches drift.
-`dotnet cleanarch migrations add --check` runs it for the business context, or for the
-identity context with `--context auth`; `add feature` and `add field` run it before they
-write, so the migration of a feature, or of a field, carries it alone, and `remove feature --apply`
-before it removes a feature, so `Remove<Features>` carries the removal alone.
+La commande compare l'instantané au modèle et n'a besoin d'aucune base. `verify` la lance pour chaque contexte,
+et `PendingModelChangesTests` prouve la même chose dans la suite : c'est ainsi que la CI attrape un écart.
+`dotnet cleanarch migrations add --check` la lance pour le contexte métier, ou pour le contexte d'identité avec
+`--context auth` ; `add feature` et `add field` la lancent avant d'écrire, pour que la migration d'une feature,
+ou d'un champ, ne porte qu'elle ou que lui, et `remove feature --apply` avant de retirer une feature, pour que
+`Remove<Features>` ne porte que le retrait.
 
-## Apply them
+## Les appliquer
 
-In Development, the API applies pending migrations at start.
-It applies authentication's first, because the seed writes to its tables.
-Under Compose, the `migrate` services apply them first, before any host starts, so the API finds
-none left.
-Every other environment starts without touching the schema; a release applies them as its own step,
-as [deployment](deployment.md#migrations-at-release) describes.
+En Development, l'API applique au démarrage les migrations en attente. Elle applique d'abord celles de
+l'authentification, parce que le seed écrit dans ses tables. Sous Compose, les services `migrate` les appliquent
+en premier, avant le démarrage de tout host : l'API n'en trouve donc plus aucune. Tout autre environnement
+démarre sans toucher au schéma ; une mise en production les applique dans une étape à part, comme le décrit
+[le déploiement](deploiement.md#les-migrations-à-la-release).
 
 ```bash
-dotnet cleanarch database update    # the business context, against ConnectionStrings__Default
+dotnet cleanarch database update    # le contexte métier, sur ConnectionStrings__Default
 ```
 
-`database update --context auth` applies the identity context's migrations in the same way.
+`database update --context auth` applique de la même façon les migrations du contexte d'identité.
 
-## Seeding
+## Données de départ
 
-The only seed is a development administrator, off by default. Set `IdentitySeed:Enabled` to `true`
-and `IdentitySeed:AdminPassword` in user secrets; the seeder refuses to run outside Development, and
-starting without a password fails. [Accounts](../features/accounts.md#development-seed) has the details.
+Le seul seed est un administrateur de développement, désactivé par défaut. Mettre `IdentitySeed:Enabled` à
+`true` et définir `IdentitySeed:AdminPassword` dans les secrets utilisateur ; le seeder refuse de se lancer hors
+de Development, et un démarrage sans mot de passe échoue.
+[Les comptes](../features/comptes.md#données-de-départ-en-développement) donnent les détails.
 
-## Your own database
+## Votre propre base
 
-Supply the connection string through user secrets; `src/Presentation/Directory.Build.targets`
-gives every host the same `UserSecretsId`, so each one reads what you set here:
+Fournir la chaîne de connexion par les secrets utilisateur ; `src/Presentation/Directory.Build.targets` donne à
+chaque host le même `UserSecretsId` : chacun lit donc ce qui est défini ici :
 
 ```bash
 cd src/Presentation/H.Api
 dotnet user-secrets set "ConnectionStrings:Default" "Host=…;Database=…;Username=…;Password=…"
 ```
 
-Never put a secret in `appsettings.json` or `appsettings.Development.json`: both are tracked. A
-missing or out-of-range setting fails the host at start, naming the key.
-[The configuration reference](../reference/configuration.md#connectionstrings) lists the `Database`
-settings beside it.
+Ne jamais mettre un secret dans `appsettings.json` ni dans `appsettings.Development.json` : les deux sont suivis
+par git. Un réglage absent ou hors limites fait échouer le host au démarrage, en nommant la clé.
+[La référence de configuration](../reference/configuration.md#connectionstrings) liste à côté les réglages
+`Database`.
 
-## When dotnet ef refuses
+## Quand dotnet ef refuse
 
-A failure on `Settings file 'DotnetToolSettings.xml' was not found in the package` is the local tool
-cache, not the package. Install the tool globally and call it by its path:
+Un échec sur `Settings file 'DotnetToolSettings.xml' was not found in the package` vient du cache des outils
+locaux, pas du paquet. Installer l'outil globalement et l'appeler par son chemin :
 
 ```bash
 dotnet tool install --global dotnet-ef

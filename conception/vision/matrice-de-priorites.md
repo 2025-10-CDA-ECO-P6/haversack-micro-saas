@@ -346,7 +346,7 @@ en mode local ».
 
 **Quand et où c'est écrit.** La mesure est un ticket à part, fait avant les premiers testeurs
 ([backlog](../backlog.md)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46
-([library](../../docs/features/library/regles.md)), R-SES-31 et R-SES-36
+([bibliothèque](../../docs/features/bibliotheque/regles.md)), R-SES-31 et R-SES-36
 ([sessions](../../docs/features/sessions/regles.md)). Les compteurs auront leur propre feature, `usage`, conçue avec
 ce ticket.
 
