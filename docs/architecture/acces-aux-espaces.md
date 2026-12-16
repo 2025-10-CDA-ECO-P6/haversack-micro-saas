@@ -161,7 +161,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 
 | Ressource | Joueur membre | Invité |
 |---|---|---|
-| Espace | nom et informations publiques | non ; la vue joueur donne le nom |
+| Espace | nom et informations publiques | non |
 | Document `PUBLIC` | lecture | lecture |
 | Fiche du personnage associé | lecture | lecture |
 | Autre document `GM_ONLY` | non | non |
@@ -190,7 +190,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 | Démarrer et conduire une session, épingler | MJ |
 | Inviter, révoquer une invitation, retirer un membre, associer un personnage | `OWNER` seul (RB-11-01, RB-11-07, RB-11-11, RB-11-16) |
 | Révoquer un accès invité, accepter un invité comme membre | `OWNER` seul (R-SPA-36, R-SPA-37) |
-| Archiver, désarchiver, supprimer ou restaurer l'espace | `OWNER` seul |
+| Archiver, désarchiver, supprimer, restaurer ou exporter l'espace | `OWNER` seul (RB-01-16 pour l'export) |
 
 Au MVP, un joueur et un invité lisent sans rien écrire. Après le MVP, un invité pourra écrire ses
 propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
@@ -225,8 +225,8 @@ restaure ; là, `ISpaceAccess` s'applique, et un espace archivé refuse la resta
 Le handler vérifie donc la visibilité avant l'action. Un joueur qui veut modifier un document
 `GM_ONLY` reçoit `404`, pas `403`.
 
-Un lien d'invitation invalide, expiré, révoqué ou visant un espace archivé donne toujours la même
-réponse, sans nommer l'espace (RB-09-08, RB-11-09).
+Un lien d'invitation qui ne sert pas donne toujours la même réponse, quelle que soit la cause, sans nommer
+l'espace (RB-09-08, RB-11-09).
 
 ## Les listes
 
@@ -262,7 +262,7 @@ d'un identifiant absent.
 | Nouvel invité associé au personnage d'un ancien joueur, note de cet ancien joueur | `404` |
 | Espace ou document en corbeille, hors de la restauration | `404` |
 | Joueur ou invité, modification d'un document `PUBLIC` | `403` |
-| Joueur membre, création d'une invitation | `403` |
+| Joueur membre, création d'une invitation ou export de l'espace | `403` |
 | Joueur membre, action sur une invitation, un accès invité ou un autre membre par son identifiant | `404` |
 | Invité avec compte, gestion des invitations ou des membres | `404` |
 | Invité sans compte, route réservée aux comptes | `401` |

@@ -6,9 +6,9 @@ description: Les règles que la feature spaces devra tenir, sur les espaces, les
 
 # Espaces : règles
 
-Chaque règle garde son identifiant d'origine. `R-SPA-NN` désigne une règle du domaine qui n'en avait pas. Les
-mots sont ceux du [glossaire](../../reference/glossaire.md). « À coder » : aucune règle n'est encore tenue par
-du code. Ce qui vient après le MVP est dans [le besoin](besoin.md#après-le-mvp).
+`RB-NN-NN` désigne une règle d'un cas d'utilisation, `R-SPA-NN` une règle du domaine. Un identifiant ne change
+jamais de sens. Les mots sont ceux du [glossaire](../../reference/glossaire.md). « À coder » : aucune règle n'est
+encore tenue par du code. Ce qui vient après le MVP est dans [le besoin](besoin.md#après-le-mvp).
 
 ## Créer un espace
 
@@ -55,7 +55,7 @@ limites ne valent que pour les espaces en ligne.
 
 - Un membre a accès à toutes les sessions : il compte donc dans chacune. Accepter un membre vérifie la
   session la plus remplie.
-- Le joueur refusé voit un message sobre, qui ne dit rien de l'espace. Le MJ voit que la limite est atteinte,
+- Le joueur refusé voit « Ce lien n'est pas utilisable » (RB-09-08). Le MJ voit que la limite est atteinte,
   avec la même invitation à passer à Pro.
 - Pour R-SPA-42, le template borne déjà les fichiers, mais par catégorie ([Files](../files.md#quotas)) : le
   total par compte est à ajouter ([où et comment](../library/domaine.md#ports)).
@@ -88,7 +88,7 @@ accès invité. Si la limite empêche de désarchiver, il ne reste que la suppre
 | R-SPA-15 | Dès que l'effacement a eu lieu, la restauration n'est plus possible. Entre les deux, un seul gagne. | Domaine | à coder |
 | R-SPA-16 | Aucun e-mail n'annonce la mise en corbeille. L'écran la confirme et donne la date d'effacement. | Domaine | à coder |
 | R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, images et corbeille comprises, sans attendre 30 jours. | Décision de décembre 2026 | à coder |
-| R-SPA-45 | Quand un espace partagé est effacé avec le compte de son propriétaire, chaque autre membre reçoit un e-mail. Il nomme l'espace et dit qu'il a été effacé avec ce compte, sans donner de nom. Un espace déjà en corbeille n'en envoie pas. Un envoi qui échoue ne retient pas l'effacement. | Décision de décembre 2026 | à coder |
+| R-SPA-45 | Quand un espace partagé est effacé avec le compte de son propriétaire, chaque autre membre actif reçoit un e-mail. Il nomme l'espace et dit qu'il a été effacé avec ce compte, sans donner de nom. Un espace déjà en corbeille n'en envoie pas. Un envoi qui échoue ne retient pas l'effacement. | Décision de décembre 2026 | à coder |
 | R-SPA-18 | Quand un compte est supprimé, ses appartenances et ses accès invités dans les espaces des autres sont effacés. Les personnages restent et peuvent être associés à quelqu'un d'autre. | UC-10 | à coder |
 
 L'écran de suppression de compte demande de régler d'abord les espaces qui ont des membres (RB-10-17), mais le
@@ -108,10 +108,10 @@ serveur ne bloque pas. La suppression du compte elle-même suit
 | RB-11-06 | Un joueur déjà membre qui ouvre un lien d'espace rejoint l'espace, sans doublon ni utilisation comptée. Le MJ le voit dans la liste des membres. | US-11-01 | à coder |
 | RB-11-07 | Seul l'`OWNER` révoque une invitation. | US-11-02 | à coder |
 | RB-11-08 | Une invitation révoquée passe à `REVOKED` et ne donne plus d'accès, dès cet instant. | US-11-02 | à coder |
-| RB-11-09 | Le lien révoqué, ou celui d'un espace archivé, affiche « Ce lien n'est pas utilisable ». Rien n'est dit de l'espace. Le lien d'un espace archivé redevient utilisable au désarchivage, s'il n'est ni expiré ni révoqué. | US-11-02, UC-02 | à coder |
+| RB-11-09 | Le lien révoqué, ou celui d'un espace archivé ou en corbeille, affiche « Ce lien n'est pas utilisable ». Rien n'est dit de l'espace. Le lien d'un espace archivé redevient utilisable au désarchivage, s'il n'est ni expiré ni révoqué. | US-11-02, UC-02 | à coder |
 | RB-11-10 | Une invitation expirée ou révoquée ne se réactive pas. Il faut en créer une autre. | US-11-02 | à coder |
 | RB-09-05 | Il faut un compte pour créer un lien. | US-09-01 | à coder |
-| RB-09-08 | Un lien expiré, révoqué, invalide, mal formé ou d'un espace archivé donne la même réponse : rien ne dit si le lien ou l'espace a existé. | US-09-02 | à coder |
+| RB-09-08 | Un lien expiré, révoqué, invalide, mal formé, d'un espace archivé ou en corbeille, ou d'une table complète donne la même réponse : rien ne dit si le lien ou l'espace a existé. | US-09-02 | à coder |
 | RB-09-09 | Ce message est sobre et invite à contacter le MJ. | US-09-02 | à coder |
 | RB-09-10 | Sans date ni nombre d'utilisations, un lien d'espace vaut jusqu'à sa révocation. | US-09-03 | à coder |
 | R-SPA-19 | Le jeton d'un lien est unique et impossible à deviner : un UUID v4 tiré d'un générateur cryptographique. Un UUID v7, qui commence par une date, est exclu. Le jeton ne change pas et n'est écrit dans aucun journal. | Domaine | à coder |
@@ -190,7 +190,10 @@ tableau de bord, ou seulement en rouvrant le lien ?
 
 - devenu membre puis retiré dans les 24 heures, garde-t-il son accès d'invité ? RB-11-12 coupe tout de suite, R-SPA-31
   laisse courir l'échéance ;
-- refusé par le MJ, peut-il rouvrir son lien de session, alors que son accès dure encore ? R-SPA-25 dit non.
+- refusé par le MJ, peut-il rouvrir son lien de session, alors que son accès dure encore ? R-SPA-25 dit non ;
+- s'il avait déjà un compte, sans être connecté en ouvrant le lien de session, comment y relier son accès ?
+  Proposition : l'écran du lien offre « Se connecter », la personne revient à la session, et l'accès est relié au
+  compte.
 
 ## Données personnelles des invités
 

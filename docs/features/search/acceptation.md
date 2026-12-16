@@ -169,11 +169,18 @@ Fonctionnalité: Rechercher depuis la vue session
     Étant donné qu'une session est en cours dans l'espace
 
   @US-14-03 @RB-14-08 @CR-UC14-09
-  Scénario: Les documents de la session viennent en tête
-    Étant donné que "Seigneur Varek" est épinglé dans la session
-    Et que "Varek le marchand" ne l'est pas
+  Plan du scénario: Les documents de la session viennent en tête
+    Étant donné que "Seigneur Varek" est <lien>
+    Et que "Varek le marchand" n'a aucun lien avec la session
     Quand le MJ saisit "Varek" depuis la vue session
     Alors "Seigneur Varek" précède "Varek le marchand"
+
+    Exemples:
+      | lien                                     |
+      | épinglé dans la session                  |
+      | une note de cette session                |
+      | le scénario associé à la session         |
+      | un document que relie le scénario associé |
 
   @US-14-03 @R-SEA-10
   Scénario: Un document épinglé qui ne correspond pas n'apparaît pas

@@ -11,7 +11,7 @@ créer un compte, connecter, réinitialiser un mot de passe et supprimer : c'est
 [Accounts](../accounts.md) et [Authentication](../authentication.md). Restent à coder les écrans, le nom
 d'affichage, l'e-mail de suppression et ce que chaque feature efface.
 
-## UC-10 — Créer un compte et synchroniser dans le cloud
+## UC-10 — Créer un compte et y passer ses espaces
 
 **But** : sauvegarder son travail en ligne, partager avec ses joueurs, retrouver ses espaces sur un autre
 appareil.
@@ -74,8 +74,9 @@ La migration, son échec (E5) et sa reprise sont décrits par la feature local-m
   donner un premier mot de passe.
 - **A2, profil** : elle change son nom d'affichage, ou son mot de passe en donnant l'actuel.
 - **A3, joueur invité** : avec un lien d'espace, elle se connecte ou crée son compte, et devient membre, car
-  le lien vaut l'accord du MJ. Avec un accès invité de session, elle garde les mêmes droits et devient membre quand
-  le MJ l'accepte. Ces règles sont dans [spaces](../spaces/regles.md).
+  le lien vaut l'accord du MJ. La limite de joueurs de l'offre gratuite vaut aussi (RB-09-21). Avec un accès
+  invité de session, elle garde les mêmes droits et devient membre quand le MJ l'accepte. Ces règles sont dans
+  [spaces](../spaces/regles.md).
 - **A4, suppression du compte** :
   1. Elle ouvre son profil et demande la suppression.
   2. L'écran montre ce qui sera effacé et ce qui restera.
@@ -145,7 +146,7 @@ flowchart TD
 
 ```mermaid
 journey
-    title Créer un compte et synchroniser
+    title Créer un compte et y passer ses espaces
     section Déclencher l'inscription
         Voir l'invite en mode local: 4: Émilie
         Vouloir un autre appareil: 5: Thomas

@@ -7,7 +7,7 @@ description: Les scénarios de recette du mode local et de la migration vers un 
 # Mode local : acceptation
 
 Aucun scénario n'est automatisé. Chaque étiquette renvoie à une story, à une [règle](regles.md) ou à un cas de
-recette. CR-UC01-04 n'existe plus : il supposait une limite du nombre d'espaces en mode local.
+recette.
 
 ## US-01-01 — Démarrer sans compte
 
@@ -196,7 +196,7 @@ Fonctionnalité: Migration des données locales vers un compte
     Quand le MJ choisit « Plus tard »
     Alors il arrive sur son tableau de bord
     Et rien n'est envoyé ni effacé
-    Et il peut reprendre la migration depuis ses paramètres
+    Et il peut reprendre la migration depuis son tableau de bord
 
   @US-01-05 @R-LOC-16
   Scénario: Une session en cours bloque son espace
@@ -363,7 +363,7 @@ Fonctionnalité: Export d'un espace
     Étant donné que le MJ est connecté
     Quand il exporte une campagne depuis les paramètres
     Alors un fichier au même format est enregistré sur son poste
-    Et il contient toutes les données de la campagne, sauf les documents privés d'autres personnes
+    Et il contient toutes les données de la campagne, sauf les documents privés d'autres personnes et ceux en corbeille
     Et l'export dit ce que deviennent les images de la campagne
 
   @US-01-07 @RB-01-16 @CR-TRANS-14
@@ -371,6 +371,13 @@ Fonctionnalité: Export d'un espace
     Étant donné un compte connecté qui n'a aucun accès à un espace
     Quand il demande l'export de cet espace
     Alors la réponse est 404, comme pour un espace qui n'existe pas
+
+  @US-01-07 @RB-01-16 @CR-TRANS-14
+  Scénario: Un joueur n'exporte pas l'espace où il joue
+    Étant donné un joueur membre de la campagne et un invité sans compte
+    Quand chacun demande l'export de la campagne
+    Alors le membre reçoit 403 et l'invité 401
+    Et aucun fichier n'est produit
 ```
 
 ## US-01-09 — Capturer une idée sans campagne

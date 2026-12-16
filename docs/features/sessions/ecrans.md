@@ -29,12 +29,17 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 | Panneau latéral | Résultats de recherche, ou document ouvert | À la demande | MJ |
 | Action de lien de session | Crée et copie le lien à envoyer aux joueurs | En `LIVE` | MJ |
 | Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Avec l'offre gratuite, elle dit aussi quand les six places sont prises, et invite à passer à l'offre Pro (RB-09-21). À jour en direct quand un invité entre | En `LIVE` et `CLOSED` | MJ |
+| Formulaire de lancement | Le titre, obligatoire, et un scénario de l'espace, marqué « facultatif » | Au lancement | MJ |
 | Zone de résumé | Le récit de la séance | En `CLOSED` | MJ |
 
 **Actions**
 
-- Lancer la session → elle passe en `LIVE`, les joueurs peuvent entrer (UC-06).
+- Lancer la session → un petit formulaire demande le titre et, si le MJ le veut, un scénario (RB-06-01, RB-06-03).
+- Valider le lancement → la session passe en `LIVE`, les joueurs peuvent entrer (UC-06). Sans titre, rien n'est créé
+  et le formulaire le dit.
 - Reprendre une session en cours → la vue s'ouvre en `LIVE`, telle qu'elle était (UC-06 A5).
+- Ouvrir une session passée, depuis la [vue campagne](../spaces/ecrans.md#vue-campagne) → la vue s'ouvre en `CLOSED`,
+  ou en lecture pour une session `ARCHIVED`.
 - Choisir et ordonner les panneaux → enregistré aussitôt, gardé d'un mode à l'autre (AR-18).
 - Ouvrir un document → il se lit sur place, sans quitter la vue. Échap ramène aux panneaux. « Ouvrir dans
   l'éditeur » mène à la préparation.
@@ -57,7 +62,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 |---|---|---|---|---|
 | Configuration | Aucune session en cours | Panneaux, recherche | Indicateur de partage, partage, notes : jusqu'au lancement | Terminer, lien, résumé |
 | `LIVE` | Le lancement | Tout | — | Résumé |
-| `CLOSED` | « Terminer » | Panneaux, recherche, notes, résumé, épinglés, création rapide, partage sans épinglage | Indicateur de partage, qui ne suit que le direct | Lancer, lien |
+| `CLOSED` | « Terminer », ou l'ouverture d'une session passée | Panneaux, recherche, notes, résumé, épinglés, création rapide, partage sans épinglage, zone des joueurs, correction du titre, archivage | Indicateur de partage, qui ne suit que le direct | Lancer, lien |
 
 Une session `ARCHIVED` se lit sans aucune action. L'indicateur le dit.
 
@@ -80,8 +85,8 @@ joueurs voient, et ce que le MJ garde sous la main. Un document peut être dans 
 les deux. La vue du MJ ne contient pas la vue joueur, et inversement (NFR-CONF-01).
 
 **Mode local.** Notes, dossiers, recherche, épinglés et création à la volée marchent sans compte. Le partage
-et le lien de session sont désactivés ; les choisir affiche « Partager avec des joueurs nécessite un compte »
-et propose d'en créer un (AR-13).
+et le lien de session sont désactivés ; les choisir affiche
+l'[invite à créer un compte](../local-mode/ecrans.md#ar-13--invite-à-créer-un-compte) (AR-13).
 
 **Accessibilité.** Sont annoncés sans déplacer le focus : un changement de mode, une note ou un document
 créé, une visibilité changée, des résultats de recherche, l'état de synchronisation (NFR-ACC-02). De loin, on
@@ -96,6 +101,7 @@ lit d'abord le statut, puis les notes, les panneaux, les épinglés et la recher
 - Elle annonce la consultation `CLOSED` en lecture seule. Le MJ peut encore épingler, créer et partager.
 - Elle montre « référencé par », qui vient après le MVP (AR-11).
 - Elle ne montre pas la zone des joueurs.
+- Elle lance la session d'un seul bouton, sans demander le titre ni le scénario.
 - Quand la place manque, elle replie d'abord la recherche, puis les épinglés. L'ordre voulu est sous
   « Place à l'écran ».
 - Elle montre un bloc « SECRET — PRIVÉ MJ » dans une fiche. Un bloc n'a pas de visibilité : partager cette fiche
@@ -146,6 +152,8 @@ focus (NFR-ACC-02). Un raccourci clavier ouvre le formulaire (NFR-ACC-01). De lo
 - Une de ses notes réserve l'épinglage automatique au partage. Il vaut aussi pour la création d'un document durable,
   en `LIVE` (RB-07-04).
 - Elle remet le type à plus tard. Le choix entre note de session, document libre et type est dans le formulaire.
+- Elle a une case « Épingler à la vue session ». Il n'y en a pas : en `LIVE`, l'épinglage est automatique ; en
+  `CLOSED`, il se fait ensuite à la main (RB-07-04).
 
 ## Accès par lien
 
@@ -210,7 +218,7 @@ leur type soit montré.
 
 **Actions**
 
-- Ouvrir un document → il se lit, sans se modifier (RB-12-01).
+- Ouvrir un document → il se lit, sans se modifier (R-SES-25).
 - Choisir un autre personnage → sa fiche s'affiche ; rien d'autre ne change (RB-12-07, RB-12-09).
 - Créer un compte, pour un invité → son accès suit le compte (UC-09 A2).
 
@@ -232,12 +240,12 @@ documents, puis la fiche (NFR-ACC-04).
 **Recherche.** Un champ en tête de la vue cherche dans les titres visibles
 ([recherche du joueur](../search/ecrans.md#recherche-du-joueur)).
 
-**Après le MVP** : la zone de notes personnelles.
+**Après le MVP** : la zone des notes du joueur.
 
 **Écarts de la maquette**
 
-- Elle montre la zone de notes personnelles.
-- Elle ne montre ni l'historique, ni le choix du personnage.
+- Elle montre la zone des notes du joueur.
+- Elle ne montre ni l'historique, ni le choix du personnage, ni la recherche, ni la durée de l'accès invité.
 
 ## Erreur d'accès
 
@@ -251,8 +259,8 @@ Couvre : UC-09 A3, E1, E2 ; US-09-02 ; RB-09-08, RB-09-09, RB-09-21 ; AR-03. Esp
 | Zone de message d'erreur | « Ce lien n'est pas utilisable », et l'invitation à contacter le MJ | Toujours visible | Joueur |
 
 Aucune action. L'écran n'a qu'un état, le même pour un lien expiré, révoqué, inventé, celui d'un espace
-archivé, ou une table complète. C'est cette égalité qui protège l'espace : la différence entre deux messages
-serait déjà une information.
+archivé ou en corbeille, ou une table complète. C'est cette égalité qui protège l'espace : la différence entre
+deux messages serait déjà une information.
 
 ## Arbitrages
 

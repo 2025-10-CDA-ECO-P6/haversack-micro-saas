@@ -19,7 +19,7 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | R-LIB-45 | Un document pèse 1 Mio au plus, images à part, à la saisie comme à l'import. Au-delà, l'enregistrement est refusé et le texte reste à l'écran. Chiffre proposé, à vérifier avec un vrai long scénario | Décision de décembre 2026 | à coder |
 | R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | à coder |
 | R-LIB-37 | Ranger un document de l'espace personnel dans une campagne le copie dans la campagne, en `GM_ONLY`, et met l'original à la corbeille, en un seul enregistrement. Les liens qui sortent de l'espace sont abandonnés. En mode local, sans corbeille, l'original est supprimé | RB-01-19 | à coder |
-| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41) et une note (R-LIB-08) | UC-04, UC-05 A4 | à coder |
+| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41), une note (R-LIB-08), un document créé depuis l'éditeur de scénario (RB-03-13) et un document créé en session (R-SES-19) | UC-04, UC-05 A4 | à coder |
 | R-LIB-41 | Un scénario créé sans choisir de dossier va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est scénario, ou dans « Non classés » s'il n'y en a pas | UC-03 | à coder |
 | RB-04-01 | Un document est créé privé, `GM_ONLY` | US-04-01 | à coder |
 | RB-04-03 | Un document peut être déplacé dans n'importe quel dossier de son espace, seul ou avec d'autres | US-04-01 | à coder |
@@ -53,6 +53,9 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 | R-LIB-13 | L'interface construit ses éléments à partir de l'arbre. Elle n'injecte jamais une chaîne comme du HTML : ni script, ni gestionnaire d'événement ne peut passer | Sécurité | à coder |
 | R-LIB-14 | Un bloc ne porte pas de visibilité. Ce qui est destiné aux joueurs est un document à part | UC-04 | à coder |
 | R-LIB-47 | Deux blocs d'un document n'ont jamais la même position. Le serveur refuse l'écriture sinon | Domaine | à coder |
+| R-LIB-48 | Quand le document a changé ailleurs, rien n'est écrasé sans un choix : « Garder ma version » ou « Prendre la version enregistrée ». Le texte écarté reste affiché jusqu'au choix, pour être copié | Décision de décembre 2026 | à coder |
+| R-LIB-49 | L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document | Décision de décembre 2026 | à coder |
+| R-LIB-50 | Si l'onglet se ferme hors ligne avec une saisie non envoyée, le navigateur avertit avant de fermer | Décision de décembre 2026 | à coder |
 
 ## Images
 

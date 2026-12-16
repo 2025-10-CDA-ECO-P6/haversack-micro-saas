@@ -112,8 +112,7 @@ flowchart TD
 **A1 — Vers un compte**
 
 1. Le MJ choisit une fonction qui demande un compte : partager, ou travailler sur un autre appareil.
-2. Une invite s'affiche : « Cette fonctionnalité nécessite un compte. Vos données locales pourront être
-   migrées vers le cloud. »
+2. L'[invite à créer un compte](ecrans.md#ar-13--invite-à-créer-un-compte) s'affiche.
 3. Il crée son compte (UC-10, dans la feature [accounts](../accounts/besoin.md)), ou ferme l'invite et continue.
 4. La [migration](#uc-10--migrer-ses-données-locales) commence.
 5. Après la migration, il travaille avec son compte. Il ne crée plus d'espace local sur cet appareil tant
@@ -269,6 +268,10 @@ définit, et dit le biais qui en découle : on ne mesure que les personnes qui c
 - La feature qui reçoit les compteurs côté serveur.
 - Les « paramètres » d'où le MJ reprend une migration remise à plus tard (R-LOC-15) : son profil, ou ceux d'une
   campagne ? Le tableau de bord la propose dans tous les cas.
+- Le témoin « un compte s'est connecté ici » (R-LOC-03) : se retire-t-il à la déconnexion ? Proposition : oui, sinon
+  l'application appellerait l'API en mode local.
+- L'ordre des notes d'une session après la migration : le serveur attribue les dates des documents (R-LOC-20), donc la
+  plus récente ne se reconnaît plus. Proposition : garder la date locale sur le lien entre la session et sa note.
 - Les images dans l'export d'un espace en ligne : jointes au fichier, ou absentes avec un message qui le dit ?
 - Un espace importé, puis mis en corbeille en ligne : le traiter comme un espace qui n'existe plus (R-LOC-39) ?
   Proposition : oui, par prudence.
@@ -284,7 +287,7 @@ définit, et dit le biais qui en découle : on ne mesure que les personnes qui c
   nettoyage s'appuiera sur DOMPurify en plus des protections d'Angular. D'ici là, l'export et la migration servent de
   filet (NFR-OFF-02, NFR-OFF-03).
 - **US-01-03 — Comprendre le risque du mode local.** « En tant que MJ, je veux savoir que le stockage local est
-  fragile, afin de comprendre le risque sans être interrompu. » Story retirée : les deux bandeaux la couvrent
+  fragile, afin de comprendre le risque sans être interrompu. » Les deux bandeaux la couvrent au MVP
   (RB-01-14).
 - **Chiffrer les données du navigateur.** Il faudrait un secret que le mode local n'a pas.
 - **Travailler hors connexion avec un compte, puis synchroniser.** C'est

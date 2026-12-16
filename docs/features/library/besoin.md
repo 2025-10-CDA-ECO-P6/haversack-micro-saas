@@ -43,7 +43,7 @@ peut y écrire.
 2. Il choisit « Créer un scénario » et saisit un titre dans un petit formulaire. L'éditeur s'ouvre.
 3. Il complète, s'il le veut, le résumé, le contexte, l'objectif narratif et le statut.
 4. Il ajoute des scènes. Chaque scène est un document lié au scénario, à une place donnée.
-5. Dans une scène, il écrit la description, l'objectif et ses notes privées. Il lie des PNJ, des lieux ou des
+5. Dans une scène, il écrit la description, l'objectif et ce qu'il garde en privé MJ. Il lie des PNJ, des lieux ou des
    objets.
 6. Il prépare ce qu'il révélera aux joueurs avec « Ajouter une révélation » : un document à part, lié à la
    scène, privé jusqu'au partage.
@@ -379,7 +379,7 @@ Vue d'ensemble de toutes les actions :
 flowchart TD
     A["Espace partagé créé"] --> B["Personnages, Joueurs, Scénarios, Notes<br/>et Non classés"]
     B --> C{"Action du MJ"}
-    C -->|"Créer"| D["Saisit un nom<br/>modèle facultatif"]
+    C -->|"Créer"| D["Saisit un nom<br/>type et modèle facultatifs"]
     D --> F["Dossier dans la navigation"]
     C -->|"Renommer"| G["Saisit un nouveau nom"]
     C -->|"Associer un modèle"| I["Choisit un document<br/>marqué comme modèle"]
@@ -430,31 +430,11 @@ journey
 
 Les mêmes actions, selon le profil du MJ :
 
-```mermaid
-flowchart TD
-    A["Espace créé"] --> B["Partagé : quatre dossiers de départ<br/>Personnel : Non classés seul"]
-    B --> C{"Profil du MJ"}
-    C -->|"Antoine"| D["Crée Factions, Lieux, Indices"]
-    D --> E["Associe un modèle à chacun"]
-    E --> F["Les ordonne par priorité"]
-    F --> G["Crée des documents depuis les modèles"]
-    C -->|"Nadia"| H["Garde les dossiers de départ"]
-    H --> I["Crée sans rien configurer"]
-    I --> J["Déplace ce qui est mal placé"]
-    C -->|"Thomas"| K["Renomme Personnages en Factions,<br/>Notes en Rumeurs"]
-    K --> L["Supprime Joueurs et Scénarios"]
-    L --> N["Structure adaptée à son jeu"]
-    G --> O{"Action courante"}
-    J --> O
-    N --> O
-    O -->|"Créer un document"| Q{"Modèle par défaut ?"}
-    Q -->|"Oui"| R["Copie du modèle"]
-    Q -->|"Non"| S["Document vide"]
-    O -->|"Déplacer"| T["Le document change de dossier"]
-    O -->|"Supprimer un dossier"| U{"Dossier vide ?"}
-    U -->|"Oui"| V["Dossier supprimé"]
-    U -->|"Non"| W["Déplacer les documents<br/>ou les laisser dans Non classés"]
-```
+| MJ | Ce qu'il fait des dossiers |
+|---|---|
+| Antoine | Crée Factions, Lieux et Indices, associe un modèle à chacun, les ordonne, puis crée ses documents depuis les modèles |
+| Nadia | Garde les dossiers de départ, crée sans rien configurer, puis déplace ce qui est mal placé |
+| Thomas | Renomme Personnages en Factions et Notes en Rumeurs, puis supprime Joueurs et Scénarios |
 
 | Friction | Réponse |
 |---|---|
@@ -631,6 +611,8 @@ versionner un scénario, l'importer ou l'exporter, partager sa bibliothèque.
 
 ## À décider
 
+- **Un repère « privé » ou « visible » dans la liste des documents** : le MJ voit-il la visibilité sans ouvrir le document ?
+  Proposition : oui, un repère sur chaque ligne.
 - **Un document créé depuis un scénario** (US-03-07) : son éditeur s'ouvre-t-il, comme le dit R-LIB-44 ? Proposition :
   non, le MJ reste dans son scénario, et le document y est lié.
 - **La liste des scénarios**, avec leur statut et un filtre par statut (US-03-06) : quel écran la porte ? Le dossier

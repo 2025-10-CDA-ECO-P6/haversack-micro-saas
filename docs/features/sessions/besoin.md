@@ -53,7 +53,7 @@ Un scénario associé apparaît dans le panneau de son dossier.
 ### Déroulement de la vue du joueur
 
 1. Le joueur ouvre l'espace ou la session pendant qu'elle est `LIVE`.
-2. Il voit les documents partagés, jamais les notes privées du MJ.
+2. Il voit les documents partagés, jamais les notes en privé MJ.
 3. Sa vue change en direct quand le MJ partage ou retire un document.
 
 Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
@@ -78,7 +78,8 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
   retour du réseau.
 - **E2 — Un joueur vise la vue du MJ.** L'accès est refusé, et le joueur est ramené à sa vue.
 - **E3 — Session non `LIVE`.** En `CLOSED`, le MJ peut encore ajouter des notes, créer des éléments,
-  épingler et écrire le résumé. En `ARCHIVED`, rien ne se modifie.
+  épingler, partager et écrire le résumé. En `ARCHIVED`, rien ne se modifie. Il retrouve l'une et l'autre
+  dans les sessions passées de la vue campagne.
 - **E4 — Session sans scénario.** La vue marche de la même façon, sans scénario mis en avant.
 
 **Résultat** : les notes et les épinglés sont gardés avec la session. Elle reste `LIVE` jusqu'à
@@ -227,7 +228,7 @@ flowchart LR
 4. Les joueurs voient le document, dans leur vue joueur.
 
 Le partage dure : il reste en place entre les séances, jusqu'à ce que le MJ le retire. Il vaut pour tout le
-groupe. La [vision](../../../conception/vision/vision.md#granularité-du-partage--arbitrage-du-2026-06-10)
+groupe. La [vision](../../../conception/vision/vision.md)
 dit pourquoi le MVP ne partage pas joueur par joueur.
 
 ### Alternatives du partage
@@ -307,7 +308,7 @@ joueurs.
 
 1. Le MJ crée le lien dans les paramètres de la campagne et l'envoie.
 2. Le joueur l'ouvre. Sans compte connecté, il se connecte ou en crée un (UC-10).
-3. Il devient membre aussitôt : le lien vaut l'accord du MJ.
+3. Il devient membre aussitôt : le lien vaut l'accord du MJ. Avec l'offre gratuite, il faut une place libre (E2).
 4. Il lit les documents partagés et l'historique des sessions, jusqu'à ce que le MJ retire sa place.
 
 ### Alternatives de l'entrée par un lien
@@ -318,14 +319,15 @@ joueurs.
 - **A2 — L'invité crée un compte.** Il part de sa vue, et l'écran lui rappelle pourquoi : garder son accès.
   L'accès en cours suit le compte et garde la même échéance. Pour devenir membre, il lui faut l'accord du MJ,
   ou un lien d'espace.
-- **A3 — Lien inutilisable.** Expiré, révoqué, mal formé, ou celui d'un espace archivé : l'écran dit « Ce
-  lien n'est pas utilisable » et propose de contacter le MJ. Il ne dit pas pourquoi.
+- **A3 — Lien inutilisable.** Expiré, révoqué, mal formé, ou celui d'un espace archivé ou en corbeille :
+  l'écran dit « Ce lien n'est pas utilisable » et propose de contacter le MJ. Il ne dit pas pourquoi.
 
 ### Exceptions de l'entrée par un lien
 
 - **E1 — Lien invalide.** Même écran, même message.
-- **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte six joueurs. Le septième saisit
-  son nom, puis voit le même message. Le MJ est prévenu, avec une invitation à passer à l'offre Pro.
+- **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte six joueurs, membres et
+  invités confondus. Le septième voit le même message, une fois son nom saisi s'il n'a pas de compte. Cela vaut
+  aussi pour un lien d'espace. Le MJ est prévenu, avec une invitation à passer à l'offre Pro.
 
 **Résultat** : sans compte, un accès à une session et un nom visible du MJ. Avec un lien d'espace, une place
 de membre qui dure.
@@ -348,12 +350,14 @@ flowchart TD
     T4 -->|Oui| E2["Même message<br/>Le MJ est prévenu"]
     T4 -->|Non| J["Accès personnel à la session"]
     J --> K["Vue joueur de la session"]
-    L -->|Oui| M["Membre de l'espace<br/>historique compris"]
+    L -->|Oui| T5{"Déjà membre, offre Pro<br/>ou moins de six joueurs ?"}
+    T5 -->|Oui| M["Membre de l'espace<br/>historique compris"]
+    T5 -->|Non| E2
     L -->|Non| N["Se connecte ou crée un compte<br/>UC-10"]
-    N --> M
+    N --> T5
     K --> O{L'invité crée un compte ?}
     O -->|Oui| P["L'accès suit le compte<br/>US-09-04"]
-    P --> V{Accord du MJ ?}
+    P --> V{"Accord du MJ,<br/>et place libre ?"}
     V -->|Oui| M
     V -->|Pas encore| W["Garde son accès à la session<br/>même échéance"]
     O -->|Non| Q["Fin 24 h après la session"]
@@ -403,7 +407,7 @@ l'obtient.
 
 ### Exception de la consultation
 
-- **E1 — Accès terminé.** La vue ne s'affiche pas, et le joueur revient à l'entrée par un lien.
+- **E1 — Accès terminé.** La vue se ferme, et l'écran dit « Ce lien n'est pas utilisable ».
 
 **Résultat** : le joueur lit sa fiche et les documents partagés, selon son accès.
 
@@ -415,7 +419,7 @@ Ce qui est couvert ailleurs : l'entrée par un lien (US-09-01 à US-09-04), la c
 ```mermaid
 flowchart TD
     Entree["Le joueur entre"] --> Actif{Accès actif ?}
-    Actif -->|Non| Renvoi["Retour à l'entrée par un lien<br/>UC-09"]
+    Actif -->|Non| Renvoi["Écran d'erreur<br/>Ce lien n'est pas utilisable"]
     Actif -->|Oui| Perso{Personnages associés ?}
     Perso -->|Aucun| SansFiche["Vue sans fiche<br/>avec un message"]
     Perso -->|Un| Fiche["Fiche affichée<br/>US-12-01"]
@@ -472,9 +476,9 @@ journey
         Retrouver un document dans un dossier: 5: Thomas
         Retrouver un document dans un dossier: 2: Nadia
     section Notes et épinglés
-        Prendre une note privée MJ: 5: Émilie
-        Prendre une note privée MJ: 3: Thomas
-        Prendre une note privée MJ: 4: Nadia
+        Prendre une note en privé MJ: 5: Émilie
+        Prendre une note en privé MJ: 3: Thomas
+        Prendre une note en privé MJ: 4: Nadia
         Rendre une note visible: 4: Émilie
         Rendre une note visible: 3: Thomas, Nadia
         Épingler un document: 4: Émilie, Thomas

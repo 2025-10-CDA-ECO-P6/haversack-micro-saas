@@ -43,11 +43,11 @@ UC-10, RB-01-02, RB-01-12, AR-13, AR-15.
 **Accessibilité** : aucun changement n'arrive sans action. Ordre de lecture : présentation, porte sans compte,
 porte avec compte, message sur le stockage.
 
-## Gate de migration
+## Confirmation de migration
 
 Le MJ voit les espaces trouvés dans son navigateur et confirme avant qu'ils partent vers son compte.
 
-Maquette : [gate de migration](../../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html).
+Maquette : [confirmation de migration](../../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html).
 Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 
 | Zone | Rôle | Présence | Vue par |
@@ -144,20 +144,19 @@ fonctions n'y apparaissent pas (AR-14).
 
 Les pages font foi.
 
-- **Accueil** : il manque l'état « données introuvables ». La maquette ne montre que la première visite et le
-  retour.
-- **Accueil** : « Reprendre mon travail » mène au tableau de bord local, sans compteur d'espaces. Le parcours
-  UJ-UC-01 souhaitait le dernier espace ouvert.
+- **Accueil** : il manque les états « données introuvables » et « sans réseau ». La maquette ne montre que la première
+  visite et le retour.
+- **Accueil** : « Reprendre mon travail » mène au tableau de bord local, sans compteur d'espaces.
 - **Accueil** : la maquette promet « Cloud sync ». Un compte garde les espaces en ligne ; rien n'est synchronisé
   avec l'appareil (R-LOC-32).
-- **Gate de migration** : le rapport dit que les données locales sont intactes. Ce n'est vrai que des espaces
+- **Confirmation de migration** : le rapport dit que les données locales sont intactes. Ce n'est vrai que des espaces
   refusés : la copie d'un espace migré est effacée (R-LOC-37).
-- **Gate de migration** : il manque l'annonce de l'effacement local et l'export avant de confirmer (R-LOC-37).
-- **Gate de migration** : il manque les places disponibles, la progression, l'accès à l'espace bloqué et le
+- **Confirmation de migration** : il manque l'annonce de l'effacement local et l'export avant de confirmer (R-LOC-37).
+- **Confirmation de migration** : il manque les places disponibles, la progression, l'accès à l'espace bloqué et le
   détail de l'historique (notes, épinglés, résumés).
-- **Gate de migration** : la maquette montre un espace refusé parce qu'une session était en cours. Cet espace ne
+- **Confirmation de migration** : la maquette montre un espace refusé parce qu'une session était en cours. Cet espace ne
   peut pas être choisi, donc ce refus n'arrive que si une session démarre dans un autre onglet.
-- **Gate de migration** : « cloud » est employé à l'écran. Le remplacer par « votre compte » serait plus clair ;
-  le texte de l'invite suit UC-01 tant que ce n'est pas tranché.
+- **Confirmation de migration** : « cloud » est employé à l'écran. Le remplacer par « votre compte » serait plus clair ;
+  le texte de l'invite (AR-13) l'emploie aussi, tant que ce n'est pas tranché.
 - **Bandeaux**, sur toutes les maquettes du mode local : leurs textes diffèrent. Ceux de
   [cette page](#bandeaux-du-mode-local) font foi.

@@ -183,7 +183,7 @@ Ce que disent les conséquences :
 Après le MVP, quand un joueur pourra écrire, elles diront aussi :
 
 - dans les campagnes des autres, ce que vous avez écrit et partagé reste, sous « Compte supprimé » ;
-- vos notes privées de joueur sont supprimées, partout.
+- vos notes en privé (joueur) sont supprimées, partout.
 
 **Actions**
 
@@ -215,9 +215,13 @@ La page fait foi.
 | Inscription | Aucune étape de code, « Cette adresse est déjà associée à un compte » | Un code, et une réponse uniforme (R-ACC-01, R-ACC-02) |
 | Inscription | Aucune attestation d'âge | Une case à cocher (R-ACC-03) |
 | Inscription, depuis le mode local | Le travail commencé « reste en place et sera synchronisé » | Après le nom vient la confirmation de migration. Rien n'est synchronisé, et la copie locale d'un espace importé est effacée (R-LOC-37) |
+| Inscription | Ni règles du mot de passe, ni contexte « campagne rejointe » | Les règles se voient avant la saisie, et le contexte dit quelle campagne on rejoint |
+| Connexion | Un refus sans rappel, et pas d'état « trop d'essais » | Le refus rappelle « Mot de passe oublié ? », et l'écran dit de réessayer plus tard |
 | Inscription, connexion | « Continuer avec un fournisseur » | « Continuer avec Google » (R-ACC-04) |
 | Profil, suppression | Un état « adresse non vérifiée » | Il n'existe pas : un compte a toujours une adresse prouvée (R-ACC-01) |
 | Profil | Aucun moyen de se déconnecter | « Se déconnecter », dans le profil (R-ACC-16) |
+| Profil | Mot de passe « sans objet si connexion fédérée », sans effet annoncé | L'écran propose à tous de le changer ou de recevoir un lien, et annonce que les autres appareils sont déconnectés |
+| Suppression | Ni export, ni e-mail de confirmation, ni reconnexion avec Google | Les trois sont à l'écran (R-ACC-10, R-ACC-11) |
 | Suppression | Vos notes privées de joueur sont supprimées | Personne n'en écrit au MVP : l'écran n'en parle pas encore |
 | Suppression | Blocage si un espace a des membres | Un avertissement (RB-10-17) |
 | Suppression | Les campagnes partagées survivent, anonymes | Elles sont supprimées (RB-10-18) |

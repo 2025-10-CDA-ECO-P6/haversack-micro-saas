@@ -86,7 +86,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 |---|---|---|---|
 | RB-01-16 | Tout espace s'exporte, avec ou sans compte, par son propriétaire. Le fichier est à lui. Les documents `PLAYER_PRIVATE` d'autrui n'y sont pas (RB-06-25) | UC-01 A4 | À coder, App et serveur |
 | RB-01-17 | Le format est ouvert, documenté et lisible sans Haversack | UC-01 A4 | À coder, App et serveur |
-| R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments. En ligne, l'export dit ce que deviennent les images de l'espace | US-01-07 | À coder, App et serveur |
+| R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments. En ligne, les documents en corbeille n'y sont pas, et l'export dit ce que deviennent les images de l'espace | US-01-07 | À coder, App et serveur |
 
 ## Migration : confirmer
 
@@ -143,7 +143,7 @@ Raisons de refus d'un espace :
 | Déjà importé, mais modifié depuis sur l'appareil | L'exporter, ou l'importer comme un nouvel espace |
 | Déjà importé, mais l'espace n'existe plus en ligne | L'exporter, ou l'importer comme un nouvel espace |
 
-## Règles ajoutées au MVP
+## Autres règles
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|

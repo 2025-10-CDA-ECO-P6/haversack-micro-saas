@@ -261,7 +261,7 @@ l'effet est obtenu si l'événement se perd.
 
 | Événement | Quand | Qui réagit | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | Un espace est créé | library crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL` | Un passage régulier complète l'espace |
+| `SpaceCreated` | Un espace est créé | library crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL` | Un passage régulier de library crée les dossiers ; la configuration naît à la première ouverture de la vue |
 | `MemberJoined` | Un membre est ajouté, en attente ou actif | Personne au MVP | Sans effet |
 | `MemberActivated` | Un membre devient actif | Personne au MVP | L'accès est lu en base |
 | `MemberRemoved` | Un membre est retiré | Le canal temps réel ferme sa connexion | Le contrôle à chaque envoi la ferme |
@@ -294,7 +294,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 |---|---|---|
 | `ISpaceAccess` | library, sessions, search et le canal temps réel | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
 | Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
-| Espaces existants | library, pour son passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, et leur type |
+| Espaces existants | library, pour son passage de rattrapage | Les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, ceux qui existent encore |
 | Joueurs d'une session | sessions, pour la vue du MJ | Les membres et les invités qui y ont accès, avec nom, état et personnages, et si la limite de joueurs est atteinte (RB-09-21) |
 
 ### Demandés
@@ -302,6 +302,8 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Besoin | À qui | Usage |
 |---|---|---|
 | L'espace a-t-il une session `LIVE` ? | sessions | Refuser l'archivage et la suppression (RB-02-21, R-SPA-40) |
+| Parmi ces espaces, lesquels ont une session `LIVE`, et laquelle ? | sessions | Montrer « session en cours » au tableau de bord et la reprendre |
+| Quelles sessions de cet espace sont terminées : titre, dates, état ? | sessions | Les lister dans la vue campagne |
 | Cette session existe-t-elle dans cet espace ? | sessions | Créer un lien de session (R-SPA-21) |
 | Quelle session est close, et depuis quand ? | sessions | Fixer la fin des accès |
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
@@ -347,8 +349,11 @@ sequenceDiagram
         S--)L: SpaceCreated
         L->>L: Créer Non classés seul
     end
-    Note over S,V: Les réactions suivent l'enregistrement.<br/>Un passage régulier complète ce qui manque.
+    Note over S,V: Les réactions suivent l'enregistrement.<br/>Ce qui manque est rattrapé.
 ```
+
+Un passage régulier de library crée les dossiers manquants. La configuration manquante naît à la première ouverture de
+la vue session.
 
 Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
 d'afficher une erreur.
@@ -380,7 +385,7 @@ sequenceDiagram
 
     J->>S: Ouvrir le lien
     S->>S: Vérifier l'invitation et l'espace
-    alt Expirée, révoquée, inconnue ou espace archivé
+    alt Expirée, révoquée, inconnue, ou espace archivé ou en corbeille
         S-->>J: Ce lien n'est pas utilisable
     else Utilisable
         opt Pas encore connecté
@@ -393,7 +398,7 @@ sequenceDiagram
         else Retiré après la création du lien
             S-->>J: Ce lien n'est pas utilisable
         else Limite de 6 joueurs atteinte
-            S-->>J: Refus sobre, sans rien dire de l'espace
+            S-->>J: Ce lien n'est pas utilisable
         else Place disponible
             S->>S: Appartenance PENDING, puis ACTIVE
             S->>S: Compter une utilisation, puis enregistrer
@@ -421,7 +426,7 @@ sequenceDiagram
             J->>S: Nom d'affichage et attestation d'âge
         end
         alt Limite de 6 joueurs atteinte
-            S-->>J: Refus sobre, sans rien dire de l'espace
+            S-->>J: Ce lien n'est pas utilisable
         else Place disponible
             S->>S: Créer un accès invité personnel, relié au compte s'il y en a un
             S->>S: Compter une utilisation, puis enregistrer
@@ -465,34 +470,6 @@ compte existe, l'accès invité aussi, et elle peut être refaite.
 
 Le personnage de l'invité passe à l'appartenance `PENDING` (R-SPA-41) : sinon, un autre joueur pourrait le
 prendre entre-temps. Jusqu'à l'accord du MJ, l'invité le lit par son accès invité.
-
-### Les invitations, vue d'ensemble
-
-```mermaid
-sequenceDiagram
-    actor MJ
-    participant S as Feature spaces
-    actor J as Joueur
-
-    MJ->>S: Créer un lien
-    S-->>MJ: Lien
-    MJ-->>J: Partager le lien
-    J->>S: Ouvrir le lien
-    alt Lien d'espace, avec un compte
-        S->>S: Appartenance PENDING puis ACTIVE
-        S-->>J: Accès durable à l'espace
-    else Lien de session, sans appartenance
-        S->>S: Accès invité ACTIVE
-        S-->>J: Accès à cette session, puis 24 heures
-        opt L'invité crée un compte
-            J->>S: Relier l'accès
-            S->>S: Accès CONVERTED, appartenance PENDING
-            MJ->>S: Accepter
-            S->>S: Appartenance ACTIVE
-        end
-    end
-    Note over MJ,J: À la limite de 6 joueurs, les deux liens et l'acceptation sont refusés.
-```
 
 ### Associer un personnage à un membre
 
@@ -546,7 +523,7 @@ sequenceDiagram
     end
 
     A--)S: UserAccountDeleted
-    S->>A: Adresse et langue des autres membres, hors espaces en corbeille
+    S->>A: Adresse et langue des autres membres actifs, hors espaces en corbeille
     S->>S: Effacer de la même façon ses espaces, sans attendre
     S->>S: Effacer ses appartenances ailleurs
     S--)E: Prévenir ces membres, une fois l'effacement enregistré

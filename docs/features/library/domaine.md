@@ -191,8 +191,9 @@ propriétés : seule la liste des nœuds permis est fermée.
 | `IMAGE` | Image | L'identifiant d'un fichier de la feature [files](../files.md), et un texte de remplacement |
 | `DIVIDER` | Séparateur | Rien |
 
-La liste de départ des nœuds est paragraphe, titre, liste, texte gras et texte italique. Les cases à cocher et la
-table viennent ensuite, dans le MVP. Allonger la liste ne casse aucun document déjà écrit (R-LIB-12).
+La liste de départ des nœuds est paragraphe, titre à deux niveaux, liste à puces, liste numérotée, texte gras et texte
+italique. Les cases à cocher et la table viennent ensuite, dans le MVP. Allonger la liste ne casse aucun
+document déjà écrit (R-LIB-12).
 
 ## Types de document
 
@@ -272,7 +273,7 @@ Les signatures exactes se fixeront avec le code. Chaque port appartient à la fe
 | Port | Feature | Usage |
 |---|---|---|
 | `ISpaceAccess` | [espaces](../spaces/domaine.md) | Accès, type d'espace, personnages associés et lecture seule, à chaque use case. Le type sert à refuser un partage dans l'espace personnel (R-LIB-27) |
-| Espaces existants | [espaces](../spaces/domaine.md) | Le passage de rattrapage retrouve les espaces sans dossiers et le contenu d'espaces effacés |
+| Espaces existants | [espaces](../spaces/domaine.md) | Énumérer les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, dire ceux qui existent encore, pour effacer le contenu d'espaces disparus |
 | Contenu et effacement d'un fichier | [files](../files.md) | Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42), et effacer les images avec leur document (R-LIB-43). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
 | Place occupée par les fichiers d'un compte | [files](../files.md) | Refuser une image de trop (R-SPA-42). À ajouter : aujourd'hui, files compte par catégorie |
 | Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser de la modifier, de la partager, d'en retirer le partage ou de la supprimer (R-SES-35) |
@@ -289,6 +290,7 @@ tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte
 |---|---|---|
 | Vérifier une fiche de personnage | espaces, pour associer un personnage à un joueur | Ce document est-il un `PLAYER_CHARACTER` de cet espace, hors corbeille ? |
 | Lire les documents visibles parmi une liste | sessions, pour les épinglés | Ceux que ce lecteur voit, sans dire combien manquent |
+| Lire tous les documents de l'espace que ce lecteur voit, et ses fiches associées | sessions, pour la vue joueur | Ces documents, sans dire combien manquent |
 | Créer ou partager un document | sessions, pour UC-07 et UC-08 | Le document, préparé dans la même transaction que l'épinglage |
 | Lister et vérifier les dossiers | sessions, pour la vue du MJ | Les dossiers de l'espace, et les documents de l'un d'eux. Réservé au MJ |
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
@@ -394,7 +396,11 @@ sequenceDiagram
 ```
 
 Un document modifié dans deux onglets ne s'écrase pas en silence : la seconde écriture est refusée
-([ETag et If-Match](../../architecture/http-api.md#etag-and-if-match)).
+([ETag et If-Match](../../architecture/http-api.md#etag-and-if-match)). L'éditeur relit alors la version enregistrée, et
+le MJ choisit laquelle garder (R-LIB-48). « Garder ma version » renvoie sa saisie avec l'ETag relu.
+
+L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document (R-LIB-49). Hors ligne, la
+saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant de le fermer (R-LIB-50).
 
 Enregistrer remplace tous les blocs. La route devra donc accepter un peu plus que 1 Mio (R-LIB-45), et non les 64 Kio
 [par défaut](../../architecture/request-pipeline.md#body-size-and-timeouts).

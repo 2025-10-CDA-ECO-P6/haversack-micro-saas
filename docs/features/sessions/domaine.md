@@ -126,7 +126,7 @@ possède la donnée ([features et ports](../../architecture/modules-and-boundari
 | À la feature | Pour |
 |---|---|
 | spaces | Savoir ce que l'appelant peut faire dans l'espace, par `ISpaceAccess` ; connaître le nom des joueurs qui ont accès à la session |
-| library | Lire les documents visibles d'un dossier ou d'une liste ; vérifier un dossier, un scénario ou un document ; créer un document ; le partager |
+| library | Lire les documents visibles d'un dossier, d'une liste ou de tout l'espace, fiches associées comprises ; vérifier un dossier, un scénario ou un document ; créer un document ; le partager |
 
 La création à la volée et le partage passent par un
 [port d'écriture](../../guides/reaching-another-feature.md#a-write-port) : le document et son épinglage sont
@@ -137,6 +137,8 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | Réponse | À qui | Pour |
 |---|---|---|
 | Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage et la suppression de l'espace (R-SES-06, R-SPA-40) |
+| Parmi ces espaces, lesquels ont une session `LIVE`, et laquelle ? | spaces | Montrer la session en cours et la reprendre, au tableau de bord et dans la vue campagne |
+| Quelles sont les sessions terminées ou archivées de cet espace, avec titre, dates et état ? | spaces | Montrer au MJ les sessions passées dans la vue campagne |
 | Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
 | Quels documents sont liés à la session ? | search | Les classer en premier |
 | Cette note est-elle figée ? | library | Refuser de modifier, de partager, de rendre privée ou de mettre en corbeille la note d'une session `ARCHIVED` (R-SES-35) |

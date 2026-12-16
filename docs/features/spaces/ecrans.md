@@ -97,13 +97,16 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 | Zone de navigation par dossiers | Parcourir l'espace | Toujours visible | MJ |
 | Liste des documents | Documents du dossier courant, titre et type, le plus récemment modifié d'abord | Toujours visible | MJ |
 | Zone d'accès à la vue session | Lancer, configurer ou reprendre la session | Toujours visible | MJ |
+| Sessions passées | Les sessions terminées : titre, dates et état, la plus récente d'abord | S'il y en a au moins une | MJ |
 | Zone d'accès aux paramètres | Archiver, inviter, exporter | Secondaire | MJ |
 
 **Actions**
 
-- Lancer la session → la vue session s'ouvre en `LIVE` (UC-06)
+- Lancer la session → son titre est demandé (RB-06-01), puis la vue session s'ouvre en `LIVE` (UC-06)
 - Configurer la vue → la vue session s'ouvre en configuration, sans rien lancer (AR-18)
 - Reprendre la session en cours → retour en `LIVE` (AR-09)
+- Ouvrir une session passée → la [vue session](../sessions/ecrans.md) s'ouvre en `CLOSED`, ou en lecture pour une
+  session `ARCHIVED`
 - Créer un document → un petit formulaire demande son titre, puis l'éditeur s'ouvre ; le document va dans le dossier
   courant (UC-04, R-LIB-44)
 - Inviter des joueurs → les paramètres s'ouvrent sur le lien ; cette vue ne crée aucun lien (AR-10)
@@ -136,7 +139,7 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 | Membres | Ouvre la [gestion des membres](#gestion-des-membres) | Toujours visible | `OWNER` |
 | Archivage | Archiver ou désarchiver | Repliée | `OWNER` |
 | Suppression | Mettre l'espace en corbeille | Repliée | `OWNER` |
-| Export | Télécharger l'espace dans un format ouvert (UC-01, A4a) | Secondaire | MJ |
+| Export | Télécharger l'espace dans un format ouvert (RB-01-16) | Secondaire | `OWNER` |
 
 **Actions**
 
@@ -209,7 +212,8 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 
 **Actions**
 
-- Capturer une idée → l'éditeur s'ouvre, un titre suffit ; sans dossier choisi, elle va dans « Non classés »
+- Capturer une idée → un petit formulaire demande son titre, puis l'éditeur s'ouvre (R-LIB-44) ; sans dossier choisi,
+  elle va dans « Non classés »
 - Ranger → créer, renommer ou supprimer un dossier, déplacer un document (UC-05)
 - Ranger un document dans une campagne → l'écran prévient que ses liens ne suivent pas et qu'il arrive en
   `GM_ONLY`, puis demande confirmation ; l'original va à la corbeille (R-LIB-37). En mode local, il est effacé
@@ -313,13 +317,14 @@ dans les paramètres, qui sont ceux d'un espace déjà trouvé ; fermer l'accès
 | Tableau de bord : « 2 / 3 » en mode local | Aucun compteur sans compte |
 | Tableau de bord : titre « Mes espaces de jeu » | « Mes espaces » : « espace de jeu » n'apparaît jamais à l'écran (AR-05) |
 | Tableau de bord : carte personnelle en dernier, « capture immédiate · préparation uniquement » | Carte en tête, avec « Vos notes et contenus, hors campagne » |
-| Tableau de bord : nombre de joueurs en mode local | Aucun joueur sans compte, donc aucun nombre |
+| Tableau de bord et corbeille : joueurs, sessions et système de jeu sur les cartes | La carte montre le nom et le type, avec ou sans compte |
 | Tableau de bord : « Nouvelle campagne » désactivée à la limite | Elle reste active et explique la limite (RB-02-12) |
 | Tableau de bord et paramètres : « Quota de 3 campagnes » | « 3 campagnes ou one-shots actifs » |
 | Tableau de bord : rien sur une migration en attente | Une carte par espace resté sur l'appareil |
 | Tableau de bord : aucune corbeille | Les espaces supprimés s'y restaurent, comme le montre la maquette de la corbeille |
 | Création : aucun choix de type | Campagne par défaut, one-shot au choix (UC-02) |
 | Création : retour au tableau de bord | Le nouvel espace s'ouvre sur sa vue campagne |
+| Vue campagne : aucune session passée | Une zone les liste et les ouvre |
 | Vue campagne : perte du réseau montrée avec le mode local | Le mode local n'a pas de synchronisation ; ce message ne concerne que les comptes, et l'exigence est NFR-OFF-05 |
 | Paramètres : aucune suppression | Supprimer met en corbeille pour 30 jours |
 | Paramètres : expiration « 24 h » et 5 utilisations affichées | Aucune limite par défaut (RB-11-02) |

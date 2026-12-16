@@ -161,7 +161,7 @@ Fonctionnalité: Tri des espaces
     Étant donné un MJ dont la campagne "Le Phare" a été modifiée après "Les Brumes"
     Quand il écrit un document dans "Les Brumes"
     Alors son tableau de bord montre encore "Le Phare" en premier
-    Quand il change la description de "Les Brumes"
+    Quand il archive puis désarchive "Les Brumes"
     Alors "Les Brumes" passe en premier
 ```
 
@@ -278,6 +278,13 @@ Fonctionnalité: Archivage d'un espace
     Alors il voit « Ce lien n'est pas utilisable »
     Et rien n'est dit de l'espace
 
+  @R-SPA-12 @RB-11-09 @RB-09-08
+  Scénario: Le lien d'un espace en corbeille ne sert plus
+    Étant donné une invitation ACTIVE d'un espace en corbeille
+    Quand un joueur ouvre le lien
+    Alors il voit « Ce lien n'est pas utilisable »
+    Et rien n'est dit de l'espace
+
   @RB-11-09
   Scénario: Le lien sert de nouveau après le désarchivage
     Étant donné une invitation ACTIVE d'un espace archivé
@@ -327,6 +334,12 @@ Fonctionnalité: Corbeille des espaces
     Quand l'effacement régulier est passé
     Alors rien ne reste d'elle, ni dans spaces, ni dans library, ni dans sessions, ni parmi les fichiers
     Et elle ne peut plus être restaurée
+
+  @R-SPA-15
+  Scénario: Restaurer au moment de l'effacement
+    Étant donné une campagne supprimée il y a plus de 30 jours, pas encore effacée
+    Quand son propriétaire la restaure pendant que l'effacement régulier la traite
+    Alors elle est soit restaurée avec tout son contenu, soit effacée en entier
 
   @R-SPA-17 @R-SPA-18
   Scénario: Supprimer son compte efface ses espaces
@@ -382,7 +395,7 @@ Fonctionnalité: Création d'un lien d'invitation
   Scénario: Un lien d'espace à la limite de joueurs
     Étant donné un compte gratuit dont une session a déjà 6 joueurs
     Quand une personne connectée, non membre, ouvre un lien d'espace valide
-    Alors elle ne devient pas membre, et rien ne lui est dit de l'espace
+    Alors elle ne devient pas membre et voit « Ce lien n'est pas utilisable »
     Et le lien ne compte pas d'utilisation de plus
     Et le MJ voit que la limite de 6 joueurs est atteinte
 
@@ -683,7 +696,7 @@ Fonctionnalité: Accès invité
   Scénario: Membres et invités comptent ensemble
     Étant donné une session d'un compte gratuit avec 4 membres et 2 invités
     Quand une septième personne ouvre le lien de session
-    Alors son accès est refusé, sans rien dire de l'espace
+    Alors elle voit « Ce lien n'est pas utilisable », sans rien apprendre de l'espace
     Et le MJ voit que la limite de 6 joueurs est atteinte
 
   @RB-09-18 @R-SPA-34 @R-SPA-35 @CR-TRANS-17
@@ -731,7 +744,7 @@ Fonctionnalité: Accès direct par identifiant
     Quand il tente de créer une invitation pour son espace
     Alors la réponse est 403
 
-  @RB-11-01 @RB-11-07 @RB-11-11 @R-SPA-44 @CR-TRANS-14
+  @RB-11-01 @RB-11-07 @RB-11-11 @RB-01-16 @R-SPA-44 @CR-TRANS-14
   Plan du scénario: Un invité tente de gérer les accès
     Étant donné un invité <compte>, dont l'accès est ACTIVE
     Quand il tente de <action>
@@ -742,9 +755,11 @@ Fonctionnalité: Accès direct par identifiant
       | avec compte | créer une invitation    | 404     |
       | avec compte | révoquer une invitation | 404     |
       | avec compte | retirer un membre       | 404     |
+      | avec compte | exporter l'espace       | 404     |
       | sans compte | créer une invitation    | 401     |
       | sans compte | révoquer une invitation | 401     |
       | sans compte | retirer un membre       | 401     |
+      | sans compte | exporter l'espace       | 401     |
 
   @RB-11-07 @CR-TRANS-14
   Scénario: Viser l'invitation d'un autre espace
@@ -766,7 +781,7 @@ Fonctionnalité: Accès direct par identifiant
       | supprimer |
       | restaurer |
 
-  @R-SPA-11 @CR-TRANS-14
+  @R-SPA-11 @RB-01-16 @CR-TRANS-14
   Plan du scénario: Un joueur tente de gérer son espace
     Étant donné un membre PLAYER
     Quand il tente de <action> l'espace
@@ -777,6 +792,7 @@ Fonctionnalité: Accès direct par identifiant
       | archiver    |
       | désarchiver |
       | supprimer   |
+      | exporter    |
 
   @R-SPA-36 @R-SPA-37 @CR-TRANS-14
   Plan du scénario: Un joueur tente de décider d'un invité

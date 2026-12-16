@@ -30,7 +30,8 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
   document est dans ce dossier, et part de son modèle s'il en a un (R-LIB-44, UC-05 A3)
 - Créer une note rapide → l'éditeur s'ouvre aussitôt, avec un titre généré (R-LIB-07)
 - Ouvrir un document → l'éditeur s'ouvre (UC-04)
-- Créer un dossier, avec un nom → il apparaît en fin de liste (UC-05)
+- Créer un dossier, avec un nom et, si le MJ le veut, un type et un modèle par défaut → il apparaît en fin de liste
+  (UC-05)
 - Renommer un dossier, quel qu'il soit → le nom change, les documents restent (UC-05 A1, AR-20)
 - Changer l'ordre d'un dossier, par son numéro → l'ordre est gardé (UC-05 A2)
 - Régler le type et le modèle par défaut d'un dossier → les prochains documents en tiennent compte (UC-05)
@@ -94,6 +95,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Choisir un type → ses propriétés apparaissent ; les blocs ne changent pas (UC-04 A2)
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
+- Écrire → le document s'enregistre deux secondes après la dernière frappe, et quand on le quitte (R-LIB-49)
+- Mettre en forme un texte → deux niveaux de titre, listes à puces et numérotées, gras et italique
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, description, liste, image et
   séparateur ; checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
   blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible
@@ -118,7 +121,9 @@ Rester sans type est un choix normal, pas un document incomplet.
   ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
 - Document trop lourd : l'enregistrement est refusé, un message donne la limite, et le texte reste à l'écran
   (R-LIB-45).
-- Conflit : le document a changé ailleurs. Le MJ garde son texte et choisit quoi enregistrer.
+- Onglet fermé hors ligne avec une saisie non envoyée : le navigateur avertit avant de fermer (R-LIB-50).
+- Conflit : le document a changé ailleurs. Le MJ choisit « Garder ma version » ou « Prendre la version enregistrée ».
+  Le texte écarté reste affiché jusqu'au choix, pour être copié (R-LIB-48).
 
 **Accessibilité** : l'ajout, le retrait et le déplacement d'un bloc, et le changement de visibilité, sont
 annoncés sans déplacer le focus (NFR-ACC-02). Ordre de lecture : titre, contenu, propriétés, visibilité.
@@ -145,6 +150,8 @@ US-04-06) ; les types personnalisés.
   joueurs.
 - Elle donne à un PNJ les propriétés rôle, faction et attitude. Au MVP, un PNJ n'en a pas : ces informations
   vont dans les blocs.
+- Elle déplie les propriétés au-dessus du contenu. Elles sont repliées par défaut, et le contenu passe avant.
+- Elle n'a ni « + lier un document » ni « Utiliser comme modèle ».
 - Elle montre toujours la poignée de chaque bloc, et aucun « + » entre deux blocs. Les deux apparaissent au survol ou
   au focus.
 - Elle cite NFR-OFF-04, l'exigence de la session. En préparation, c'est NFR-OFF-05.
@@ -196,6 +203,7 @@ ramène au scénario.
 
 **Écarts avec la maquette**
 
+- Elle dessine des poignées de déplacement sur les scènes. Au MVP, on monte ou on descend une scène.
 - Elle affiche le statut « En préparation ». Les quatre statuts sont brouillon, prêt, joué et archivé.
 - Elle présente les « informations partageables » comme un champ de la scène. Ce sont des révélations : des
   documents à part, que l'on partage un par un.

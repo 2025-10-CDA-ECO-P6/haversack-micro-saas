@@ -366,6 +366,12 @@ Fonctionnalité: Supprimer son compte
     Alors la suppression est refusée
     Et aucun e-mail de confirmation ne part
 
+  @US-10-06 @R-ACC-11
+  Scénario: L'e-mail de confirmation ne part pas
+    Étant donné que l'envoi des e-mails échoue
+    Quand Émilie prouve son identité et confirme la suppression
+    Alors son compte est supprimé quand même
+
   @US-10-06 @R-ACC-13
   Scénario: L'annonce de la suppression se perd
     Étant donné qu'un compte est supprimé et que le serveur s'arrête juste après

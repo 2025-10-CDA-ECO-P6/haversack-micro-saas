@@ -75,6 +75,8 @@ erDiagram
         string visibility
         bool is_reusable
         json properties
+        datetime created_at
+        datetime last_modified_at
     }
     document_blocks {
         uuid id PK
@@ -127,7 +129,9 @@ erDiagram
 - Les types de document fournis sont dans l'app. Un magasin `document_types` viendra avec les types
   personnalisés, après le MVP.
 - Un magasin à part, `app_state`, garde ce qui n'appartient à aucun espace : compteurs d'usage et migration en
-  attente. Le témoin « déjà venu » vit hors de cette base (R-LOC-06).
+  attente.
+- Deux témoins vivent hors de cette base. « Déjà venu » se pose à l'entrée en mode local et se retire après une
+  migration complète (R-LOC-06). « Un compte s'est connecté ici » se pose à la première connexion (R-LOC-03).
 - `last_game_master_action_at` et `closed_automatically` servent à la fin automatique d'une session (R-SES-32).
 - Les contraintes du schéma sont logiques : IndexedDB n'en vérifie aucune. Supprimer un document retire aussi, dans
   la même transaction IndexedDB, ce qui dépend de lui ou le cite. Sinon l'espace serait refusé à la migration
@@ -324,8 +328,7 @@ Pour un espace déjà au registre, le serveur compare (R-LOC-39) :
 
 L'empreinte se calcule sans `exportedAt` ni `appVersion`, qui changent d'un envoi à l'autre. Importer comme un
 nouvel espace demande un nouvel identifiant local, car le registre est unique par identifiant ; la limite du
-compte s'applique alors. Cet identifiant local remplace l'identifiant de lot : une requête par espace n'a plus
-besoin de lot.
+compte s'applique alors.
 
 ### Événements
 

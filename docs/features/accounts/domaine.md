@@ -213,7 +213,8 @@ Un profil est un nom relié à un compte. Il n'a pas d'état à protéger au-del
 
 **Port offert** : donner le nom de plusieurs comptes à partir de leurs identifiants. spaces s'en sert pour
 la liste des membres. Un compte sans profil est rendu sans nom.
-L'appelant du port a déjà vérifié l'accès à l'espace (R-ACC-09).
+L'appelant du port a déjà vérifié l'accès à l'espace (R-ACC-09). Le nom du MJ sur l'écran d'un lien est
+[à décider](regles.md#nom-daffichage).
 
 **Événement reçu** : `UserAccountDeleted`, qui supprime le profil.
 

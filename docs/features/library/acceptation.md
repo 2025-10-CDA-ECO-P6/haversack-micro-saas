@@ -121,7 +121,7 @@ Scénario: Ajouter des scènes après coup
 
 ### US-03-04 — Distinguer le contenu privé du contenu partageable dans une scène
 
-En tant que MJ, je veux ajouter des révélations pour les joueurs à une scène sans y mêler mes notes privées,
+En tant que MJ, je veux ajouter des révélations pour les joueurs à une scène sans y mêler ce qui reste privé MJ,
 afin de préparer le contenu partageable depuis l'éditeur de scène.
 
 ```gherkin
@@ -135,7 +135,7 @@ Scénario: Ajouter une révélation depuis l'éditeur de scène
 
 @US-03-04 @RB-03-08 @RB-03-09 @CR-UC03-12
 Scénario: Le privé et le partageable restent séparés
-  Étant donné une scène GM_ONLY avec des notes privées
+  Étant donné une scène GM_ONLY qui contient ce que le MJ garde pour lui
   Et une révélation liée à cette scène, partagée avec les joueurs
   Quand un joueur consulte les documents de l'espace
   Alors il voit la révélation
@@ -293,6 +293,38 @@ Scénario: Deux blocs à la même position sont refusés
   Quand une requête leur donne la même position
   Alors elle est refusée
   Et le document n'a pas changé
+
+@US-04-01 @R-LIB-48
+Plan du scénario: Le même document est modifié dans deux onglets
+  Étant donné un document ouvert dans deux onglets, modifié et enregistré dans le premier
+  Quand le MJ le modifie dans le second
+  Alors rien n'est écrasé, et l'écran propose "Garder ma version" et "Prendre la version enregistrée"
+  Et le texte de chaque version reste affiché et peut être copié
+  Et s'il choisit "<choix>", le document contient <texte>
+
+  Exemples:
+    | choix                          | texte               |
+    | Garder ma version              | le texte du second  |
+    | Prendre la version enregistrée | le texte du premier |
+
+@US-04-01 @R-LIB-49
+Scénario: Le document s'enregistre sans action du MJ
+  Étant donné un document ouvert dans l'éditeur, en ligne
+  Quand le MJ écrit, puis s'arrête deux secondes
+  Alors son texte est enregistré, et la mention "Enregistré" s'affiche
+
+@US-04-01 @R-LIB-49
+Scénario: Quitter le document enregistre la dernière saisie
+  Étant donné un document ouvert dans l'éditeur, en ligne
+  Quand le MJ écrit, puis quitte le document avant deux secondes
+  Alors son texte est enregistré
+
+@US-04-01 @R-LIB-50
+Scénario: Fermer l'onglet hors ligne avec une saisie non envoyée
+  Étant donné que le réseau est coupé et qu'une saisie du MJ n'est pas envoyée
+  Quand il ferme l'onglet
+  Alors le navigateur l'avertit et lui demande de confirmer
+  Et s'il annule, sa saisie est toujours à l'écran
 
 @US-04-01
 Scénario: Le réseau tombe pendant l'écriture

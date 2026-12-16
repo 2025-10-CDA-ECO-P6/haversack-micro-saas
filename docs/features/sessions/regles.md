@@ -32,9 +32,9 @@ les règles du domaine que les stories n'avaient pas numérotées. Rien n'est co
 | R-SES-05 | Seul le geste du MJ archive une session. Ni un délai, ni l'archivage de l'espace ne le font, et désarchiver l'espace ne change rien non plus. | UC-06 A7, domaine | à coder |
 | R-SES-06 | Dans un espace archivé, une session se lit et refuse toute écriture. Un espace qui a une session `LIVE` ne peut pas être archivé. | UC-02, domaine | à coder |
 
-Une « action du MJ » change la session : la lancer, noter, épingler ou retirer, partager en direct, corriger le titre.
-Regarder l'écran ou le laisser ouvert n'en est pas une. Une partie étalée sur un week-end n'est donc pas coupée, tant
-que le MJ agit au moins une fois par jour.
+Pour R-SES-32, une « action du MJ » change la session : la lancer, noter, épingler ou retirer, partager en direct,
+corriger le titre. Regarder l'écran ou le laisser ouvert n'en est pas une. Une partie étalée sur un week-end n'est
+donc pas coupée, tant que le MJ agit au moins une fois par jour.
 
 R-SES-32 protège aussi les invités : leurs accès et leurs données ont une fin, même si le MJ oublie la sienne.
 
@@ -56,7 +56,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-08 | Un panneau montre un dossier du même espace, jamais « Non classés ». | Domaine | à coder |
 | R-SES-09 | Configurer pendant une session `LIVE` ne l'interrompt pas et ne change pas son état. | US-06-02 | à coder |
 | R-SES-10 | Seul le MJ lit et change la configuration. Pour un joueur ou un invité, elle est introuvable. | AR-03 | à coder |
-| R-SES-11 | Supprimer un dossier retire son panneau. Ses documents sont déplacés, donc ils restent épinglés. | Domaine, corrigé : il les retirait des épinglés | à coder |
+| R-SES-11 | Supprimer un dossier retire son panneau. Ses documents sont déplacés, donc ils restent épinglés. | Domaine | à coder |
 
 ## Panneaux et épinglés
 
@@ -136,12 +136,18 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-24 | La vue joueur ne montre aucun dossier, ni à un membre, ni à un invité : c'est la structure du MJ. | AR-03 | à coder |
 | R-SES-25 | Au MVP, un joueur ou un invité n'écrit rien. | Cadrage du MVP | à coder |
 
+À décider : le joueur sait-il quels documents sont épinglés dans une session (R-SES-21) ? Proposition : il voit les
+documents qu'il peut lire, sans que l'écran dise qu'ils sont épinglés.
+
 ## Effets sur les autres features
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-SES-26 | Terminer une session lance le délai de 24 heures de ses accès invités (RB-09-01). La feature spaces tient ce délai. | Domaine | à coder |
 | R-SES-27 | Atteindre un document par une session ne contourne rien : l'accès à l'espace et la visibilité sont vérifiés comme ailleurs. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
+
+À décider : comment révoquer un invité quand la session est archivée moins de 24 heures après sa fin ? Son accès vaut
+encore, mais la vue n'a plus d'action. Proposition : la zone des joueurs reste tant qu'un accès vaut.
 
 ## Données et effacement
 
@@ -150,7 +156,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-28 | Quand un espace est effacé, après 30 jours de corbeille, ses sessions, leurs références et sa configuration le sont aussi. | Corbeille de 30 jours | à coder |
 | R-SES-29 | Quand un document est effacé, ses références disparaissent : épinglés, notes rattachées, scénario joué. Cela vaut aussi pour une session `ARCHIVED`. | Domaine | à coder |
 | R-SES-30 | Un compte supprimé emporte ses espaces, donc leurs sessions. Au MVP, le propriétaire est le seul à créer des sessions : aucune ne garde l'identifiant d'un compte disparu. | Suppression de compte | à coder |
-| R-SES-31 | On peut constater qu'une session a vraiment servi, sans lire son contenu : elle a été ouverte, et le MJ y a fait au moins une action. La [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) dit ce qui compte. | UC-06 | à coder |
+| R-SES-31 | On peut constater qu'une session a vraiment servi, sans lire son contenu : elle a été ouverte, et le MJ y a fait au moins une action. La [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) dit quelles actions comptent ; ce ne sont pas celles de R-SES-32. | UC-06 | à coder |
 | R-SES-36 | On peut constater qu'un partage a servi, sans dire par qui ni lire le contenu : un joueur a ouvert un document partagé. C'est l'activation « partage » de la [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp). | Décision de décembre 2026 | à coder |
 
 ## Règles tenues ailleurs

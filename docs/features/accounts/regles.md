@@ -54,6 +54,9 @@ La future feature profiles possède ce nom. Le compte du template ne le connaît
 Une personne qui ferme l'application avant d'avoir choisi son nom le choisit à la connexion suivante, avant tout
 autre écran. Les autres ne la voient donc jamais sans nom.
 
+À décider : le nom du MJ se lit-il sur l'écran d'un lien, avant tout accès ? R-ACC-09 l'interdit, et l'écran du lien le
+montre. Proposition : l'admettre, pour un lien utilisable seulement.
+
 À décider : avec Google, le compte existe avant le nom et l'attestation (R-ACC-15). Si la personne s'arrête là, il
 reste sans nom ni attestation, et sans échéance. Proposition : le supprimer après 7 jours.
 
@@ -67,7 +70,7 @@ Faut-il la prévenir et garder la saisie, ou l'effacer ? L'appareil peut être p
 | RB-10-17 | Avant la suppression, l'écran liste les espaces de la personne qui ont d'autres membres et demande de les régler. Le serveur ne bloque pas. | UC-10 E4 | à coder |
 | RB-10-18 | La suppression est immédiate et définitive. Le compte et ses sessions disparaissent, puis chaque feature supprime ou rend anonymes ses données. | UC-10 A4 | compte et sessions : tenue par le template ([suppression](../accounts.md#deleting-an-account)) ; features : à coder |
 | R-ACC-10 | La personne prouve son identité juste avant : mot de passe, code si elle a armé un second facteur, ou connexion de moins de cinq minutes avec Google. | UC-10 A4 | tenue par le template ([preuve d'identité](../authentication.md#re-authentication)) |
-| R-ACC-11 | Un e-mail de confirmation part vers son adresse avant la suppression. Après, l'adresse n'existe plus. | RGPD, article 12 | à coder |
+| R-ACC-11 | Un e-mail de confirmation part vers son adresse avant la suppression. Après, l'adresse n'existe plus. Un envoi qui échoue ne retient pas la suppression. | RGPD, article 12 | à coder |
 | R-ACC-12 | Dans les espaces des autres, le nom d'un compte supprimé devient « Compte supprimé ». | UC-10 A4 | à coder |
 | R-ACC-13 | Chaque feature applique son effacement deux fois : à l'annonce de la suppression, puis par un balayage régulier qui rattrape une annonce perdue. | [ADR 0002](../../decisions/0002-events-after-commit-without-an-outbox.md) | mécanisme tenu par le template, une politique par feature à coder |
 | R-ACC-14 | Aucun journal n'associe un compte à son adresse. | RGPD, article 17 | tenue par le template pour [le journal de sécurité](../accounts.md#the-security-log) ; une règle à suivre pour tout nouveau journal |

@@ -132,7 +132,7 @@ trace de la partie.
 
 ```gherkin
 @US-06-04 @RB-06-11 @R-SES-16 @CR-UC06-09 @CR-TRANS-05
-Scénario : Le MJ crée une note privée
+Scénario : Le MJ crée une note en privé MJ
   Étant donné qu'une session est en LIVE
   Quand le MJ saisit une note "Ragnar ment sur son passé"
   Alors la note est créée en GM_ONLY et rattachée à la session, avec un titre tiré de la date ou du début du texte
@@ -316,7 +316,7 @@ Scénario : Le joueur ouvre la vue joueur
   Alors il voit les documents partagés
 
 @US-06-07 @RB-06-24 @CR-UC06-20 @CR-TRANS-07
-Scénario : Le joueur ne voit pas les notes privées du MJ
+Scénario : Le joueur ne voit pas les notes en privé MJ
   Étant donné qu'une session est en LIVE et qu'elle a une note GM_ONLY
   Quand le joueur consulte la vue joueur
   Alors la note n'y figure pas
@@ -373,6 +373,14 @@ Scénario : Le MJ ajoute une note après coup
   Étant donné qu'une session est en CLOSED
   Quand le MJ crée une note "Ragnar a menti sur son passé — confirmé"
   Alors la note est rattachée à cette session, en GM_ONLY
+
+@US-06-10 @RB-06-19 @RB-06-20
+Scénario : Le MJ retrouve ses sessions passées
+  Étant donné un espace avec une session en CLOSED et une autre, plus ancienne, en ARCHIVED
+  Quand le MJ ouvre la vue campagne
+  Alors les deux figurent dans les sessions passées, la plus récente d'abord, avec titre, dates et état
+  Et la première s'ouvre en CLOSED, où il peut ajouter une note
+  Et la seconde s'ouvre en lecture
 
 @US-06-10 @RB-06-20 @CR-UC06-27 @CR-TRANS-04
 Scénario : Pas de note dans une session archivée

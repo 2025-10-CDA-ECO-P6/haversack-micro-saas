@@ -58,6 +58,9 @@ propriétaire ou membre, et il passe de l'un à l'autre.
 Les règles sont dans [Archiver](regles.md#archiver) et
 [Supprimer et restaurer](regles.md#supprimer-et-restaurer).
 
+À décider : peut-on changer le nom et la description d'un espace après sa création ? Aucun écran ne le permet.
+Proposition : oui, dans les paramètres, par le propriétaire.
+
 ## Parcours de création (UJ-UC-02)
 
 | Persona | Attente |
@@ -86,29 +89,6 @@ journey
       Découvrir les dossiers de départ: 4: Nadia
       Renommer les dossiers: 5: Antoine
       Commencer à ajouter du contenu: 4: Nadia, Antoine
-```
-
-```mermaid
-flowchart TD
-    A([Tableau de bord]) --> B{Choix}
-    B --> C[Nouvelle campagne]
-    B -.->|après le MVP| D[Lancer un one-shot]
-
-    C --> E{Compte gratuit avec<br/>3 espaces partagés actifs ?}
-    E -->|Non, ou mode local| F[Saisir le nom<br/>description et système facultatifs<br/>type campagne ou one-shot]
-    E -->|Oui| H[Refus expliqué<br/>invitation à passer à Pro]
-    F --> I[Validation]
-    I --> V{Encore sous la limite ?<br/>vérifié par le serveur}
-    V -->|Non| H
-    V -->|Oui, ou mode local| J[Espace ouvert<br/>dossiers de départ présents]
-    J --> K[Ajouter du contenu]
-    J --> L[Renommer les dossiers]
-
-    D -.-> M{Scénario ?}
-    M -.->|Nouveau| N[Saisir un titre]
-    N -.-> O[Éditeur de scénario]
-    M -.->|Existant| P[Choisir dans sa bibliothèque]
-    P -.-> Q[Vue session]
 ```
 
 | Friction | Réponse |
@@ -199,8 +179,8 @@ membres, qui s'ouvre depuis les paramètres.
 
 **Alternatives**
 
-- **A1 — Associer un personnage** : le MJ choisit un membre et un personnage, existant ou nouveau. Le joueur
-  lit alors la fiche, même privée MJ.
+- **A1 — Associer un personnage** : le MJ choisit un membre et un personnage existant ; une nouvelle fiche
+  se crée d'abord comme tout document. Le joueur lit alors la fiche, même privée MJ.
 - **A2 — Révoquer une invitation** : le lien ne sert plus.
 - **A3 — Retirer un membre** : il perd l'accès tout de suite. Son personnage reste.
 - **A4 — Joueur sans compte** : il entre par un lien de session, comme invité (UC-09). Le MJ lui associe un
@@ -210,8 +190,10 @@ membres, qui s'ouvre depuis les paramètres.
 
 - **E1 — Joueur déjà membre** : le lien ouvre simplement l'espace, sans doublon.
 - **E2 — Invitation expirée** : elle ne se réactive pas. Le MJ en crée une autre.
-- **E3 — Espace archivé** : ses liens ne servent plus tant qu'il est archivé. Ses membres le lisent encore.
+- **E3 — Espace archivé** : ses liens ne servent plus tant qu'il est archivé. Ses membres le lisent encore. Les liens
+  d'un espace en corbeille ne servent plus non plus, et personne ne le lit.
 - **E4 — Limite de 6 joueurs atteinte** : le lien n'ouvre rien, et une demande ne peut pas être acceptée (RB-09-21).
+- **E5 — Membre retiré** : un lien créé avant son retrait ne le fait pas revenir. Il lui en faut un nouveau (R-SPA-25).
 
 **Résultat** : le lien est utilisable, ou le membre est retiré, ou le joueur a son personnage.
 
@@ -255,17 +237,17 @@ flowchart TD
     Action -->|Suivre les accès| Membres[Gestion des membres]
 
     Action -->|Créer un lien| Options[Date et nombre d'utilisations<br/>facultatifs]
-    Action -.->|Inviter pour une séance| LienSession[Depuis la vue session<br/>lien de session, UC-09]
+    Action -.->|Inviter pour une séance| LienSession[Depuis la vue session<br/>lien de session, US-09-01]
     Options --> Lien[Lien d'espace créé<br/>US-11-01]
     Lien --> Copie[Le MJ copie et partage]
     Copie --> Ouvre{Le joueur ouvre le lien}
     Ouvre -->|Avec un compte| Place{Moins de 6 joueurs ?}
     Place -->|Oui| Membre[Membre ACTIVE, vue UC-12]
-    Place -->|Non| Plein[Refus sobre<br/>le MJ voit la limite]
+    Place -->|Non| Plein[Ce lien n'est pas utilisable<br/>le MJ voit la limite]
     Ouvre -->|Sans compte| Compte[Création du compte, UC-10]
     Compte --> Place
     Ouvre -->|Déjà membre| E1[L'espace s'ouvre<br/>aucun doublon]
-    Ouvre -->|Expiré, révoqué<br/>ou espace archivé| Mort[Ce lien n'est pas utilisable<br/>rien n'est dit de l'espace]
+    Ouvre -->|Lien refusé| Mort[Ce lien n'est pas utilisable<br/>E2, E3 et E5]
 
     Membres -->|Révoquer| Rev[Confirmation<br/>US-11-02]
     Rev --> Revoquee[Invitation REVOKED]
@@ -296,24 +278,6 @@ flowchart TD
 réunir membres, invitations et membres retirés dans un seul panneau.
 
 ## Stories de UC-11
-
-```mermaid
-flowchart TD
-    MJ[MJ dans les paramètres de campagne] --> A{Action}
-    A -->|Créer un lien| B[Créer un lien d'espace<br/>US-11-01]
-    A -.->|Inviter pour une séance| E[Vue session<br/>lien de session, US-09-01]
-    B --> G{Le joueur ouvre le lien}
-    G -->|Avec un compte| P{Moins de 6 joueurs ?}
-    P -->|Oui| H[Membre ACTIVE]
-    P -->|Non| R[Refus sobre<br/>le MJ voit la limite]
-    G -->|Sans compte| I[Compte créé, UC-10]
-    I --> P
-    G -->|Lien expiré ou épuisé| J[Invitation EXPIRED<br/>en créer une autre]
-    A -->|Suivre les accès| S[Gestion des membres]
-    S -->|Révoquer une invitation| L[REVOKED<br/>US-11-02]
-    S -->|Retirer un membre| M[REMOVED, données gardées<br/>US-11-03]
-    S -->|Associer un personnage| K[Membre et personnage<br/>US-11-04]
-```
 
 ```mermaid
 flowchart LR
