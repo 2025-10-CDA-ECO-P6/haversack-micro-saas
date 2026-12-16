@@ -89,9 +89,9 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 |---|---|---|---|
 | `Id` | uuid | Oui | Identifiant |
 | `OwnerId` | uuid | Oui | Compte propriétaire |
-| `Name` | texte, 200 | Oui | Nom donné par le MJ |
-| `Description` | texte | Non | Présentation |
-| `GameSystem` | texte | Non | Système de jeu. Vide : générique |
+| `Name` | texte, 100 | Oui | Nom donné par le MJ (R-SPA-56) |
+| `Description` | texte, 1 000 | Non | Présentation, que les joueurs ne reçoivent pas (R-SPA-54) |
+| `GameSystem` | texte, 100 | Non | Système de jeu, que les joueurs ne reçoivent pas. Vide : générique |
 | `Type` | liste | Oui | `CAMPAIGN`, `ONE_SHOT`, `PERSONAL` |
 | `Status` | liste | Oui | `ACTIVE`, `ARCHIVED`, `TRASHED` ; `FROZEN` après le MVP |
 | `TrashedAt` | date et heure | Non | Mise en corbeille |
@@ -167,9 +167,9 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `Order` | entier | Oui | Place dans la liste |
 | `IsSystem` | oui ou non | Oui | Créé avec l'espace |
 | `IsVirtual` | oui ou non | Oui | Vrai pour « Non classés » seulement |
-| `Role` | liste | Non | `NOTES` : reçoit les notes rapides |
+| `Role` | liste | Non | `NOTES` : reçoit les notes rapides, et celles créées en session ou depuis un scénario (R-LIB-57) |
 | `DefaultTypeId` | uuid | Non | Type proposé à la création |
-| `TemplateId` | uuid | Non | Document qui sert de modèle |
+| `TemplateId` | uuid | Non | Document qui sert de modèle à ceux créés depuis ce dossier (R-LIB-56) |
 
 `Folders` et `Documents` portent aussi des dates et des auteurs de suivi, et une version, fournis par le socle.
 

@@ -21,7 +21,7 @@ Dernière mise à jour : à compléter.
 | Compteurs d'usage | Stockage du navigateur | Vous utilisez Haversack sans compte | Savoir, plus tard, si le produit est utile | À compléter |
 | Repère de visite | Stockage du navigateur | Vous utilisez Haversack sans compte | Reconnaître une perte de données | Jusqu'à la migration complète, ou l'effacement |
 | Migration en attente | Stockage du navigateur | Un import vers votre compte n'est pas terminé | Reprendre l'import | Jusqu'à la migration complète, ou l'effacement |
-| Repère de connexion, sans donnée secrète | Stockage du navigateur | Un compte s'est connecté ici | Éviter un appel inutile au serveur | Jusqu'à votre déconnexion |
+| Repère de connexion, sans donnée secrète | Stockage du navigateur | Un compte s'est connecté ici | Éviter un appel inutile au serveur | Jusqu'à votre déconnexion, la fin de votre connexion ou la suppression du compte |
 | Accès d'un invité | Cookie, illisible par les scripts | Vous rejoignez une partie sans compte | Vous reconnaître pendant la partie. Un cookie par partie rejointe | Pendant l'accès |
 | Canal en direct | Cookie, illisible par les scripts | Vous suivez une partie en cours | Recevoir les mises à jour | À compléter |
 

@@ -51,10 +51,10 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 - **Condition de réussite** : une image affichée pèse 300 ko au plus et ne dépasse pas deux fois sa largeur à l'écran.
   L'original s'ouvre seulement à la demande.
 - **Aujourd'hui** : PNG, JPEG et WebP jusqu'à 10 MiB, servis tels quels ([Fichiers](../../../features/fichiers.md#catégories-et-visibilité)).
-- **Mise en œuvre** : étudier trois solutions, dans la décision sur l'image d'un document
-  ([R-LIB-42](../../../features/bibliotheque/regles.md#images)) : réduire dans le navigateur avant l'envoi ; créer une version réduite sur le
-  serveur au dépôt ; refuser une image trop lourde avec un conseil clair. Mesurer le calcul et la place ajoutés.
-- **Place** : une version réduite ne compte pas dans les 500 Mo, et s'efface avec l'image (R-LIB-43).
+- **Mise en œuvre** : le serveur fait une version réduite
+  ([R-LIB-55](../../../features/bibliotheque/regles.md#images)). La façon de la faire se choisit avec son ticket.
+  Mesurer le calcul et la place ajoutés.
+- **Place** : une version réduite ne compte pas dans les 500 Mo, et s'efface avec l'image (R-LIB-55).
 - **Test** : déposer une image de 10 MiB, ouvrir le document, vérifier la taille et la largeur reçues.
 
 ### P3 — Revalider au lieu de retélécharger
@@ -89,11 +89,12 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 
 ### P6 — Une seule machine, choisie sur mesure
 
-- **Condition de réussite** : la production tient la charge prévue sur une seule machine moyenne, et une plus grande demande
-  une mesure qui la justifie.
+- **Condition de réussite** : la charge qu'une seule machine moyenne tient est mesurée, et une plus grande demande une
+  mesure qui la justifie.
 - **Aujourd'hui** : une seule instance de l'API est prévue, jusqu'à ce que l'essai de charge montre une limite. Elle
   tournera
-  [chez le porteur, puis chez OVH](../dossier-d-architecture.md#déploiement). Ni taille, ni charge attendue.
+  [chez le porteur, puis chez OVH](../dossier-d-architecture.md#déploiement). La taille
+  n'est pas choisie, et aucune charge n'est fixée d'avance.
 - **Mise en œuvre, chez le porteur** : réutiliser une machine existante plutôt qu'en acheter une. Mesurer sa consommation à la
   prise, au repos et pendant l'essai de charge : c'est la seule électricité du projet qui se mesure au lieu de s'estimer.
   Limiter le processeur et la mémoire pour trouver la taille qui suffit.
@@ -111,7 +112,7 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 |---|---|---|
 | O4. Temps pour retrouver un document | Aucune pratique retenue ne le mesure | C1 : chronométrer UF1 et compter ses étapes, pendant la recette |
 | O5. Fin de vie des données | Le code : un compte inactif 24 mois est prévenu, puis effacé 30 jours plus tard ([durées](../rgpd/conservation-et-effacement.md#durées)). Une session de jeu vit avec son espace | C2 : vérifier sur des données d'essai qu'un compte inactif est prévenu, puis effacé |
-| Attente pendant une session de 4 heures | Ni l'écran allumé ni le canal ne sont traités | C3 : suspendre la relecture quand l'onglet est caché, et répondre `304` quand rien n'a changé |
+| Attente pendant une session de 4 heures | Ni l'écran allumé ni le canal ne sont traités | C3 : vérifier que la relecture s'arrête dans un onglet caché ([réglages](../../../architecture/temps-reel.md#les-réglages)), et répondre `304` quand rien n'a changé |
 
 C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 

@@ -76,9 +76,11 @@ sequenceDiagram
     SE-->>J: Vue joueur
     J->>RT: Ouvrir le canal
 
-    MJ->>LI: Partager un document
-    LI->>LI: Visibilité PUBLIC, enregistrée
-    LI-->>MJ: Document partagé
+    MJ->>SE: Partager un document
+    SE->>LI: Partager, par le port d'écriture
+    LI-->>SE: Visibilité PUBLIC
+    SE->>SE: Épingler, puis enregistrer le tout
+    SE-->>MJ: Document partagé et épinglé
     LI--)SE: DocumentVisibilityChanged
     SE--)RT: Prévenir les joueurs de la session
     RT->>SP: Accès toujours valide ?
@@ -96,8 +98,8 @@ sequenceDiagram
 ```
 
 - Chaque lecture redemande l'accès. Le signal ne porte aucun contenu.
-- Si un événement se perd, la vue du joueur se relit seule à intervalle régulier, et un passage de fond fixe la
-  fin de l'accès.
+- Si un événement se perd, la vue du joueur se relit seule à intervalle régulier, ou au retour sur l'onglet, et un
+  passage de fond fixe la fin de l'accès.
 - Les refus et les cas limites sont dans la page de domaine de chaque feature.
 
 ## Les schémas du projet

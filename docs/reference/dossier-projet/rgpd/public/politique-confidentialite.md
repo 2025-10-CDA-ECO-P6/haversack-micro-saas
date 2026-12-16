@@ -19,7 +19,8 @@ Haversack est édité par : à compléter. Pour toute question sur vos données 
 
 - Sans compte, votre contenu reste dans votre navigateur. Nous ne le recevons pas.
 - Avec un compte, nous gardons votre adresse e-mail, votre nom d'affichage et ce que vous enregistrez.
-- Invité à une partie, vous donnez seulement un nom, effacé au plus tard 90 jours après la fin de votre accès.
+- Invité à une partie, vous donnez seulement un nom, effacé au plus tard 90 jours après la fin de votre accès. Nous
+  enregistrons aussi votre adresse IP et des heures, effacées au plus tard 30 jours après.
 - Nous ne vendons aucune donnée et n'affichons pas de publicité.
 
 ## Vous utilisez Haversack sans compte
@@ -39,18 +40,22 @@ vos données.
 | Adresse e-mail et langue | Vous prévenir si un espace dont vous êtes membre est effacé, ou si votre compte inactif va l'être | À valider |
 | Nom d'affichage | Vous présenter aux personnes de vos espaces | Contrat |
 | Espaces, documents, sessions, fichiers | Vous fournir le service | Contrat |
+| Trace de chaque import : identifiants, empreinte du contenu et date | Ne pas importer deux fois le même espace | Contrat |
+| Date de votre dernière connexion | Repérer un compte inactif | À valider |
 | Heure, adresse IP et navigateur lors des connexions et des changements de sécurité | Protéger les comptes | Intérêt légitime |
 | Compteurs d'usage, sans contenu | Savoir si le produit est utile | À valider |
 
 L'adresse e-mail est nécessaire pour ouvrir un compte, et le nom pour entrer dans une partie. Sans eux, ce
-service ne peut pas être rendu. Le reste est facultatif.
+service ne peut pas être rendu. Ce que vous écrivez dans vos espaces est facultatif. Les traces des connexions, des
+changements de sécurité et des imports, elles, sont automatiques.
 
 Si vous vous connectez avec Google, Google sait que vous utilisez Haversack. Nous recevons de lui votre
 adresse et, pour préremplir votre nom, celui de votre compte Google.
 
 ## Vous êtes invité à une partie
 
-Nous gardons le nom que vous choisissez, la partie rejointe, le personnage que vous jouez et des traces techniques : adresse IP et heures.
+Nous gardons le nom que vous choisissez, la partie rejointe, le personnage que vous jouez et des traces
+techniques : adresse IP et heures.
 Nous nous appuyons sur l'intérêt légitime : vous laisser entrer sans compte et protéger l'accès (à valider).
 Un pseudonyme suffit.
 
@@ -65,6 +70,7 @@ lui (à valider). Adressez-vous d'abord à lui, ou à nous si vous ne pouvez pas
 |---|---|
 | Inscription non terminée | Environ un jour |
 | Compte et contenu | Jusqu'à leur suppression |
+| Trace d'un import | Jusqu'à la suppression du compte, même si l'espace importé est effacé avant |
 | Compte resté sans connexion | 24 mois. Nous vous écrivons, puis nous l'effaçons 30 jours plus tard, sauf si vous vous connectez (à valider) |
 | Compte Google sans nom ni confirmation de l'âge | 7 jours |
 | Espace ou document mis à la corbeille | 30 jours |
@@ -79,6 +85,8 @@ lui (à valider). Adressez-vous d'abord à lui, ou à nous si vous ne pouvez pas
 La suppression est immédiate et définitive. Votre compte et vos espaces disparaissent, y compris les espaces
 partagés dont vous êtes propriétaire : les autres membres n'y auront plus accès. Un e-mail vous confirme la
 suppression, et un autre prévient les membres de ces espaces.
+
+Une copie de vos données peut rester dans nos sauvegardes, 30 jours au plus (à valider).
 
 ## Qui voit vos données
 

@@ -32,8 +32,8 @@ L'effort va d'abord là où une erreur coûte le plus.
 | 3 | Un accès révoqué reçoit encore des mises à jour | Fuite discrète, difficile à voir |
 | 4 | L'application ralentit ou se bloque pendant la partie | Touche l'hypothèse centrale |
 
-**Privé par défaut** se vérifie à chaque niveau : dans le domaine (RB-04-01), dans la session (RB-06-11,
-RB-06-25) et dans les réponses de l'API.
+**Privé par défaut** se vérifie à chaque niveau : dans le domaine (RB-04-01), dans la session (RB-06-11) et
+dans les réponses de l'API.
 
 Chaque risque se teste au niveau le plus bas qui peut le voir :
 

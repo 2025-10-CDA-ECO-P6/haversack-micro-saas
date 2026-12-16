@@ -169,7 +169,7 @@ Ils viennent de la confidentialité, du coût ou de la simplicité. **Ce ne sont
 | La corbeille se vide après 30 jours, et emporte les images | Moins d'accumulation | Les sessions ne se suppriment pas au MVP ([R-SES-33](../../features/sessions/regles.md#cycle-de-vie)), et un document pèse jusqu'à 1 Mio de texte (R-LIB-45) | Prévu |
 | Un seuil de poids arrête la construction d'une app | Évite une très grosse dérive | Valeurs par défaut d'Angular, trop hautes pour garantir une page légère : `src/Web/apps/App/angular.json` | Fait |
 | Ni publicité, ni outil de mesure externe | Pas de script tiers | - | Prévu |
-| L'image d'un document passe par le document et par le serveur ([R-LIB-42](../../features/bibliotheque/regles.md#images)) | Permet un cache qui respecte les droits | Sans cache ni réduction, chaque lecture renvoie tout ([P2](ecoconception/referentiel.md#p2--servir-une-image-à-sa-taille-utile), [P3](ecoconception/referentiel.md#p3--revalider-au-lieu-de-retélécharger)) | Décidé, à coder |
+| L'image d'un document passe par le document et par le serveur ([R-LIB-42](../../features/bibliotheque/regles.md#images)) | Permet un cache qui respecte les droits | Sans cache, chaque lecture renvoie l'image. Une version réduite est décidée (R-LIB-55) ([P2](ecoconception/referentiel.md#p2--servir-une-image-à-sa-taille-utile), [P3](ecoconception/referentiel.md#p3--revalider-au-lieu-de-retélécharger)) | Décidé, à coder |
 
 ## Ce qu'il ne faut pas dire
 

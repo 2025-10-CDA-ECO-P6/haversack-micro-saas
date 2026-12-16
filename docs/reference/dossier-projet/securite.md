@@ -129,7 +129,7 @@ Catégories de l'édition 2021.
 | A04 Conception | Menaces décrites ici ; frontières vérifiées par des tests | Revoir cette page à chaque nouvelle surface |
 | A05 Configuration | En-têtes, CORS fermé, réglage invalide qui arrête le démarrage | [Liste avant la mise en ligne](../../guides/deploiement.md#avant-la-mise-en-service) |
 | A06 Composants vulnérables | Dépendances figées et auditées à chaque construction | Suivre les alertes |
-| A07 Authentification | Politique de mot de passe, verrouillage, second facteur, clés d'accès, sessions révocables | Refus des mots de passe connus comme volés |
+| A07 Authentification | Politique de mot de passe, verrouillage, second facteur, passkeys, sessions révocables | Refus des mots de passe connus comme volés |
 | A08 Intégrité | Versions figées, audit | Format de migration versionné et revalidé |
 | A09 Journaux et alertes | [Journal de sécurité](../../features/comptes.md#le-journal-de-sécurité), journaux sans secret | Alertes et procédure de réponse |
 | A10 Requêtes vers l'intérieur | — | Aucune fonction ne va chercher une adresse fournie par une personne. À revoir si une telle fonction arrive |
@@ -144,7 +144,7 @@ Ce tableau dit ce que fait le code. Les valeurs sont dans [la configuration](../
 | Jeton de rafraîchissement | 7 jours, prolongés à chaque usage, dans un cookie que le script ne lit pas |
 | Mot de passe | 12 caractères au moins, 4 différents, règles de composition actives |
 | Échecs de connexion | 5 échecs verrouillent le compte 15 minutes |
-| Débit par adresse | 300 requêtes par minute, 10 sur les routes de connexion, comptées par instance |
+| Débit par adresse | 300 requêtes par minute, 10 sur les routes de connexion, 60 ouvertures de lien d'invitation (R-SPA-20, à coder), comptées par instance |
 | Code d'inscription | 8 chiffres, 15 minutes, 5 essais |
 
 Décidé, pas encore dans le code :
@@ -181,7 +181,7 @@ Décidé, pas encore dans le code :
 | Essais répartis sur beaucoup d'adresses | Ni le verrouillage ni la limite ne les voient | [Lacune du socle](../../../SECURITY.md#known-gaps) |
 | Verrouillage utilisé contre une personne | Son compte reste fermé | Lacune du socle |
 | Journal de sécurité modifiable par l'application | Il ne prouve rien contre elle | Lacune du socle |
-| Aucune sauvegarde fournie | Perte possible de toutes les données | À mettre en place avant l'ouverture, gardées 30 jours |
+| Aucune sauvegarde fournie | Perte possible de toutes les données | À mettre en place avant le passage chez OVH et avant la cohorte pilote, gardées 30 jours |
 | Adresse de signalement d'une faille | [La section prévue](../../../SECURITY.md#reporting-a-vulnerability) est vide | À remplir avant l'ouverture |
 | Violation de données | Aucune procédure. Le RGPD demande une notification sous 72 heures dans certains cas | À écrire avant l'ouverture |
 

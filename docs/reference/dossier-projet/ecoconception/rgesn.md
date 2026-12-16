@@ -20,11 +20,11 @@ résumés : la fiche officielle fait foi. Un critère n'est validé que si tous 
 |---|---|---|
 | Fait en partie | Du code ou une configuration répond au fond. La preuve demandée manque | 2 |
 | Décidé | Une décision écrite répond au fond. Sa justification dans une déclaration manque | 2 |
-| Prévu | Écrit dans une règle, pas codé | 6 |
+| Prévu | Écrit dans une règle, pas codé | 7 |
 | Prévu en partie | La règle écrite ne couvre qu'une partie de la fiche | 5 |
 | Partiel | Une partie existe, une autre manque | 14 |
 | Non écrit | Vrai aujourd'hui parce que la fonction n'existe pas, sans règle qui le garantisse | 2 |
-| Absent | Rien de trouvé dans les pages lues | 32 |
+| Absent | Rien de trouvé dans les pages lues | 31 |
 | **Applicables** | | **63** |
 | N/A | Non applicable, d'après le champ « Cible » de la fiche | 15 |
 
@@ -85,7 +85,7 @@ la simplicité ou la confidentialité.
 | 4.6 | Recommandé | Vidéo, son et animation utiles seulement | Oui | Non écrit | Même situation que 4.1 |
 | 4.7 | Modéré | Choix le plus sobre entre texte, image, son, vidéo | Oui | Prévu en partie | Le produit est surtout du texte ; pas d'image en mode local : [Mode local : domaine, « Limites du mode local au MVP »](../../../features/mode-local/domaine.md#limites-du-mode-local-au-mvp) |
 | 4.8 | Modéré | Nombre de polices limité | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : polices à choisir. Celles des maquettes viennent de Google et n'engagent rien |
-| 4.9 | Modéré | Requêtes limitées pendant la saisie | Oui | Prévu | Pause de frappe avant recherche : [Recherche : besoin, « Séquence de recherche »](../../../features/recherche/besoin.md#séquence-de-recherche). Sa durée n'est pas fixée, ni le rythme de l'enregistrement automatique ([Bibliothèque : besoin, « Le parcours d'UC-04 »](../../../features/bibliotheque/besoin.md#le-parcours-duc-04)) |
+| 4.9 | Modéré | Requêtes limitées pendant la saisie | Oui | Prévu | Pause de frappe avant recherche : [Recherche : besoin, « Séquence de recherche »](../../../features/recherche/besoin.md#séquence-de-recherche). Sa durée n'est pas fixée. L'enregistrement automatique part deux secondes après la dernière frappe ([R-LIB-49](../../../features/bibliotheque/regles.md)) |
 | 4.10 | Modéré | Format de saisie annoncé | Oui | Prévu en partie | Contrôles simples dans le navigateur : [Spécifications techniques, « Principes propres à Haversack »](../specifications-techniques.md#principes-propres-à-haversack) |
 | 4.11 | Modéré | Poids et formats de fichier annoncés avant l'envoi | Oui | Absent | Le serveur limite ([Fichiers, « Catégories et visibilité »](../../../features/fichiers.md#catégories-et-visibilité)) ; aucune règle d'écran trouvée |
 | 4.12 | Recommandé | Fonction à fort impact signalée | Oui | Absent | Rien trouvé |
@@ -110,10 +110,10 @@ la simplicité ou la confidentialité.
 
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
-| 6.1 | Recommandé | Poids maximal et limite de requêtes par écran | Oui | Partiel | Seuil de construction fait : `src/Web/apps/App/angular.json`. Budget du produit à décider : [Exigences non fonctionnelles, « Cibles mesurables »](../../exigences.md#cibles-mesurables). Aucune limite de requêtes |
+| 6.1 | Recommandé | Poids maximal et limite de requêtes par écran | Oui | Partiel | Seuil de construction fait : `src/Web/apps/App/angular.json`. Budget de poids et de requêtes accepté, et contrôlé en CI pour le premier chargement : [NFR-ECO-01](../../exigences.md#écoconception). Les autres écrans restent à contrôler : [P4](referentiel.md#p4--un-budget-par-écran-contrôlé-en-ci) |
 | 6.2 | Recommandé | Cache côté client | Oui | Partiel | Fichiers à empreinte gardés un an : `src/Web/apps/App/nginx.conf`. Pour les images de document, le cache est à étudier : [P3](referentiel.md#p3--revalider-au-lieu-de-retélécharger) |
 | 6.3 | Modéré | Compression des ressources transférées | Oui | Partiel | App : fait, `src/Web/apps/App/nginx.conf`. Landing : absent, `src/Web/apps/Landing/src/server.ts`. Vérifié par mesure |
-| 6.4 | Recommandé | Dimensions d'image adaptées | Oui | Absent | Aucune réduction ni variante. Étude : [P2](referentiel.md#p2--servir-une-image-à-sa-taille-utile) |
+| 6.4 | Recommandé | Dimensions d'image adaptées | Oui | Prévu | Une version réduite faite sur le serveur ([R-LIB-55](../../../features/bibliotheque/regles.md#images)), au plus deux fois la largeur affichée ([NFR-ECO-05](../../exigences.md#écoconception)). Rien n'est codé : [P2](referentiel.md#p2--servir-une-image-à-sa-taille-utile) |
 | 6.5 | Recommandé | Pas de ressources inutilisées chargées | Oui | Absent | Aucune route, donc aucun chargement à la demande : `src/Web/apps/App/src/app/app.routes.ts` |
 | 6.6 | Modéré | Capteurs limités au besoin | N/A | - | Aucun capteur |
 | 6.7 | Modéré | Ressources statiques sur un même domaine | Oui | Fait en partie | La politique du navigateur l'impose à l'App : `src/Web/apps/App/nginx.conf`. Faite pour la sécurité |

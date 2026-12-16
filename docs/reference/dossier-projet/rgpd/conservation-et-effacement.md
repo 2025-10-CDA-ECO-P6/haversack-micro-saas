@@ -19,8 +19,8 @@ juriste doit les valider avant l'ouverture au public.
 | Compte Google resté sans nom ni attestation d'âge | 7 jours | Tâche de fond | Prévu |
 | Nom d'affichage | Vie du compte | Suppression du compte | Prévu |
 | Session de jeu : titre, résumé, dates | Vie de son espace, sans durée propre | Effacement de l'espace | Prévu |
-| Espace ou document en corbeille | 30 jours | Tâche de fond | Prévu |
-| Image d'un document, et sa version réduite | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
+| Espace ou document en corbeille, dont l'original d'un document rangé dans une campagne (R-LIB-37) | 30 jours | Tâche de fond | Prévu |
+| Image d'un document, et sa version réduite, faite sur le serveur | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
 | Fichier que plus aucun document ne cite | 24 heures | Tâche de fond | Prévu |
 | Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Prévu |
 | Trace d'un import : identifiants, empreinte et date | Vie du compte, même si l'espace est effacé avant | Suppression du compte | Prévu |
@@ -63,6 +63,8 @@ dans [son domaine](../../../features/comptes/domaine.md#ce-que-chaque-feature-fa
   suppression est un droit. Les membres actifs reçoivent un e-mail qui nomme l'espace, pas la personne (R-SPA-45).
 - Chaque feature efface à l'annonce de la suppression. Un balayage régulier rattrape une annonce perdue. Un
   court délai est donc possible.
+- L'écran dit qu'une copie peut rester 30 jours dans les sauvegardes, et renvoie à la politique de confidentialité.
+  Texte à valider par le juriste.
 - Un texte gardé peut encore désigner son auteur par son contenu. Effacer le nom ne suffit pas toujours à
   rendre un texte anonyme.
 
@@ -113,8 +115,6 @@ position, et son application à l'espace personnel, sont à valider. Le contrat 
 ## Points ouverts
 
 - La base légale de chaque traitement et la mise en balance des intérêts.
-- Les dates qui font foi si un document change d'espace juste avant une suppression. L'effacement étant
-  immédiat, l'écart est faible : c'est l'espace où le document se trouve au moment de l'effacement qui compte.
 - La durée d'inactivité d'un compte avant son effacement.
 - Les cas où le délai de réponse est prolongé.
 - La durée des mesures d'usage.

@@ -66,6 +66,7 @@ Les données elles-mêmes sont dans [le modèle de données](donnees.md).
 | Une création peut être renvoyée sans doublon | Fait | [Idempotency-Key](../../architecture/api-http.md#idempotency-key) |
 | L'import d'un espace dépasse la taille de requête permise par défaut | 10 Mio, sur la route d'import seule | [Mode local](../../features/mode-local.md) |
 | L'enregistrement d'un document la dépasse aussi | Décidé : 1 Mio au plus, images à part (R-LIB-45) | [Bibliothèque](../../features/bibliotheque/regles.md) |
+| L'envoi d'une image la dépasse aussi | Décidé : 10 Mio au plus, sur la route d'envoi (R-LIB-53) | [Fichiers](../../features/fichiers.md#catégories-et-visibilité) |
 
 ### Temps réel
 
@@ -83,8 +84,8 @@ Les limites de l'offre gratuite sont dans
 [la vision](../../../conception/vision/vision.md#3-modèle-de-monétisation). Elles ne valent qu'en ligne. En mode
 local, seule la capacité de l'appareil limite.
 
-Une image s'envoie par l'API, qui vérifie le droit, la taille et le format. La politique du navigateur
-(`connect-src 'self'`) ne change donc pas ([bibliothèque](../../features/bibliotheque/regles.md#images)).
+Une image s'envoie par l'API, qui vérifie pendant l'envoi le droit, la taille et les premiers octets. La politique du
+navigateur (`connect-src 'self'`) ne change donc pas ([bibliothèque](../../features/bibliotheque/regles.md#images)).
 
 ### Sécurité, données personnelles, qualité
 

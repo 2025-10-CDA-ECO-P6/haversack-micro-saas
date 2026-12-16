@@ -6,8 +6,10 @@ description: Les questions qu'un juriste en droit européen doit trancher avant 
 
 # Validation juridique avant l'ouverture
 
-Aucun test ne peut répondre à ces questions. Elles bloquent l'ouverture au public, pas le développement.
-Aucun juriste n'a encore été saisi : il le sera pendant J2. L'ouverture se fait en France d'abord.
+Aucun test ne peut répondre à ces questions. Elles bloquent la [cohorte
+pilote](../../../../conception/decouverte/plan-de-recrutement.md#la-cohorte-pilote), qui joue de vraies parties, et
+l'ouverture au public, pas le développement. Aucun juriste n'a encore été saisi : il le sera pendant J2. L'ouverture
+se fait en France d'abord.
 
 ## Les cinq questions
 
@@ -40,6 +42,13 @@ Deux autres bases sont écartées :
 - La suppression immédiate des espaces partagés du propriétaire est-elle équitable pour les autres membres ?
 - Garder 90 jours un journal de sécurité avec l'adresse IP est-il proportionné ?
 - Les compteurs d'usage écrits dans le navigateur demandent-ils un consentement ?
+- Compter les ouvertures d'un document partagé, sans dire par qui, doit-il être annoncé aux joueurs et aux invités ?
+- La demande d'un invité sur ses données peut-elle reposer sur la seule confirmation du MJ
+  ([procédure](procedure-droits-invites.md#vérifier-lidentité)) ?
+- Le texte affiché à la suppression du compte, sur la copie qui peut rester 30 jours dans les sauvegardes,
+  convient-il ?
+- Quelle base légale et quelle information pour les entretiens et la cohorte pilote
+  ([registre](registre-des-traitements.md#traitements), PR-16) ?
 - L'export d'un espace suffit-il pour la portabilité ?
 - Effacer un compte après 24 mois sans connexion, 30 jours après un e-mail, est-ce la bonne durée ?
 - L'accord de sous-traitance peut-il s'accepter avec les conditions générales, comme prévu ?

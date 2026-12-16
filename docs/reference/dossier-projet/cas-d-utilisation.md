@@ -308,6 +308,9 @@ flowchart LR
     UC09 --> UC12
 ```
 
+UC-04 ne demande pas UC-02 : un document peut naître dans l'espace personnel, qui existe dès l'ouverture, avec ou sans
+compte.
+
 UC-15 n'est pas classé : il attend l'offre payante.
 
 ## Les cas

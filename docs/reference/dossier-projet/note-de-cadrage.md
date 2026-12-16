@@ -53,7 +53,7 @@ et [les exclusions](../../../conception/vision/exclusions.md).
 | Joueur invité | Consulte pendant une session, sans compte |
 | Porteur du projet | Décide du périmètre, des priorités et des points ouverts |
 | Équipe de réalisation | Une personne, qui conçoit, code et teste |
-| Juriste en droit européen | Valide les textes et les qualifications avant l'ouverture au public. À saisir pendant J2 |
+| Juriste en droit européen | Valide les textes et les qualifications avant la cohorte pilote et l'ouverture au public. À saisir pendant J2 |
 | Google | Fournit la connexion par compte Google |
 | Hébergeur | Un serveur au domicile du porteur d'abord, puis OVH ([déploiement](dossier-d-architecture.md#déploiement)) |
 | Jury et lecteurs externes | Évaluent la démarche et le résultat |
@@ -68,9 +68,11 @@ flowchart LR
     T --> S["Sprints 2 et 3<br/>Images, mise en ligne"]
     S --> J1["J1<br/>Mode local<br/>et passage au compte"]
     J1 --> J2["J2<br/>La partie"]
-    J2 --> DM{"Décision<br/>marché"}
+    J2 --> CO["Cohorte pilote"]
+    CO --> DM{"Décision<br/>marché"}
     DM --> J3["J3<br/>Partage et temps réel"]
     J2 -.-> VJ{"Validation<br/>juridique"}
+    VJ --> CO
     J3 --> L["Ouverture<br/>au public"]
     VJ --> L
 ```
@@ -79,7 +81,7 @@ flowchart LR
 |---|---|---|---|
 | J0, socle | Le projet, ses contrôles automatiques, les comptes et les sessions de connexion | Le projet se construit, et un test refuse une dépendance interdite entre features | Atteint |
 | Première tranche | Se connecter, ouvrir une campagne, écrire un document, le retrouver et le modifier. Elle valide toute la chaîne avant de l'élargir ([tickets](../../../conception/backlog.md)) | Un test de bout en bout joue le parcours, mesuré avant et après optimisation | Commencée : T1 est fait |
-| Sprints 2 et 3 | Des images dans un document, puis la mise en ligne sur le serveur à domicile, pour quelques testeurs | À préciser à la préparation de chaque [sprint](../../../conception/backlog.md#les-sprints) | Pas commencés |
+| Sprints 2 et 3 | Des images dans un document, puis la mise en ligne sur le serveur à domicile, pour quelques testeurs, avec des données d'essai | À préciser à la préparation de chaque [sprint](../../../conception/backlog.md#les-sprints) | Pas commencés |
 | J1, mode local et passage au compte | Préparer sans compte, dans le navigateur ; exporter un espace ; importer ses données locales dans un compte ; supprimer ce compte | Toute la préparation locale marche sans appel à l'API ; la conservation est demandée et son refus affiché ; un espace s'exporte ; un export local s'importe de bout en bout, et le rejouer ne crée pas de doublon ; toute lecture passe par le contrôle d'accès ; un espace s'efface en entier | Pas commencé |
 | J2, la partie | Mener une session, en ligne et sans compte | Tout le périmètre local, session comprise, marche sans appel à l'API ; toute lecture d'une session passe par le contrôle d'accès | Pas commencé |
 | J3, partage et temps réel | Inviter, partager, mettre à jour la vue du joueur en direct | Un invité révoqué ne reçoit plus rien et sa connexion se ferme ; aucun jeton n'apparaît dans une URL ni dans un journal | Pas commencé |
@@ -92,13 +94,13 @@ Aucune date n'est fixée. L'ouverture se fait en France d'abord.
 
 | Point | Quand | Sur quoi | Si la réponse est non |
 |---|---|---|---|
-| Décision marché | Entre J2 et J3, avant la partie la plus coûteuse | Les mesures liées à H1, H2 et H5, et les [entretiens](../../../conception/decouverte/guide-d-entretien.md) | Le partage en temps réel n'est pas engagé tel quel |
-| Validation juridique | Avant l'ouverture au public | [Les questions au juriste](rgpd/cadrage-validation-pre-lancement-eu.md) | Pas d'ouverture. Le développement de J3 peut continuer |
+| Décision marché | Entre J2 et J3, avant la partie la plus coûteuse | Les mesures liées à H1, H2 et, pour H5, au seul besoin de sauvegarde en ligne ; les [entretiens](../../../conception/decouverte/guide-d-entretien.md). Le reste de H5 se mesure après J3 | Le partage en temps réel n'est pas engagé tel quel |
+| Validation juridique | Avant la [cohorte pilote](../../../conception/decouverte/plan-de-recrutement.md#la-cohorte-pilote) et l'ouverture au public | [Les questions au juriste](rgpd/cadrage-validation-pre-lancement-eu.md) | Ni cohorte, ni ouverture. Le développement peut continuer |
 | Bilan du MVP | Aux délais de chaque hypothèse | H1 à H5 | Le pilier concerné est revu, ou le produit arrêté si c'est H2 |
 
-Les mesures ne viennent que des personnes qui créent un compte. H1 et H5 se lisent donc avec les entretiens,
-jamais seules. Aucun entretien n'a encore eu lieu : les personas et les hypothèses viennent de l'équipe, pas du
-terrain.
+Les mesures du mode local ne viennent que des personnes qui confirment une migration vers un compte. H1 et H5 se
+lisent donc avec les entretiens, jamais seules. Aucun entretien n'a encore eu lieu : les personas et les hypothèses
+viennent de l'équipe, pas du terrain.
 
 ## Risques principaux
 

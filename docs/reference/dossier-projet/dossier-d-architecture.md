@@ -101,7 +101,7 @@ flowchart LR
 | API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/taches-de-fond.md)) | Socle fait, features à écrire |
 | Canal en direct | Prévenir les joueurs et le MJ connectés. Son code sera dans la feature sessions, et il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
 | PostgreSQL | Toutes les données en ligne | Fait |
-| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/bibliotheque/domaine.md)). Une image s'envoie aussi par l'API, qui vérifie droit, taille et format. L'App n'emploie pas l'envoi direct par adresse signée que propose [Fichiers](../../features/fichiers.md) | Fait, images des documents prévues |
+| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/bibliotheque/domaine.md)). Une image s'envoie aussi par l'API, qui vérifie pendant l'envoi le droit, la taille et les premiers octets : refusée, rien n'est gardé ; acceptée, elle s'affiche aussitôt (R-LIB-53). Les autres fichiers gardent l'inspection différée. L'App n'emploie pas l'envoi direct par adresse signée que propose [Fichiers](../../features/fichiers.md) | Fait, images des documents prévues |
 | Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/mode-local/domaine.md#stockage-du-navigateur)) |
 
 Les frontières de confiance entre ces blocs sont dessinées dans
@@ -166,13 +166,14 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 | [espaces](../../features/espaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
 | spaces | Quels espaces cet appelant peut-il ouvrir ? | Une feature qui lit sur plusieurs espaces |
 | spaces | Quels joueurs, membres et invités, ont accès à cette session ? | sessions |
+| spaces | Parmi ces documents, lesquels sont la fiche d'un personnage joué ? (R-LIB-51) | library |
 | spaces | Quels espaces existent, et de quel type, par petits lots ? | library, pour créer les dossiers manquants et retirer le contenu d'un espace effacé |
 | [bibliothèque](../../features/bibliotheque/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
 | library | Lire les documents visibles d'une liste, d'un dossier ou de tout l'espace ; les dossiers ; vérifier un scénario | sessions |
 | library | Créer ou partager un document, avec l'épinglage, en une fois | sessions |
 | library | Quels documents et dossiers existent encore ? | sessions et spaces, pour rattraper un événement perdu |
 | library | Chercher par titre parmi les documents visibles | search |
-| [sessions](../../features/sessions/domaine.md#les-échanges) | Une session est-elle en cours dans cet espace ? Cette session existe-t-elle, et quand s'est-elle terminée ? | spaces |
+| [sessions](../../features/sessions/domaine.md#les-échanges) | Une session est-elle en cours dans cet espace ? Cette session existe-t-elle, et quand s'est-elle terminée ? Parmi ces espaces, lesquels ont une session `LIVE`, et laquelle ? Quelles sont les sessions terminées ou archivées de cet espace ? | spaces |
 | sessions | Quels documents sont liés à cette session ? | search |
 | sessions | Cette note est-elle figée par une session archivée ? (R-SES-35) | library |
 | library, sessions | Lire tout le contenu d'un espace, pour l'export | spaces |
@@ -199,7 +200,8 @@ flowchart LR
     ACC -->|"UserAccountDeleted"| LIB
     SPA -->|"SpaceCreated"| LIB
     LIB -->|"InitialFoldersCreated, FolderDeleted, DocumentsPurged"| SES
-    LIB -->|"DocumentVisibilityChanged, DocumentTrashed, DocumentRestored, SharedDocumentChanged"| SES
+    LIB -->|"DocumentVisibilityChanged, DocumentTrashed, DocumentRestored"| SES
+    LIB -->|"SharedDocumentChanged, LiveNoteChanged"| SES
     LIB -->|"DocumentsPurged"| SPA
     SES -->|"SessionClosed"| SPA
     SES -->|"SessionClosed"| RT
@@ -218,18 +220,21 @@ Le guide existe, aucun environnement n'est ouvert. L'hébergement se fait en deu
 
 | Étape | Où | Pour qui | Ce qu'elle permet |
 |---|---|---|---|
-| 1 | Un serveur au domicile du porteur du projet | Lui et quelques testeurs prévenus, avec des données d'essai | Essayer le déploiement, tenir la charge prévue, mesurer l'électricité à la prise |
+| 1 | Un serveur au domicile du porteur du projet | Lui et quelques testeurs prévenus, avec des données d'essai | Essayer le déploiement, mesurer la charge que la machine tient, mesurer l'électricité à la prise |
 | 2 | Une machine louée chez OVH | Le public, après l'avis du juriste | Une connexion et une alimentation professionnelles, des sauvegardes ailleurs que sur la machine |
 
 **Le passage de l'une à l'autre ne change pas l'application** : mêmes images, même configuration, une sauvegarde
 restaurée. Ce passage est aussi le premier essai de restauration.
 
-Trois précautions valent pour l'étape 1 :
+Quatre précautions valent pour l'étape 1 :
 
 - **L'adresse de la maison.** Ouvrir un port la rend visible, et expose le réseau du domicile. Le serveur se met à part des
   autres appareils, et seul le HTTPS est ouvert.
 - **Les données.** Aucune vraie campagne d'une autre personne tant que les sauvegardes et le chiffrement du disque ne
-  sont pas en place.
+  sont pas en place. La [cohorte pilote](../../../conception/decouverte/plan-de-recrutement.md#la-cohorte-pilote) joue
+  de vraies parties : elle attend ces deux protections et l'avis du juriste.
+- **Les comptes.** Le porteur crée et supprime ceux des testeurs, et remet un mot de passe, par l'API. Aucun e-mail
+  n'est nécessaire.
 - **Les pannes.** Une coupure d'électricité ou d'internet arrête le service. C'est acceptable pour un essai, pas pour
   ouvrir au public.
 
@@ -279,4 +284,4 @@ flowchart TB
 
 - La machine de chaque étape et l'outil de sauvegarde sont des [points ouverts](points-ouverts.md).
   Les sauvegardes seront gardées 30 jours.
-- La charge attendue : aucun chiffre n'est fixé.
+- La charge attendue : aucun chiffre n'est fixé d'avance. L'essai de charge mesure ce que la machine tient.

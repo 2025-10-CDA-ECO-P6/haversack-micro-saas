@@ -39,6 +39,7 @@ Les durées et les effacements sont détaillés dans
 | PR-13 | Répondre aux demandes de droits | Demandeur : message, nom, espace, dates | Obligation légale, à valider | À décider | Prévu, [procédure](procedure-droits-invites.md) |
 | PR-14 | Prévenir les membres actifs d'un espace effacé avec le compte de son propriétaire (R-SPA-45) | Membre : adresse e-mail, langue | À valider | Le temps de l'envoi | Prévu |
 | PR-15 | Prévenir, puis effacer un compte resté 24 mois sans connexion | Titulaire : adresse e-mail, langue, date de la dernière connexion | À valider | 30 jours après l'e-mail, sauf connexion. À valider | Prévu |
+| PR-16 | Mener les entretiens et suivre la cohorte pilote, hors de l'application ([plan](../../../../conception/decouverte/plan-de-recrutement.md#les-données-des-personnes)) | MJ et joueurs interrogés : prénom ou pseudonyme, moyen de contact, profil, voix avec leur accord, compte rendu | À valider | Voix : jusqu'au compte rendu. Contact : fin de l'essai, ou demande de la personne. Compte rendu : à décider | Prévu, aucun entretien mené |
 
 Précisions :
 
@@ -75,7 +76,7 @@ Elles sont dans [Sécurité](../securite.md), avec ce qui est fait et ce qui est
 ## Points ouverts
 
 - Valider la base légale de chaque ligne.
-- Valider les durées de PR-08 et de PR-15, et fixer celle de PR-13.
+- Valider les durées de PR-08 et de PR-15, et fixer celle de PR-13 et des comptes rendus de PR-16.
 - Qualifier le rôle de Haversack pour PR-10.
 - Confirmer l'âge minimal de 16 ans pour PR-01 et PR-06.
 

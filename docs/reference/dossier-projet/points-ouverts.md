@@ -19,8 +19,8 @@ réglé sort de cette page, et sa réponse va dans la page concernée.
 | Nom de domaine | Sprint 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Serveur à domicile : modèle, année, processeur, mémoire | Sprint 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Offre OVH et région | Le passage chez OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
-| Outil de sauvegarde | L'ouverture au public | [Déploiement](dossier-d-architecture.md#déploiement) |
-| Service d'envoi d'e-mails | L'ouverture au public | [Registre des traitements](rgpd/registre-des-traitements.md) |
+| Outil de sauvegarde | Le passage chez OVH, et avant la cohorte pilote : la première vraie campagne d'une autre personne | [Déploiement](dossier-d-architecture.md#déploiement) |
+| Service d'envoi d'e-mails | La cohorte pilote : H5 demande que chaque MJ crée lui-même son compte | [Registre des traitements](rgpd/registre-des-traitements.md) |
 | Identité de l'éditeur : nom, forme juridique, adresse, immatriculation, contact | L'ouverture au public | [Mentions légales](rgpd/public/mentions-legales.md) |
 | Adresses de contact : données personnelles, faille, contenu illégal | L'ouverture au public | [Mentions légales](rgpd/public/mentions-legales.md), [sécurité](securite.md#dettes-connues) |
 | Référent en écoconception | L'examen | [Écoconception](ecoconception.md#parties-prenantes-et-maturité) |
@@ -34,12 +34,14 @@ réglé sort de cette page, et sa réponse va dans la page concernée.
 
 ## Le juriste répond
 
-Aucun juriste n'a été saisi. Ses réponses bloquent l'ouverture au public, pas le code.
+Aucun juriste n'a été saisi. Ses réponses bloquent la [cohorte
+pilote](../../../conception/decouverte/plan-de-recrutement.md#la-cohorte-pilote) et l'ouverture au public, pas le
+code.
 
 | Point | Où est la question |
 |---|---|
 | Enfants, rôle de sous-traitant, nom des invités, effacement, adresse d'autrui | [Les cinq questions](rgpd/cadrage-validation-pre-lancement-eu.md#les-cinq-questions) |
-| Analyse d'impact, délégué, compteurs d'usage, portabilité, compte inactif, accord de sous-traitance | [Questions liées](rgpd/cadrage-validation-pre-lancement-eu.md#questions-liées) |
+| Données sensibles, analyse d'impact, délégué, équité de la suppression des espaces partagés, journal de 90 jours, compteurs d'usage, mesure de l'ouverture d'un document partagé, preuve d'identité d'un invité, texte sur les sauvegardes, portabilité, compte inactif, accord de sous-traitance, entretiens et cohorte, paiement | [Questions liées](rgpd/cadrage-validation-pre-lancement-eu.md#questions-liées) |
 | Bases légales et durées du registre | [Registre](rgpd/registre-des-traitements.md#points-ouverts) |
 
 ## Les entretiens répondent

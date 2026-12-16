@@ -67,8 +67,10 @@ gratuite seront ajoutés ici avant sa mise en vente, par un juriste.
 
 ## 8. Arrêter
 
-- Un espace supprimé reste 30 jours dans la corbeille, puis il est effacé.
-- Vous pouvez supprimer votre compte à tout moment. C'est immédiat et définitif.
+- Avec un compte, un espace supprimé reste 30 jours dans la corbeille, puis il est effacé. Sans compte, il est effacé
+  aussitôt.
+- Vous pouvez supprimer votre compte à tout moment. C'est immédiat et définitif. Une copie peut rester 30 jours dans
+  nos sauvegardes (à valider).
 - Un compte resté 24 mois sans connexion est effacé, 30 jours après un e-mail, sauf si vous vous connectez (à valider).
 - **Vos espaces partagés disparaissent avec votre compte**, pour tous leurs membres. Prévenez-les, et
   exportez ce que vous voulez garder.

@@ -39,10 +39,14 @@ La preuve demandée dépend donc de ce que la réponse révèle. **À valider pa
 | Demande | Preuve suffisante | Sans cette preuve |
 |---|---|---|
 | Effacement, opposition | Le nom, l'espace ou le MJ, et la date désignent un seul accès | Demander une précision. Si deux accès correspondent encore, aucun n'est effacé, et les deux le seront à 90 jours |
-| Accès, rectification | La demande part du navigateur qui a servi à entrer, tant que l'accès existe ; ou le MJ confirme, si la personne accepte qu'on le lui demande | Refuser, en expliquant que Haversack ne peut pas identifier la personne (article 11) |
+| Accès, rectification | Le MJ confirme, si la personne accepte qu'on le lui demande | Refuser, en expliquant que Haversack ne peut pas identifier la personne (article 11) |
 
-Effacer à tort fait perdre un nom, que le MJ peut redemander. Communiquer à tort donne à un inconnu une adresse
-IP et des horaires : le second cas demande donc plus. Dans le doute, aucune donnée n'est communiquée.
+Le navigateur ne sert pas de preuve : l'application n'a pas d'envoi de demande, et un e-mail ne montre pas d'où la
+personne est entrée.
+
+Effacer à tort fait perdre un nom et l'accès, parfois en pleine partie ; le MJ peut renvoyer un lien. Communiquer à
+tort donne à un inconnu une adresse IP et des horaires : le second cas demande donc plus. Dans le doute, aucune donnée
+n'est communiquée.
 
 ## Traiter
 
