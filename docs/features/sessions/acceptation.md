@@ -202,6 +202,20 @@ Scénario : Un document épinglé passe par la corbeille
   Quand le MJ consulte les épinglés
   Alors le document n'y figure plus
   Et il y revient si le MJ le restaure
+
+@US-06-05 @R-SES-12
+Scénario : Le MJ épingle après la partie
+  Étant donné une session en CLOSED et un document "Carte du donjon" non épinglé
+  Quand le MJ l'épingle
+  Alors il apparaît dans les documents épinglés de cette session
+
+@R-SES-29
+Scénario : Un document effacé quitte les sessions
+  Étant donné une session en CLOSED, avec un document épinglé et une note rattachée
+  Et une session en ARCHIVED, avec un autre document épinglé et un scénario joué
+  Quand ces quatre documents sont effacés définitivement
+  Alors aucune des deux sessions ne les cite encore
+  Et les deux sessions gardent leur état
 ```
 
 ### US-06-06 — Terminer une session
@@ -241,7 +255,7 @@ Scénario : Une session locale oubliée se termine à l'ouverture
 Scénario : Le MJ corrige le titre d'une session
   Étant donné une session en LIVE intitulée "Sénace 3"
   Quand le MJ la renomme "Séance 3"
-  Alors le nouveau titre apparaît aussi dans la vue joueur
+  Alors le nouveau titre apparaît dans la vue joueur à sa relecture suivante
   Et la session reste en LIVE
 
 @US-06-06 @RB-06-19 @CR-UC06-16
@@ -256,6 +270,19 @@ Scénario : Le MJ archive la session
   Quand le MJ l'archive et confirme l'avertissement
   Alors elle passe en ARCHIVED
   Et toute modification est refusée
+
+@US-06-06 @R-SES-35
+Scénario : Les notes d'une session archivée sont figées
+  Étant donné une note rattachée à une session en ARCHIVED
+  Quand le MJ tente, depuis la bibliothèque, de changer son texte ou son partage, ou de la mettre en corbeille
+  Alors chaque demande est refusée
+  Et la note se lit toujours
+
+@US-06-06 @R-SES-05
+Scénario : Archiver l'espace n'archive pas ses sessions
+  Étant donné un espace avec une session en CLOSED
+  Quand le MJ archive l'espace, puis le désarchive
+  Alors la session est toujours en CLOSED
 
 @US-06-06 @RB-06-21
 Scénario : Une session en cours ne s'archive pas
@@ -354,7 +381,7 @@ Scénario : Pas de note dans une session archivée
   Alors la création est refusée
 ```
 
-### Mesurer l'usage de la vue
+### Mesurer l'usage
 
 ```gherkin
 @R-SES-31
@@ -363,6 +390,13 @@ Scénario : Constater qu'une session a servi
   Quand on mesure l'usage de la vue session
   Alors cette session compte comme utilisée
   Et la mesure ne contient ni titre, ni texte, ni nom
+
+@R-SES-36
+Scénario : Constater qu'un partage a servi
+  Étant donné un document partagé, qu'un joueur a ouvert
+  Quand on mesure l'usage du partage
+  Alors ce partage compte comme consulté
+  Et la mesure ne dit ni quel joueur l'a ouvert, ni ce que contient le document
 ```
 
 ## UC-07 — Création à la volée
@@ -570,10 +604,10 @@ En tant que joueur, je veux entrer avec un lien et un nom, afin de lire ce que l
 compte.
 
 ```gherkin
-@US-09-01 @RB-09-01 @RB-09-02 @RB-09-04 @R-SES-23 @CR-UC09-01
+@US-09-01 @RB-09-01 @RB-09-02 @RB-09-04 @R-SPA-33 @R-SES-23 @CR-UC09-01
 Scénario : Le joueur entre par un lien de session
   Étant donné un lien de session utilisable
-  Quand Lucas l'ouvre et saisit "Lucas" comme nom d'affichage
+  Quand Lucas l'ouvre, saisit "Lucas" comme nom d'affichage et atteste avoir au moins 16 ans
   Alors il reçoit un accès personnel à cette session, sans e-mail ni mot de passe
   Et il voit les documents PUBLIC, dont ceux qui sont épinglés dans la session
   Et le MJ voit le nom "Lucas" dans la vue session
@@ -608,7 +642,7 @@ Scénario : L'accès prend fin 24 heures après la session
 @US-09-01 @RB-09-21 @CR-UC09-04
 Scénario : Le septième joueur est refusé
   Étant donné un MJ avec l'offre gratuite et une session à six joueurs
-  Quand un septième ouvre le lien et saisit son nom
+  Quand un septième, qui n'est pas membre, ouvre le lien et saisit son nom
   Alors aucun accès n'est créé
   Et il voit "Ce lien n'est pas utilisable", sans rien apprendre sur l'espace
   Et le MJ apprend que la limite est atteinte, avec une invitation à passer à l'offre Pro
@@ -712,9 +746,6 @@ Scénario : Le MJ retire un membre
 ```
 
 ### US-09-04 — Créer un compte depuis un accès invité
-
-En tant que joueur invité, je veux créer un compte depuis ma session, afin de garder mon accès à l'espace entre les
-séances.
 
 En tant qu'invité, je veux créer un compte depuis la vue joueur, afin de garder mon accès et de pouvoir
 devenir membre.
@@ -849,3 +880,18 @@ Scénario : Une session d'un autre espace est introuvable
   Quand elle demande par leur identifiant une session, un document ou une fiche de l'espace B
   Alors la réponse est 404, identique à celle d'un identifiant inconnu
 ```
+
+## Règles sans scénario
+
+| Règle | Comment on la vérifie |
+|---|---|
+| R-SES-07 | Un test d'intégration : une seconde configuration du même espace est refusée par la base ; un test unitaire pour l'espace personnel |
+| R-SES-13 | Un test unitaire : après deux épinglages du même document, la session n'en garde qu'un |
+| R-SES-18 | Un test d'intégration : avec deux sessions du même espace, la liste des notes ne rend que celles de la session ouverte |
+| R-SES-19 | Un test unitaire par cas : dossier du type, rôle `NOTES`, aucun des deux |
+| R-SES-22 | Un test d'intégration : un membre qui a aussi un accès invité lit ce que lit un membre |
+| R-SES-25 | Un test d'intégration : chaque route d'écriture refuse un joueur et un invité |
+| R-SES-26 | Un test d'intégration : terminer une session donne une échéance à chacun de ses accès invités |
+| R-SES-27 | Les scénarios d'[accès direct par identifiant](#accès-direct-par-identifiant) |
+| R-SES-28 | Un test d'intégration : après l'effacement de l'espace, aucune ligne de sessions ne le cite |
+| R-SES-30 | Le même test, en partant de la suppression du compte |

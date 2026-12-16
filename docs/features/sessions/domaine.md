@@ -24,8 +24,11 @@ classDiagram
         +texte summary
         +horodatage startedAt
         +horodatage closedAt
+        +horodatage lastGameMasterActionAt
         +booléen closedAutomatically
         +Start(spaceId, title, scenarioId)$
+        +Import(spaceId, session)$
+        +Rename(title)
         +Close()
         +Archive()
         +PinDocument(documentId)
@@ -103,12 +106,13 @@ stateDiagram-v2
         Partage sans épinglage automatique
     end note
     note right of ARCHIVED
-        Lecture seule
+        Lecture seule, notes comprises
     end note
 ```
 
 La fin automatique est un passage régulier, sous un [bail](../background-jobs.md#leases). Il lit les sessions
-`LIVE` par leur date de lancement, appelle `Close`, et les mêmes événements partent. Le délai est un réglage.
+`LIVE` par la date de la dernière action du MJ (`LastGameMasterActionAt`), appelle `Close`, et les mêmes événements
+partent. Le délai est un réglage.
 
 Aucun retour n'est possible. « Rouvrir » une session terminée veut dire la compléter, pas la relancer.
 
@@ -135,6 +139,7 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage et la suppression de l'espace (R-SES-06, R-SPA-40) |
 | Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
 | Quels documents sont liés à la session ? | search | Les classer en premier |
+| Cette note est-elle figée ? | library | Refuser de modifier, de partager, de rendre privée ou de mettre en corbeille la note d'une session `ARCHIVED` (R-SES-35) |
 | Lire toutes les sessions d'un espace et la configuration de sa vue | spaces | Exporter l'espace |
 | Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer le contenu d'un espace, par le port commun à toutes les features | spaces | Vider la corbeille dans une seule transaction (R-SES-28) |
@@ -150,6 +155,8 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 
 Un événement sans consommateur figure dans
 [la liste que tient un test](../../guides/reaching-another-feature.md#leave-it-unconsumed).
+
+`Rename` n'émet rien : le nouveau titre apparaît à la relecture suivante de la vue joueur.
 
 ### Événements reçus
 
@@ -179,7 +186,7 @@ a donc son rattrapage :
 | Configuration jamais créée | Elle l'est à la première ouverture de la vue (RB-06-07) |
 | Dossier ou document disparu | Library ne le rend plus, donc l'écran l'ignore ; un passage régulier demande à library lesquels existent encore et retire les autres |
 | Échéance des accès invités | Un passage régulier de spaces relit la date de fin de la session |
-| Signal aux joueurs | Leur application relit la vue ([temps réel](../../architecture/temps-reel.md#les-messages-perdus)) |
+| Signal aux joueurs ou au MJ | Leur application relit la vue ([temps réel](../../architecture/temps-reel.md#les-messages-perdus)) |
 
 ## Les flux
 
@@ -296,7 +303,8 @@ sequenceDiagram
     SE->>SE: Enregistrer le tout
     SE-->>MJ: Partagé
     opt Session LIVE
-        LI->>C: Événement : visibilité changée
+        LI->>SE: Événement : visibilité changée
+        SE->>C: Vue à relire
         C-->>J: Signal : la vue a changé
         J->>SE: Relire la vue joueur
     end
@@ -367,19 +375,20 @@ sequenceDiagram
     participant LI as library
 
     J->>SP: Ouvrir un lien de session
-    alt Lien inutilisable
+    break Lien inutilisable
         SP-->>J: Ce lien n'est pas utilisable
-    else Lien valide, joueur sans compte connecté
-        SP-->>J: Nom de l'espace ou de la session, MJ, données gardées
-        J->>SP: Nom d'affichage
-        SP->>SP: Préparer un accès invité personnel
-    else Lien valide, compte connecté, non membre
-        SP->>SP: Préparer un accès invité relié au compte, sans nom à saisir
-    else Lien valide, membre
-        SP->>SP: Garder sa place de membre
     end
-    break Déjà six joueurs, offre gratuite du MJ
-        SP-->>J: Ce lien n'est pas utilisable
+    alt Membre de l'espace
+        SP->>SP: Garder sa place de membre
+    else Personne sans appartenance
+        opt Sans compte connecté
+            SP-->>J: Nom de l'espace ou de la session, MJ, information RGPD
+            J->>SP: Nom d'affichage et attestation des 16 ans
+        end
+        break Déjà six joueurs, offre gratuite du MJ
+            SP-->>J: Ce lien n'est pas utilisable
+        end
+        SP->>SP: Créer un accès invité personnel, relié au compte s'il y en a un
     end
     SP-->>J: Entrée dans la session
     J->>SE: Lire la vue joueur
@@ -412,10 +421,12 @@ erDiagram
         text Summary
         timestamptz StartedAt
         timestamptz ClosedAt
+        timestamptz LastGameMasterActionAt
         bool ClosedAutomatically
         timestamptz CreatedAt
-        timestamptz UpdatedAt
-        uuid CreatedById "compte"
+        uuid CreatedBy "compte"
+        timestamptz LastModifiedAt
+        uuid LastModifiedBy "compte"
     }
     SessionPinnedDocuments {
         uuid SessionId PK, FK
@@ -428,7 +439,10 @@ erDiagram
     SessionViewConfigs {
         uuid Id PK
         uuid SpaceId UK "espace, feature spaces"
-        timestamptz UpdatedAt
+        timestamptz CreatedAt
+        uuid CreatedBy "compte"
+        timestamptz LastModifiedAt
+        uuid LastModifiedBy "compte"
     }
     SessionViewFolders {
         uuid SessionViewConfigId PK, FK

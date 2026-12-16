@@ -43,7 +43,7 @@ La feature aura la forme riche, avec un agrégat : une session a des états, et 
   possède. Elle garde aussi la liste des dossiers que le MJ met en avant.
 - Elle demande à la feature spaces qui est l'appelant dans l'espace, par `ISpaceAccess`
   ([accès aux espaces](../architecture/acces-aux-espaces.md)).
-- Pendant la séance, un canal prévient les joueurs que leur vue a changé. Leur application la relit alors
+- Pendant la séance, un canal prévient les joueurs et le MJ que leur vue a changé. L'application la relit alors
   par l'API ([temps réel](../architecture/temps-reel.md)).
 
 Trois sujets voisins vivent ailleurs :

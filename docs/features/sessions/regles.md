@@ -67,8 +67,8 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | RB-06-16 | Un document retiré des épinglés reste dans l'espace. | US-06-05 | à coder |
 | RB-06-17 | En `LIVE` seulement, un document durable créé à la volée ou partagé depuis la vue session s'épingle de lui-même. Une note de session n'est jamais épinglée. | US-06-05 | à coder |
 | RB-08-09 | Partager depuis la vue session est le même partage que depuis l'espace. | US-08-03 | à coder |
-| RB-08-10 | Un document durable partagé depuis une session `LIVE` s'ajoute à ses épinglés. | US-08-03 | à coder |
-| RB-08-11 | Cet ajout n'a lieu qu'en `LIVE`. | US-08-03 | à coder |
+| RB-08-10 | Un document partagé depuis la vue session s'ajoute aux épinglés selon RB-06-17. | US-08-03 | à coder |
+| RB-08-11 | En `CLOSED`, cet ajout n'a pas lieu (RB-06-17). | US-08-03 | à coder |
 | RB-08-08b | Un document épinglé dont on retire le partage reste épinglé, visible du MJ seul. | US-08-02 | à coder |
 | RB-08-08c | Épingler et partager sont indépendants : retirer l'un ne retire pas l'autre. | US-08-02 | à coder |
 | R-SES-12 | Le MJ épingle et retire à la main en `LIVE` et en `CLOSED`. | UC-07, domaine | à coder |
@@ -88,6 +88,14 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-17 | Elle est rangée dans le dossier qui a le rôle `NOTES`, quel que soit son nom, ou dans « Non classés » si ce dossier n'existe plus. | Domaine | à coder |
 | R-SES-34 | Ce que le MJ saisit dans la zone de notes est une note de session. Pour garder un document durable pendant la partie, il emploie la création à la volée (UC-07). | Décision de décembre 2026 | à coder |
 | R-SES-18 | La zone de notes montre celles de la session ouverte. Les notes des autres sessions se trouvent par la recherche. | US-UC-06 | à coder |
+| R-SES-35 | Une note rattachée à une session `ARCHIVED` se lit, mais ne change plus, y compris depuis la bibliothèque : ni son texte, ni son partage, ni mise en corbeille. Elle part seulement avec son espace ou son compte. | Décision de décembre 2026 | à coder |
+
+À décider :
+
+- Ce que devient une saisie gardée sur l'appareil (RB-06-14) si le MJ se déconnecte avant son envoi : la question est
+  posée pour toute saisie dans [accounts](../accounts/regles.md).
+- Le sort d'une note déjà en corbeille quand sa session est archivée. Proposition : elle suit la corbeille, donc elle se
+  restaure pendant 30 jours ou s'efface (R-SES-29).
 
 ## Création à la volée
 
@@ -96,7 +104,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | RB-07-01 | Le titre est le seul champ obligatoire. Vide ou fait d'espaces, il est refusé. | US-07-01 | à coder |
 | RB-07-02 | Le document est créé dans l'espace de la session. | US-07-01 | à coder |
 | RB-07-03 | Il est privé MJ à sa création. | US-07-01 | à coder |
-| RB-07-04 | En `LIVE`, un document durable s'épingle de lui-même, et le MJ peut le retirer. En `CLOSED`, il ne s'épingle qu'à la main. Une note de session se rattache à la session, sans épinglage. | US-07-01 | à coder |
+| RB-07-04 | Un document durable créé à la volée s'épingle selon RB-06-17, et le MJ peut le retirer. En `CLOSED`, il ne s'épingle qu'à la main. Une note de session se rattache à la session. | US-07-01 | à coder |
 | RB-07-05 | La création à la volée est impossible depuis une session `ARCHIVED`. | US-07-01 | à coder |
 | RB-07-06 | Elle est possible depuis une session `CLOSED`. | US-07-02 | à coder |
 | RB-07-07 | Un document créé après la partie dure autant qu'un autre : l'archivage de la session ne l'efface pas. | US-07-02 | à coder |
@@ -143,6 +151,7 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-29 | Quand un document est effacé, ses références disparaissent : épinglés, notes rattachées, scénario joué. Cela vaut aussi pour une session `ARCHIVED`. | Domaine | à coder |
 | R-SES-30 | Un compte supprimé emporte ses espaces, donc leurs sessions. Au MVP, le propriétaire est le seul à créer des sessions : aucune ne garde l'identifiant d'un compte disparu. | Suppression de compte | à coder |
 | R-SES-31 | On peut constater qu'une session a vraiment servi, sans lire son contenu : elle a été ouverte, et le MJ y a fait au moins une action. La [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) dit ce qui compte. | UC-06 | à coder |
+| R-SES-36 | On peut constater qu'un partage a servi, sans dire par qui ni lire le contenu : un joueur a ouvert un document partagé. C'est l'activation « partage » de la [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp). | Décision de décembre 2026 | à coder |
 
 ## Règles tenues ailleurs
 

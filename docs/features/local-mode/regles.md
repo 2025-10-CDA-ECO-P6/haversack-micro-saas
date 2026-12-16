@@ -93,7 +93,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | RB-01-09 | Créer un compte depuis le mode local ouvre la migration. Elle ne démarre qu'après une confirmation explicite. RB-10-04 en donne le détail | UC-01 A1 | À coder, App et serveur |
-| RB-10-04 | L'app montre les espaces trouvés : titre, volume, date, et historique de session (sessions terminées, notes, épinglés, résumés). Elle signale toute session en cours. Le serveur refuse tout import sans la confirmation, quel que soit l'outil qui l'appelle | UC-10 | À coder, App et serveur |
+| RB-10-04 | L'app montre les espaces trouvés : titre, volume, date de dernière modification, et historique de session (sessions terminées, notes, épinglés, résumés). Elle signale toute session en cours. Le serveur refuse tout import sans la confirmation, quel que soit l'outil qui l'appelle | UC-10 | À coder, App et serveur |
 | RB-10-09 | Un compte créé avec Google suit exactement la même confirmation | UC-10 | À coder, App |
 | R-LOC-15 | La migration se lance à la création du compte, ou plus tard depuis le tableau de bord ou les paramètres. Jamais toute seule | UC-10 | À coder, App |
 | R-LOC-16 | Une seule confirmation vaut pour tous les espaces choisis. Chacun se décoche. Un espace dont une session est `LIVE` ne peut pas être choisi tant qu'elle n'est pas terminée | UC-10 | À coder, App |
@@ -136,6 +136,7 @@ Raisons de refus d'un espace :
 | Limite du compte atteinte | Archiver ou supprimer un espace en ligne, ou garder celui-ci sur l'appareil |
 | Espace de plus de 10 Mio | L'alléger, ou le garder sur l'appareil et l'exporter |
 | Propriétés d'un document invalides, ou contenu non reconnu | Corriger le document cité |
+| Document de plus de 1 Mio (R-LIB-45) | Le découper en plusieurs documents |
 | Type de document inconnu | Changer le type |
 | Référence vers un élément absent | Retirer le lien |
 | Version du format non reconnue | Recharger l'application, puis réessayer |

@@ -11,7 +11,8 @@ MJ. La navigation, le châssis et les termes de région sont dans [interface](..
 
 ## Accueil
 
-Une personne non connectée choisit comment entrer, sans être poussée vers l'inscription.
+Une personne non connectée choisit comment entrer, sans être poussée vers l'inscription. Une personne connectée
+qui ouvre l'accueil arrive sur son tableau de bord.
 
 Maquette : [accueil](../../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html). Couvre : UC-01,
 UC-10, RB-01-02, RB-01-12, AR-13, AR-15.
@@ -147,6 +148,10 @@ Les pages font foi.
   retour.
 - **Accueil** : « Reprendre mon travail » mène au tableau de bord local, sans compteur d'espaces. Le parcours
   UJ-UC-01 souhaitait le dernier espace ouvert.
+- **Accueil** : la maquette promet « Cloud sync ». Un compte garde les espaces en ligne ; rien n'est synchronisé
+  avec l'appareil (R-LOC-32).
+- **Gate de migration** : le rapport dit que les données locales sont intactes. Ce n'est vrai que des espaces
+  refusés : la copie d'un espace migré est effacée (R-LOC-37).
 - **Gate de migration** : il manque l'annonce de l'effacement local et l'export avant de confirmer (R-LOC-37).
 - **Gate de migration** : il manque les places disponibles, la progression, l'accès à l'espace bloqué et le
   détail de l'historique (notes, épinglés, résumés).
@@ -154,3 +159,5 @@ Les pages font foi.
   peut pas être choisi, donc ce refus n'arrive que si une session démarre dans un autre onglet.
 - **Gate de migration** : « cloud » est employé à l'écran. Le remplacer par « votre compte » serait plus clair ;
   le texte de l'invite suit UC-01 tant que ce n'est pas tranché.
+- **Bandeaux**, sur toutes les maquettes du mode local : leurs textes diffèrent. Ceux de
+  [cette page](#bandeaux-du-mode-local) font foi.

@@ -72,8 +72,8 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 
 Rien n'est configurable dans l'app. Côté serveur, l'import demandera :
 
-- une taille maximale propre à sa route, 10 Mio (R-LOC-35) : la limite générale, `RequestLimits:MaxRequestBodyBytes`, est de
-  64 Kio, et un espace pèse plusieurs mégaoctets. Le relais de l'app accepte 31 Mio ;
+- une taille maximale propre à sa route, 10 Mio (R-LOC-35) : la limite générale, `RequestLimits:MaxRequestBodyBytes`,
+  est de 64 Kio, et un espace pèse plusieurs mégaoctets. Le relais de l'app accepte 31 Mio ;
 - la version de format la plus ancienne acceptée : la première, au MVP.
 
 Le registre des imports dure autant que le compte. Aucune de ces valeurs n'est dans la
@@ -86,7 +86,9 @@ ce qu'aucun test automatique ne peut prouver.
 
 ## Decisions
 
-- [ADR 0001](../decisions/0001-the-domain-is-not-mapped-by-ef.md) : le domaine séparé des lignes permet à l'import de passer par
-  les mêmes règles qu'une saisie.
-- [ADR 0002](../decisions/0002-events-after-commit-without-an-outbox.md) : les événements d'un espace importé partent après son commit.
-- [ADR 0004](../decisions/0004-ownership-is-in-the-query.md) : le propriétaire vient du compte connecté, jamais du fichier reçu.
+- [ADR 0001](../decisions/0001-the-domain-is-not-mapped-by-ef.md) : le domaine séparé des lignes permet à l'import de
+  passer par les mêmes règles qu'une saisie.
+- [ADR 0002](../decisions/0002-events-after-commit-without-an-outbox.md) : les événements d'un espace importé partent
+  après son commit.
+- [ADR 0004](../decisions/0004-ownership-is-in-the-query.md) : le propriétaire vient du compte connecté, jamais du
+  fichier reçu.

@@ -27,7 +27,7 @@ Le mode local n'est pas une offre et n'a pas de limite. Les offres sont dans la
 | Espace personnel, campagnes et one-shots | Partage avec les joueurs (UC-08) |
 | Documents, dossiers, scénarios (UC-03, UC-04, UC-05) | Accès des joueurs et des invités (UC-09) |
 | Vue session et création à la volée, pour le MJ seul (UC-06, UC-07) | Gestion des membres (UC-11) |
-| Recherche (UC-14), export d'un espace | Sauvegarde en ligne, plusieurs appareils |
+| Recherche (UC-14), export d'un espace | Sauvegarde en ligne, plusieurs appareils, images, corbeille |
 
 Le mode local est plus pauvre que le serveur : il ne contrôle que l'essentiel. Un contenu accepté ici peut
 donc être refusé à la migration. C'est voulu, et le rapport de migration l'explique.
@@ -136,7 +136,7 @@ Quand le navigateur a tout effacé, l'application ne peut pas toujours faire la 
 
 **A4 — Export d'un espace**
 
-1. Dans les paramètres, le MJ choisit d'exporter un espace, y compris l'espace personnel.
+1. Le MJ choisit d'exporter un espace, dans les paramètres d'une campagne ou sur l'écran de l'espace personnel.
 2. Un fichier JSON est enregistré sur son poste. Il en est propriétaire.
 
 ### Exception
@@ -267,7 +267,9 @@ définit, et dit le biais qui en découle : on ne mesure que les personnes qui c
 À décider :
 
 - La feature qui reçoit les compteurs côté serveur.
-- Les images dans l'export d'un espace en ligne : voir [library](../library/domaine.md#à-décider).
+- Les « paramètres » d'où le MJ reprend une migration remise à plus tard (R-LOC-15) : son profil, ou ceux d'une
+  campagne ? Le tableau de bord la propose dans tous les cas.
+- Les images dans l'export d'un espace en ligne : jointes au fichier, ou absentes avec un message qui le dit ?
 - Un espace importé, puis mis en corbeille en ligne : le traiter comme un espace qui n'existe plus (R-LOC-39) ?
   Proposition : oui, par prudence.
 - Un espace personnel modifié après son import : un compte n'en a qu'un (R-LOC-22), donc « importer comme un
@@ -276,16 +278,18 @@ définit, et dit le biais qui en découle : on ne mesure que les personnes qui c
 ## Après le MVP
 
 - **US-01-08 — Réimporter un fichier de sauvegarde** (UC-01 A4b). « En tant que MJ, je veux réimporter un fichier que
-  j'ai exporté, afin de retrouver mes campagnes sur un autre navigateur ou après une perte. » Le fichier vient de l'extérieur : sa structure est contrôlée d'abord
-  (version, champs, types), puis son contenu est nettoyé, et seulement ensuite il est enregistré. Un fichier
-  mal formé ou d'une version inconnue est refusé avec un message. Le nettoyage s'appuiera sur DOMPurify en
-  plus des protections d'Angular. D'ici là, l'export et la migration servent de filet (NFR-OFF-02, NFR-OFF-03).
-- **US-01-03 — Comprendre le risque du mode local.** « En tant que MJ, je veux savoir que
-  le stockage local est fragile, afin de comprendre le risque sans être interrompu. » Story retirée : les deux bandeaux la
-  couvrent (RB-01-14).
+  j'ai exporté, afin de retrouver mes campagnes sur un autre navigateur ou après une perte. » Le fichier vient de
+  l'extérieur : sa structure est contrôlée d'abord (version, champs, types), puis son contenu est nettoyé, et
+  seulement ensuite il est enregistré. Un fichier mal formé ou d'une version inconnue est refusé avec un message. Le
+  nettoyage s'appuiera sur DOMPurify en plus des protections d'Angular. D'ici là, l'export et la migration servent de
+  filet (NFR-OFF-02, NFR-OFF-03).
+- **US-01-03 — Comprendre le risque du mode local.** « En tant que MJ, je veux savoir que le stockage local est
+  fragile, afin de comprendre le risque sans être interrompu. » Story retirée : les deux bandeaux la couvrent
+  (RB-01-14).
 - **Chiffrer les données du navigateur.** Il faudrait un secret que le mode local n'a pas.
 - **Travailler hors connexion avec un compte, puis synchroniser.** C'est
-  [UC-F04](../../../conception/vision/exclusions.md#uc-f04--application-desktop-avec-synchronisation-crdt), un projet à part entière.
+  [UC-F04](../../../conception/vision/exclusions.md#uc-f04--application-desktop-avec-synchronisation-crdt), un projet
+  à part entière.
 - **Lire un format ancien.** Convertir un export d'une version abandonnée.
 
 ## À vérifier en entretien

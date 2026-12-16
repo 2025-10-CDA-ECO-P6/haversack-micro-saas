@@ -53,6 +53,7 @@ erDiagram
         string description "facultatif"
         string game_system "facultatif"
         string status
+        datetime last_modified_at
     }
     folders {
         uuid id PK
@@ -100,6 +101,8 @@ erDiagram
         string summary
         datetime started_at
         datetime closed_at
+        datetime last_game_master_action_at
+        bool closed_automatically
     }
     session_pinned_documents {
         uuid session_id PK
@@ -125,9 +128,14 @@ erDiagram
   personnalisés, après le MVP.
 - Un magasin à part, `app_state`, garde ce qui n'appartient à aucun espace : compteurs d'usage et migration en
   attente. Le témoin « déjà venu » vit hors de cette base (R-LOC-06).
-- Les contraintes du schéma sont logiques : IndexedDB n'en vérifie aucune. Supprimer un document supprime
-  aussi ses blocs, liens, tags et épinglages, dans la même transaction IndexedDB. Sinon l'espace serait refusé
-  à la migration (R-LOC-25).
+- `last_game_master_action_at` et `closed_automatically` servent à la fin automatique d'une session (R-SES-32).
+- Les contraintes du schéma sont logiques : IndexedDB n'en vérifie aucune. Supprimer un document retire aussi, dans
+  la même transaction IndexedDB, ce qui dépend de lui ou le cite. Sinon l'espace serait refusé à la migration
+  (R-LOC-25) :
+  - ses blocs, ses tags, et les liens qui partent de lui ou y mènent ;
+  - ses épinglages et son rattachement à une session (`session_live_notes`) ;
+  - le `scenario_id` des sessions qui l'ont joué, et le `template_id` des dossiers qui l'ont pour modèle (RB-05-08).
+- L'app refuse de modifier ou de supprimer la note d'une session `ARCHIVED` (R-SES-35).
 
 | Index | Magasins | Sert à |
 |---|---|---|
@@ -221,6 +229,7 @@ stateDiagram-v2
     Envoi --> Refuse : raison donnée
     Envoi --> Envoi : réponse perdue, nouvel essai
     Refuse --> Local : le MJ corrige
+    Refuse --> Envoi : réessayer
     EnLigne --> [*] : copie locale effacée
 ```
 
@@ -302,7 +311,8 @@ Deux protections se complètent :
   défaut.
 - Un registre des imports dans spaces : le compte, l'identifiant local de l'espace, l'espace créé et
   l'empreinte du contenu importé. Il est unique par compte et par identifiant local, et s'écrit dans le même
-  commit que l'espace. Il couvre ce que l'en-tête ne couvre pas : un arrêt du serveur entre le commit et la réponse, ou une reprise des jours plus tard.
+  commit que l'espace. Il couvre ce que l'en-tête ne couvre pas : un arrêt du serveur entre le commit et la
+  réponse, ou une reprise des jours plus tard.
 
 Pour un espace déjà au registre, le serveur compare (R-LOC-39) :
 

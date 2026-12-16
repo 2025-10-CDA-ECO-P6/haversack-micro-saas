@@ -64,12 +64,13 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
 - **A2 — Créer un élément.** Le MJ ouvre la création rapide (UC-07).
 - **A3 — Chercher un élément.** Le MJ cherche par titre (UC-14) et peut épingler le résultat.
 - **A4 — Partager en direct.** Le document devient visible des joueurs et s'épingle (UC-08).
-- **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`, dans la limite des 24 heures sans action de R-SES-32. Le MJ
-  la rouvre avec ses notes, ses épinglés et ses panneaux.
+- **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`, dans la limite des 24 heures sans
+  action de R-SES-32. Le MJ la rouvre avec ses notes, ses épinglés et ses panneaux.
 - **A6 — Épingler ou retirer.** Le document entre dans les épinglés ou les quitte. Il ne change pas dans
   l'espace.
 - **A7 — Archiver.** Le MJ archive une session terminée. L'application prévient que c'est définitif, puis
-  tout passe en lecture seule. Rien d'autre n'archive une session : ni un délai, ni l'archivage de l'espace.
+  tout passe en lecture seule, y compris ses notes (R-SES-35). Rien d'autre n'archive une session : ni un
+  délai, ni l'archivage de l'espace.
 
 ### Exceptions de la vue session
 
@@ -298,7 +299,7 @@ joueurs.
 1. Le MJ crée le lien et l'envoie par le moyen de son choix.
 2. Le joueur l'ouvre. Il voit le nom de l'espace ou de la session, celui du MJ, et ce que deviennent ses
    données. Aucun document ne s'affiche encore.
-3. Il saisit un nom d'affichage, rien d'autre : ni adresse, ni mot de passe.
+3. Il saisit un nom d'affichage et atteste avoir au moins 16 ans (R-SPA-33). Ni adresse, ni mot de passe.
 4. Il entre dans la vue joueur. Son accès est personnel : le MJ peut le révoquer sans toucher aux autres.
 5. Son accès prend fin 24 heures après la fin de la session.
 
@@ -315,7 +316,8 @@ joueurs.
   sa place et son historique. Sinon, il reçoit un accès invité relié à son compte, qui finit comme les
   autres 24 heures après la session.
 - **A2 — L'invité crée un compte.** Il part de sa vue, et l'écran lui rappelle pourquoi : garder son accès.
-  L'accès en cours suit le compte et garde la même échéance. Pour devenir membre, il lui faut l'accord du MJ, ou un lien d'espace.
+  L'accès en cours suit le compte et garde la même échéance. Pour devenir membre, il lui faut l'accord du MJ,
+  ou un lien d'espace.
 - **A3 — Lien inutilisable.** Expiré, révoqué, mal formé, ou celui d'un espace archivé : l'écran dit « Ce
   lien n'est pas utilisable » et propose de contacter le MJ. Il ne dit pas pourquoi.
 
@@ -337,12 +339,14 @@ flowchart TD
     B -->|Non| E["Ce lien n'est pas utilisable<br/>Contacter le MJ"]
     B -->|Lien de session| G{Déjà connecté ?}
     B -->|Lien d'espace| L{Connecté à un compte ?}
-    G -->|Non| H["Saisit un nom d'affichage"]
-    G -->|Oui| I["Entrée sans saisie de nom<br/>accès relié au compte"]
+    G -->|Non| H["Saisit un nom d'affichage<br/>et atteste ses 16 ans"]
+    G -->|Oui, sans être membre| I["Entrée sans saisie de nom<br/>accès relié au compte"]
+    G -->|Oui, membre| X["Entre avec sa place de membre"]
+    X --> K
     H --> T4{"Déjà six joueurs,<br/>offre gratuite ?"}
     I --> T4
     T4 -->|Oui| E2["Même message<br/>Le MJ est prévenu"]
-    T4 -->|Non| J["Accès personnel à la session,<br/>ou place de membre déjà acquise"]
+    T4 -->|Non| J["Accès personnel à la session"]
     J --> K["Vue joueur de la session"]
     L -->|Oui| M["Membre de l'espace<br/>historique compris"]
     L -->|Non| N["Se connecte ou crée un compte<br/>UC-10"]
@@ -606,7 +610,7 @@ flowchart TD
 | Trouver le bouton | Émilie | Caché dans un menu | Toujours visible dans la barre |
 | Ouvrir | Tous | Panneau lent | Ouverture immédiate, sans animation qui bloque |
 | Choisir le type | Antoine | Liste longue | Types fréquents et récents en tête |
-| Saisir | Émilie, Nadia | Trop de champs, qui semblent obligatoires | Un seul champ visible : le titre |
+| Saisir | Émilie, Nadia | Trop de champs, qui semblent obligatoires | Un seul champ obligatoire, le titre, avec le choix du type à côté |
 | Valider | Émilie, Antoine | L'épinglage passe inaperçu | Un signal bref le confirme |
 | Retrouver | Antoine | Document dans « Non classés » | Dossier choisi d'après le type |
 | Compléter | Antoine | Élément perdu parmi les autres | Un filtre sur les documents créés en session, à étudier |

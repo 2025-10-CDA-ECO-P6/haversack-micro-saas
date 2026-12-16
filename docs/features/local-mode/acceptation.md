@@ -175,6 +175,14 @@ Fonctionnalité: Migration des données locales vers un compte
     Et l'application prévient que la configuration de la vue session sera à refaire
     Et aucune donnée n'est envoyée avant la confirmation
 
+  @US-01-05 @R-LOC-31
+  Scénario: Les compteurs d'usage attendent la confirmation
+    Étant donné que le MJ vient de créer un compte et que l'appareil a des compteurs d'usage
+    Quand la liste des espaces trouvés s'affiche
+    Alors aucun compteur n'est parti
+    Quand le MJ confirme la migration
+    Alors les compteurs envoyés ne contiennent que des nombres et des dates
+
   @US-01-05 @RB-10-04 @CR-TRANS-03 @CR-TRANS-16
   Scénario: Le serveur refuse un import sans confirmation
     Étant donné un compte connecté
@@ -343,6 +351,13 @@ Fonctionnalité: Export d'un espace
     Alors un fichier JSON est enregistré sur son poste
     Et il contient toutes les données de la campagne, session en cours comprise
 
+  @US-01-07 @RB-01-16
+  Scénario: Export de l'espace personnel
+    Étant donné que le MJ a des documents dans son espace personnel, avec ou sans compte
+    Quand il exporte cet espace
+    Alors un fichier au même format est enregistré sur son poste
+    Et il contient tous les documents de l'espace personnel
+
   @US-01-07 @RB-01-16 @RB-01-17 @CR-UC01-16
   Scénario: Export avec un compte
     Étant donné que le MJ est connecté
@@ -437,3 +452,14 @@ Copier un document au lieu de le déplacer relève des scénarios réutilisables
 | Mise à jour du stockage | Le passage de chaque version à la suivante, avec des données d'essai | Les données réelles d'un vieux navigateur |
 
 Un export avant chaque mise à jour de version du stockage reste la sauvegarde la plus sûre.
+
+## Règles sans scénario
+
+| Règle | Comment on la vérifie |
+|---|---|
+| R-LOC-02 | Un test de composant : sans compte, aucune action d'invitation ni de partage, et aucune route de la vue joueur |
+| R-LOC-09 | Les mêmes exemples, acceptés et refusés, joués par les tests du navigateur et par ceux du serveur |
+| R-LOC-11 | Une relecture à la main : le bandeau de confidentialité le dit, et la page aussi |
+| R-LOC-30 | Une relecture à la main des écrans du mode local : aucun champ ne demande une adresse |
+| R-LOC-21 | Un test d'architecture : l'import ne crée aucun objet sans passer par les méthodes du domaine |
+| R-LOC-32 | Un test de bout en bout : après la migration, un document écrit en ligne n'apparaît pas dans le stockage du navigateur |

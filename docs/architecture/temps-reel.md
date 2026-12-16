@@ -10,17 +10,18 @@ description: Comment les joueurs voient un partage sans recharger la page pendan
 features sessions et library. La page fixe ce que le canal devra garantir, et
 [ce qui reste à décider](#ce-qui-reste-à-décider).
 
-En bref : pendant une session en cours, le serveur prévient les joueurs connectés qu'un document a
-été partagé ou retiré. Le canal ne décide d'aucun droit : il applique la même décision que l'API,
-décrite dans [l'accès aux espaces](acces-aux-espaces.md).
+En bref : pendant une session en cours, le serveur prévient les joueurs connectés que leur vue a
+changé, par exemple après un partage, et le MJ qu'un invité est entré. Le canal ne décide d'aucun
+droit : il applique la même décision que l'API, décrite dans [l'accès aux espaces](acces-aux-espaces.md).
 
 ## Ce que le canal transporte
 
 - Il sert seulement pendant une session `LIVE` d'un espace partagé. Il n'existe ni en mode local, ni
   dans un espace personnel, qui n'ont pas de joueurs.
 - Il va du serveur vers les clients. Les actions du MJ passent par l'API, comme toute écriture.
-- Il annonce les changements que les joueurs doivent voir tout de suite : un document partagé ou
-  retiré (RB-08-07), une note de session rendue visible (RB-06-13), la fin de la session.
+- Il annonce les changements que les joueurs doivent voir tout de suite, comme un document partagé ou
+  retiré (RB-08-07), une note de session rendue visible (RB-06-13) ou la fin de la session. La liste
+  complète est dans les deux tableaux d'événements de [sessions](../features/sessions/domaine.md#événements-émis).
 - Il prévient aussi le MJ qu'un invité est entré, car sa vue montre les joueurs.
 
 **Le message est un signal, pas un contenu.** Il dit « la vue a changé », et le client relit la vue
@@ -71,11 +72,13 @@ sert à plusieurs personnes. Il n'ouvre jamais le canal.
 
 ## Qui reçoit quoi
 
-1. **À la connexion**, le serveur vérifie que l'appelant a accès à la session, par `ISpaceAccess`. Un
+1. **À la connexion**, le serveur vérifie que l'appelant, joueur ou MJ, a accès à la session, par `ISpaceAccess`. Un
    invité ne se connecte qu'à la sienne. Sinon, la réponse est `404`.
 2. **À chaque envoi**, il reprend la décision pour chaque destinataire : son accès d'abord, puis la
    visibilité du document. Il n'envoie rien à un groupe « tout l'espace » sans ce contrôle.
 3. **Si l'accès a disparu**, il n'envoie rien et ferme la connexion.
+
+L'entrée d'un invité n'est annoncée qu'au MJ.
 
 Le droit vérifié à la connexion ne suffit pas : une connexion dure des heures, et l'accès peut être
 retiré entre-temps. Garder la réponse en mémoire aurait le même défaut.
@@ -102,6 +105,7 @@ sequenceDiagram
         J->>API: Lire la vue joueur
         API-->>J: État courant
     end
+    Note over MJ,C: Le MJ ouvre le canal de la même façon, et reçoit un signal quand un invité entre
 
     MJ->>API: Partager un document
     API->>API: Enregistrer (commit)
@@ -133,7 +137,7 @@ Un événement part après le commit, en mémoire et au plus une fois
 serveur ou une coupure du réseau peut donc perdre un signal. Le canal accélère l'affichage, il ne le
 garantit pas :
 
-- Le client lit la vue joueur après chaque connexion et chaque reconnexion.
+- Le client lit sa vue, joueur ou MJ, après chaque connexion et chaque reconnexion.
 - Il la relit aussi à intervalle régulier, pour rattraper un signal perdu sans coupure.
 - Un document retiré qui resterait affiché est déjà refusé par l'API.
 
@@ -193,6 +197,7 @@ Deux points à prévoir :
 | Connexion demandée depuis une autre origine | Refusée, même avec un cookie valide |
 | Partage d'un document | Chaque joueur connecté reçoit le signal, et sa relecture montre le document |
 | Retrait du partage | Le signal part sans identifiant ni titre, et la relecture ne montre plus le document |
+| Nouvel invité | Le MJ connecté reçoit le signal, les joueurs ne reçoivent rien |
 | Document `GM_ONLY` épinglé | Rien n'est envoyé aux joueurs |
 | Fiche `GM_ONLY` modifiée | Seul le joueur associé reçoit le signal |
 | Accès invité révoqué pendant la session | La connexion est coupée, aucun envoi ne suit |
