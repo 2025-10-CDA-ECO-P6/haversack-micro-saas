@@ -120,7 +120,7 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 | Un navigateur efface les données locales | Très élevé | Demande de conservation, bandeau, export ([règles](../../features/mode-local/regles.md)) |
 | Un secret du MJ arrive chez un joueur, par un contrôle d'accès oublié | Élevé | [Sécurité](securite.md) et [stratégie de test](strategie-de-test.md) |
 | La validation juridique arrive tard | Non coté | Saisir le juriste pendant J2, en parallèle du code |
-| Le coût de l'offre gratuite est inconnu | Non coté | La méthode de calcul est dans la [note business](../../../conception/vision/note-business.md) ; les chiffres demandent une mesure |
+| Le coût de l'offre gratuite est inconnu | Non coté | Le coût se calculera à partir d'une mesure en production ; la méthode est gardée hors du dépôt |
 | Une seule personne porte tout | Non coté | Pratiques écrites, contrôles automatiques, périmètre coupé d'abord dans l'important |
 
 ## Organisation

@@ -15,7 +15,7 @@ réglé sort de cette page, et sa réponse va dans la page concernée.
 |---|---|---|
 | Budget, dates, capacité de travail | Non fixé | [Note de cadrage](note-de-cadrage.md) |
 | Seuils de la décision marché | Sprint 6 | [Points de décision](note-de-cadrage.md#points-de-décision) |
-| Taille du marché | Non fixé | [Note business](../../../conception/vision/note-business.md) |
+| Taille du marché | Non fixé | Hors du dépôt, avec la méthode de calcul |
 | Nom de domaine | Sprint 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Serveur à domicile : modèle, année, processeur, mémoire | Sprint 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Offre OVH et région | Le passage chez OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
