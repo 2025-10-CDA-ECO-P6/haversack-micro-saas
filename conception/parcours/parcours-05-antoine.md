@@ -25,7 +25,10 @@ Antoine mène trois campagnes simultanées avec trois groupes différents. Chaqu
 
 Si Haversack lui dit qu'il est agnostique au système, il va tester ça immédiatement. La question directe qu'il pose à l'outil : les dossiers par défaut peuvent-ils être supprimés ou renommés ? Peut-on vraiment adapter la structure par campagne ?
 
-Ce parcours couvre trois temps : la mise en place initiale de trois espaces distincts avec des structures adaptées à chaque système, la conduite de sessions multi-campagnes, et l'invitation de ses joueurs réguliers. Il ne couvre pas les scénarios réutilisables — UC-13 est explicitement hors première livraison (vision.md §5bis, arbitrage du 2026-06-10) et ne fait pas partie du périmètre MVP.
+Ce parcours couvre trois temps : la mise en place initiale de trois espaces distincts avec des structures adaptées à
+chaque système, la conduite de sessions multi-campagnes, et l'invitation de ses joueurs réguliers. Il ne couvre pas
+les scénarios réutilisables — UC-13 est explicitement hors première livraison
+([matrice](../vision/matrice-de-priorites.md#uc-13--utiliser-un-scénario-réutilisable)).
 
 Le parcours suppose qu'Antoine crée directement un compte dès le départ — il n'est pas dans un profil d'évaluation méfiant. Il a trois groupes de joueurs, un compte cloud est le prérequis naturel.
 
@@ -43,27 +46,33 @@ Antoine découvre Haversack. Il n'a pas de données locales préexistantes — i
 
 - Antoine accède à la page d'inscription.
 - Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Son compte est créé (tier `FREE`).
-- Son **espace personnel** (`SpaceType.PERSONAL`) est créé automatiquement à cette étape — conteneur de premier ordre, hors quota, mono-membre, dont Antoine est propriétaire (glossaire, `Espace personnel`).
-- Aucune donnée locale n'existe — le gate de reconnaissance n'est pas présenté (UC-10 scénario nominal « Inscription sans données locales »).
+- Son **espace personnel** (`SpaceType.PERSONAL`) est créé automatiquement à cette étape — conteneur de premier ordre,
+  hors quota, mono-membre, dont Antoine est propriétaire.
+- Aucune donnée locale n'existe — la confirmation de migration n'apparaît pas (UC-10).
 - Il arrive sur la création d'une campagne, sans écran de bienvenue (UC-10, R-ACC-05). Son espace personnel figure déjà au tableau de bord : créer une campagne reste optionnel.
 - Avec un compte `FREE` : 3 campagnes ou one-shots actifs au plus. Antoine a besoin de trois campagnes simultanées — elles tiennent dans la limite du tier `FREE` ; seule une quatrième campagne active exigerait l'offre Pro, vendue après le MVP ([vision](../vision/vision.md#3-modèle-de-monétisation)).
 
 ### État laissé
 
 - Antoine est `User` authentifié, `AccountTier = FREE` (limite à 3 espaces partagés actifs).
-- Son **espace personnel** existe déjà, créé automatiquement à la création du compte (glossaire, `Espace personnel`, UC-02 §Ontologie des types d'espace) — Antoine en est le propriétaire (`MemberRole.OWNER`, pas « MJ » : le glossaire réserve ce raccourci aux espaces partagés où des joueurs existent). Aucune `Campagne` (`SpaceType.CAMPAIGN`) n'existe encore.
+- Son **espace personnel** existe déjà, créé automatiquement à la création du compte — Antoine en est le propriétaire
+  (`MemberRole.OWNER`, pas « MJ » : le glossaire réserve ce raccourci aux espaces partagés où des joueurs existent).
+  Aucune `Campagne` (`SpaceType.CAMPAIGN`) n'existe encore.
 
 ### Couture vers l'étape 2
 
-UC-02 précondition : « L'application est accessible (mode local ou compte cloud). » Satisfait — Antoine est authentifié.
+UC-02 demande seulement que l'application soit accessible, avec ou sans compte. Satisfait.
 
-**Couture continue.** Note : la limite de 3 espaces partagés actifs couvre exactement ses trois campagnes en cours — son espace personnel n'est pas décompté de ce plafond, qui ne porte que sur les espaces `CAMPAIGN`/`ONE_SHOT` (UC-01 §Espace personnel en mode local, RB-02-10). Si Antoine voulait une quatrième campagne, il devrait en archiver une, ou attendre l'offre Pro, vendue après le MVP. Ce point est un signal, pas une rupture — la limite est documentée et cohérente.
+**Couture continue.** Note : la limite de 3 espaces partagés actifs couvre exactement ses trois campagnes en cours —
+son espace personnel n'est pas décompté de ce plafond, qui ne porte que sur les espaces `CAMPAIGN`/`ONE_SHOT`
+(RB-02-10). Si Antoine voulait une quatrième campagne, il devrait en archiver une, ou attendre l'offre Pro, vendue
+après le MVP.
 
 ---
 
 ## Étape 2 — Création de trois espaces de campagne distincts
 
-**UC porteur :** UC-02 | **UJ porteur :** UJ-UC-02 (si disponible)
+**UC porteur :** UC-02 | **UJ porteur :** UJ-UC-02
 
 ### Ce qu'Antoine cherche à faire
 
@@ -87,7 +96,7 @@ Créer ses trois campagnes. Chacune sera configurée différemment à l'étape s
 
 ### Couture vers l'étape 3
 
-UC-05 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. » Satisfait pour les trois campagnes.
+UC-05 demande une campagne dont Antoine est le propriétaire. Satisfait pour les trois.
 
 **Couture continue.**
 
@@ -95,7 +104,7 @@ UC-05 précondition : « Une campagne existe. Le MJ est propriétaire de la camp
 
 ## Étape 3 — Adaptation de la structure documentaire par système
 
-**UC porteur :** UC-05 | **UJ porteur :** UJ-UC-05
+**UC porteur :** UC-05
 
 ### Ce qu'Antoine cherche à faire
 
@@ -114,7 +123,9 @@ L'organisation naturelle de CoC est par scénario puis par acte. La structure do
 - Antoine supprime « Joueurs » (ses joueurs ont des comptes — la gestion est dans UC-11).
 - Il renomme « Scénarios » en « Arcs ».
 - Il crée des dossiers « Suspects », « Indices », « Lieux du crime ».
-- Les dossiers de départ supprimés : UC-05 E2/E3 — si le dossier contient des documents, le système propose de les déplacer ou de les laisser dans « Non classés ». Les dossiers de départ sont supprimables librement (`isSystem` est informatif, non restrictif — UC-05 règle métier).
+- Les dossiers de départ supprimés : si le dossier contient des documents, le système propose de les déplacer ou de
+  les laisser dans « Non classés » (UC-05 E2). Les dossiers de départ sont supprimables librement (`isSystem` est
+  informatif, non restrictif — UC-05 E3).
 
 ### Comportements observables — Campagne Blades in the Dark
 
@@ -124,16 +135,19 @@ Les factions et les clocks sont les entités centrales de Blades. Les dossiers p
 - Il crée des dossiers « Factions », « Turf », « Clocks », « Rumeurs ».
 - Il renomme « Notes » en « Flashbacks ».
 
-> Les types de document personnalisés (ex. : un type « Faction » avec des propriétés propres à Blades) relèvent de Could Have post-MVP — ils ne sont pas disponibles dans la première livraison. Antoine modélise ses factions comme des `Document` libres dans le dossier « Factions » (glossaire, `DocumentType` optionnel). La valeur existe ; elle est moins différenciante qu'avec les types personnalisés.
+> Les types de document personnalisés (ex. : un type « Faction » avec des propriétés propres à Blades) relèvent de
+> Could Have post-MVP — ils ne sont pas disponibles dans la première livraison. Antoine modélise ses factions comme
+> des `Document` libres dans le dossier « Factions ». La valeur existe ; elle est moins différenciante qu'avec les
+> types personnalisés.
 
 ### État laissé
 
 - Trois campagnes avec des structures de dossiers distincts et adaptés.
-- Les dossiers renommés apparaissent avec leur nouveau nom dans la `SessionViewConfig` (UJ-UC-05 §Transitions inter-UC — Vers UC-06).
+- Les dossiers renommés apparaissent avec leur nouveau nom dans la `SessionViewConfig`.
 
 ### Couture vers l'étape 4
 
-UC-04 précondition : « Une campagne existe. Le MJ a accès à la campagne. » Satisfait pour les trois campagnes.
+UC-04 demande un espace dont Antoine est le MJ. Satisfait pour les trois campagnes.
 
 **Couture continue.**
 
@@ -141,7 +155,7 @@ UC-04 précondition : « Une campagne existe. Le MJ a accès à la campagne. » 
 
 ## Étape 4 — Constitution du contenu de préparation
 
-**UC porteurs :** UC-04, UC-03 | **UJ porteurs :** UJ-UC-04, UJ-UC-03 (si disponible)
+**UC porteurs :** UC-04, UC-03
 
 ### Ce qu'Antoine cherche à faire
 
@@ -157,13 +171,13 @@ Remplir ses campagnes avec son contenu. Il a déjà du contenu dans ses outils p
 
 ### État laissé
 
-- Trois campagnes avec un corpus de `Document` constitué.
+- Trois campagnes avec leurs `Document`.
 - Des `DocumentLink` organisent la structure narrative de chaque campagne.
 - Tout le contenu est `GM_ONLY` — rien n'est encore partagé aux joueurs.
 
 ### Couture vers l'étape 5
 
-UC-06 précondition : « Une campagne existe et le MJ y a accès. Le MJ est authentifié ou en mode local sans compte. » Antoine est authentifié. Satisfait.
+UC-06 demande un espace partagé dont Antoine est le MJ. Satisfait.
 
 **Couture continue.**
 
@@ -181,7 +195,7 @@ Antoine veut que sa vue session soit immédiatement opérationnelle à l'ouvertu
 
 - Antoine configure la `SessionViewConfig` de chaque campagne dans la vue session elle-même, en mode configuration — hors session, avant la première séance. Les paramètres de campagne n'en montrent qu'un résumé et un lien (AR-18).
 - Pour chaque campagne, il sélectionne les dossiers qui apparaissent dans les panneaux de la vue session et les ordonne.
-- La configuration est mémorisée par campagne (UJ-UC-06 §Opportunités UX : « configuration de la vue session persistée entre deux sessions »).
+- La configuration est mémorisée par campagne (UC-06).
 - Les dossiers renommés à l'étape 3 apparaissent avec leur nouveau nom dans les panneaux.
 
 ### État laissé
@@ -191,7 +205,7 @@ Antoine veut que sa vue session soit immédiatement opérationnelle à l'ouvertu
 
 ### Couture vers l'étape 6
 
-UC-06 précondition lancement de session : satisfait. La `SessionViewConfig` configurée garantit une ouverture sans friction (UJ-UC-06 §Scénario Thomas — profil le plus proche d'Antoine pour la préparation).
+La `SessionViewConfig` configurée garantit une ouverture sans friction (UC-06).
 
 **Couture continue.**
 
@@ -207,12 +221,14 @@ Antoine mène 2 à 3 sessions par semaine. Il passe d'une campagne à l'autre. P
 
 ### Comportements observables
 
-- Antoine accède à son tableau de bord. Ses trois campagnes sont visibles — le tableau de bord est multi-campagnes (UC-02 postcondition : après création, le MJ retrouve l'ensemble des espaces de jeu dont il est propriétaire, jusqu'à la limite de son AccountTier, et peut passer de l'un à l'autre).
+- Antoine accède à son tableau de bord. Ses trois campagnes sont visibles — le tableau de bord est multi-campagnes
+  (UC-02).
 - Il ouvre la campagne du soir, lance une session.
 - La vue session s'ouvre avec ses panneaux configurés — les dossiers Factions, Clocks et Scoundrels pour Blades in the Dark, par exemple.
 - Il consulte ses fiches, épingle des documents dans `pinnedDocumentIds`.
 - Si une faction inattendue émerge en session, il la crée à la volée (UC-07) : panneau de création rapide, titre seul obligatoire, type `NOTE` ou document libre. Le document est automatiquement épinglé.
-- Un document créé à la volée est placé selon son type (R-SES-19) : une `NOTE` va dans « Flashbacks », l'ancien dossier Notes renommé ; un document libre va dans « Non classés ». Antoine le range ensuite dans « Factions ».
+- Un document créé à la volée est placé selon son type (R-SES-19) : une `NOTE` va dans « Flashbacks », le dossier
+  Notes renommé ; un document libre va dans « Non classés ». Antoine le range ensuite dans « Factions ».
 
 ### État laissé
 
@@ -222,7 +238,8 @@ Antoine mène 2 à 3 sessions par semaine. Il passe d'une campagne à l'autre. P
 
 ### Couture vers l'étape 7
 
-UC-11 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. L'adhésion d'un membre présuppose que le joueur dispose d'un compte ou en crée un au fil du parcours d'invitation (UC-10). » Satisfait — Antoine est propriétaire de ses trois campagnes.
+UC-11 demande un espace partagé dont Antoine est le propriétaire, et des joueurs qui ont un compte ou en créent un en
+suivant le lien (UC-10). Satisfait.
 
 **Couture continue.**
 
@@ -254,7 +271,8 @@ Antoine a des groupes stables pour chaque campagne. Il veut inviter ses joueurs 
 
 ### Couture vers l'étape 8
 
-UC-08 préconditions : « Un espace existe. », « Des joueurs ou des accès invités peuvent accéder à l'espace ou à la session. », « Le contenu à partager existe ou est créé par le MJ. » Satisfait — des membres existent dans chaque campagne.
+UC-08 demande des joueurs qui peuvent entrer dans l'espace, et un contenu à partager. Satisfait : des membres existent
+dans chaque campagne.
 
 **Couture continue.**
 
@@ -271,7 +289,8 @@ Pendant la session, Antoine veut partager des informations aux joueurs au bon mo
 ### Comportements observables
 
 - Antoine lance une session depuis sa campagne. Les joueurs membres y ont accès via leur compte.
-- Pour les joueurs occasionnels ou les sessions ponctuelles, Antoine génère un lien de session ponctuel (portée `SESSION`, un `GuestAccess` par personne qui l'ouvre) depuis la vue session (UC-06 règle métier « Lien de session ponctuel »).
+- Pour les joueurs occasionnels ou les sessions ponctuelles, Antoine génère un lien de session ponctuel (portée
+  `SESSION`, un `GuestAccess` par personne qui l'ouvre) depuis la vue session (UC-09).
 - Depuis la vue session, il ouvre un document et clique « Partager ». La `visibility` passe de `GM_ONLY` à `PUBLIC` — changement durable au-delà de la session (UC-08).
 - Les joueurs voient immédiatement le document dans leur vue session joueur.
 - Antoine peut retirer le partage à tout moment (`Unshare()`).
@@ -286,19 +305,31 @@ Pendant la session, Antoine veut partager des informations aux joueurs au bon mo
 
 ## Points de friction propres à Antoine
 
-Ces points sont fondés sur le corpus (fiche persona, UJ-UC-05, UJ-UC-07) — aucun n'est inventé.
+Ces points viennent de la [fiche persona](../decouverte/personas/persona-05-antoine.md) et de UJ-UC-07.
 
 1. **Dashboard multi-campagnes** : la fiche persona pose directement la question « Y a-t-il un dashboard multi-campagnes ou faut-il naviguer campagne par campagne ? » Oui : le tableau de bord liste tous ses espaces et permet de passer de l'un à l'autre. Il est décrit dans les [écrans des espaces](../../docs/features/spaces/ecrans.md) et dans [l'interface](../../docs/reference/interface.md).
 
-2. **Types personnalisés absents du MVP** : Antoine veut créer un type « Faction » avec les propriétés propres à Blades in the Dark. Les types personnalisés sont Could Have post-MVP (matrice-de-priorites.md §Could Have). En première livraison, il modélise ses factions comme des documents libres — valeur réelle, mais moins différenciante.
+2. **Types personnalisés absents du MVP** : Antoine veut créer un type « Faction » avec les propriétés propres à
+   Blades in the Dark. Les types personnalisés sont Could Have post-MVP
+   ([matrice](../vision/matrice-de-priorites.md#types-de-document-personnalisés)). En première livraison, il modélise
+   ses factions comme des documents libres — valeur réelle, mais moins différenciante.
 
-3. **Dossiers par défaut imposés au premier regard** : la fiche persona indique qu'Antoine va tester l'agnosticisme système immédiatement. Si les dossiers de départ sont renommables et supprimables (ce qu'ils sont — UC-05 règle métier), la friction disparaît. Si ce n'était pas le cas, Antoine abandonnerait.
+3. **Dossiers par défaut imposés au premier regard** : la fiche persona indique qu'Antoine va tester l'agnosticisme
+   système immédiatement. Si les dossiers de départ sont renommables et supprimables (ce qu'ils sont, UC-05), la
+   friction disparaît. Si ce n'était pas le cas, Antoine abandonnerait.
 
 4. **Associer un modèle à un dossier, sans attendre UC-13** : un dossier peut avoir un modèle par défaut dès le MVP, choisi parmi les documents du même espace marqués comme modèles (RB-05-06, R-LIB-25). Antoine doit donc refaire son modèle dans chaque campagne. C'est un élément « important », que la matrice coupe en premier si le temps manque.
 
 5. **Limite de 6 joueurs par session (FREE)** : Antoine a potentiellement plus de 6 joueurs dans un groupe. La limite FREE est atteinte pour ses groupes les plus larges — déclencheur naturel de l'offre Pro, mais celle-ci n'est vendue qu'après le MVP.
 
-6. **Réutilisation cross-campagne via l'espace personnel, sans instanciation dans le MVP** : la fiche persona demande explicitement un espace personnel où stocker ses contenus réutilisables — templates de PNJ, factions génériques, fragments de lore — pour les instancier ensuite dans la campagne qui en a besoin, sans les dupliquer (persona-05-antoine.md §Ce qu'il utiliserait, §Ce qu'il demande à l'app). L'espace personnel d'Antoine existe dès l'étape 1 (créé automatiquement à la création du compte) et peut porter ce contenu réutilisable (`Document.isReusable = true`, glossaire, `Bibliothèque personnelle`). Mais l'instanciation indépendante d'un document de l'espace personnel vers une campagne cible relève d'UC-13, explicitement hors première livraison (vision.md §5bis). Dans le MVP, ranger un document personnel dans une campagne l'y copie et met l'original à la corbeille (R-LIB-37). Pour servir une fiche à ses trois campagnes, Antoine doit donc la ressaisir ou en garder plusieurs exemplaires.
+6. **Réutilisation cross-campagne via l'espace personnel, sans instanciation dans le MVP** : la fiche persona demande
+   explicitement un espace personnel où stocker ses contenus réutilisables — templates de PNJ, factions génériques,
+   fragments de lore — pour les instancier ensuite dans la campagne qui en a besoin, sans les dupliquer. L'espace
+   personnel d'Antoine existe dès l'étape 1 (créé automatiquement à la création du compte) et peut porter ce contenu
+   réutilisable (`isReusable`). Mais l'instanciation indépendante d'un document de l'espace personnel vers une
+   campagne cible relève d'UC-13, explicitement hors première livraison. Dans le MVP, ranger un document personnel
+   dans une campagne l'y copie et met l'original à la corbeille (R-LIB-37). Pour servir une fiche à ses trois
+   campagnes, Antoine doit donc la ressaisir ou en garder plusieurs exemplaires.
 
 ---
 
@@ -309,9 +340,9 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-05, UJ-UC-07) — au
 | C1 | Inscription → création de campagnes | 1 → 2 | **Continue** | UC-02 précondition = application accessible. Antoine est authentifié. Satisfait. |
 | C2 | Campagnes créées → adaptation des dossiers | 2 → 3 | **Continue** | UC-05 précondition = campagne existante + MJ propriétaire. Satisfait pour les trois campagnes. |
 | C3 | Dossiers adaptés → création du contenu | 3 → 4 | **Continue** | UC-04 précondition = campagne existante + MJ y ayant accès. Satisfait. Les dossiers renommés sont immédiatement utilisables. |
-| C4 | Contenu créé → configuration vue session | 4 → 5 | **Continue** | UC-06 (SessionViewConfig) précondition = campagne existante. Satisfait. Les dossiers renommés apparaissent avec leur nouveau nom (UJ-UC-05 §Vers UC-06). |
+| C4 | Contenu créé → configuration vue session | 4 → 5 | **Continue** | UC-06 (SessionViewConfig) précondition = campagne existante. Satisfait. Les dossiers renommés apparaissent avec leur nouveau nom. |
 | C5 | Vue session configurée → conduite de session | 5 → 6 | **Continue** | UC-06 lancement : campagne existante + MJ authentifié. La SessionViewConfig configurée est retrouvée à l'identique. |
 | C6 | Conduite de session → invitation membres | 6 → 7 | **Continue** | UC-11 précondition = campagne existante + MJ propriétaire + joueurs disposant d'un compte (ou en créant un via UC-09/UC-10). Satisfait. L'octroi (`SpaceMembership`) relève d'UC-09 (joueur) et UC-11 (MJ) ; la vue joueur post-accès relève d'UC-12. |
 | C7 | Membres invités → partage en session | 7 → 8 | **Continue** | UC-08 préconditions = espace existant + joueurs ou accès invités pouvant y accéder + contenu à partager existant. `SpaceMembership` actifs existent. Satisfait. |
 | C8 | Modèles de dossier | 3 | **Continue** | Antoine peut donner un modèle à ses dossiers Factions, Suspects ou Clocks dès le MVP (RB-05-06, R-LIB-25, R-LIB-26). Le modèle vient du même espace. Seule la réutilisation d'une campagne à l'autre attend UC-13. |
-| C9 | Dashboard multi-campagnes | 2, 6 | **Continue (couture)** | UC-02 postcondition : après création d'une campagne, depuis le tableau de bord, le MJ retrouve l'ensemble des espaces de jeu dont il est propriétaire ou membre, jusqu'à la limite de son AccountTier. Étape 2 : création des trois campagnes. Étape 6 : Antoine accède à son tableau de bord et retrouve ses trois campagnes, puis navigue entre elles pour conduire ses sessions. La navigation multi-espaces est continue — pas de rupture de parcours. |
+| C9 | Dashboard multi-campagnes | 2, 6 | **Continue (couture)** | Le tableau de bord montre tous les espaces où le MJ est propriétaire ou membre (UC-02). Étape 2 : création des trois campagnes. Étape 6 : Antoine accède à son tableau de bord et retrouve ses trois campagnes, puis navigue entre elles pour conduire ses sessions. La navigation multi-espaces est continue — pas de rupture de parcours. |

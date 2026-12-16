@@ -8,7 +8,7 @@ Les use cases suivants ne sont pas prévus dans le MVP. Ils sont exclus par choi
 
 ## Fonctionnalités déprioritisées
 
-Fonctionnalités anciennement envisagées dans le MVP.
+Ce que le MVP laisse de côté, avec ce qui le ferait revenir.
 
 ### Inventaire personnage
 
@@ -24,7 +24,9 @@ Le joueur gère ses ressources, équipements et monnaie depuis sa fiche personna
 
 Le MJ clôture une session, écrit un résumé structuré et prépare les éléments pour la suite.
 
-**Pourquoi Won't Have** : absorbé par UC-04 (notes post-session) et UC-07 (capture à la volée). La clôture formelle est un workflow, pas un use case atomique. Sonia invalide le concept (pas de continuité entre one-shots).
+**Pourquoi Won't Have** : terminer une session et écrire un résumé libre sont au MVP (UC-06). Ce qui est exclu est le
+parcours guidé : un résumé structuré et la préparation de la suite. UC-04 (notes après la partie) et UC-07 (capture à
+la volée) couvrent l'essentiel, et Sonia n'en a pas l'usage : ses one-shots n'ont pas de suite.
 
 **Condition de retour** : si l'historique de campagne devient un différenciant après les premières validations.
 
@@ -65,9 +67,13 @@ Son rang est dans la [matrice](matrice-de-priorites.md#uc-15--classement-arbitr�
 
 Un membre d'un espace partagé devient co-maître du jeu (`GM`) : il conduit l'espace avec le propriétaire (`OWNER`), sans pouvoir supprimer l'espace ni gérer les autres GM.
 
-**Pourquoi Won't Have** : aucun use case du MVP ne décrit comment un membre devient GM ; la [matrice de priorités](matrice-de-priorites.md#wont-have--exclus-par-choix-stratégique) le classe Won't Have. Le MVP n'attribue que les rôles `OWNER` (le créateur de l'espace) et `PLAYER` (voir UC-11). Le modèle de domaine garde le rôle `GM` : il n'est pas retiré, il n'est simplement pas attribuable.
+**Pourquoi Won't Have** : aucun use case du MVP ne décrit comment un membre devient GM ; la [matrice de
+priorités](matrice-de-priorites.md#wont-have--exclus-par-choix-stratégique) le classe Won't Have. Le MVP n'attribue
+que les rôles `OWNER` (le créateur de l'espace) et `PLAYER` (voir UC-11). Le domaine prévoit le rôle `GM`, sans moyen
+de l'attribuer.
 
-**Condition de retour** : À TRANCHER — le use case qui décrirait l'attribution du rôle n'est pas écrit (promotion par l'`OWNER` depuis UC-11, ou invitation portant un rôle : deux options écartées pour le MVP, aucune retenue pour la suite).
+**Condition de retour** : à décider — le use case qui décrirait l'attribution du rôle n'est pas écrit (promotion par
+l'`OWNER` depuis UC-11, ou invitation portant un rôle : deux options possibles).
 
 ---
 

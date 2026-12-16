@@ -4,7 +4,8 @@ Les questions sont dans [le guide](../guide-d-entretien.md), le compte rendu sui
 
 Cette page centralise les résultats de la campagne de validation des hypothèses pré-MVP. À remplir à mesure que les entretiens sont menés.
 
-**État au 2026-10-07** : aucun entretien terrain n'a eu lieu. Aucun compte rendu n'existe, et les hypothèses H1 à H5 restent non validées par le terrain.
+**État en décembre 2026** : aucun entretien terrain n'a eu lieu. Aucun compte rendu n'existe, et les hypothèses H1 à
+H5 restent non validées par le terrain.
 
 ## Suivi des entretiens réalisés
 
@@ -124,7 +125,8 @@ Besoins ou comportements non anticipés dans les use cases ou la vision, mais qu
 
 *(à remplir en terrain)*
 
-Sur la base des entretiens, indiquer les points de la conception actuellement documentée (vision, use cases) qui demandent un réajustement — pas un changement complet, mais une inflexion.
+Sur la base des entretiens, indiquer les points de la conception actuellement documentée (vision, use cases) qui
+demandent un réajustement.
 
 | Élément à reconsidérer | Raison (issue de quel entretien) | Recommandation |
 |---|---|---|

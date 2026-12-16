@@ -12,7 +12,7 @@ d'expérience et son flux, est dans la page `besoin.md` de sa feature.
 | [Nadia](parcours-04-nadia.md) | MJ occasionnelle, démarrage sans configuration et retour après absence | UC-01, 02, 04, 05, 06, 14 |
 | [Antoine](parcours-05-antoine.md) | MJ de plusieurs groupes et systèmes | UC-02 à 11 |
 | [Rémi](parcours-06-remi.md) | MJ papier, hors cible du MVP | UC-01, 02, 04, 05, 06, en mode local |
-| [Sonia](parcours-07-sonia.md) | MJ one-shot, non servie par le MVP | UC-01 à 06, 08, 09, 10 |
+| [Sonia](parcours-07-sonia.md) | MJ one-shot, servie en partie par le MVP | UC-01 à 06, 08, 09, 10 |
 
 ## Lire un parcours par cas d'utilisation
 

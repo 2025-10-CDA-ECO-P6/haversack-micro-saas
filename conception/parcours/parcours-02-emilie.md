@@ -21,11 +21,14 @@
 
 ## Présentation du parcours
 
-Émilie ne prépare presque rien avant une session. Sa philosophie — et celle des systèmes qu'elle joue — veut que le contenu émerge à la table avec ses joueurs. Son douleur principale n'est pas la préparation : c'est la capture pendant la séance. Un PNJ inventé à la volée, noté sur un index card, perdu six mois plus tard.
+Émilie ne prépare presque rien avant une session. Sa philosophie — et celle des systèmes qu'elle joue — veut que le
+contenu émerge à la table avec ses joueurs. Sa douleur principale n'est pas la préparation : c'est la capture pendant
+la séance. Un PNJ inventé à la volée, noté sur un index card, perdu six mois plus tard.
 
 Ce parcours couvre son entrée dans l'outil, son moment central d'usage (la séance comme lieu de création), et le rangement a posteriori. Il ne commence pas par une phase de préparation dense — c'est délibéré. L'outil doit lui prouver sa valeur sur la capture et la session avant tout.
 
-Le parcours suppose qu'Émilie démarre en mode local (sans compte), et crée son compte lorsque le besoin de partager avec ses joueurs apparaît — ce qui correspond au déclencheur naturel documenté dans UC-10.
+Le parcours suppose qu'Émilie démarre en mode local (sans compte), et crée son compte lorsque le besoin de partager
+avec ses joueurs apparaît — ce qui correspond au déclencheur naturel de UC-10.
 
 ---
 
@@ -41,8 +44,10 @@ Ouvrir l'outil, commencer immédiatement, sans remplir de formulaire. Elle a une
 
 - L'application propose deux options équivalentes. Émilie choisit « Commencer sans compte ».
 - Un message court indique que les données sont stockées dans ce navigateur — non bloquant.
-- Elle atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode local (UC-01 scénario nominal étape 5), sans qu'aucune campagne n'existe encore. Elle pourrait y capturer du contenu directement.
-- Elle décide de créer un espace de jeu pour sa session du soir, un acte distinct et optionnel (UC-01 §Contexte, UC-02) : elle saisit un nom (« Ironsworn — Fer et Cendres »), laisse le reste vide, valide.
+- Elle atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode local (UC-01), sans
+  qu'aucune campagne n'existe encore. Elle pourrait y capturer du contenu directement.
+- Elle décide de créer un espace de jeu pour sa session du soir, un acte distinct et optionnel (UC-02) : elle saisit
+  un nom (« Ironsworn — Fer et Cendres »), laisse le reste vide, valide.
 - La campagne est créée avec quatre dossiers de départ : Personnages, Joueurs, Scénarios, Notes.
 - Les fonctionnalités de partage avec les joueurs sont visibles mais désactivées.
 
@@ -55,7 +60,8 @@ Ouvrir l'outil, commencer immédiatement, sans remplir de formulaire. Elle a une
 
 ### Couture vers l'étape 2
 
-UC-05 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. » Les deux conditions sont satisfaites. UC-05 scénario nominal A6 confirme que les dossiers de départ existent à la création de la campagne.
+UC-05 demande une campagne dont Émilie est la propriétaire. C'est le cas, et les dossiers de départ existent dès la
+création (UC-05 A6).
 
 **Couture continue.**
 
@@ -63,19 +69,20 @@ UC-05 précondition : « Une campagne existe. Le MJ est propriétaire de la camp
 
 ## Étape 2 — Configuration minimale des dossiers (ou absence de configuration)
 
-**UC porteur :** UC-05 | **UJ porteur :** UJ-UC-05
+**UC porteur :** UC-05
 
 ### Ce qu'Émilie cherche à faire
 
 Émilie joue Ironsworn : les entités centrales sont les serments, les liens et les personnages. Les dossiers par défaut (Personnages, Joueurs, Scénarios, Notes) sont approximativement utiles. Elle ne reconfigure pas à fond — au mieux, elle renomme « Scénarios » en « Serments » ou crée un dossier « Liens ». Plus probablement, elle démarre sans configuration et improvise.
 
-Son attente est que ça marche sans rien configurer. Le scénario documenté dans UJ-UC-05 (profil Nadia) couvre ce cas exactement.
+Son attente est que ça marche sans rien configurer. Les dossiers de départ suffisent pour cela.
 
 ### Comportements observables
 
 - Émilie peut renommer un dossier de départ si elle le souhaite (ex. : « Personnages » → « Liens »). L'opération est en ligne, sans confirmation (UC-05 A1).
 - Si elle ne fait rien, les dossiers par défaut sont disponibles.
-- La `SessionViewConfig` existe, avec les dossiers de départ dans leur ordre (RB-06-07) — la vue session affichera un message d'invitation à configurer les panneaux à la première session (UC-06 §préconditions).
+- La `SessionViewConfig` existe, avec les dossiers de départ dans leur ordre (RB-06-07) — la vue session affichera un
+  message d'invitation à configurer les panneaux à la première session (UC-06).
 
 ### État laissé
 
@@ -85,7 +92,7 @@ Son attente est que ça marche sans rien configurer. Le scénario documenté dan
 
 ### Couture vers l'étape 3
 
-UC-06 précondition : « Une campagne existe et le MJ y a accès. Le MJ est authentifié ou en mode local sans compte. La vue session MJ est disponible dans les deux cas. » Toutes les conditions sont satisfaites.
+UC-06 demande un espace partagé dont Émilie est le MJ, avec ou sans compte. C'est le cas.
 
 **Couture continue.**
 
@@ -103,8 +110,9 @@ Lancer rapidement. Elle ne sélectionne pas de scénario — il n'y en a pas. El
 
 - Émilie clique « Lancer une session » depuis la vue campagne.
 - Elle saisit un titre (ex. : « Séance 1 »), laisse le champ scénario vide (`scenarioId = null`).
-- La `Session` est créée directement en `LIVE` (UC-06 scénario nominal phase 1).
-- La vue session s'ouvre. Les panneaux sont ceux de `SessionViewConfig` — si Émilie n'y a pas touché, les dossiers de départ s'affichent avec un message d'invitation à configurer (UJ-UC-06 §flux fonctionnel).
+- La `Session` est créée directement en `LIVE` (UC-06).
+- La vue session s'ouvre. Les panneaux sont ceux de `SessionViewConfig` — si Émilie n'y a pas touché, les dossiers de
+  départ s'affichent avec un message d'invitation à configurer (UJ-UC-06).
 - Émilie ne reconfigure pas les panneaux — elle s'en désintéresse et cherche immédiatement la zone de notes de session.
 
 ### État laissé
@@ -115,7 +123,7 @@ Lancer rapidement. Elle ne sélectionne pas de scénario — il n'y en a pas. El
 
 ### Couture vers l'étape 4
 
-UC-07 précondition : « Une session est en statut LIVE ou CLOSED. Le MJ est propriétaire de la campagne (compte cloud) ou en mode local (UC-01). » Les deux conditions sont satisfaites — la session est `LIVE`, Émilie est en mode local.
+UC-07 demande une session `LIVE` ou `CLOSED`, et Émilie comme MJ, avec ou sans compte. La session est `LIVE`.
 
 **Couture continue.**
 
@@ -135,7 +143,7 @@ C'est le moment central de son usage. Ses joueurs décident d'interroger un pass
 - Le panneau de création rapide s'ouvre. Un seul champ obligatoire, le titre, et un choix de type à côté.
 - Elle choisit le type PNJ, saisit « Marchand de soie », valide.
 - Le `Document` est créé avec `visibility = GM_ONLY`, lié à la campagne, placé dans le dossier Personnages.
-- Il est automatiquement épinglé dans `pinnedDocumentIds` de la session (UC-07 règle métier).
+- Il est automatiquement épinglé dans `pinnedDocumentIds` de la session (RB-06-17).
 - Émilie continue la partie sans avoir quitté le contexte de session.
 - Elle répète cette opération autant de fois que nécessaire — PNJ, lieux, notes.
 - Elle crée aussi des notes de session via la zone de saisie libre de la vue session (UC-06), avec `visibility = GM_ONLY` par défaut.
@@ -153,7 +161,8 @@ La zone de notes de session est distincte du panneau de création rapide UC-07. 
 
 ### Couture vers l'étape 5
 
-UC-06 scénario nominal phase 4 : le MJ clique « Terminer la session ». La `Session` passe en `CLOSED`. Le MJ peut ajouter des notes rétroactives sur une session `CLOSED` (UC-06 règle métier).
+Le MJ clique « Terminer la session ». La `Session` passe en `CLOSED`. Le MJ peut ajouter des notes rétroactives sur
+une session `CLOSED` (UC-06).
 
 **Couture continue.**
 
@@ -170,8 +179,8 @@ La session vient de se terminer. Elle clôt la session. Elle peut ajouter des no
 ### Comportements observables
 
 - Émilie clique « Terminer la session ». La `Session` passe en `CLOSED`.
-- Elle peut ajouter des notes rétroactives sur la session `CLOSED` (UC-06 scénario nominal phase 4).
-- Elle peut créer des documents à la volée depuis la session `CLOSED` (UC-07 A5 : « La création à la volée est possible depuis une session CLOSED »).
+- Elle peut ajouter des notes rétroactives sur la session `CLOSED` (UC-06).
+- Elle peut créer des documents à la volée depuis la session `CLOSED` (UC-07 A5).
 - Elle peut ajouter un résumé narratif libre (`summary`), modifiable uniquement en `CLOSED`.
 - La transition vers `ARCHIVED` est irréversible — Émilie ne l'effectue pas forcément immédiatement.
 
@@ -184,7 +193,7 @@ La session vient de se terminer. Elle clôt la session. Elle peut ajouter des no
 
 ### Couture vers l'étape 6
 
-UC-04 précondition : « Une campagne existe. Le MJ a accès à la campagne. » Satisfait. UC-04 scénario nominal : le MJ peut accéder à la bibliothèque de documents et enrichir les documents créés à la volée.
+UC-04 demande un espace dont Émilie est le MJ. Elle y retrouve et enrichit les documents créés à la volée.
 
 **Couture continue.**
 
@@ -192,7 +201,7 @@ UC-04 précondition : « Une campagne existe. Le MJ a accès à la campagne. » 
 
 ## Étape 6 — Rangement et enrichissement a posteriori
 
-**UC porteur :** UC-04 | **UJ porteur :** UJ-UC-04 (si besoin)
+**UC porteur :** UC-04
 
 ### Ce qu'Émilie cherche à faire
 
@@ -203,19 +212,21 @@ Après la session, Émilie retrouve les documents créés à la volée. Certains
 - Les `Document` créés à la volée pendant la session sont accessibles depuis la bibliothèque de contenu, dans leurs dossiers (ou dans « Non classés » si le dossier d'accueil n'a pas été résolu).
 - Émilie peut enrichir le corps d'un document en ajoutant des blocs libres.
 - Elle peut lier des documents entre eux (`DocumentLink`) — ex. : relier le PNJ « Marchand de soie » à un lieu.
-- Elle peut déplacer des documents vers un autre dossier (UC-05 scénario nominal « Déplacer un document »).
+- Elle peut déplacer des documents vers un autre dossier (UC-05).
 - En mode local, elle ne peut pas partager un document : l'action est désactivée (RB-01-07).
 
 ### État laissé
 
 - Les `Document` sont enrichis, classés, liés.
-- La campagne dispose d'un corpus de contenu constitué de la session, réorganisé selon les besoins d'Émilie.
+- La campagne garde le contenu né pendant la session, réorganisé selon les besoins d'Émilie.
 
 ### Couture vers l'étape 7
 
-Émilie souhaite partager certains documents ou informations avec ses joueurs lors de la prochaine session. UC-08 préconditions : « Un espace existe. », « Des joueurs ou des accès invités peuvent accéder à l'espace ou à la session. », « Le contenu à partager existe ou est créé par le MJ. » Émilie est en mode local — aucun `User` n'est instancié (glossaire, Mode local) et aucun joueur ni accès invité ne peut accéder à son espace, le partage exigeant un compte (RB-01-06). La deuxième précondition n'est pas satisfaite.
+Émilie veut partager des documents avec ses joueurs à la prochaine session. UC-08 demande que des joueurs puissent
+entrer dans l'espace ou la session. En mode local, personne ne le peut : le partage exige un compte (RB-01-06).
 
-**Couture conditionnelle documentée : UC-08 n'est pas accessible en mode local, UC-10 s'intercale.** Ce parcours d'intercalation est formulé dans UC-10 (Contexte : le MJ qui a conduit des sessions en mode local crée son compte, migre sa campagne avec tout son historique, puis invite ses joueurs) et porté par UJ-UC-01 (tentative de partage comme point de conversion). Voir couture C7 dans la table récapitulative.
+**Couture conditionnelle : UC-10 s'intercale avant UC-08.** Émilie crée son compte, migre sa campagne avec tout son
+historique, puis invite ses joueurs. Voir la couture C7.
 
 ---
 
@@ -225,27 +236,33 @@ Après la session, Émilie retrouve les documents créés à la volée. Certains
 
 ### Ce qu'Émilie cherche à faire
 
-Elle veut inviter ses joueurs pour la prochaine session. Elle tente de cliquer sur « Partager » ou « Inviter des joueurs » — l'action est désactivée avec un appel à l'action vers la création de compte (UC-01 règle métier).
+Elle veut inviter ses joueurs pour la prochaine session. Elle tente de cliquer sur « Partager » ou « Inviter des
+joueurs » — l'action est désactivée avec un appel à l'action vers la création de compte (RB-01-06).
 
 ### Comportements observables
 
 - Émilie clique sur le CTA « Créer un compte ».
 - Elle renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Son compte est créé (tier `FREE`).
-- Le **gate de reconnaissance** lui présente les campagnes locales détectées (titres, volume, date) avec leur historique de session (sessions terminées, notes de session, documents épinglés, résumés).
-- Si une session est encore en `LIVE`, le gate lui signale qu'elle doit être clôturée avant migration — Émilie a déjà clôturé la session à l'étape 5, cette condition est satisfaite.
+- La **confirmation de migration** lui présente les campagnes locales détectées (titres, volume, date) avec leur
+  historique de session (sessions terminées, notes de session, documents épinglés, résumés).
+- Si une session est encore en `LIVE`, l'écran lui signale qu'elle doit être clôturée avant migration — Émilie a déjà
+  clôturé la session à l'étape 5, cette condition est satisfaite.
 - Émilie confirme. La migration démarre, espace par espace, tout-ou-rien.
-- Après migration : ses campagnes et tout leur historique de session sont disponibles en cloud. La `SessionViewConfig` n'est pas reprise — elle sera reconfigurée. La copie locale de chaque espace confirmé est effacée, ce que l'écran annonce avant (R-LOC-37).
+- Après migration : ses campagnes et tout leur historique de session sont disponibles en cloud. La `SessionViewConfig`
+  ne suit pas : elle se refait. La copie locale de chaque espace confirmé est effacée, ce que l'écran annonce avant
+  (R-LOC-37).
 
 ### État laissé
 
 - Émilie est `User` authentifiée, `AccountTier = FREE`.
-- Ses campagnes sont synchronisées en cloud.
+- Ses campagnes sont en ligne.
 - Tout l'historique de session (sessions terminées, notes de session, documents épinglés, résumés) a migré intégralement.
-- Partage avec les joueurs (UC-08) et accès joueur (UC-09) sont désormais accessibles.
+- Partage avec les joueurs (UC-08) et accès joueur (UC-09) sont accessibles.
 
 ### Couture vers l'étape 8
 
-UC-08 précondition : le MJ est authentifié et propriétaire de la campagne. Satisfait. UC-09 précondition : compte MJ `FREE` minimum + lien de session généré. Le compte `FREE` existe. Le lien de session sera généré dans l'étape suivante (UC-06 règle métier « Lien de session ponctuel »).
+UC-08 et UC-09 demandent un MJ avec un compte, et un lien. Le compte existe ; Émilie crée le lien de session à l'étape
+suivante, dans la vue session.
 
 **Couture continue.**
 
@@ -262,12 +279,13 @@ Même pratique que l'étape 3-4, mais maintenant avec ses joueurs connectés. El
 ### Comportements observables
 
 - Émilie lance une nouvelle session (`Session` créée en `LIVE`).
-- Depuis la vue session, elle génère un lien de session ponctuel (UC-06 règle métier « Lien de session ponctuel »). Chaque personne qui l'ouvre reçoit son propre `GuestAccess` (R-SPA-28).
+- Depuis la vue session, elle génère un lien de session ponctuel (UC-09). Chaque personne qui l'ouvre reçoit son
+  propre `GuestAccess` (R-SPA-28).
 - Elle partage ce lien avec ses joueurs (Discord, message).
 - Ses joueurs cliquent sur le lien, saisissent un nom d'affichage, accèdent à la vue session joueur (UC-09).
 - En session, Émilie capture à la volée comme à l'étape 4.
 - Elle peut basculer certaines notes de session en `PUBLIC` pour les rendre visibles aux joueurs — cette fois, les joueurs les voient immédiatement dans leur vue joueur.
-- Limite compte `FREE` : 6 joueurs par session maximum (UC-01 modèle d'accès, UC-09 règle métier).
+- Limite compte `FREE` : 6 joueurs par session maximum (RB-09-21).
 
 ### État laissé
 
@@ -279,17 +297,24 @@ Même pratique que l'étape 3-4, mais maintenant avec ses joueurs connectés. El
 
 ## Points de friction propres à Émilie
 
-Ces points sont fondés sur le corpus (fiche persona, UJ-UC-06, UJ-UC-07) — aucun n'est inventé.
+Ces points viennent de la [fiche persona](../decouverte/personas/persona-02-emilie.md), de UJ-UC-06 et de UJ-UC-07.
 
-1. **Zone de saisie des notes de session non visible** : si les panneaux de dossiers occupent tout l'espace visible, la zone de saisie des notes de session est masquée. Émilie n'utilise pas les panneaux — elle cherche directement la zone de notes. Friction documentée dans UJ-UC-06 §Points de friction.
+1. **Zone de saisie des notes de session non visible** : si les panneaux de dossiers occupent tout l'espace visible,
+   la zone de saisie des notes de session est masquée. Émilie n'utilise pas les panneaux — elle cherche directement la
+   zone de notes.
 
-2. **Formulaire de création trop chargé** : si le panneau de création rapide (UC-07) demande plusieurs champs, Émilie l'abandonne. Le titre est le seul obligatoire ; le choix du type est à côté. Score 2/5 si plusieurs champs sont à remplir. Documenté dans UJ-UC-07 §Scénarios par persona — Émilie.
+2. **Formulaire de création trop chargé** : si le panneau de création rapide (UC-07) demande plusieurs champs, Émilie
+   l'abandonne. Le titre est le seul obligatoire ; le choix du type est à côté.
 
-3. **Rangement a posteriori difficile** : les documents créés à la volée atterrissent dans leur dossier d'accueil ou dans « Non classés ». Émilie les retrouve en cherchant, mais sans vue « Récemment créés » ou filtre « Créés en session », le rangement est fastidieux. Documenté dans UJ-UC-07 §Points de friction.
+3. **Rangement a posteriori difficile** : les documents créés à la volée atterrissent dans leur dossier d'accueil ou
+   dans « Non classés ». Émilie les retrouve en cherchant, mais sans vue « Récemment créés » ou filtre « Créés en
+   session », le rangement est fastidieux.
 
 4. **Rejet de l'outil si perçu comme outil de préparation** : la fiche persona indique explicitement qu'Émilie lira « préparer une campagne » et aura l'impression que l'outil n'est pas fait pour elle. La valeur doit lui être prouvée sur la capture en séance.
 
-5. **Sessions en cours au moment de la migration** : si Émilie crée son compte depuis une session ouverte, le gate de reconnaissance lui signale qu'elle doit la clôturer. La clarté de ce message est critique pour éviter une friction à la conversion.
+5. **Sessions en cours au moment de la migration** : si Émilie crée son compte depuis une session ouverte, la
+   confirmation de migration lui signale qu'elle doit la clôturer. La clarté de ce message est critique pour éviter
+   une friction à la conversion.
 
 ---
 
@@ -297,12 +322,12 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-06, UJ-UC-07) — au
 
 | # | Couture | Étapes | Statut | Détail |
 |---|---|---|---|---|
-| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. UC-05 A6 confirme les dossiers de départ à la création. |
+| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. UC-05 A6 crée les dossiers de départ à la création. |
 | C2 | Campagne créée → configuration dossiers | 1 → 2 | **Continue** | UC-05 précondition = campagne existante + MJ propriétaire. Satisfait dès la création. |
 | C3 | Dossiers configurés → lancement de session | 2 → 3 | **Continue** | UC-06 précondition = campagne existante + MJ authentifié ou en mode local. Les deux chemins sont couverts explicitement. |
 | C4 | Session LIVE → création à la volée | 3 → 4 | **Continue** | UC-07 précondition = session en LIVE ou CLOSED + MJ propriétaire ou en mode local. Satisfait. |
-| C5 | Session LIVE → clôture | 4 → 5 | **Continue** | UC-06 phase 4 : le MJ clique « Terminer ». La session passe en CLOSED. Règle métier : le MJ peut ajouter des notes rétroactives et créer des éléments à la volée en CLOSED. |
+| C5 | Session LIVE → clôture | 4 → 5 | **Continue** | Le MJ clique « Terminer », et la session passe en CLOSED (UC-06). Il peut ajouter des notes rétroactives et créer des éléments à la volée en CLOSED. |
 | C6 | Session CLOSED → enrichissement bibliothèque | 5 → 6 | **Continue** | UC-04 précondition = campagne existante + MJ y ayant accès. Satisfait en mode local. Les documents créés à la volée sont accessibles depuis la bibliothèque de contenu. |
-| C7 | Enrichissement bibliothèque → partage joueurs | 6 → 7 | **Continue (documentée)** | UC-08 précondition = MJ authentifié (compte). En mode local, aucun `User` n'est instancié. UC-10 s'intercale. L'intercalation est formalisée : UC-10 (déclencheur « Le MJ tente de partager depuis le mode local » + Contexte : parcours du MJ qui a conduit des sessions en mode local, crée son compte, migre avec tout l'historique puis invite ses joueurs), UJ-UC-01 (flux fonctionnel : tentative de partage → appel à la création de compte) et UJ-UC-10 (« Après la migration — Continuité vers le partage »). |
-| C8 | Migration cloud → session avec joueurs | 7 → 8 | **Continue** | UC-08 et UC-09 préconditions satisfaites après UC-10. L'historique de session migre intégralement (UC-10 règle métier). La `SessionViewConfig` est recréée. |
-| C9 | Capture à la volée → vue joueur (partage) | 4 (mode local) | **Continue (limitation)** | En mode local, le partage est désactivé (RB-01-07) : aucune note ne devient `PUBLIC`, et aucun `GuestAccess` ne peut exister (UC-06 règle métier « Mode local et vue joueur », UC-01 règle métier). Cette limitation est documentée dans les deux UC. Elle n'est pas une rupture de spécification mais une limitation portée. |
+| C7 | Enrichissement bibliothèque → partage joueurs | 6 → 7 | **Continue** | UC-08 demande un MJ avec un compte. UC-10 s'intercale : la tentative de partage mène à la création du compte, la migration emporte l'historique, puis Émilie invite ses joueurs (UJ-UC-01, UJ-UC-10). |
+| C8 | Migration cloud → session avec joueurs | 7 → 8 | **Continue** | UC-08 et UC-09 préconditions satisfaites après UC-10. L'historique de session migre intégralement (UC-10). La `SessionViewConfig` est recréée. |
+| C9 | Capture à la volée → vue joueur (partage) | 4 (mode local) | **Continue (limitation)** | En mode local, le partage est désactivé (RB-01-07) : aucune note ne devient `PUBLIC`, et aucun `GuestAccess` ne peut exister. C'est une limite du mode local, pas une rupture. |

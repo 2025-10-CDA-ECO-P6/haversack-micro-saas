@@ -10,7 +10,7 @@ Ce qu'est Haversack, pour qui, et ce que le produit choisit de ne pas faire. Les
 - [3. Modèle de monétisation](#3-modèle-de-monétisation)
 - [4. Acteurs](#4-acteurs)
 - [5. Positionnement concurrentiel](#5-positionnement-concurrentiel)
-- [5bis. Traces d'arbitrage vision ↔ périmètre MVP](#5bis-traces-darbitrage-vision--périmètre-mvp)
+- [5bis. Choix de périmètre](#5bis-choix-de-périmètre)
 - [6. Architecture documentaire — vision d'évolution](#6-architecture-documentaire--vision-dévolution)
 
 ---
@@ -119,8 +119,8 @@ distincts qui ne partagent pas les mêmes besoins :
 
 - **One-shot** : une seule session, joueurs potentiellement différents, aucune continuité.
   Parcours express (lancer en moins de 30 secondes depuis une bibliothèque de scénarios réutilisables, sans configuration de campagne)
-  — **hors première livraison**, trace d'arbitrage en section 5bis.
-  Un one-shot reste possible en MVP sous la forme d'une campagne à session unique (sans le parcours express).
+  — **hors première livraison**, voir la section 5bis.
+  Au MVP, un one-shot est un espace de type one-shot, créé par le même formulaire qu'une campagne.
   Le contexte complet (parcours express + UC-13) dépend des scénarios réutilisables et arrive après validation du cœur produit.
 
 Le one-shot n'est pas une campagne dégradée. C'est un contexte de jeu à part entière,
@@ -218,7 +218,7 @@ l'upgrade est une décision rationnelle déclenchée par un besoin concret.
 | Façon d'utiliser | Compte | Fonctionnalités | Limite |
 |---|---|---|---|
 | **Mode local**, qui n'est pas une offre | Aucun | Préparation complète, vue session, création à la volée | Stockage navigateur (~50-100 Mo), pas de partage joueurs, 1 device |
-| **Offre gratuite** | Email + mot de passe, ou Google | Cloud sync, partage joueurs, accès multi-device | 3 espaces `CAMPAIGN`/`ONE_SHOT` actifs en cloud, 6 joueurs par session, 500 Mo |
+| **Offre gratuite** | Email + mot de passe, ou Google | Enregistrement en ligne, partage joueurs, accès multi-device | 3 espaces `CAMPAIGN`/`ONE_SHOT` actifs en ligne, 6 joueurs par session, 500 Mo |
 | **Offre Pro** | Abonnement (~7 €/mois) | Tout le gratuit + illimité | Espaces `CAMPAIGN`/`ONE_SHOT` illimités, 5 Go+ |
 
 Les joueurs par session sont illimités avec Pro. Les limites ne valent que pour les espaces en ligne : le
@@ -274,7 +274,7 @@ Le joueur ne produit que ses propres notes de session (fonctionnalité hors MVP 
 - Structurer ses scénarios et son contenu à sa façon, quel que soit le système de jeu.
 - Réduire la charge mentale pendant la session via un accès rapide au contenu préparé.
 - Créer des éléments à la volée en session sans interrompre la partie.
-- Partager certaines informations aux joueurs sans exposer ses notes privées.
+- Partager certaines informations aux joueurs sans exposer ses notes en privé.
 
 **Parcours principaux** :
 
@@ -287,7 +287,7 @@ Mode local (sans compte)
   └── One-shot → Sélection scénario (bibliothèque) → Vue session directe
                    (post-MVP — voir 5bis)
 
-(optionnel) Création de compte → Cloud sync → Partage joueurs → Membres
+(optionnel) Création de compte → Espaces en ligne → Partage joueurs → Membres
 ```
 
 ### 4.2 Joueur
@@ -357,9 +357,9 @@ Typique pour les one-shots, les conventions, les groupes changeants.
 
 ---
 
-## 5bis. Traces d'arbitrage vision ↔ périmètre MVP
+## 5bis. Choix de périmètre
 
-### Granularité du partage — arbitrage du 2026-06-10
+### Granularité du partage
 
 **Décision** : le MVP livre un **partage par document** — le MJ contrôle la visibilité document par document (tout-ou-tous), et aucune information de préparation privée n'est jamais exposée aux joueurs.
 
@@ -369,31 +369,45 @@ Typique pour les one-shots, les conventions, les groupes changeants.
 
 **Condition de retour** : si l'usage ou les entretiens avec les MJ révèlent que le partage à tout le groupe bloque des tables réelles (révélations destinées à un seul joueur, gestion des secrets entre joueurs trop rigide), la granularité par joueur ou personnage sera réexaminée.
 
-### Possession des données — arbitrage du 2026-06-10, révisé le 2026-06-25
+### Possession des données
 
 **Décision** : l'export d'espace est **Must Have / version minimale** — le MJ peut exporter l'ensemble de son espace dans un format ouvert et le consulter hors de l'application. Voir la [matrice](matrice-de-priorites.md#export-despace-must-have--version-minimale).
 
-**Raison d'être produit** : le différenciant n°1 de la vision est la possession des données. Cette possession ne peut être qu'une affirmation sans une capacité concrète et actionnable. L'export matérialise la promesse de possession et répond aux douleurs de confiance (Thomas, Rémi) et au besoin de filet de sécurité du mode local. La promotion du 2026-06-25 précise que la portabilité est un critère de confiance pour le segment MJ-organisé (Thomas), pas un simple confort.
+**Raison d'être produit** : le différenciant n°1 de la vision est la possession des données. Cette possession ne peut
+être qu'une affirmation sans une capacité concrète et actionnable. L'export matérialise la promesse de possession et
+répond aux douleurs de confiance (Thomas, Rémi) et au besoin de filet de sécurité du mode local. La portabilité est un
+critère de confiance pour le segment MJ-organisé (Thomas), pas un simple confort.
 
-**Alternatives considérées** : reporter l'export en Could Have — rejeté car laisserait le différenciant « possession » sans matérialisation concrète. Rester en Should Have — rejeté le 2026-06-25 car l'export doit être présent dès le MVP pour rendre la promesse de possession actionnable au premier contact.
+**Alternatives considérées** : reporter l'export en Should Have ou en Could Have — écarté, car la promesse de
+possession resterait sans preuve au premier contact.
 
-**Condition de retour** : aucune. C'est une promotion de priorité, non un report conditionné.
+**Condition de retour** : aucune.
 
-### Contexte one-shot — arbitrage du 2026-06-10
+### Contexte one-shot
 
 **Décision** : le MVP cible d'abord les campagnes. Le one-shot complet — parcours express, scénarios réutilisables, UC-13 — est explicitement hors première livraison. L'ambition « deux contextes de premier ordre » reste l'horizon produit.
 
-**Raison d'être produit** : la validation du cœur du produit (préparation, vue session, partage, monétisation) passe par le contexte campagne, qui porte les personas principaux (Thomas, Émilie, Lucas, Antoine) et structure l'hypothèse de monétisation (membres stables, partage durable). Le one-shot complet dépend du catalogue de scénarios réutilisables — UC-13, une capacité entière qui est une construction post-MVP et ne conditionne pas la validation initiale. Un one-shot reste possible en MVP sous la forme d'une campagne à session unique, sans parcours express ni catalogue réutilisable.
+**Raison d'être produit** : la validation du cœur du produit (préparation, vue session, partage, monétisation) passe
+par le contexte campagne, qui porte les personas principaux (Thomas, Émilie, Lucas, Antoine) et structure l'hypothèse
+de monétisation (membres stables, partage durable). Le one-shot complet dépend du catalogue de scénarios réutilisables
+— UC-13, une capacité entière qui est une construction post-MVP et ne conditionne pas la validation initiale. Au MVP,
+un one-shot est un espace de type one-shot, créé par le même formulaire qu'une campagne, sans parcours express ni
+catalogue réutilisable.
 
-**Alternatives considérées** : rehausser UC-13 dans la première livraison pour livrer les deux contextes dès le MVP — écartée. L'arbitrage privilégie la solidité du contexte campagne et maintient l'ambition deux-contextes pour la suite, avec trace explicite de la condition de retour.
+**Alternatives considérées** : mettre UC-13 dans la première livraison pour livrer les deux contextes dès le MVP —
+écartée. La solidité du contexte campagne passe d'abord ; les deux contextes restent l'ambition pour la suite.
 
 **Condition de retour** : si les entretiens ou l'usage révèlent que le profil one-shot exclusif (Sonia — conventions, groupes changeants, catalogue de scénarios) est une part significative des utilisateurs réels ou un levier d'adoption, UC-13 est réexaminé en priorité lors d'une version ultérieure.
 
 ---
 
-### Espace personnel et généralisation de la campagne en espace — arbitrage du 2026-06-12
+### L'espace, plutôt que la campagne
 
-**Décision** : la campagne est généralisée en espace (`Space`) ; `SpaceType ∈ {CAMPAIGN, ONE_SHOT, PERSONAL}`. Un espace de type `PERSONAL` est créé par défaut à la création du compte (et disponible comme simple conteneur en mode local). L'espace personnel est opérationnel dès le MVP, y compris comme zone d'atterrissage par défaut pour les documents créés sans espace explicite. La campagne et le one-shot deviennent des spécialisations d'un espace — le contenu appartient à l'espace, pas à la campagne.
+**Décision** : le contenu vit dans un espace (`Space`) ; `SpaceType ∈ {CAMPAIGN, ONE_SHOT, PERSONAL}`. Un espace de
+type `PERSONAL` est créé par défaut à la création du compte (et disponible comme simple conteneur en mode local).
+L'espace personnel est opérationnel dès le MVP, y compris comme zone d'atterrissage par défaut pour les documents
+créés sans espace explicite. La campagne et le one-shot sont des spécialisations d'un espace — le contenu appartient à
+l'espace, pas à la campagne.
 
 **Raison d'être produit** : le processus créatif du MJ produit du contenu (lieu, PNJ, scénario, règle maison) sans lien avec une campagne en cours. Ce contenu est de premier ordre — il appartient au MJ, pas à une campagne. Reconnaître l'espace personnel comme conteneur par défaut supprime la friction « je dois créer une campagne pour noter une idée » et est directement cohérent avec le différenciant « friction d'entrée nulle » et avec le principe « Tout est Document ». Ce que ce contenu compte pour H1 est défini en §2.3.
 

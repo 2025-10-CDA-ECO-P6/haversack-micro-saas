@@ -2,7 +2,7 @@
 
 > **MoSCoW** = Must Have · Should Have · Could Have · Won't Have (this release)
 >
-> Source de vérité pour les arbitrages produit. Révisée sur la base de l'analyse des 7 personas
+> Source de vérité pour les priorités du produit, fondée sur les besoins des 7 personas
 > (Thomas, Émilie, Lucas, Nadia, Antoine, Rémi, Sonia).
 
 **Sommaire**
@@ -18,7 +18,7 @@
   - [UC-07 — Créer un élément à la volée en session](#uc-07--créer-un-élément-à-la-volée-en-session)
   - [UC-08 — Partager une information aux joueurs](#uc-08--partager-une-information-aux-joueurs)
   - [UC-09 — Accès joueur sans compte](#uc-09--accès-joueur-sans-compte)
-  - [UC-10 — Créer un compte et synchroniser dans le cloud](#uc-10--créer-un-compte-et-synchroniser-dans-le-cloud)
+  - [UC-10 — Créer un compte et y passer ses espaces](#uc-10--créer-un-compte-et-y-passer-ses-espaces)
   - [Espace personnel — conteneur par défaut et capture-first (Must Have)](#espace-personnel--conteneur-par-défaut-et-capture-first-must-have)
   - [Export d'espace (Must Have — version minimale)](#export-despace-must-have--version-minimale)
   - [Instrumentation de validation du MVP](#instrumentation-de-validation-du-mvp)
@@ -55,11 +55,11 @@
 
 | Catégorie | Nb | Éléments |
 |---|---|---|
-| **Must Have** | 10 UC + espace personnel + instrumentation + export d'espace | UC-01 à UC-10 (dont UC-05 base — dossiers libres) + espace personnel (capture-first, conteneur par défaut) + instrumentation de validation du MVP + export d'espace (version minimale — promotion du 2026-06-25) |
+| **Must Have** | 10 UC + espace personnel + instrumentation + export d'espace | UC-01 à UC-10 (dont UC-05 base — dossiers libres) + espace personnel (capture-first, conteneur par défaut) + instrumentation de validation du MVP + export d'espace (version minimale) |
 | **Should Have** | 5 | UC-05 riche (types de document élaborés et templates par défaut des dossiers), UC-11, UC-12, UC-14, UC-13 *(hors première livraison)* |
 | **Could Have** | 15 | Types personnalisés, réimport de fichier de sauvegarde *(post-MVP ; distinct de l'export Must Have)*, notes de session du joueur, persistance du personnage actif entre sessions (UC-12), notes libres du joueur sans personnage (UC-12), synchronisation source → instance d'un scénario réutilisable (UC-13), journal d'activité des membres (UC-11), notification du joueur au partage d'un document (UC-12), persistance des notes d'un invité d'une session à l'autre (UC-12), notification au MJ à l'utilisation d'une invitation (UC-11), récapitulatif post-session par email à l'invité (UC-09), template de vue session (UC-06), historique des partages (UC-08), historique des recherches récentes (UC-14), filtrage par tag en recherche (UC-14, A3) |
 | **Won't Have** | — | Voir détail ci-dessous |
-| **Post-MVP (spécifiés)** | 2 | UC-15 *(gel d'espaces au downgrade de tier — hors catégorisation MoSCoW du MVP, arbitrage du 2026-09-01, voir §UC-15 ci-dessous)*, variante one-shot express d'UC-02 *(UC-02 §A1, voir §Variante one-shot express ci-dessous)* |
+| **Post-MVP (spécifiés)** | 2 | UC-15 *(gel d'espaces au downgrade de tier — hors catégorisation MoSCoW du MVP, voir §UC-15 ci-dessous)*, variante one-shot express d'UC-02 *(UC-02 §A1, voir §Variante one-shot express ci-dessous)* |
 
 ---
 
@@ -128,7 +128,7 @@ et retrouver ses informations n'utilisera pas l'outil. La capture en session doi
 quasi-immédiate. UC-04 couvre l'ensemble des documents libres, des entrées rapides et du
 lore, sans restreindre le concept à la prise de notes.
 
-Depuis l'introduction de l'espace personnel, un document peut naître dans l'espace
+Un document peut naître dans l'espace
 `PERSONAL` sans qu'un espace `CAMPAIGN` ou `ONE_SHOT` soit nécessaire — UC-04 s'applique à
 tout type d'espace.
 
@@ -223,12 +223,11 @@ principale d'utiliser UC-08.
 
 ---
 
-### UC-10 — Créer un compte et synchroniser dans le cloud
+### UC-10 — Créer un compte et y passer ses espaces
 
 **Pourquoi Must Have** : UC-08 (partage joueurs) et UC-09 (accès joueur) exigent un compte
-et une synchronisation cloud pour fonctionner. Inversement, une
-capacité Must Have (partage) ne peut pas dépendre d'une capacité Should Have — cette incohérence
-de priorisation rendrait le périmètre MVP non fiable.
+et des espaces en ligne. Une capacité Must Have (partage) ne peut pas dépendre d'une capacité
+Should Have : le périmètre MVP ne serait pas fiable.
 
 Le MVP est livré en un seul bloc (pas de découpage en deux temps de livraison) : le cloud n'est
 pas différable. Le compte est l'upgrade naturel déclenché par l'intention de partager ou la
@@ -261,10 +260,10 @@ du tier FREE (voir ci-dessous). Tout document créé sans espace explicite y att
 - **Must Have / MVP — propriété et capture** : l'espace personnel existe, appartient au MJ,
   reçoit du contenu, dispose de sa propre arborescence de dossiers. Un document peut naître
   dans l'espace personnel sans qu'une campagne soit nécessaire (UC-01, UC-04). C'est le
-  comportement acté dans cet item.
+  comportement attendu ici.
 - **Post-MVP — bibliothèque de réutilisation inter-espaces** : la promotion de contenu vers
   un catalogue partageable, la navigation entre espaces, et l'instanciation en un geste
-  (`Document.Instantiate(spaceId, folderId)`) depuis l'espace personnel vers un espace
+  d'un scénario, copié depuis l'espace personnel vers un espace
   `CAMPAIGN`/`ONE_SHOT` constituent l'interface de bibliothèque. Ce comportement est aligné
   sur UC-13 et reste hors première livraison.
 
@@ -292,7 +291,7 @@ actionnable et non simplement affirmée. L'export répond aussi à la douleur de
 de l'enfermement propriétaire) et de Rémi (réassurance face au numérique), et constitue un filet de
 sécurité critique pour le mode local.
 
-**Motivation de la promotion** : la portabilité est un critère d'adoption pour le segment MJ-organisé
+**Pourquoi dès le MVP** : la portabilité est un critère d'adoption pour le segment MJ-organisé
 (persona Thomas — *"la portabilité, ce n'est pas un confort, c'est une question de confiance"*). Inclure
 l'export en version minimale dès le MVP est nécessaire pour que la promesse de possession des données soit
 crédible au premier contact.
@@ -325,7 +324,10 @@ reste une déclaration sans preuve.
    *Trois plutôt qu'un : un document est un essai, trois sont un usage — un seuil qui ne distingue
    pas prive H1 de la possibilité d'être invalidée, que `vision.md §2.3` exige.*
 
-2. **Activation vue session** : une session a été ouverte ET **au moins une action du MJ y a eu lieu** — une note de session créée, un document épinglé, ou une scène naviguée. Ce constat mesure si le pilier 2 (pilotage en direct) crée une valeur immédiate.
+2. **Activation vue session** : une session a été ouverte ET **au moins une action du MJ y a eu lieu** — une note de
+   session créée, un document épinglé, ou une scène naviguée. Ce constat mesure si le pilier 2 (pilotage en direct)
+   crée une valeur immédiate. Cette action n'est pas celle de R-SES-32, qui retarde la fin automatique : ici, lancer
+   la session ne compte pas, parcourir une scène compte.
    *Une action plutôt qu'une durée : une session ouverte puis oubliée mesurerait la présence, non l'usage, alors que H2 porte sur la valeur apportée pendant la partie.*
 
 3. **Activation partage** : un document a été partagé aux joueurs ET au moins un joueur l'a consulté. Ce constat mesure si le pilier 3 (collaboration joueur) fonctionne comme canal d'engagement collectif.
@@ -334,7 +336,10 @@ reste une déclaration sans preuve.
 
 **Mesure dès le mode local, sans contenu** : la capture fonctionne sans compte utilisateur, ne porte aucun contenu narratif ni donnée nominative (aucune lecture de titre, notes ou propriété structurée), et respecte les obligations de protection des données personnelles — elle se limite à l'existence d'une action et à sa date.
 
-**Comment cette mesure sort du navigateur — tranché**. Les compteurs sont **écrits dans le store local et ne quittent le navigateur qu'à la création d'un compte**, avec la migration. Aucun appel sortant n'a lieu en mode local : la directive `connect-src 'self'` reste intacte, et avec elle la garantie observable « aucune donnée envoyée au serveur en mode local ».
+**Comment cette mesure sort du navigateur**. Les compteurs sont **écrits dans le store local et ne quittent le
+navigateur qu'à la création d'un compte**, avec la migration. Aucun appel sortant n'a lieu en mode local : la
+directive `connect-src 'self'` reste stricte, et avec elle la garantie observable « aucune donnée envoyée au serveur
+en mode local ».
 
 **Quand et où c'est écrit.** La mesure est un ticket à part, fait avant les premiers testeurs ([backlog](../backlog.md)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46 ([library](../../docs/features/library/regles.md)), R-SES-31 et R-SES-36 ([sessions](../../docs/features/sessions/regles.md)).
 
@@ -356,8 +361,8 @@ La couche « riche » — types de document built-in (PNJ, Lieu, Scène…) et l
 optionnelle — apporte une valeur forte mais le pilier 1 peut être validé avec des dossiers
 libres sans types élaborés.
 
-Contrepoids du reclassement de UC-10 en Must Have : pour ne pas gonfler le périmètre Must
-au-delà du minimum cohérent, la couche riche est différée. Le pilier 1 se valide avec les dossiers
+Pour ne pas gonfler le périmètre Must au-delà du minimum cohérent, la couche riche est différée.
+Le pilier 1 se valide avec les dossiers
 libres ; les types de document enrichissent l'expérience mais ne la conditionnent pas.
 
 Les **templates par défaut des dossiers** (un dossier peut porter un modèle réutilisable dont
@@ -409,22 +414,23 @@ périmètre de son accès.
 ### UC-13 — Utiliser un scénario réutilisable
 
 **Pourquoi Should Have** : Sonia (one-shots exclusivement, 15 scénarios en catalogue)
-est structurellement exclue du produit sans ce use case — le modèle campagne avec membres
-fixes ne correspond pas à son fonctionnement. Antoine bénéficie aussi des instances
+n'est servie qu'en partie sans ce use case — le modèle campagne avec des membres
+fixes et sans catalogue ne correspond pas à son fonctionnement. Antoine bénéficie aussi des instances
 cross-espaces. Sans UC-13, le produit ignore tout un profil de MJ actif.
 
 **Critère de sortie** : le MJ marque un scénario comme réutilisable, crée une instance
 pour un nouveau groupe, l'instance est indépendante du source.
 
-**Arbitrage du 2026-06-10 — hors première livraison** : UC-13 est explicitement hors de la première
+**Hors première livraison** : UC-13 est explicitement hors de la première
 livraison. La validation du cœur du produit (préparation, vue session, partage) passe par le contexte
 campagne, qui porte les personas principaux et l'hypothèse de monétisation ; le one-shot complet dépend
 du catalogue de scénarios réutilisables, une capacité entière qui ne conditionne pas cette validation.
-Sonia (one-shots exclusivement, 15 scénarios en catalogue) reste structurellement non servie par la
-première livraison — c'est précisément ce que surveille la condition de retour : si les entretiens ou
+Sonia (one-shots exclusivement, 15 scénarios en catalogue) n'est servie qu'en partie par la
+première livraison. La condition de retour le surveille : si les entretiens ou
 l'usage révèlent que le profil one-shot exclusif (Sonia — conventions, groupes changeants, catalogue de
-scénarios) est une part significative des utilisateurs réels ou un levier d'adoption, UC-13 est réexaminé en priorité lors d'une version ultérieure. Trace complète dans la vision produit,
-section « Traces d'arbitrage vision ↔ périmètre MVP ».
+scénarios) est une part significative des utilisateurs réels ou un levier d'adoption, UC-13 est réexaminé en priorité
+lors d'une version ultérieure. Voir la
+[vision](vision.md#contexte-one-shot).
 
 La bibliothèque de réutilisation inter-espaces (UC-13 scénario nominal) s'appuiera
 sur l'espace personnel comme infrastructure. L'interface de catalogue, de promotion et d'instanciation
@@ -436,7 +442,9 @@ reste post-MVP ; l'infrastructure (l'espace `PERSONAL` lui-même) est Must Have.
 
 **Pourquoi Should Have** : fonctionnalité de survie en session pour les MJ avec du volume.
 Thomas (400 notes dans son vault) et Émilie (retrouver un PNJ inventé il y a trois séances)
-en font une nécessité dès que l'espace a quelques semaines d'existence. La recherche par mot-clé est Should Have MVP ; le filtrage par tags (A3) est Could Have / hors MVP — les tags comme mécanisme au service de la recherche seront évalués en phase suivante selon les usages réels.
+en font une nécessité dès que l'espace a quelques semaines d'existence. La recherche par mot-clé est Should Have MVP ;
+le filtrage par tags (A3) est Could Have / hors MVP — les tags comme mécanisme au service de la recherche seront
+évalués après le MVP selon les usages réels.
 
 **Critère de sortie** : un MJ retrouve n'importe quel document de son espace par mot-clé
 depuis la vue session en moins de cinq secondes.
@@ -456,13 +464,13 @@ construction. UC-15 est donc « Post-MVP (spécifiés) », hors MoSCoW.
 
 ## Variante one-shot express (UC-02 §A1) — Post-MVP (spécifiés)
 
-**Décision** : la variante « parcours express » de UC-02 — lancer un one-shot depuis le tableau
+La variante « parcours express » de UC-02 — lancer un one-shot depuis le tableau
 de bord, avec un scénario existant ou un nouveau titre, en une action et sans configuration de
 campagne — est classée « Post-MVP (spécifiés) », comme UC-15 : hors catégorisation MoSCoW du MVP,
 et reportée après la première livraison, comme l'est UC-02 §A1.
 
 **Motif** : le parcours express dépend du catalogue de scénarios réutilisables (UC-13, Should Have,
-hors première livraison — arbitrage du 2026-06-10). UC-02 reste Must Have pour son scénario
+hors première livraison). UC-02 reste Must Have pour son scénario
 nominal : en première livraison, un one-shot se crée par le parcours nominal de création d'espace,
 avec `type = ONE_SHOT`.
 
@@ -491,18 +499,20 @@ semaines d'usage réel.
 
 Le MJ réimporte un fichier de sauvegarde exporté par l'application pour récupérer un espace sans ressaisie. Distinct de l'**export d'espace** (Must Have / version minimale, disponible dès le MVP).
 
-**Valeur** : Thomas a un vault Obsidian de 400 notes qu'il ne migrera pas manuellement.
-Un import partiel (même imparfait) réduit le coût de transition. Argument commercial fort
-pour les MJ déjà outillés.
+**Valeur** : retrouver un espace après l'effacement des données du navigateur, ou le rouvrir dans un autre.
+Au MVP, le fichier exporté se lit, mais ne se recharge pas.
 
-**Déclencheur de montée** : si Thomas représente une part significative des early adopters
-et que la migration manuelle est citée comme frein principal.
+**Déclencheur de montée** : des MJ sans compte perdent leurs données et demandent à recharger leur export.
+
+**À décider** : importer depuis un autre outil, comme les 400 notes Obsidian de Thomas, fait-il partie de cet élément,
+ou
+est-ce une idée à part ? Proposition : une idée à part, car le format et l'effort sont différents.
 
 ---
 
 ### Notes personnelles joueur
 
-Un joueur prend des notes de session privées, pendant une session `LIVE` comme entre les
+Un joueur prend des notes de session, en privé (joueur), pendant une session `LIVE` comme entre les
 parties. Aucune prise de notes par le joueur n'existe au MVP : ni en `LIVE`, ni persistante
 d'une session à l'autre. Le joueur n'écrit une note que s'il a un personnage associé
 (RB-12-03).
@@ -514,9 +524,8 @@ joueur au-delà de la simple consultation.
 Les joueurs one-shot (Sonia) n'ont aucun besoin de persistance. La valeur n'apparaît que pour
 les groupes réguliers après plusieurs semaines d'usage.
 
-**Option écartée** (arbitrage du 2026-10-07) : la prise de notes en `LIVE` en Must Have, avec
-seule la persistance d'une session à l'autre en Could Have. Toutes les notes de session du
-joueur sont sorties du MVP.
+**Option écartée** : la prise de notes en `LIVE` en Must Have, avec seule la persistance d'une
+session à l'autre en Could Have. Au MVP, le joueur lit et n'écrit pas.
 
 ---
 
@@ -545,8 +554,8 @@ Un joueur prend une note `PLAYER_PRIVATE` qui n'est rattachée à aucun personna
 
 Un diff ou une synchronisation entre le scénario source et ses instances.
 
-**Pourquoi Could Have** : une instance est une copie indépendante du scénario source
-(`Document.Instantiate`) ; UC-13 ne prévoit ni diff ni synchronisation. Le MJ décide seul de
+**Pourquoi Could Have** : une instance est une copie indépendante du scénario source ;
+UC-13 ne prévoit ni diff ni synchronisation. Le MJ décide seul de
 promouvoir à nouveau un source amélioré.
 
 ---
@@ -636,7 +645,7 @@ recherche par mot-clé du MVP. US-UC-14 l'exclut du MVP.
 Le MJ restreint les résultats de la recherche aux documents portant un tag donné (UC-14 A3).
 
 **Pourquoi Could Have** : la recherche par mot-clé suffit au MVP ; le filtrage par tags est un
-usage complémentaire et différé des tags, à évaluer en phase suivante selon les usages réels
+usage complémentaire et différé des tags, à évaluer après le MVP selon les usages réels
 (voir § UC-14). Les tags eux-mêmes restent disponibles au MVP pour l'organisation du MJ (UC-04).
 
 ---
@@ -684,7 +693,7 @@ UC-10 (Compte — Must)  ← Must car UC-08/09 (Must) en dépendent
             ↑ infrastructure fournie par [espace PERSONAL] ; interface bibliothèque post-MVP
 ```
 
-**Point clé** : UC-01 est le nouveau point d'entrée. L'espace personnel est provisionné dès
+**Point clé** : UC-01 est le point d'entrée. L'espace personnel est provisionné dès
 UC-01 — un document peut naître sans espace `CAMPAIGN` ou `ONE_SHOT`. L'inscription (UC-10)
 est Must Have car elle conditionne le partage joueurs (UC-08) — déclenchée par l'intention de
 partager, pas par le démarrage. UC-11 à UC-14 restent Should Have.

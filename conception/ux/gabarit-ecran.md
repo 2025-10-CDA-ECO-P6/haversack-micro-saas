@@ -27,8 +27,6 @@ Un terme du produit s'écrit comme dans le glossaire. Une région de l'écran s'
 
 Maquette : <lien>. Couvre : <UC, US, NFR, AR>. Espaces : <CAMPAIGN, ONE_SHOT, PERSONAL>.
 
-On y arrive par : <les écrans ou le lien qui y mènent>.
-
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | <nom> | <une phrase> | <toujours visible, par défaut, configurable> | <MJ, joueur, tous> |
@@ -47,7 +45,8 @@ On y arrive par : <les écrans ou le lien qui y mènent>.
 ````
 
 N'écrire que les zones et les états propres à l'écran : les bandeaux, la recherche, l'accès au compte et les
-garanties d'accessibilité communes sont décrits une fois, dans `docs/reference/interface.md`.
+garanties d'accessibilité communes sont décrits une fois, dans `docs/reference/interface.md`. Sa carte de navigation dit
+aussi comment on arrive à chaque écran.
 
 ## Sections à ajouter au besoin
 

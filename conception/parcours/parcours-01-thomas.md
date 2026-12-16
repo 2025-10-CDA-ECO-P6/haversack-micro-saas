@@ -1,4 +1,4 @@
-# Parcours bout-en-bout — Thomas, du mode local à la migration cloud
+# Parcours bout-en-bout — Thomas, du mode local au compte
 
 > Objet : vérifier les coutures inter-UC sur le parcours principal de Thomas.
 > Persona : [Thomas — MJ préparateur](../decouverte/personas/persona-01-thomas.md)
@@ -12,7 +12,7 @@
 - [Étape 3 — Conduite d'une session avec la vue session](#étape-3--conduite-dune-session-avec-la-vue-session)
 - [Étape 4 — Partage d'information aux joueurs en cours de session](#étape-4--partage-dinformation-aux-joueurs-en-cours-de-session)
 - [Étape 5 — Accès d'un joueur sans compte à la session](#étape-5--accès-dun-joueur-sans-compte-à-la-session)
-- [Étape 6 — Migration vers un compte cloud avec gate de reconnaissance](#étape-6--migration-vers-un-compte-cloud-avec-gate-de-reconnaissance)
+- [Étape 6 — Passage au compte, avec confirmation de migration](#étape-6--passage-au-compte-avec-confirmation-de-migration)
 - [Coutures vérifiées / Ruptures constatées](#coutures-vérifiées--ruptures-constatées)
 - [Points de friction du parcours](#points-de-friction-du-parcours)
 
@@ -24,7 +24,8 @@ Thomas (persona-01) est un MJ expérimenté, méfiant vis-à-vis du lock-in. Il 
 
 Le parcours couvre six étapes enchaînées. Pour chaque étape : ce que Thomas fait et obtient (comportements observables clés), l'état laissé et présupposé, et la **couture** vers l'étape suivante — vérification explicite que l'état laissé par N coïncide avec l'état présupposé par N+1.
 
-Les déroulés pas à pas sont portés par les User Journeys cités dans chaque étape.
+Le déroulé pas à pas de chaque cas est dans la page de besoin de sa feature ([où la
+trouver](../README.md#où-trouver-un-identifiant)).
 
 ---
 
@@ -36,7 +37,11 @@ Déroulé détaillé : UJ-UC-01
 
 ### Ce que Thomas fait
 
-Thomas ouvre l'application. L'écran d'accueil lui présente deux options équivalentes : « Commencer sans compte » et « Créer un compte / Se connecter ». Il choisit la première. Il atterrit dans son **espace personnel** — le conteneur par défaut, disponible dès le mode local, sans qu'aucune campagne n'existe encore (UC-01 scénario nominal étape 5). Il pourrait y capturer du contenu directement ; il choisit ici de créer un espace de jeu partagé pour organiser sa campagne — un acte distinct et optionnel (UC-01 §Contexte, UC-02).
+Thomas ouvre l'application. L'écran d'accueil lui présente deux options équivalentes : « Commencer sans compte » et
+« Créer un compte / Se connecter ». Il choisit la première. Il atterrit dans son **espace personnel** — le conteneur par
+défaut, disponible dès le mode local, sans qu'aucune campagne n'existe encore (UC-01). Il pourrait y capturer du
+contenu directement ; il choisit ici de créer un espace de jeu partagé pour organiser sa campagne — un acte distinct
+et optionnel (UC-02).
 
 ### Ce que Thomas obtient (comportements observables clés)
 
@@ -54,7 +59,8 @@ Thomas ouvre l'application. L'écran d'accueil lui présente deux options équiv
 
 ### Couture vers l'étape 2
 
-L'étape 2 (structuration du contenu) présuppose qu'une `Campagne` peut être créée depuis le mode local, en plus de l'espace personnel déjà provisionné. UC-02 confirme : « Le MJ peut créer un espace de jeu en mode local (sans compte) ou depuis un compte cloud. Les préconditions sont identiques dans les deux cas. » **Couture continue.**
+L'étape 2 (structuration du contenu) présuppose qu'une `Campagne` peut être créée depuis le mode local, en plus de
+l'espace personnel déjà en place. UC-02 le permet avec ou sans compte, par le même formulaire. **Couture continue.**
 
 ---
 
@@ -62,7 +68,7 @@ L'étape 2 (structuration du contenu) présuppose qu'une `Campagne` peut être c
 
 **UC porteurs :** UC-02, UC-03, UC-04, UC-05
 
-Déroulés détaillés : UJ-UC-02 · UJ-UC-03 · UJ-UC-04 · UJ-UC-05
+Déroulé détaillé : UJ-UC-02
 
 ### Ce que Thomas fait
 
@@ -78,12 +84,14 @@ Thomas crée sa campagne (UC-02), adapte les dossiers à son système de jeu (UC
 ### État laissé par l'étape 2
 
 - Une `Campagne` existe en mode local, avec son identifiant, ses `Folder`, ses `Document` et ses `DocumentLink`.
-- La `SessionViewConfig` de la campagne existe (créée une fois les dossiers de départ en place), avec ces dossiers dans leur ordre (RB-06-07) — la configuration de la vue session peut se faire avant ou pendant une session (UJ-UC-06 A2).
+- La `SessionViewConfig` de la campagne existe (créée une fois les dossiers de départ en place), avec ces dossiers
+  dans leur ordre (RB-06-07) — la configuration de la vue session peut se faire avant ou pendant une session
+  (RB-06-07b).
 - Thomas est toujours en mode local, sans `User`.
 
 ### Couture vers l'étape 3
 
-UC-06 précondition : « Une campagne existe et le MJ y a accès. » UC-06 confirme aussi : « Le MJ est authentifié **ou** en mode local sans compte. La vue session MJ est disponible dans les deux cas. » **Couture continue.**
+UC-06 demande un espace partagé dont Thomas est le MJ, avec ou sans compte. **Couture continue.**
 
 ---
 
@@ -104,9 +112,11 @@ Thomas lance une session depuis la vue campagne. La `Session` est créée direct
 - Cycle de vie `Session` : `LIVE → CLOSED → ARCHIVED`.
 - En mode local : pas de vue joueur, pas de partage temps réel — ces fonctionnalités présupposent un compte (UC-06 précondition + RB-01-06).
 
-### Point de friction identifié dans le corpus
+### Point de friction
 
-La vue session MJ est disponible en mode local. Cependant, dans le scénario de Thomas, la valeur réelle qu'il cherche (partager avec ses joueurs en session) est **bloquée en mode local**. La vue session locale n'est utile à Thomas que pour piloter sa propre préparation — pas pour le partage. Cette friction est explicitement représentée dans UJ-UC-01 (étape « Tenter de partager avec les joueurs »).
+La vue session MJ est disponible en mode local. Cependant, dans le scénario de Thomas, la valeur réelle qu'il cherche
+(partager avec ses joueurs en session) est **bloquée en mode local**. La vue session locale n'est utile à Thomas que
+pour piloter sa propre préparation — pas pour le partage. UJ-UC-01 montre ce moment.
 
 ### État laissé par l'étape 3
 
@@ -116,17 +126,22 @@ La vue session MJ est disponible en mode local. Cependant, dans le scénario de 
 
 ### Couture vers l'étape 4
 
-UC-08 précondition : « Des joueurs ou des accès invités peuvent accéder à la campagne ou à la session. » Cette précondition n'est **pas encore satisfaite** à cette étape du parcours — Thomas est en mode local, aucun `GuestAccess` ni `SpaceMembership` ne peut exister.
+UC-08 demande que des joueurs puissent entrer dans l'espace ou la session. Ce n'est **pas encore le cas** : Thomas est
+en mode local, aucun `GuestAccess` ni `SpaceMembership` ne peut exister.
 
 **Point de friction de parcours** : pour que UC-08 soit accessible, Thomas doit avoir un compte (RB-01-06). La question est donc : **à quel moment Thomas crée-t-il son compte pour pouvoir partager ?**
 
-Deux positionnements sont possibles selon le corpus :
-- **Parcours A** : Thomas crée son compte avant la première session avec joueurs (UC-10 avant étape 3 si l'objectif du MJ inclut les joueurs dès le départ). Ce parcours est couvert par UC-10 déclencheur 1 : « Le MJ tente de partager une information avec ses joueurs (UC-08) depuis le mode local. »
+Deux ordres sont possibles :
+- **Parcours A** : Thomas crée son compte avant la première session avec joueurs (UC-10 avant l'étape 3), parce qu'il
+  veut partager dès le départ.
 - **Parcours B** : Thomas fait une session solo en mode local d'abord (étape 3), puis crée son compte (UC-10) avant d'inviter ses joueurs (UC-08 et UC-09).
 
-Le corpus ne tranche pas explicitement l'ordre préférentiel entre ces deux parcours. UJ-UC-01 (flux fonctionnel) positionne la migration **après** une tentative de partage — ce qui valide le Parcours B. **Le présent document retient le Parcours B comme parcours décrit**, cohérent avec l'intention de démarrage en mode local sans friction de Thomas.
+UJ-UC-01 place la création du compte **après** une tentative de partage. **Ce parcours suit donc l'ordre B**, cohérent
+avec le démarrage sans friction que Thomas recherche.
 
-La couture étape 3 → étape 4 est donc : Thomas tente de partager, constate que la fonctionnalité est désactivée, décide de créer un compte. La création de compte (UC-10) est le prérequis pour UC-08. **Couture conditionnelle — le parcours UC-10 s'intercale avant UC-08. Cette intercalation est formulée dans UC-10, UJ-UC-01 et UJ-UC-10 — couture documentée, non rupture.**
+La couture étape 3 → étape 4 est donc : Thomas tente de partager, constate que la fonctionnalité est désactivée,
+décide de créer un compte. La création de compte (UC-10) est le prérequis pour UC-08. **Couture conditionnelle — UC-10
+s'intercale avant UC-08.**
 
 ---
 
@@ -145,23 +160,26 @@ Depuis la vue session ou depuis la bibliothèque de contenu, Thomas ouvre un doc
 ### Ce que Thomas obtient (comportements observables clés)
 
 - Le document est visible par les joueurs ayant accès à la campagne ou à la session.
-- Les notes privées du MJ restent protégées.
+- Les notes du MJ en `GM_ONLY` restent protégées.
 - Le partage est durable entre sessions sauf retrait explicite.
 - En mode compte actif : le partage est temps réel (les joueurs voient immédiatement le document).
 
-### Limite du corpus (UC-08, règle métier)
+### Limite du MVP (UC-08)
 
-Le partage sélectif par joueur ou personnage **n'est pas dans le MVP** (UC-08 règle métier). Tout document partagé est visible par tous les joueurs autorisés.
+Le partage sélectif par joueur ou personnage **n'est pas dans le MVP**. Tout document partagé est visible par tous les
+joueurs autorisés.
 
 ### État laissé par l'étape 4
 
 - Au moins un `Document` avec `visibility = PUBLIC` existe dans la campagne.
 - Thomas a un compte actif (`AccountTier = FREE` au minimum).
-- La campagne existe en mode cloud synchronisé (migration effectuée lors de UC-10).
+- La campagne existe en ligne (migration faite avec UC-10).
 
 ### Couture vers l'étape 5
 
-UC-09 préconditions : « Le MJ a un compte (au minimum gratuit). » et, selon le chemin, « le MJ a généré un lien de session ponctuel depuis la vue session » ou « un lien d'espace créé dans les paramètres de campagne (UC-11) ». Thomas a maintenant un compte gratuit. **Couture continue à condition que Thomas génère un lien de session** — la génération du lien est dans UC-09 scénario nominal (Thomas génère le lien). Partager un document ne crée aucun accès : le `GuestAccess` naît quand une personne ouvre le lien (R-SPA-28). **Couture continue.**
+UC-09 demande un MJ avec un compte, et un lien : de session, créé dans la vue session, ou d'espace, créé dans les
+paramètres de campagne (UC-11). Thomas a un compte gratuit ; il lui reste à créer le lien. Partager un document ne
+crée aucun accès : le `GuestAccess` naît quand une personne ouvre le lien (R-SPA-28). **Couture continue.**
 
 ---
 
@@ -173,20 +191,24 @@ Déroulé détaillé : UJ-UC-09
 
 ### Ce que Thomas fait
 
-Thomas génère un lien de session ponctuel depuis la vue session (UC-06, UC-09 scénario nominal) ; le lien d'espace (UC-11) se crée dans les paramètres de campagne. Il partage ce lien. Le joueur clique sur le lien.
+Thomas génère un lien de session ponctuel depuis la vue session (UC-06, UC-09) ; le lien d'espace (UC-11) se crée dans
+les paramètres de campagne. Il partage ce lien. Le joueur clique sur le lien.
 
 ### Ce que le joueur obtient (comportements observables clés)
 
 - Page d'entrée immédiate : ce que le lien ouvre et l'information sur ses données. Aucun contenu avant la saisie du nom.
 - Saisie d'un **nom d'affichage uniquement** (pas d'email, pas de mot de passe), avec l'attestation des 16 ans (R-SPA-33).
 - Un `GuestAccess` de portée `SESSION` est créé : `status = ACTIVE`.
-- Le joueur accède à la **vue session joueur** : documents `PUBLIC`, documents épinglés ; une zone de notes de session personnelles s'y ajoutera *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
+- Le joueur accède à la **vue session joueur** : documents `PUBLIC`, documents épinglés ; une zone de notes de session
+  s'y ajoutera *(après le MVP, voir la [matrice](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
 - Le joueur pourra créer des notes de session avec `visibility = PLAYER_PRIVATE`, liées à son personnage associé si renseigné *(après le MVP)*.
 - L'accès expire à la fermeture de la session + 24 heures (fenêtre de grâce).
 
 ### Règle de limite : compte FREE
 
-Thomas a un compte `FREE` : maximum **6 joueurs par session** (UC-09 règle métier, UC-01 modèle d'accès). Au-delà, il faudra l'offre Pro, vendue après le MVP : d'ici là, le septième joueur est refusé (RB-09-21).
+Thomas a un compte `FREE` : maximum **6 joueurs par session**
+([vision](../vision/vision.md#3-modèle-de-monétisation)). Au-delà, il faudra l'offre Pro, vendue après le MVP : d'ici
+là, le septième joueur est refusé (RB-09-21).
 
 ### État laissé par l'étape 5
 
@@ -197,13 +219,18 @@ Thomas a un compte `FREE` : maximum **6 joueurs par session** (UC-09 règle mét
 
 ### Couture vers l'étape 6
 
-UC-10 (migration vers un compte cloud) est déjà réalisé dans le parcours décrit — Thomas a créé son compte avant l'étape 4. Cette étape 6 couvre donc une situation différente : la migration complète des données locales **qui n'auraient pas encore été migrées** (si Thomas a créé son compte en urgence pour partager une information, certaines campagnes locales peuvent être restées en attente de migration — voir UC-10 E5 : état « migration en attente »). Alternativement, si Thomas a un compte mais n'a pas encore migré toutes ses campagnes locales, le gate de reconnaissance peut être présenté à tout moment depuis son espace de travail.
+UC-10 (passage au compte) est déjà réalisé dans le parcours décrit — Thomas a créé son compte avant l'étape 4. Cette
+étape 6 couvre donc une situation différente : la migration complète des données locales **qui n'auraient pas encore
+été migrées** (si Thomas a créé son compte en urgence pour partager une information, certaines campagnes locales
+peuvent être restées en attente de migration — UC-10 E5). Alternativement, si Thomas a un compte mais n'a pas encore
+migré toutes ses campagnes locales, la confirmation de migration peut être présentée à tout moment depuis son espace
+de travail.
 
 **Cette étape est donc couverte comme finalisation de la migration, pas comme première création de compte.** Couture : Thomas accède à son espace de travail, y trouve ses campagnes importées et ses campagnes locales en attente. **Couture continue.**
 
 ---
 
-## Étape 6 — Migration vers un compte cloud avec gate de reconnaissance
+## Étape 6 — Passage au compte, avec confirmation de migration
 
 **UC porteur :** UC-10 | **US porteur :** US-UC-10
 
@@ -215,25 +242,28 @@ Thomas crée son compte (si pas encore fait) ou reprend une migration en attente
 
 Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Le compte est créé (tier `FREE`).
 
-L'application présente le **gate de reconnaissance** : les campagnes locales détectées (titres, volume estimé, date de création) sont listées. Thomas doit confirmer explicitement avant que la migration commence. Ce gate protège contre l'appropriation accidentelle de données d'un tiers.
+L'application présente la **confirmation de migration** : les campagnes locales détectées (titres, volume estimé, date
+de création) sont listées. Thomas doit confirmer explicitement avant que la migration commence. Cet écran protège
+contre l'appropriation accidentelle de données d'un tiers.
 
 Après confirmation, les campagnes sont importées **espace par espace, tout-ou-rien par espace**. En cas d'échec d'un espace, les données locales correspondantes sont conservées intégralement. Un rapport de rejets est présenté. Dès qu'un espace est confirmé en ligne, sa copie locale est effacée ; l'écran l'annonce avant et propose d'exporter (R-LOC-37). Si la copie locale a changé depuis un premier envoi, elle est gardée et Thomas en est averti (R-LOC-39).
 
-Thomas retrouve son espace de travail intact pour les campagnes importées, maintenant synchronisé.
+Thomas retrouve son espace de travail intact pour les campagnes importées, maintenant en ligne.
 
 ### Ce que Thomas obtient (comportements observables clés)
 
 - Compte actif (`AccountTier = FREE`).
 - Campagnes migrées accessibles en cloud (3 espaces partagés actifs au plus en `FREE`), avec tout leur historique de session (sessions terminées, notes de session, documents épinglés, résumés) migré et consultable.
-- Une session en cours (`LIVE`) détectée est signalée par le gate : elle doit être clôturée avant migration (RB-10-04, RB-10-09).
+- Une session en cours (`LIVE`) détectée est signalée par cet écran : elle doit être clôturée avant migration
+  (RB-10-04, RB-10-09).
 - La configuration de la vue session (`SessionViewConfig`) est recréée après migration — les panneaux configurés en local ne sont pas repris.
-- Partage et accès joueur désormais disponibles.
+- Partage et accès joueur disponibles.
 - Données locales conservées pour les campagnes rejetées, effacées pour les autres.
 
 ### État final
 
 - Thomas est `User` authentifié.
-- Ses campagnes sont synchronisées en cloud.
+- Ses campagnes sont en ligne.
 - Il peut partager, inviter des joueurs, accéder depuis d'autres appareils.
 
 ---
@@ -242,24 +272,28 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 
 | # | Couture | Étapes | Statut | Détail |
 |---|---|---|---|---|
-| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. Correspondance confirmée. |
+| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. |
 | C2 | Campagne locale → lancement de session | 2 → 3 | **Continue** | UC-06 précondition = campagne existante + MJ authentifié ou en mode local. Les deux chemins sont explicitement couverts. |
-| C3 | Session locale → partage joueurs | 3 → 4 | **Continue (documentée)** | La précondition UC-08 (joueurs/`GuestAccess` accessibles) n'est pas satisfaite en mode local. UC-10 doit s'intercaler. Le parcours « session solo mode local → création de compte → session avec joueurs » est désormais formulé dans UC-10 (Contexte) et dans UJ-UC-01 (flux fonctionnel : historique de session retrouvé, enchaînement vers l'invitation des joueurs) et UJ-UC-10 (section « Après la migration — Continuité vers le partage »). La continuité de l'historique de session à la migration est garantie par UC-10 (RB-10-04, RB-10-09). |
+| C3 | Session locale → partage joueurs | 3 → 4 | **Continue** | UC-08 demande des joueurs qui peuvent entrer, ce que le mode local ne permet pas. UC-10 s'intercale : session seul en mode local, création du compte, puis session avec joueurs. L'historique de session suit la migration (RB-10-04, RB-10-09). |
 | C4 | Compte actif → partage d'un document | 4 (après UC-10) | **Continue** | UC-08 précondition = campagne existante + joueurs/`GuestAccess` accessibles. Satisfaite dès qu'un `GuestAccess` ou `SpaceMembership` existe. Le lien de session est généré par Thomas (UC-09 nominal). |
-| C5 | Document partagé → accès joueur sans compte | 4 → 5 | **Continue** | UC-09 précondition = compte MJ `FREE` minimum + lien généré. Satisfait après UC-10. Le `GuestAccess` créé à l'arrivée du joueur consomme le document `PUBLIC`. Correspondance vérifiée. |
-| C6 | Accès invité → migration cloud | 5 → 6 | **Continue** | La migration (UC-10) est positionnée avant l'étape 4 dans ce parcours. L'étape 6 couvre la finalisation pour les campagnes locales en attente (UC-10 E5). Mécanisme de reprise de migration documenté dans UC-10. |
-| C7 | Limite `FREE` : partage avec joueurs | 4 + 5 | **Continue** | UC-01 et UC-09 convergent sur la règle : compte `FREE` = 6 joueurs max par session. Cohérence entre RB-01-06 (US-UC-01), UC-09 règle métier et UC-01 modèle d'accès. |
+| C5 | Document partagé → accès joueur sans compte | 4 → 5 | **Continue** | UC-09 précondition = compte MJ `FREE` minimum + lien généré. Satisfait après UC-10. Le `GuestAccess` créé à l'arrivée du joueur consomme le document `PUBLIC`. |
+| C6 | Accès invité → migration cloud | 5 → 6 | **Continue** | La migration (UC-10) est positionnée avant l'étape 4 dans ce parcours. L'étape 6 couvre la finalisation pour les campagnes locales en attente (UC-10 E5). |
+| C7 | Limite `FREE` : partage avec joueurs | 4 + 5 | **Continue** | Un compte `FREE` accepte 6 joueurs par session ([vision](../vision/vision.md#3-modèle-de-monétisation), RB-09-21). |
 | C8 | Dossiers de départ → `SessionViewConfig` | 2 → 3 | **Continue** | La `SessionViewConfig` est créée une fois les dossiers de départ en place, et les contient (RB-06-07). La vue session peut donc s'ouvrir même sans configuration préalable des panneaux (message d'invitation à configurer à la première session). |
-| C9 | Notes personnelles joueur (`PLAYER_PRIVATE`) en mode local *(après le MVP)* | 3 (mode local) | **Continue (limitation formulée)** | UC-06 précondition : « La vue joueur (partage, accès invité) nécessite un compte. » En mode local, les joueurs n'ont pas de vue session. Les notes de session `PLAYER_PRIVATE` d'un joueur présupposent un `GuestAccess` actif ou un `SpaceMembership`, ce qui est impossible en mode local. La limitation « en mode local pur, aucun joueur ne peut prendre de notes de session » est désormais énoncée explicitement dans UC-01 (fonctionnalités indisponibles) et UC-06 (précondition + règle métier « Mode local et vue joueur »). |
+| C9 | Notes du joueur (`PLAYER_PRIVATE`) en mode local *(après le MVP)* | 3 (mode local) | **Continue (limitation)** | La vue joueur demande un compte côté MJ. Une note `PLAYER_PRIVATE` suppose un `GuestAccess` ou un `SpaceMembership`, impossibles en mode local : aucun joueur n'y prend de notes. |
 
 ---
 
 ## Points de friction du parcours
 
-- **Mode local et partage** : la valeur principale que Thomas cherche (partager avec ses joueurs) est désactivée en mode local. La vue session locale sert uniquement à la préparation solo. Le point de conversion vers la création de compte est la tentative de partage — documentée dans UJ-UC-01.
+- **Mode local et partage** : la valeur principale que Thomas cherche (partager avec ses joueurs) est désactivée en
+  mode local. La vue session locale sert uniquement à la préparation solo. Le point de conversion vers la création de
+  compte est la tentative de partage (UJ-UC-01).
 
-- **Intercalation de UC-10 avant UC-08** : le parcours impose une création de compte (UC-10) entre la session locale (étape 3) et le partage (étape 4). Cette intercalation est formulée dans UC-10, UJ-UC-01 et UJ-UC-10 ; elle est couverte par la couture C3.
+- **Intercalation de UC-10 avant UC-08** : le parcours impose une création de compte (UC-10) entre la session locale
+  (étape 3) et le partage (étape 4). C'est la couture C3.
 
 - **Limite FREE et joueurs** : un compte `FREE` accepte 6 joueurs par session. Le groupe de Thomas, 6 joueurs, tient tout juste : un joueur de passage serait refusé, et Pro n'est vendu qu'après le MVP.
 
-- **`SessionViewConfig` non reprise à la migration** : après migration locale→cloud, les panneaux de la vue session configurés en local ne sont pas repris. Thomas devra reconfigurer sa vue session en cloud (documenté dans UC-10 comportements observables).
+- **`SessionViewConfig` à refaire après la migration** : après migration locale→cloud, les panneaux de la vue session
+  configurés en local ne sont pas repris. Thomas devra reconfigurer sa vue session en cloud.

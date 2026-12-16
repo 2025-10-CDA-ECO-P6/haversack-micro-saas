@@ -19,7 +19,7 @@ vivent dans [l'interface](../../docs/reference/interface.md) et dans la page `ec
 
 ## 1. Méthode
 
-Les 20 écrans dessinés à l'époque ont été relus sous quatre angles : architecture de l'information et navigation,
+Les écrans se relisent sous quatre angles : architecture de l'information et navigation,
 questions de design ouvertes, charge informationnelle, adéquation aux sept personas. Pour chaque zone, la
 même question : est-ce utile, pertinent à ce moment, et sans excès d'information ?
 
@@ -29,7 +29,10 @@ même question : est-ce utile, pertinent à ce moment, et sans excès d'informat
 
 ### Frontière fonctionnelle verrouillée
 
-La frontière fonctionnelle de l'espace personnel n'est pas une question ouverte : l'espace personnel est de type `PERSONAL`, hors quota, mono-membre, mène uniquement à Préparation (pas de vue session), et constitue le conteneur par défaut de tout contenu créé hors d'un espace partagé explicite. Ces contraintes sont posées par AR-14, AR-16, AR-17 et confirmées par UC-02 §Contexte.
+La frontière fonctionnelle de l'espace personnel n'est pas une question ouverte : l'espace personnel est de type
+`PERSONAL`, hors quota, mono-membre, mène uniquement à Préparation (pas de vue session), et constitue le conteneur par
+défaut de tout contenu créé hors d'un espace partagé explicite. Ces contraintes sont posées par AR-14, AR-16, AR-17 et
+confirmées par UC-02.
 
 La question ouverte n'est donc pas structurelle — c'est une question de **présentation** : comment l'espace personnel se présente-t-il à l'utilisateur ? La forme est tranchée ci-dessous. Ne reste ouverte que la perception (naturelle ou à expliquer), question d'interview d'UC-02.
 
@@ -43,9 +46,10 @@ L'option retenue est le **mix**, sous trois formes :
 
 Il n'y a pas de quatrième emplacement à inventer. La décision est de rendre ce mix **lisible**, pas de le remplacer.
 
-### Libellé confirmé
+### Libellé retenu
 
-Le libellé retenu est « **Espace personnel** » (AR-05). Ce libellé est confirmé à l'issue de cette réflexion comme le plus neutre vis-à-vis de la double nature décrite ci-dessous.
+Le libellé retenu est « **Espace personnel** » (AR-05). C'est le plus neutre vis-à-vis de la double nature décrite
+ci-dessous.
 
 ### Double nature d'un même conteneur
 
@@ -83,28 +87,34 @@ L'analyse de l'architecture de l'information révèle un socle cohérent, avec t
 
 **Reprise de session doublement câblée** — La reprise d'une session en cours est accessible depuis deux points d'entrée distincts : le tableau de bord (repère « session en cours » direct vers le mode LIVE) et la vue campagne. AR-09 garantit la continuité d'état. Ce doublement est intentionnel : il sécurise le parcours du MJ qui revient après une interruption.
 
-### 6 surfaces documentées, 3 surfaces perçues
+### 3 surfaces perçues
 
-L'interface décrit 6 surfaces (espace personnel, campagne, vue session, surface joueur, profil/compte, gate de migration). L'utilisateur en perçoit 3 au quotidien : tableau de bord/espace, vue session, surface joueur. La frontière MJ/joueur est la seule frontière forte du point de vue utilisateur — bien placée, car elle correspond à un besoin réel de séparation (NFR-CONF-01).
+L'utilisateur perçoit trois surfaces au quotidien : tableau de bord et espace, vue session, surface joueur. La
+frontière MJ/joueur est la seule frontière forte de son point de vue — bien placée, car elle correspond à un besoin
+réel de séparation (NFR-CONF-01).
 
-### 3 faiblesses corrigées
+### 3 pièges évités
 
-**Faiblesse 1 — Configuration de la vue session logée à deux endroits**
+**Configurer la vue session à deux endroits**
 
-La configuration de la vue session était accessible depuis deux surfaces : `parametres-campagne` (comme section) et `vue-session-mj` en mode configuration. Cette duplication est en tension avec US-06-02 (*« Pas de panneau paramètres séparé »*). La résolution retenue : `parametres-campagne` pointe vers le mode configuration ; la configuration effective s'effectue dans la surface session. C'est l'arbitrage AR-18.
+Deux surfaces pourraient porter ce réglage : `parametres-campagne` et `vue-session-mj` en mode configuration. US-06-02
+veut un seul endroit. `parametres-campagne` pointe donc vers le mode configuration, et le réglage se fait dans la
+surface session (AR-18).
 
-**Faiblesse 2 — Retours de navigation non spécifiés**
+**Perdre sa session en revenant en arrière**
 
-Les règles de retour entre écrans n'étaient écrites nulle part. Le risque est réel : ouvrir un résultat de recherche depuis une session LIVE puis « revenir » peut éjecter le MJ de sa session. La résolution retenue repose sur deux règles :
+Ouvrir un résultat de recherche depuis une session LIVE puis « revenir » pourrait éjecter le MJ de sa session. Deux
+règles l'évitent :
 
 - *Retour contextuel* : tout écran de détail retourne à sa surface appelante en préservant l'état.
 - *Recherche = composant de châssis* : la recherche est un overlay omniprésent, jamais un écran à part entière. Dans la vue session, ouvrir un document depuis la recherche ne change pas la surface courante.
 
 Ces règles font partie du châssis commun.
 
-**Faiblesse 3 — Accès au profil dépendant du seul tableau de bord**
+**Accéder au profil par le seul tableau de bord**
 
-L'accès au profil ne passait que par le tableau de bord. Or le MJ en mode capture-first (AR-15) peut ne jamais passer par le tableau de bord en début de session. La résolution retenue : promouvoir l'accès compte au rang de composant de châssis, au même titre que la recherche — présent en permanence, quelle que soit la surface active. C'est une règle du châssis commun.
+Le MJ en mode capture-first (AR-15) peut ne jamais passer par le tableau de bord. L'accès au compte est donc un
+composant de châssis, comme la recherche : présent en permanence, quelle que soit la surface active.
 
 ---
 
@@ -128,9 +138,12 @@ Pour chaque écran, ce principe se décline en trois niveaux :
 
 **Vue session MJ en mode LIVE** — C'est l'écran le plus dense du produit et le support de l'hypothèse H2. Il déclare donc une règle d'éviction : quand l'espace manque, les panneaux cèdent dans un ordre fixé, jamais le plancher garanti.
 
-**Paramètres de campagne** — L'export d'espace et l'archivage étaient au même niveau que les réglages courants. L'export est au MVP (§7) mais sort du premier plan de l'écran (section dédiée, non proéminente). L'archivage se replie : action rare, pas au premier plan.
+**Paramètres de campagne** — L'export d'espace est au MVP (§7), dans une section dédiée, hors du premier plan.
+L'archivage se replie : action rare, pas au premier plan.
 
-**Éditeur de document** — Les liens sortants et les backlinks sont des zones utiles mais consultées ponctuellement. Ils se replient par défaut ; l'utilisateur les ouvre à la demande. État à la reprise : les liens sortants sont repliés ; la zone « Référencé par » (backlinks) est hors MVP et n'est pas affichée, son placement figé (zone latérale secondaire, repliée par défaut) étant conservé pour la reprise (AR-11).
+**Éditeur de document** — Les liens sortants et les backlinks sont utiles mais consultés ponctuellement. Ils se
+replient par défaut ; l'utilisateur les ouvre à la demande. Au MVP, seuls les liens sortants existent. La zone
+« Référencé par » (backlinks) vient après, à côté, repliée par défaut (AR-11).
 
 ---
 
@@ -160,9 +173,15 @@ sont au [guide d'entretien](../decouverte/guide-d-entretien.md#annexe--questions
 
 **Antoine (MJ multi-campagnes)** — servi structurellement, avec réserve post-MVP assumée. La structure multi-espaces du tableau de bord répond à son besoin de navigation entre campagnes. La liberté de renommer et supprimer les dossiers (§7) répond à sa première question de persona. La réutilisation inter-campagnes (UC-13) reste hors-MVP, assumée : l'espace personnel est déjà identifié comme le futur foyer de « Mes scénarios » (AR-08), ce qui préserve la trajectoire sans l'implémenter.
 
-**Sonia (MJ one-shot)** — servie en préparation. La friction de création de campagne est atténuée par le mode capture-first et l'espace personnel, qui lui permettent de préparer sans créer une campagne. Le parcours one-shot via campagne (parcours-07) couvre son besoin de session partagée.
+**Sonia (MJ one-shot)** — partiellement servie. Elle prépare dans son espace personnel sans créer de campagne, puis
+mène sa partie dans un espace de type one-shot, créé par le même formulaire. Le parcours express et la réutilisation
+d'un scénario (UC-13) viennent après le MVP.
 
-**Rémi (MJ papier)** — hors cible probable, assumé. Son choix du papier est réfléchi : un système d'organisation numérique avec dossiers et types de documents est précisément ce que sa mouvance rejette, et le persona conclut qu'il n'est probablement pas la cible de Haversack. Son exclusion est documentée dans le persona et non corrigée par une décision d'interface ; seul un usage très partiel (résumé de session consultable par les joueurs) pourrait l'intéresser.
+**Rémi (MJ papier)** — hors cible probable, assumé. Son choix du papier est réfléchi : un système d'organisation
+numérique avec dossiers et types de documents est précisément ce que sa mouvance rejette, et le persona conclut qu'il
+n'est probablement pas la cible de Haversack. Son exclusion est documentée dans le persona, et aucune décision
+d'interface ne la compense ; seul un usage très partiel (résumé de session consultable par les joueurs) pourrait
+l'intéresser.
 
 ### Lecture transversale
 

@@ -20,7 +20,6 @@ Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
 [Les décisions de décembre 2026](decisions-produit.md) disent qui a choisi quoi, et pourquoi.
 [Le backlog](backlog.md) range le travail en sprints, et découpe celui en cours en tickets.
 [Concevoir une feature](../docs/guides/concevoir-une-feature.md) dit comment passer d'une idée à un ticket prêt à coder.
-[La provenance](provenance.md) dit où est parti chaque contenu de l'ancien corpus.
 
 ## Où trouver un identifiant
 

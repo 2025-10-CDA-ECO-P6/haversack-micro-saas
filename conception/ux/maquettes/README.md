@@ -6,8 +6,8 @@ maquette charge React et ses polices depuis Internet : il faut être en ligne.
 Le tableau des écrans, avec leur maquette, leur public, leurs cas d'utilisation et leur feature, est dans
 [l'interface](../../../docs/reference/interface.md#écrans).
 
-**La page `ecrans.md` de la feature fait foi.** La plupart des maquettes datent d'avant le nouveau socle : chaque page
-liste ses écarts avec la maquette. Un écart trouvé se note là, pas ici.
+**La page `ecrans.md` de la feature fait foi.** Une maquette peut en différer : chaque page liste ses écarts avec la
+maquette. Un écart trouvé se note là, pas ici.
 
 ## Modifier une maquette
 

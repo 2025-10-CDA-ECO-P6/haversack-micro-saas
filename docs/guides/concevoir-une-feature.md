@@ -113,7 +113,8 @@ Un ticket commence quand tout est vrai :
 - [ ] Ses scénarios ne vérifient rien que le ticket ne livre pas ; sinon, le ticket dit lesquels attendent, et quel
       ticket ou sprint les reprend.
 - [ ] Aucune de ses règles n'attend une décision. Un détail peut rester « à trancher au début », s'il est nommé dans le ticket.
-- [ ] Chaque écran dit comment on y arrive et où mène chaque action.
+- [ ] On voit comment arriver à chaque écran, dans [la navigation](../reference/interface.md#navigation), et où mène chaque
+      action.
 - [ ] Chaque état affiché a son texte, et chaque donnée affichée ou triée existe dans `domaine.md`.
 - [ ] Chaque port dont un écran a besoin est livré par ce ticket ou par un ticket d'avant.
 - [ ] « Terminé quand » se vérifie par un test ou une commande.
@@ -125,8 +126,7 @@ test qui tient la règle, et les pages disent ce que fait le code.
 
 ## Donner un numéro
 
-Un numéro ne change pas de sens et ne sert jamais deux fois. Le suivant est le plus grand plus un, dans tout le dépôt : la
-recherche couvre ainsi les numéros retirés, listés dans [la provenance](../../conception/provenance.md#identifiants-abandonnés).
+Un numéro ne change pas de sens et ne sert jamais deux fois. Le suivant est le plus grand plus un, dans tout le dépôt.
 
 ```bash
 grep -rhoE 'R-LIB-[0-9]+' docs conception | sort -V | tail -1
@@ -139,19 +139,21 @@ grep -rhoE 'R-LIB-[0-9]+' docs conception | sort -V | tail -1
 | `R-XXX-NN` | Toute règle nouvelle. `XXX` est le préfixe de la feature : `ACC`, `LIB`, `LOC`, `SEA`, `SES`, `SPA`. Une nouvelle feature en choisit un, l'ajoute ici et au [glossaire](../reference/glossaire.md) |
 | `CR-UCNN-NN` | Un cas de la recette manuelle. Un scénario peut s'en passer |
 
-Les règles `RB-NN-NN` gardent leur numéro, et on n'en crée plus. Une règle retirée quitte `regles.md` et rejoint
-la liste des identifiants abandonnés, avec la raison.
+Les règles `RB-NN-NN` gardent leur numéro, et on n'en crée plus. Une règle retirée quitte `regles.md` et
+toutes les pages qui la citent. Si elle portait le plus grand numéro, le prochain saute par-dessus : `git log -S` le montre.
 
 ## Changer une feature déjà écrite
 
-1. Noter le choix et sa raison dans [les décisions](../../conception/decisions-produit.md).
+1. Remplacer la ligne du choix dans [les décisions](../../conception/decisions-produit.md), ou l'ajouter, avec sa raison. Une
+   question tranchée quitte « À décider ».
 2. Changer la règle dans son `regles.md`. Un énoncé précisé garde son numéro ; une règle contraire en prend un nouveau.
 3. Chercher partout l'identifiant, puis **l'ancienne valeur et l'ancienne phrase** : `grep -rnE '4 (joueurs|au plus)' docs conception`.
    Les copies oubliées ne citent pas toujours la règle.
 4. Relire les quatre autres pages de la feature, schémas compris, puis [les effets](#les-effets-à-vérifier).
 5. Si la maquette dit autre chose, l'ajouter à « Écarts avec la maquette » dans `ecrans.md`.
 
-Tout va dans le même commit.
+Tout va dans le même commit. Les pages disent ce qui vaut aujourd'hui : ni ancienne version, ni « avant », ni page gardée
+pour mémoire. Git tient l'historique.
 
 ## Vérifier
 
@@ -162,9 +164,10 @@ dotnet run --project docs-site
 ```
 
 `AcceptanceCoverageTests` et `FeatureDesignPagesTests` refusent une page manquante, une règle ou une story énoncée deux fois,
-et une règle sans preuve. Le sens reste à relire : aucun test ne voit que deux pages se contredisent.
+une règle sans preuve,
+et une règle citée qui n'existe plus. Le sens reste à relire : aucun test ne voit que deux pages se contredisent.
 
 ## Défaire
 
 Une idée abandonnée avant d'être codée : retirer ses pages et ses lignes, puis écrire la raison dans
-[les exclusions](../../conception/vision/exclusions.md). Ses numéros rejoignent les identifiants abandonnés.
+[les exclusions](../../conception/vision/exclusions.md). 
