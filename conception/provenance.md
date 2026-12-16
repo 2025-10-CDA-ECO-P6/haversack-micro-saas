@@ -37,6 +37,28 @@ Les tableaux donnent le plan. Là où l'écriture s'en est écartée, cette list
 | `tools/VerifCouvertureRecette/`, `tools/Tests/` | Remplacés par `AcceptanceCoverageTests` : chaque règle RB a un scénario. L'ancien outil lisait un plan de travail qui n'existe plus |
 | `docs-site/` | Réécrit en anglais, sans `titres-sections.txt` : les titres viennent des pages |
 
+## Relecture du 16 décembre 2026
+
+Les 218 fichiers de l'ancien corpus ont été comparés un par un à ce dépôt. Ces informations manquaient et ont été reprises.
+Les questions ouvertes fermées le même jour sont dans [les décisions](decisions-produit.md#relecture-du-16-décembre).
+
+| Ancien fichier | Ce qui a été repris | Nouvelle page |
+|---|---|---|
+| `projet/plan-de-travail.md` | La mesure d'usage, sans ticket ni règle hors de la vue session | `conception/backlog.md`, R-LIB-46, R-SES-36 |
+| `projet/plan-de-travail.md` | Le réseau coupé pendant l'écriture | `docs/features/library/acceptation.md` |
+| `projet/roadmap-de-build.md` | La décision marché, avant le sprint des joueurs | `conception/backlog.md` |
+| `projet/methode-de-ticket.md` | Qui fait foi entre le backlog et une issue | `conception/backlog.md` |
+| `projet/conventions-dod.md` | Chercher l'ancienne phrase partout avant de changer une règle | `docs/guides/concevoir-une-feature.md` |
+| `architecture/structure-projets.md` | Deux blocs n'ont pas la même position | R-LIB-47 |
+| `besoin/cas-d-utilisation/UC-06-vue-session.md` | Les notes d'une session archivée sont figées | R-SES-35 |
+| `besoin/stories/US-UC-09…` | La cause d'un lien refusé va dans les journaux | R-SPA-47 |
+| `cadrage-reinit.md` | Pourquoi ne pas copier les membres dans chaque feature | `docs/decisions/1004-l-acces-passe-par-l-espace.md` |
+| `decisions/ADR-015…` | Sept jours de session au plus, longueur seule du mot de passe, avec leurs raisons | `docs/reference/dossier-projet/securite.md` |
+| `decisions/ADR-013…` | Les arguments pour l'intérêt légitime du nom d'invité | `docs/reference/dossier-projet/rgpd/cadrage-validation-pre-lancement-eu.md` |
+| `reference/cahier-specifications-techniques.md` | Une adresse de relais crée un second compte | `docs/features/accounts/besoin.md` |
+| `assurance/strategie-de-test.md` | Le sens d'une anomalie majeure, et trois comptes de test | `docs/reference/dossier-projet/strategie-de-test.md` |
+| `assurance/conformite/` | Le moment où le MJ accepte l'accord, et la raison d'un report | `docs/reference/dossier-projet/rgpd/` |
+
 ## Lire la table
 
 | Traitement | Sens |
