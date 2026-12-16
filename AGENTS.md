@@ -115,14 +115,18 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 
 ## This project
 
-Written by this project's team: what no page above holds. Replace each _to fill_ with it and delete
-a line that does not apply; a line still marked _to fill_ is no rule yet.
+Written by this project's team: what no page above holds.
 
 - Domain and words: Haversack helps a game master prepare a role-playing game, run it and show the players
   what they choose. Read [the conception](conception/README.md) for why, and
   [the glossary](docs/reference/glossaire.md) before naming anything. The product pages are in French.
 - Systems it talks to: none yet outside the local stack. Planned: Google sign-in, an e-mail relay to choose, and
   OVH as the host ([the deployment view](docs/reference/dossier-projet/dossier-d-architecture.md#déploiement)).
-- Leave alone: _to fill_, a folder or behaviour not to change, and why.
-- Ask first: _to fill_, a change a person decides, such as a dependency or a public route.
-- Departures: _to fill_, where this project departs from the pages above, and the ADR that says why.
+- Leave alone: `conception/ux/maquettes/support.js`, which is generated and shared by every mockup; and the meaning of
+  an identifier (`UC-`, `US-`, `RB-`, `R-`, `NFR-`), since pages and tests cite it. A retired number is never reused.
+- Ask first: a new dependency, a public route, a new kind of personal data, a change to a rule already decided
+  ([the decisions](conception/decisions-produit.md)), and anything that leaves the machine: push, pull request, issue.
+- Departures: access to a space's content comes from the space, not from an owner in the query
+  ([ADR 1004](docs/decisions/1004-l-acces-passe-par-l-espace.md)); a guest is known by a cookie of their own, without an
+  account ([ADR 1006](docs/decisions/1006-un-invite-n-est-pas-un-compte.md)); the landing page is to become static files
+  ([ADR 1007](docs/decisions/1007-angular-pour-les-deux-apps.md)). None of the three is coded yet.
