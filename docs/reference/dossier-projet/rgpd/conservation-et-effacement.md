@@ -19,12 +19,14 @@ juriste doit les valider avant l'ouverture au public.
 | Espace ou document en corbeille | 30 jours | Tâche de fond | Prévu |
 | Image d'un document | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
 | Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Prévu |
+| Trace d'un import : identifiants, empreinte et date | Vie du compte, même si l'espace est effacé avant | Suppression du compte | Prévu |
 | Nom d'un invité | Usage jusqu'à la fin de l'accès, effacé 90 jours après au plus | Tâche de fond | Prévu |
 | Journaux techniques d'un invité | 30 jours au plus après la fin de l'accès | Tâche de fond | Prévu |
 | Journal de sécurité | 90 jours, réglable | Tâche de fond | Fait |
 | Sauvegardes | 30 jours | Rotation | À décider avec l'hébergement |
 | Mesures d'usage | 12 mois au plus, le temps de juger les hypothèses. À valider | Tâche de fond | Prévu |
-| Données du mode local | La personne décide | Elle-même, ou son navigateur | Prévu |
+| Données du mode local | La personne décide | Elle-même, son navigateur, ou une migration confirmée | Prévu |
+| Saisie en attente de réseau, avec un compte | Jusqu'à l'envoi, sur l'appareil | L'envoi au retour du réseau | Prévu |
 
 **Session jamais terminée.** Les durées d'un invité partent de la fin de son accès, donc de la clôture de la
 session. Une session oubliée se termine d'elle-même 24 heures après la dernière action du MJ
@@ -49,7 +51,7 @@ dans [son domaine](../../../features/accounts/domaine.md#ce-que-chaque-feature-f
 | Compte, sessions, nom, fichiers | Supprimés | Plus aucun but |
 | Espace personnel | Supprimé | Personne d'autre n'y a accès |
 | Espaces partagés dont la personne est propriétaire | Supprimés | Le contenu appartient à l'espace, et l'espace à son propriétaire |
-| Documents `PLAYER_PRIVATE` écrits par la personne | Supprimés partout | Elle seule les lisait |
+| Après le MVP, documents `PLAYER_PRIVATE` écrits par la personne | Supprimés partout | Elle seule les lisait |
 | Après le MVP, contributions `PUBLIC` et `GM_ONLY` dans les espaces des autres | Gardées, auteur affiché « Compte supprimé » | Intérêt légitime des autres membres, à valider |
 | Journal de sécurité | Gardé jusqu'à 90 jours, sans adresse e-mail | Enquête en cas d'attaque |
 
@@ -85,7 +87,7 @@ Si l'équilibre n'est pas retenu, il faudra offrir l'effacement de ces textes à
 | Opposition (art. 21) | Sur demande, pour ce qui repose sur l'intérêt légitime | Procédure |
 
 **Délai.** Une réponse est due sous un mois. Une demande complexe permet deux mois de plus, à condition de
-prévenir la personne pendant le premier mois (art. 12). La suppression d'un compte est immédiate.
+prévenir la personne pendant le premier mois, avec la raison (art. 12). La suppression d'un compte est immédiate.
 
 **Confirmation.** Un e-mail confirme la suppression. Il part avant elle, car aucune adresse n'est gardée
 ensuite. Si l'envoi échoue, la suppression a lieu quand même.
@@ -113,3 +115,4 @@ position, et son application à l'espace personnel, sont à valider. Le contrat 
 - L'échéance d'un compte Google resté sans nom ni attestation. Proposition : 7 jours.
 - Les cas où le délai de réponse est prolongé.
 - La durée des mesures d'usage.
+- Le sort d'une saisie en attente de réseau, si la personne se déconnecte avant l'envoi.

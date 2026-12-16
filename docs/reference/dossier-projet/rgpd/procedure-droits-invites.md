@@ -65,7 +65,9 @@ Un refus s'explique. Il rappelle que la personne peut saisir la CNIL.
 ## Délai
 
 Un mois à partir de la réception. Deux mois de plus sont possibles pour une demande complexe, si la personne
-en est prévenue pendant le premier mois.
+en est prévenue pendant le premier mois, avec la raison du report.
+
+Par prudence, le temps passé à vérifier l'identité compte dans ce mois. **À valider par le juriste.**
 
 ## Trace
 

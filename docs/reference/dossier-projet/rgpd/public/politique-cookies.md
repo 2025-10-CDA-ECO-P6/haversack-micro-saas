@@ -16,9 +16,11 @@ Dernière mise à jour : à compléter.
 | Élément | Type | Quand | Pourquoi | Durée |
 |---|---|---|---|---|
 | `refresh_token` | Cookie, illisible par les scripts | Vous vous connectez à un compte | Vous garder connecté | 7 jours, renouvelés quand vous utilisez le service |
-| Vos espaces et vos documents | Stockage du navigateur (IndexedDB) | Vous utilisez Haversack sans compte | Garder votre travail | Jusqu'à ce que vous, ou votre navigateur, l'effaciez |
+| Vos espaces et vos documents | Stockage du navigateur (IndexedDB) | Vous utilisez Haversack sans compte | Garder votre travail | Jusqu'à la migration vers un compte, ou jusqu'à ce que vous, ou votre navigateur, l'effaciez |
+| Saisie en attente de réseau | Stockage du navigateur | Vous écrivez avec un compte et le réseau tombe | Ne pas perdre ce que vous écrivez | Jusqu'à l'envoi. Après une déconnexion : à compléter |
 | Compteurs d'usage | Stockage du navigateur | Vous utilisez Haversack sans compte | Savoir, plus tard, si le produit est utile | À compléter |
-| Repère de visite | Stockage du navigateur | Vous utilisez Haversack sans compte | Reconnaître une perte de données | Jusqu'à effacement |
+| Repère de visite | Stockage du navigateur | Vous utilisez Haversack sans compte | Reconnaître une perte de données | Jusqu'à la migration complète, ou l'effacement |
+| Migration en attente | Stockage du navigateur | Un import vers votre compte n'est pas terminé | Reprendre l'import | Jusqu'à la migration complète, ou l'effacement |
 | Repère de connexion, sans donnée secrète | Stockage du navigateur | Un compte s'est connecté ici | Éviter un appel inutile au serveur | À compléter |
 | Accès d'un invité | Cookie, illisible par les scripts | Vous rejoignez une partie sans compte | Vous reconnaître pendant la partie | Pendant l'accès |
 | Canal en direct | Cookie, illisible par les scripts | Vous suivez une partie en cours | Recevoir les mises à jour | À compléter |

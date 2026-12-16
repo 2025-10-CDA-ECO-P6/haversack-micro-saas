@@ -97,7 +97,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `Status` | liste | Oui | `ACTIVE`, `ARCHIVED`, `TRASHED` ; `FROZEN` après le MVP |
 | `TrashedAt` | date et heure | Non | Mise en corbeille |
 | `StatusBeforeTrash` | liste | Non | État à retrouver à la restauration |
-| `CreatedAt`, `UpdatedAt` | date et heure | Oui | Création, dernière modification |
+| `CreatedAt`, `LastModifiedAt` | date et heure | Création seule | Création, dernière modification |
 
 **`SpaceMemberships`** : un compte dans un espace.
 
@@ -210,13 +210,13 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `Type` | liste | Oui | `TEXT`, `TABLE`, `IMAGE`, `DIVIDER` |
 | `Content` | JSON | Oui | Contenu, en arbre de nœuds |
 
-**`DocumentLinks`** : une citation. **`DocumentTags`** : une étiquette.
+**`DocumentLinks`** : une citation. **`DocumentTags`** : un tag.
 
 | Donnée | Type | Obl. | Sens |
 |---|---|---|---|
 | `SourceId`, `TargetId` | uuid | Oui | Le document qui cite, le document cité |
 | `Order` | entier | Oui | Place de la citation. Pour un scénario, l'ordre des scènes |
-| `DocumentId`, `Value` | uuid ; texte, 50 | Oui | Le document, et l'étiquette posée |
+| `DocumentId`, `Value` | uuid ; texte, 50 | Oui | Le document, et le tag posé |
 
 ### Sessions
 
@@ -231,9 +231,11 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `ScenarioId` | uuid | Non | Scénario joué |
 | `Summary` | texte | Non | Résumé écrit après la séance |
 | `StartedAt` | date et heure | Oui | Début |
+| `LastGameMasterActionAt` | date et heure | Oui | Dernière action du MJ, d'où part la fin automatique (R-SES-32) |
 | `ClosedAt` | date et heure | Non | Fin |
-| `CreatedAt`, `UpdatedAt` | date et heure | Oui | Création, dernière modification |
-| `CreatedById` | uuid | Oui | Compte qui l'a lancée |
+| `ClosedAutomatically` | oui ou non | Oui | Vrai si la session s'est terminée d'elle-même |
+| `CreatedAt`, `LastModifiedAt` | date et heure | Création seule | Création, dernière modification |
+| `CreatedBy` | uuid | Non | Compte qui l'a lancée |
 
 **Tables de liaison et de réglage.**
 
@@ -242,7 +244,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `SessionPinnedDocuments` | `SessionId`, `DocumentId` | uuid | Un document gardé sous la main |
 | `SessionLiveNotes` | `SessionId`, `DocumentId` | uuid | Une note rattachée à la séance |
 | `SessionViewConfigs` | `Id`, `SpaceId` | uuid | La vue d'un espace, une seule par espace |
-| `SessionViewConfigs` | `UpdatedAt` | date et heure | Dernière modification |
+| `SessionViewConfigs` | `LastModifiedAt` | date et heure | Dernière modification |
 | `SessionViewFolders` | `SessionViewConfigId`, `FolderId` | uuid | Un dossier mis en avant |
 | `SessionViewFolders` | `Order` | entier | Ordre des panneaux |
 
@@ -265,8 +267,8 @@ Les tables du compte appartiennent au socle : leurs colonnes exactes sont dans s
 | Donnée | Pourquoi |
 |---|---|
 | Adresse, nom d'affichage, nom d'un invité | Désignent une personne |
-| `OwnerId`, `UserId`, `AuthorId`, `CreatedById` | Relient une ligne à un compte |
-| Titres, contenus, propriétés, étiquettes, résumés | Texte libre : le MJ peut y parler de quelqu'un |
+| `OwnerId`, `UserId`, `AuthorId`, `CreatedBy` | Relient une ligne à un compte |
+| Titres, contenus, propriétés, tags, résumés | Texte libre : le MJ peut y parler de quelqu'un |
 
 Les durées et l'effacement sont dans
 [conservation et effacement](rgpd/conservation-et-effacement.md).

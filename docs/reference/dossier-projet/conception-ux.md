@@ -19,7 +19,6 @@ aucun n'est codé.
 | 4. Organiser | L'enchaînement des écrans et les arbitrages AR | [Interface](../interface.md) |
 | 5. Justifier | Pourquoi ces choix, relus sous quatre angles | [Raisonnement UX](../../../conception/ux/raisonnement-ux.md) |
 | 6. Dessiner | Vingt-cinq maquettes cliquables | [Maquettes](../../../conception/ux/maquettes/README.md) |
-| 6 bis. Garder la trace | Les fiches écrites avant les maquettes, et le zonage complet | [Fiches d'origine](../../../conception/ux/maquettes/README.md#les-fiches-dorigine) |
 | 7. Préciser | Contenu, états et erreurs de chaque écran | [Les pages d'écrans](#les-écrans) |
 
 ## Les choix principaux
@@ -36,24 +35,19 @@ L'accessibilité, la langue et la fluidité attendues sont dans les [exigences](
 
 ## Les écrans
 
-| Feature | Écrans |
-|---|---|
-| Mode local | [Accueil, confirmation de migration](../../features/local-mode/ecrans.md) |
-| Espaces | [Tableau de bord, création, vue campagne, paramètres, espace personnel](../../features/spaces/ecrans.md) |
-| Bibliothèque | [Dossiers, éditeur de document, éditeur de scénario](../../features/library/ecrans.md) |
-| Sessions | [Vue session, création rapide, entrée par un lien, vue joueur, erreur d'accès](../../features/sessions/ecrans.md) |
-| Comptes | [Inscription, connexion, profil, suppression](../../features/accounts/ecrans.md) |
-| Recherche | [Recherche en préparation](../../features/search/ecrans.md) |
+La liste des écrans, avec leur maquette et leur public, est dans [l'interface](../interface.md#écrans). Le contenu de
+chacun est dans la page d'écrans de sa feature : [mode local](../../features/local-mode/ecrans.md),
+[espaces](../../features/spaces/ecrans.md), [bibliothèque](../../features/library/ecrans.md),
+[sessions](../../features/sessions/ecrans.md), [comptes](../../features/accounts/ecrans.md),
+[recherche](../../features/search/ecrans.md).
 
-Les maquettes datent d'avant certaines décisions. La
-[liste des écarts](../../../conception/ux/maquettes/README.md#ce-que-les-maquettes-montrent-et-qui-a-changé)
-dit ce qui a changé ; la page d'écrans fait foi.
+Les maquettes datent d'avant certaines décisions. La page d'écrans fait foi, et note ses écarts avec la maquette.
 
 ## Ce qui n'est pas fait
 
 - Aucun entretien de terrain : les hypothèses H1 à H5 ne sont pas validées. Le
   [plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md) est prêt.
 - Aucune maquette en haute fidélité, aucun composant codé.
-- Sans maquette : le choix du nom, un seul champ.
+- Sans maquette : le choix du nom et la présentation de l'offre Pro.
 - Les questions encore ouvertes sont dans le
   [raisonnement UX](../../../conception/ux/raisonnement-ux.md#5-questions-laissées-ouvertes).

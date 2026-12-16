@@ -85,9 +85,10 @@ lecteur d'écran sur les parcours indispensables.
 | Temps réel | Une session en cours, un MJ, un membre, deux invités | Partage, retrait, révocation d'un seul invité, coupure de réseau |
 
 Comptes de test : un MJ propriétaire, un joueur membre, un membre retiré, une personne sans lien avec
-l'espace, un invité actif, un invité expiré.
+l'espace, un invité actif, un invité expiré, un compte Google sans mot de passe, un compte gratuit à sa limite.
 
-**Les données sont toutes inventées.** Aucune copie d'une base réelle, aucune adresse réelle.
+**Les données sont toutes inventées.** Aucune copie d'une base réelle, aucune adresse réelle. Des titres sont en
+écriture non latine.
 
 ## Rôles
 
@@ -109,8 +110,8 @@ test qui échouait avant elle.
 | Gravité | Sens | Exemple |
 |---|---|---|
 | Critique | Fuite, perte de données ou parcours indispensable bloqué | Un joueur lit un document `GM_ONLY` |
-| Majeure | Fonction importante fausse, avec un contournement | Un épinglé disparaît au rechargement |
-| Mineure | Gêne limitée | Un message peu clair |
+| Majeure | Fonction importante fausse, sans contournement praticable | Un document partagé n'arrive pas chez les joueurs, même en rechargeant |
+| Mineure | Gêne limitée, ou fonction fausse avec un contournement | Un épinglé disparaît au rechargement, et s'épingle de nouveau |
 | Cosmétique | Aspect seul | Un alignement |
 
 Une anomalie critique sur un parcours indispensable suspend la recette. Elle reprend quand la correction est

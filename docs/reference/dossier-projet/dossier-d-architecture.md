@@ -99,7 +99,7 @@ flowchart LR
 | App | L'application du MJ et la surface du joueur | Structure faite, écrans à écrire |
 | Landing | La page publique | Structure faite, contenu à écrire |
 | API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/background-jobs.md)) | Socle fait, features à écrire |
-| Canal en direct | Prévenir les joueurs connectés. Il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
+| Canal en direct | Prévenir les joueurs et le MJ connectés. Il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
 | PostgreSQL | Toutes les données en ligne | Fait |
 | Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/library/domaine.md)). L'envoi direct depuis le navigateur, par une adresse signée ([Files](../../features/files.md)), est [à décider](specifications-techniques.md#à-décider) pour l'App | Fait, lecture des images prévue |
 | Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/local-mode/domaine.md#stockage-du-navigateur)) |
@@ -165,18 +165,23 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 |---|---|---|
 | [spaces](../../features/spaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
 | spaces | Quels espaces cet appelant peut-il ouvrir ? | Une feature qui lit sur plusieurs espaces |
-| spaces | Quels invités a cette session ? | sessions |
-| spaces | Quels espaces existent encore ? | library et sessions, pour rattraper un événement perdu |
+| spaces | Quels joueurs, membres et invités, ont accès à cette session ? | sessions |
+| spaces | Quels espaces existent encore ? | library, pour rattraper un événement perdu |
 | [library](../../features/library/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
 | library | Lire les documents visibles, les dossiers, vérifier un scénario | sessions |
 | library | Créer ou partager un document, avec l'épinglage, en une fois | sessions |
+| library | Quels documents et dossiers existent encore ? | sessions et spaces, pour rattraper un événement perdu |
 | library | Chercher par titre parmi les documents visibles | search |
 | [sessions](../../features/sessions/domaine.md#les-échanges) | Une session est-elle en cours dans cet espace ? Cette session existe-t-elle, et quand s'est-elle terminée ? | spaces |
 | sessions | Quels documents sont liés à cette session ? | search |
+| sessions | Cette note est-elle figée par une session archivée ? (R-SES-35) | library |
+| library, sessions | Lire tout le contenu d'un espace, pour l'export | spaces |
 | library, sessions | Écrire le contenu d'un espace importé ([import](../../features/local-mode/domaine.md#import-dun-espace)) | spaces |
 | library, sessions | Effacer tout le contenu d'un espace, par un port commun | spaces |
-| [profiles](../../features/accounts/domaine.md#la-feature-profiles) | Quels noms affichent ces comptes ? | spaces, library |
-| Comptes, du socle | Quels comptes existent encore ? | spaces |
+| [profiles](../../features/accounts/domaine.md#la-feature-profiles) | Quels noms affichent ces comptes ? | spaces |
+| Comptes, du socle | Quels comptes existent encore ? Quelle adresse et quelle langue a ce compte ? | spaces |
+| E-mail, du socle | Prévenir les membres d'un espace effacé (R-SPA-45) | spaces |
+| Fichiers, du socle | Lire l'image d'un document, l'effacer avec lui | library |
 
 ### Événements
 
@@ -194,7 +199,8 @@ flowchart LR
     ACC -->|"UserAccountDeleted"| LIB
     SPA -->|"SpaceCreated"| LIB
     LIB -->|"InitialFoldersCreated, FolderDeleted, DocumentsPurged"| SES
-    LIB -->|"DocumentVisibilityChanged, DocumentTrashed, DocumentRestored"| SES
+    LIB -->|"DocumentVisibilityChanged, DocumentTrashed, DocumentRestored, SharedDocumentChanged"| SES
+    LIB -->|"DocumentsPurged"| SPA
     SES -->|"SessionClosed"| SPA
     SES -->|"SessionClosed, DocumentPinned, DocumentUnpinned"| RT
     SPA -->|"GuestAccessCreated, pour la vue du MJ"| RT

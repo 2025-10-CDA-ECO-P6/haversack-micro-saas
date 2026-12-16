@@ -30,7 +30,7 @@ Les ports et les événements qui les relient sont réunis dans
 | Sujet | Page |
 |---|---|
 | Décider qui lit et qui écrit | [Accès aux espaces](../../architecture/acces-aux-espaces.md) |
-| Prévenir les joueurs en direct | [Temps réel](../../architecture/temps-reel.md) |
+| Prévenir les joueurs et le MJ en direct | [Temps réel](../../architecture/temps-reel.md) |
 | Effacer un espace après sa corbeille | [Espaces](../../features/spaces/domaine.md#supprimer-puis-effacer-un-espace) |
 | Effacer un compte | [Comptes](../../features/accounts/domaine.md#supprimer-le-compte) |
 | Passer du mode local au compte | [Mode local](../../features/local-mode/domaine.md#import-dun-espace) |
@@ -54,6 +54,7 @@ sequenceDiagram
     SP-->>SE: MJ, espace modifiable
     SE->>SE: Créer la session LIVE
     SE-->>MJ: Vue session
+    MJ->>RT: Ouvrir le canal
 
     MJ->>SP: Créer un lien de session
     SP->>SE: Cette session est-elle dans cet espace ?
@@ -64,6 +65,8 @@ sequenceDiagram
     J->>SP: Ouvrir le lien, donner son nom
     SP->>SP: Créer un accès invité personnel
     SP-->>J: Entrée dans la session
+    SP--)RT: GuestAccessCreated
+    RT--)MJ: Signal : la vue a changé
     J->>SE: Lire la vue joueur
     SE->>SP: Accès ?
     SP-->>SE: Invité de cette session

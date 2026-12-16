@@ -60,6 +60,7 @@ flowchart LR
     APP -->|"S2 connexion"| GOOGLE
     PLAYER -->|"S3 lecture"| PROXY
     RT -.->|"S4 signal"| PLAYER
+    RT -.->|"S4 signal"| APP
     API -->|"S2 vérification"| GOOGLE
     API --> MAIL
     API --> DB
@@ -148,11 +149,13 @@ Tout ce tableau est fait. Les valeurs sont dans [la configuration](../configurat
 À décider :
 
 - **La durée maximale d'une session.** Le réglage existe mais n'a pas de valeur par défaut : une session
-  utilisée chaque semaine ne finit donc jamais.
+  utilisée chaque semaine ne finit donc jamais. Proposition : 7 jours depuis la connexion
+  (`MaximumSessionLifetimeInDays`), pour borner l'usage d'un jeton volé. Le prix est une reconnexion par semaine.
 - **L'algorithme de hachage.** Proposition : garder celui d'ASP.NET Core Identity (PBKDF2), sans dépendance de plus, et
   augmenter son nombre de tours selon la recommandation OWASP du moment. Argon2id résiste mieux, mais demande une
   bibliothèque externe. Rien n'est réglé dans le code.
-- **Les règles de composition du mot de passe.** Le socle les active ; une longueur seule serait plus simple.
+- **Les règles de composition du mot de passe.** Le socle les active. Proposition : la longueur seule. Le NIST
+  (SP 800-63B) déconseille ces règles, qui rendent les mots de passe plus prévisibles.
 
 À régler : le lien de réinitialisation vaut 15 minutes pour Haversack, contre une heure par défaut.
 

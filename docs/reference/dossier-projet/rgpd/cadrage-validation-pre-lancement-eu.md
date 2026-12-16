@@ -15,9 +15,22 @@ Aucun juriste n'a encore été saisi.
 |---|---|---|---|
 | 1 | Le service vise-t-il des enfants ? L'article 8 s'applique-t-il, alors que les comptes reposent sur le contrat et les invités sur l'intérêt légitime ? Quel âge par pays (15 ans en France) ? Un mineur peut-il accepter les conditions ? | Service tout public, 16 ans attestés par prudence, sans vérification | Vérifier l'âge, ou recueillir l'accord d'un parent |
 | 2 | Haversack est-il sous-traitant du MJ pour le contenu qui décrit d'autres personnes (art. 28) ? L'espace personnel est-il concerné ? | Sous-traitant, au moins pour les espaces partagés | Haversack devient responsable, et doit informer ces personnes |
-| 3 | L'intérêt légitime tient-il pour le nom des invités, et pour les contributions gardées après un départ ? | Oui, données minimes et autres membres à protéger | Demander un consentement, ou effacer les contributions |
+| 3 | L'intérêt légitime tient-il pour le nom des invités, et pour les contributions gardées après un départ ? | Oui, données minimes et autres membres à protéger ([arguments](#le-nom-dun-invité)) | Revoir la base du nom, ou effacer les contributions |
 | 4 | Peut-on effacer tout l'espace personnel avec le compte, sans délai (art. 17) ? | Oui, personne d'autre n'y a accès | Prévoir un délai ou un avertissement |
 | 5 | Comment traiter une adresse utilisée par quelqu'un qui ne la possède pas ? | La question a presque disparu : un compte naît après la preuve de l'adresse ([inscription](../../../features/accounts.md#registration-and-email-confirmation)) | Confirmer que rien ne reste à traiter |
+
+### Le nom d'un invité
+
+Ébauche d'arguments pour l'intérêt légitime, que le juriste doit peser et compléter :
+
+- **Nécessaire** : sans nom, la table ne sait pas qui est là. C'est le seul identifiant demandé.
+- **Proportionné** : la personne le donne elle-même, un pseudonyme suffit, et aucun profil n'en est tiré.
+- **Attendu** : autour d'une table de jeu de rôle, on s'attend à être reconnu par un nom.
+
+Deux autres bases sont écartées :
+
+- **Le consentement** se retire à tout moment : il faudrait alors effacer le nom en pleine partie.
+- **Le contrat** lie Haversack au MJ. L'invité, qui entre sans s'inscrire, n'en a pas avec Haversack.
 
 ## Questions liées
 

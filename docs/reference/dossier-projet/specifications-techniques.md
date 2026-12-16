@@ -64,6 +64,7 @@ Les données elles-mêmes sont dans [le modèle de données](donnees.md).
 | Une ressource que l'appelant ne peut pas voir répond `404` | Fait pour les comptes et les fichiers, prévu pour les espaces | [404 ou 403](../../architecture/acces-aux-espaces.md#404-ou-403) |
 | Une création peut être renvoyée sans doublon | Fait | [Idempotency-Key](../../architecture/http-api.md#idempotency-key) |
 | L'import d'un espace dépasse la taille de requête permise par défaut | 10 Mio, sur la route d'import seule | [Mode local](../../features/local-mode.md) |
+| L'enregistrement d'un document la dépasse aussi | Décidé : 1 Mio au plus, images à part (R-LIB-45) | [Bibliothèque](../../features/library/regles.md) |
 
 ### Temps réel
 
@@ -104,8 +105,15 @@ local, seule la capacité de l'appareil limite.
 |---|---|
 | Comment la feature spaces apprend qu'un compte est né | [Comptes](../../features/accounts/domaine.md#sinscrire-par-e-mail) |
 | Comment envoyer une image. La politique du navigateur (`connect-src 'self'`) bloque l'envoi direct vers le stockage : passer par l'API, ou ouvrir la règle | [Bibliothèque](../../features/library/domaine.md#à-décider) |
-| La taille maximale d'un document. Le socle accepte 64 Kio par requête, trop peu pour un long scénario | [Bibliothèque](../../features/library/domaine.md#à-décider) |
 | Quand effacer un compte Google resté sans nom ni attestation d'âge. Proposition : 7 jours | [Comptes](../../features/accounts/regles.md) |
 | Garder un serveur Node.js pour la page d'accueil, ou la produire en fichiers fixes, plus légers à héberger | Le socle la rend par un serveur ([conteneurs](dossier-d-architecture.md#conteneurs)) |
+| La durée maximale d'une session de connexion. Proposition : 7 jours | [Sécurité](securite.md#comptes-et-sessions) |
+| L'algorithme de hachage des mots de passe, et son nombre de tours | [Sécurité](securite.md#comptes-et-sessions) |
+| Les règles de composition du mot de passe. Proposition : la longueur seule | [Sécurité](securite.md#comptes-et-sessions) |
+| Les détails du cookie d'invité : contenu, durée, défense contre les autres sites, deux sessions dans un navigateur | [Accès aux espaces](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider) |
+| Le repli du canal en direct : coût mesuré, seuil, retour au canal | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
+| Les intervalles du canal : maintien, relecture de la vue, fermeture des connexions sans accès | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
+| L'emplacement du code du canal : la feature sessions, ou un module à part | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
+| Le passage de l'API à plusieurs instances : quand, et avec quel relais | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
 | Où est notée l'offre d'un compte, gratuite ou Pro | Aucune table ne la porte encore ([modèle de données](donnees.md#à-décider)) |
 | L'offre d'hébergement | [Note de cadrage](note-de-cadrage.md#à-décider) |

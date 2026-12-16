@@ -29,13 +29,13 @@ Les durées et les effacements sont détaillés dans
 | PR-03 | Effacer les données d'une personne qui supprime son compte | Titulaire : compte, espaces, documents privés | Obligation légale | Immédiat | Compte fait, features prévues |
 | PR-04 | Garder les contributions partagées dans les espaces des autres | Auteur : textes `PUBLIC` et `GM_ONLY`, sans son nom | Intérêt légitime, mise en balance à faire | Vie de l'espace | Après le MVP |
 | PR-05 | Confirmer à une personne la suppression de son compte | Titulaire : adresse e-mail | Obligation légale | Le temps de l'envoi | Prévu |
-| PR-06 | Reconnaître un invité pendant la session | Invité : nom d'affichage, session, personnage associé | Intérêt légitime, mise en balance à faire | 90 jours au plus après la fin de l'accès | Prévu |
+| PR-06 | Reconnaître un invité pendant la session | Invité : nom d'affichage, session, personnage associé | Intérêt légitime, à valider ([ébauche d'arguments](cadrage-validation-pre-lancement-eu.md#le-nom-dun-invité)) | 90 jours au plus après la fin de l'accès | Prévu |
 | PR-07 | Protéger et dépanner l'accès des invités | Invité : adresse IP, horodatages | Intérêt légitime, à valider | 30 jours au plus après la fin de l'accès | Prévu |
 | PR-08 | Mesurer l'usage pour valider le produit | MJ : compteurs et dates, sans contenu. Joueurs et invités : le fait qu'un document partagé a été ouvert, sans dire par qui | À valider | 12 mois au plus, à valider | Prévu |
 | PR-09 | Recontacter un MJ volontaire | Aucune donnée | — | — | Abandonné : l'application ne demande pas d'adresse de contact |
 | PR-10 | Héberger ce que le MJ écrit sur d'autres personnes | Personnes décrites : texte libre | Haversack serait sous-traitant du MJ, à valider | Vie de l'espace | Prévu |
 | PR-11 | Détecter et comprendre les attaques sur les comptes | Titulaire ou visiteur : identifiant du compte, adresse IP, navigateur, heure | Intérêt légitime, à valider | 90 jours, même après la suppression du compte | Fait |
-| PR-12 | Enregistrer le contenu de la personne | MJ et joueurs : espaces, documents, sessions, fichiers | Exécution du contrat, à valider | Vie du compte ou de l'espace ; 30 jours en corbeille | Prévu |
+| PR-12 | Enregistrer le contenu de la personne | MJ et joueurs : espaces, documents, sessions, fichiers, trace des imports | Exécution du contrat, à valider | Vie du compte ou de l'espace ; 30 jours en corbeille | Prévu |
 | PR-13 | Répondre aux demandes de droits | Demandeur : message, nom, espace, dates | Obligation légale, à valider | À décider | Prévu, [procédure](procedure-droits-invites.md) |
 
 Précisions :

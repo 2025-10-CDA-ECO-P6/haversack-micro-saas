@@ -10,8 +10,8 @@ Haversack aide le maître du jeu à préparer ses parties de jeu de rôle, à le
 qu'il choisit. Ce dossier présente le projet à une personne qui le découvre : un jury, un juriste, un
 partenaire. Chaque page résume un sujet et renvoie à la page qui fait foi.
 
-**État du projet.** Le socle technique existe : comptes, sessions de connexion, fichiers, tâches de fond. Les
-fonctions propres à Haversack sont conçues, pas encore codées.
+**État du projet.** Le socle technique existe : comptes, sessions de connexion, fichiers, tâches de fond. L'outil
+qui mesure une page aussi. Les fonctions propres à Haversack sont conçues, pas encore codées.
 
 ## Trois mots à distinguer
 

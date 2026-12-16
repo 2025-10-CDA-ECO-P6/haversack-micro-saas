@@ -35,6 +35,11 @@ maître du jeu (MJ), au sens de l'article 28 du RGPD
 | g. Effacer ou rendre les données | Export, puis suppression |
 | h. Prouver et accepter le contrôle | À rédiger |
 
+## À décider
+
+À quel moment le MJ accepte-t-il cet accord : avec les conditions générales, à la création d'un espace partagé, ou à la
+première invitation ?
+
 ## À ne pas écrire
 
 - Que les données sont chiffrées sur l'appareil en mode local : elles ne le sont pas.

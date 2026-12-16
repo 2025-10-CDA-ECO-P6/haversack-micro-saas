@@ -91,7 +91,8 @@ Vous pouvez demander à voir, corriger, effacer ou récupérer vos données, à 
 opposer. Beaucoup de ces gestes se font dans l'application : modifier votre nom, exporter un espace,
 supprimer votre compte. Pour le reste, écrivez à : adresse à compléter.
 
-Nous répondons sous un mois. Une demande complexe peut prendre deux mois de plus ; nous vous prévenons alors.
+Nous répondons sous un mois. Une demande complexe peut prendre deux mois de plus ; nous vous en donnons alors la raison
+pendant le premier mois.
 
 Si notre réponse ne vous convient pas, vous pouvez saisir la CNIL, sur www.cnil.fr.
 
@@ -102,7 +103,7 @@ Haversack s'adresse aux personnes de 16 ans ou plus.
 ## Sécurité
 
 Vos échanges avec le service passent par une connexion chiffrée. Votre mot de passe n'est jamais enregistré
-en clair. Vous pouvez voir vos sessions ouvertes et les fermer. Aucun système n'est sans faille : en cas
+en clair. Aucun système n'est sans faille : en cas
 d'incident qui vous expose, nous vous préviendrons quand la loi le demande.
 
 ## Cookies

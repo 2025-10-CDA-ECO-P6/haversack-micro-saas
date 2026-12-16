@@ -123,7 +123,7 @@ C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 | Landing préparée d'avance au lieu d'être calculée à chaque visite (RGESN 7.1) | Une décision : la sécurité actuelle demande un calcul par visite ([raison](../../../features/web-frontend.md#images-and-headers)) |
 | Inspection des fichiers moins fréquente quand rien n'est déposé | Une mesure de sa consommation |
 | Essai de charge lancé seulement s'il y a du changement (RGESN 3.7) | Une décision sur la CI |
-| Taille maximale d'un document (RGESN 4.11) | [La décision de la bibliothèque](../../../features/library/domaine.md#à-décider) |
+| Taille maximale d'un document (RGESN 4.11) | L'éditeur. La limite est décidée : 1 Mio, images à part ([R-LIB-45](../../../features/library/regles.md)) |
 | Critères de l'hébergeur (RGESN 8.1 à 8.7) | Le choix de l'hébergeur, avec P6 |
 
 ## Plan d'action
@@ -131,9 +131,9 @@ C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 | Étape | Action | Moyen | Preuve attendue | Quand |
 |---|---|---|---|---|
 | 1 | Valider objectifs et pratiques | Porteur | Accord daté dans le [journal](../ecoconception.md#journal-des-échanges) | Avant le code |
-| 2 | P1 sur la Landing | Configuration et test | Mesure avant et après | Possible tout de suite |
-| 3 | P4 : intégrer l'outil | Navigateur automatisé, CI | Relevé produit sans erreur | Avant le premier écran |
-| 4 | Première mesure de UF1, **avant** optimisation | Outil de P4 | Relevé daté, avec le commit | Dès que le parcours existe |
+| 2 | P4 : intégrer l'outil | Navigateur automatisé, CI | Relevé produit sans erreur | Fait le 15 décembre 2026 |
+| 3 | Première mesure de UF1, **avant** toute optimisation | Outil de P4 | Relevé daté, avec le commit | Ticket T7 du [backlog](../../../../conception/backlog.md) |
+| 4 | P1, sur l'App et la Landing | Configuration et test | Mesure avant et après | Ticket T8, pas avant la mesure |
 | 5 | P5 sur UF1 | Vieil appareil à trouver | Compte rendu d'essai | Juste après |
 | 6 | P2 et P3 | Bibliothèque | Tests et relevé | Avec les images |
 | 7 | P6 | Essai de charge, réponses de l'hébergeur | Relevé et raison du choix | Avant la mise en ligne |
@@ -150,7 +150,7 @@ passe. Un test absent compte comme un échec. Ce n'est ni un score RGESN, ni une
 | P1 | En partie : App seulement, pour une autre raison | À écrire | Non |
 | P2 | Non | À écrire | Non |
 | P3 | Non | À écrire | Non |
-| P4 | Non | À écrire | Non |
+| P4 | En partie : premier chargement | Fait pour le premier chargement, vu échouer ; à étendre à chaque écran | Non |
 | P5 | Non | À faire | Non |
 | P6 | Non | À compléter | Non |
 
@@ -163,4 +163,4 @@ change ici, avec la raison.
 |---|---|---|---|
 | | | | |
 
-**Vide** : aucune mise en œuvre n'a commencé.
+**Vide** : aucun blocage noté.

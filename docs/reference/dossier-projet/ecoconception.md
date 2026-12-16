@@ -7,8 +7,9 @@ description: Le cadrage de la démarche d'écoconception, engagée sans résulta
 # Écoconception
 
 **La démarche est engagée, sans résultat à ce jour.** Le porteur du projet a accepté les objectifs et les seuils de
-départ le 15 décembre 2026. Aucune pratique n'est encore appliquée.
-Aucune réduction n'est démontrée. Le produit n'est pas « écoconçu » et cette page ne permet pas de l'affirmer.
+départ le 15 décembre 2026. Une seule pratique est appliquée en partie :
+le [budget de premier chargement](ecoconception/referentiel.md#p4--un-budget-par-écran-contrôlé-en-ci). Aucune
+réduction n'est démontrée. Le produit n'est pas « écoconçu » et cette page ne permet pas de l'affirmer.
 
 | Mot employé ici | Sens |
 |---|---|
@@ -32,14 +33,15 @@ Aucune réduction n'est démontrée. Le produit n'est pas « écoconçu » et ce
 flowchart LR
     A["Analyser<br/>estimation faite"] --> B["Cadrer<br/>objectifs acceptés"]
     B --> C["Choisir les pratiques<br/>proposé"]
-    C --> D["Coder et tester<br/>à faire"]
+    C --> D["Coder et tester<br/>P4 en partie"]
     D --> E["Mesurer<br/>squelette seulement"]
     E -->|"nouveaux chiffres"| A
 ```
 
 En texte : l'analyse donne les points chauds ; le cadrage fixe les objectifs ; le référentiel choisit les pratiques ;
 le code les applique avec leurs tests ; la mesure vérifie, puis corrige l'analyse. Aujourd'hui, les trois premières
-étapes ont une première version. La quatrième n'a pas commencé. La cinquième n'a porté que sur des pages d'exemple.
+étapes ont une première version. La quatrième a commencé par le contrôle du
+premier chargement. La cinquième n'a porté que sur des pages d'exemple.
 
 ## Ce que dit l'analyse
 
@@ -164,7 +166,7 @@ Ils viennent de la confidentialité, du coût ou de la simplicité. **Ce ne sont
 |---|---|---|---|
 | Le mode local n'envoie rien au serveur ([règles](../../features/local-mode/regles.md#rien-ne-sort-du-navigateur)) | Ni transfert ni stockage en ligne pour le contenu | L'application est quand même téléchargée | Prévu |
 | Le canal en direct n'envoie qu'un signal ([temps réel](../../architecture/temps-reel.md#ce-que-le-canal-transporte)) | Messages courts | Connexion longue, et relecture régulière pour rattraper un signal perdu | Prévu |
-| La corbeille se vide après 30 jours, et emporte les images | Moins d'accumulation | Les sessions ne se suppriment pas au MVP ([R-SES-33](../../features/sessions/regles.md#cycle-de-vie)), et le texte n'a pas de limite | Prévu |
+| La corbeille se vide après 30 jours, et emporte les images | Moins d'accumulation | Les sessions ne se suppriment pas au MVP ([R-SES-33](../../features/sessions/regles.md#cycle-de-vie)), et un document pèse jusqu'à 1 Mio de texte (R-LIB-45) | Prévu |
 | Un seuil de poids arrête la construction d'une app | Évite une très grosse dérive | Valeurs par défaut d'Angular, trop hautes pour garantir une page légère : `src/Web/apps/App/angular.json` | Fait |
 | Ni publicité, ni outil de mesure externe | Pas de script tiers | - | Prévu |
 | L'image d'un document passe par le document et par le serveur ([R-LIB-42](../../features/library/regles.md#images)) | Permet un cache qui respecte les droits | Sans cache ni réduction, chaque lecture renvoie tout ([P2](ecoconception/referentiel.md#p2--servir-une-image-à-sa-taille-utile), [P3](ecoconception/referentiel.md#p3--revalider-au-lieu-de-retélécharger)) | Décidé, à coder |
@@ -186,7 +188,7 @@ Le dossier se prépare sur Haversack, encore en conception. L'examen est prévu 
 | C1. Conduire une analyse du cycle de vie simplifiée | 10 | Méthode, unités, calcul par phase et par composant, marges | Valider les hypothèses, remplacer le découpage par composant par des mesures, partager les résultats |
 | C2. Contribuer au cadrage | 12 | Axes, budget, conditions, deux options, questionnaire vide, plan à adapter | Réponses au questionnaire, charge, échange daté avec les parties prenantes |
 | C3. Élaborer un référentiel | 12 | Six pratiques avec source, test et priorité ; indicateur ; objectifs non couverts | Accord sur les pratiques, échéances, partage |
-| C4. Optimiser et tester | 6 | **Rien.** Aucune pratique n'est encore appliquée au titre de la démarche | Code, tests, blocages notés, mise à jour du référentiel |
+| C4. Optimiser et tester | 6 | P4 en partie : budget du premier chargement, contrôlé en CI et vu échouer | Le reste du code, tests, blocages notés, mise à jour du référentiel |
 | C5. Évaluer avec un outil | 11 | Stratégie, choix d'outil, outil intégré au projet, deux relevés du squelette | Mesure d'un vrai parcours, causes, progrès, conformité mise à jour |
 
 Sur 51 critères, 30 peuvent se préparer sans code, 6 demandent en plus une autre personne, et 15 attendent du code : tout

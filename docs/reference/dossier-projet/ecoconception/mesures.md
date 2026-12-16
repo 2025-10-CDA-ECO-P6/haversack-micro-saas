@@ -6,8 +6,8 @@ description: Ce que le projet mesure et avec quel outil, le premier relevé du s
 
 # Mesures
 
-**Haversack n'est pas encore mesuré.** Le seul relevé porte sur la page d'exemple d'Angular, la même dans les deux apps. Il
-sert de point de départ technique, pas de résultat du produit. Aucun progrès n'est donc démontré.
+**Haversack n'est pas encore mesuré.** Les deux relevés portent sur la page d'exemple d'Angular, la même dans les
+deux apps. Ils servent de point de départ technique, pas de résultat du produit. Aucun progrès n'est donc démontré.
 
 ## Relevé du 15 décembre 2026
 
@@ -121,6 +121,6 @@ du joueur.
 
 ## Premiers axes d'amélioration
 
-1. Compresser la Landing, puis refaire le même relevé, en cinq passes.
-2. Mesurer UF1 **avant** de l'optimiser. Si le parcours est déjà léger, le gain sera petit : le dire, et montrer que le
-   budget est tenu.
+1. Mesurer UF1 **avant** d'optimiser quoi que ce soit, la Landing comprise. Si le parcours est déjà léger, le gain sera
+   petit : le dire, et montrer que le budget est tenu.
+2. Compresser la Landing, puis refaire le même relevé, en cinq passes.
