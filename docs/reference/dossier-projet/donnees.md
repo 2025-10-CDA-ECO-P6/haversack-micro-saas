@@ -67,7 +67,7 @@ erDiagram
 | Schéma de base | Tables | État | Page |
 |---|---|---|---|
 | spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Prévu | [Espaces](../../features/spaces/domaine.md#données) |
-| library | Dossiers, types, documents, blocs, liens, tags | Prévu | [Bibliothèque](../../features/library/domaine.md#données) |
+| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Prévu | [Bibliothèque](../../features/library/domaine.md#données) |
 | sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
 | profiles | Profils | Prévu | [Comptes](../../features/accounts/domaine.md#données) |
 | identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/persistence-model.md#one-database-a-schema-per-feature) |
@@ -92,7 +92,6 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `Name` | texte, 200 | Oui | Nom donné par le MJ |
 | `Description` | texte | Non | Présentation |
 | `GameSystem` | texte | Non | Système de jeu. Vide : générique |
-| `Slug` | texte, 100 | Oui | Nom court, unique chez un propriétaire |
 | `Type` | liste | Oui | `CAMPAIGN`, `ONE_SHOT`, `PERSONAL` |
 | `Status` | liste | Oui | `ACTIVE`, `ARCHIVED`, `TRASHED` ; `FROZEN` après le MVP |
 | `TrashedAt` | date et heure | Non | Mise en corbeille |
@@ -140,6 +139,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `SpaceId`, `SessionId` | uuid | Oui | Espace et session ouverts |
 | `UserId` | uuid | Non | Compte, si la personne en a un |
 | `DisplayName` | texte, 100 | Sans compte | Nom saisi à l'entrée |
+| `TokenHash` | texte | Sans compte | Empreinte du jeton que porte le cookie de l'invité. Unique. Vide si l'accès est relié à un compte |
 | `CharacterId` | uuid | Non | Personnage joué |
 | `Status` | liste | Oui | `ACTIVE`, `EXPIRED`, `REVOKED`, `CONVERTED` |
 | `ExpiresAt` | date et heure | Non | Fin prévue. Vide tant que la session dure |
@@ -218,6 +218,13 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `Order` | entier | Oui | Place de la citation. Pour un scénario, l'ordre des scènes |
 | `DocumentId`, `Value` | uuid ; texte, 50 | Oui | Le document, et le tag posé |
 
+**`UncitedImages`** : une image que plus aucun document ne cite, en attente d'effacement (R-LIB-54).
+
+| Donnée | Type | Obl. | Sens |
+|---|---|---|---|
+| `FileId` | uuid | Oui | Le fichier |
+| `Since` | date et heure | Oui | Première fois vue sans document |
+
 ### Sessions
 
 **`Sessions`** : une séance.
@@ -243,6 +250,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 |---|---|---|---|
 | `SessionPinnedDocuments` | `SessionId`, `DocumentId` | uuid | Un document gardé sous la main |
 | `SessionLiveNotes` | `SessionId`, `DocumentId` | uuid | Une note rattachée à la séance |
+| `SessionLiveNotes` | `LocalCreatedAt` | date et heure | Date d'une note venue du mode local, pour l'ordre seulement. Vide hors import |
 | `SessionViewConfigs` | `Id`, `SpaceId` | uuid | La vue d'un espace, une seule par espace |
 | `SessionViewConfigs` | `LastModifiedAt` | date et heure | Dernière modification |
 | `SessionViewFolders` | `SessionViewConfigId`, `FolderId` | uuid | Un dossier mis en avant |
@@ -259,6 +267,9 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | Compte : empreinte du mot de passe | texte | Non | Vide avec Google seul | Fait |
 | Inscription en attente : adresse, empreinte du mot de passe, langue | texte | Oui | Effacée environ un jour après le dernier code | Fait |
 | Compte : langue | texte | Non | Langue des e-mails | Fait |
+| Compte : naissance par Google | oui ou non | Oui | Retrouver un compte resté sans nom (R-ACC-17) | Prévu |
+| Compte : dernière connexion | date et heure | Oui | Repérer un compte inactif (R-ACC-22) | Prévu |
+| Compte : e-mail d'inactivité | date et heure | Non | Date d'envoi. Vide après une connexion | Prévu |
 
 Les tables du compte appartiennent au socle : leurs colonnes exactes sont dans ses migrations.
 
@@ -282,7 +293,4 @@ Les durées et l'effacement sont dans
 **Prévu.** Le modèle physique de Haversack sera tiré de la vraie base après les premières migrations de ses
 features. Le dessiner avant donnerait une seconde version, qui divergerait.
 
-## À décider
-
-Aucune table ne note l'offre d'un compte, gratuite ou Pro. Au MVP, tous les comptes sont gratuits ; la
-question se posera avec l'offre Pro.
+Aucune table ne note l'offre d'un compte : tous sont gratuits tant que l'offre Pro n'existe pas.

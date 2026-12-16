@@ -34,7 +34,7 @@ qui mesure une page aussi. Les fonctions propres à Haversack sont conçues, pas
 | L'avis du juriste | [Validation juridique](rgpd/cadrage-validation-pre-lancement-eu.md) |
 | Un test d'intrusion ou un audit externe | [Limites de la sécurité](securite.md#limites) |
 | Les sauvegardes, la procédure en cas de violation, l'adresse de signalement | [Dettes connues](securite.md#dettes-connues) |
-| La machine de production, les dates, le budget | [À décider](note-de-cadrage.md#à-décider) |
+| La machine de production, les dates, le budget | [Points ouverts](points-ouverts.md) |
 
 ## Quelle question, quelle page
 
@@ -51,6 +51,8 @@ qui mesure une page aussi. Les fonctions propres à Haversack sont conçues, pas
 | Comment sait-on que cela marche ? | [Stratégie de test et de recette](strategie-de-test.md) |
 | Qu'est-ce qui menace le produit, et qu'est-ce qui le protège ? | [Sécurité](securite.md) |
 | Que fait-on pour l'environnement ? | [Écoconception](ecoconception.md) |
+| Où trouver un schéma ? | [Carte des schémas](schemas.md) |
+| Qu'est-ce qui attend encore une réponse, et de qui ? | [Points ouverts](points-ouverts.md) |
 
 ## Données personnelles
 

@@ -12,14 +12,14 @@ maître du jeu (MJ), au sens de l'article 28 du RGPD
 
 | # | Section | Matière connue | À compléter |
 |---|---|---|---|
-| 1 | Objet et durée | Héberger le contenu des espaces, tant que le compte existe | Forme de l'accord : annexe des conditions d'utilisation, ou contrat séparé |
+| 1 | Objet et durée | Héberger le contenu des espaces, tant que le compte existe | Forme de l'accord : annexe des conditions d'utilisation, ou contrat séparé. Il [s'accepte avec elles](#acceptation) |
 | 2 | Nature et but | Enregistrer, afficher, partager selon le choix du MJ, rechercher, exporter, effacer | — |
 | 3 | Données et personnes | Texte libre et fichiers ; joueurs et autres personnes décrites. Des données sensibles sont possibles | Faut-il les interdire ou les encadrer ? |
 | 4 | Obligations du sous-traitant | Les huit points de l'article 28, ci-dessous | Rédaction |
 | 5 | Autres sous-traitants | Hébergeur, stockage des fichiers, service d'e-mails | Noms, pays, préavis en cas de changement |
 | 6 | Sécurité (art. 32) | [Sécurité](../securite.md), en distinguant fait et prévu | Engagements retenus |
 | 7 | Aide pour les droits | Export d'un espace, modification et suppression par le MJ | Délai de réponse au MJ |
-| 8 | Fin de l'accord | [Conservation et effacement](conservation-et-effacement.md) : 30 jours en corbeille, immédiat avec le compte | Sort des sauvegardes |
+| 8 | Fin de l'accord | [Conservation et effacement](conservation-et-effacement.md) : 30 jours en corbeille, immédiat avec le compte ; 30 jours de plus dans les sauvegardes | Rédaction |
 | 9 | Contrôle et audit | — | Forme, fréquence, coût |
 
 ## Les huit obligations
@@ -35,10 +35,9 @@ maître du jeu (MJ), au sens de l'article 28 du RGPD
 | g. Effacer ou rendre les données | Export, puis suppression |
 | h. Prouver et accepter le contrôle | À rédiger |
 
-## À décider
+## Acceptation
 
-À quel moment le MJ accepte-t-il cet accord : avec les conditions générales, à la création d'un espace partagé, ou à la
-première invitation ?
+Le MJ accepte cet accord en même temps que les conditions générales. L'avis du juriste est attendu.
 
 ## À ne pas écrire
 

@@ -20,7 +20,7 @@ pas de publicité. Les traitements sont dans [le registre](registre-des-traiteme
 | Question | Réponse |
 |---|---|
 | Collecte-t-on le minimum ? | Un compte demande une adresse et un nom d'affichage. Un invité donne seulement un nom. Le mode local ne demande rien |
-| La durée est-elle limitée ? | Oui, sauf les lignes « à décider » de [Conservation et effacement](conservation-et-effacement.md#durées) |
+| La durée est-elle limitée ? | Oui, dans [Conservation et effacement](conservation-et-effacement.md#durées). Certaines durées restent à valider |
 | La personne est-elle informée ? | Prévu, dans la politique de confidentialité et à côté des champs |
 | Peut-elle exercer ses droits ? | Prévu dans l'application, et par une [procédure](procedure-droits-invites.md) pour les invités |
 

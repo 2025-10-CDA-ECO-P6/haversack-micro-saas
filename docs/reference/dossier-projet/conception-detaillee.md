@@ -1,13 +1,13 @@
 ---
 type: reference
 title: Conception détaillée
-description: Où lire la conception de chaque feature, une partie suivie de bout en bout à travers elles, et la liste des schémas du projet.
+description: Où lire la conception de chaque feature, et une partie suivie de bout en bout à travers elles.
 ---
 
 # Conception détaillée
 
-La conception de chaque feature vit avec elle. Cette page sert d'entrée : elle dit où lire quoi, suit une partie
-entière à travers les features, et liste les schémas.
+La conception de chaque feature vit avec elle. Cette page sert d'entrée : elle dit où lire quoi et suit une partie
+entière à travers les features.
 
 Seuls les comptes sont codés. Le reste est prévu.
 
@@ -65,7 +65,8 @@ sequenceDiagram
     J->>SP: Ouvrir le lien, donner son nom
     SP->>SP: Créer un accès invité personnel
     SP-->>J: Entrée dans la session
-    SP--)RT: GuestAccessCreated
+    SP--)SE: GuestAccessCreated
+    SE--)RT: Prévenir le MJ
     RT--)MJ: Signal : la vue a changé
     J->>SE: Lire la vue joueur
     SE->>SP: Accès ?
@@ -101,52 +102,4 @@ sequenceDiagram
 
 ## Les schémas du projet
 
-Chaque schéma vit dans une seule page.
-
-### Besoin
-
-| Sujet | Page |
-|---|---|
-| Cas d'utilisation par acteur, dépendances | [Cas d'utilisation](cas-d-utilisation.md) |
-| Carte d'expérience, déroulement et stories | La page « besoin » de chaque feature : [mode local](../../features/local-mode/besoin.md), [espaces](../../features/spaces/besoin.md), [bibliothèque](../../features/library/besoin.md), [sessions](../../features/sessions/besoin.md), [comptes](../../features/accounts/besoin.md), [recherche](../../features/search/besoin.md) |
-| Enchaînement des écrans | [Interface](../interface.md#navigation), et en résumé [le cahier des charges](cahier-des-charges.md#carte-de-navigation) |
-
-### Structure
-
-| Sujet | Page |
-|---|---|
-| Contexte, conteneurs, intérieur de l'API, événements, déploiement | [Dossier d'architecture](dossier-d-architecture.md) |
-| Carte des features | [Cahier des charges](cahier-des-charges.md#carte-des-features) |
-| Couches et projets | [Architecture](../../architecture/README.md#four-layers-and-the-dependency-rule) |
-| Frontières de confiance | [Sécurité](securite.md#flux-de-données-et-frontières-de-confiance) |
-| Classes | [Espaces](../../features/spaces/domaine.md#agrégats), [bibliothèque](../../features/library/domaine.md#agrégats), [sessions](../../features/sessions/domaine.md#les-objets) |
-
-### États
-
-| Objet | Page |
-|---|---|
-| Espace, invitation, membre, accès invité | [Espaces](../../features/spaces/domaine.md#états) |
-| Document, visibilité et corbeille | [Bibliothèque](../../features/library/domaine.md#états) |
-| Session | [Sessions](../../features/sessions/domaine.md#les-états-dune-session) |
-| Espace local pendant la migration | [Mode local](../../features/local-mode/domaine.md#migration-vue-par-le-navigateur) |
-
-### Échanges dans le temps
-
-| Sujet | Page |
-|---|---|
-| Créer un espace, inviter, rejoindre, convertir un invité, associer un personnage, effacer | [Espaces](../../features/spaces/domaine.md#flux) |
-| Dossiers de départ, vie d'un document, scénario, partage | [Bibliothèque](../../features/library/domaine.md#flux) |
-| Vue, lancement, épinglage, création à la volée, fin, entrée du joueur | [Sessions](../../features/sessions/domaine.md#les-flux) |
-| Chercher | [Recherche](../../features/search/besoin.md#séquence-de-recherche) |
-| Inscription, connexion, Google, mot de passe, suppression | [Comptes](../../features/accounts/domaine.md) |
-| Import d'un espace | [Mode local](../../features/local-mode/domaine.md#import-dun-espace) |
-| Décision d'accès | [Accès aux espaces](../../architecture/acces-aux-espaces.md#la-décision) |
-| Diffusion en direct | [Temps réel](../../architecture/temps-reel.md#la-séquence) |
-| Gel des espaces, après le MVP | [Espaces, UC-15](../../features/spaces/besoin.md#uc-15--geler-les-espaces-au-retour-en-gratuit) |
-
-### Données
-
-| Sujet | Page |
-|---|---|
-| Modèle conceptuel, dictionnaire | [Modèle de données](donnees.md) |
-| Tables de chaque feature | [Modèle de données](donnees.md#modèle-logique) |
+La liste complète est dans [la carte des schémas](schemas.md).

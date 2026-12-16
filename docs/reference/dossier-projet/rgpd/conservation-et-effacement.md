@@ -15,24 +15,28 @@ juriste doit les valider avant l'ouverture au public.
 |---|---|---|---|
 | Inscription non confirmée | Code valable 15 minutes, inscription 1 heure, effacée environ un jour après le dernier code | Tâche de fond | Fait |
 | Compte et moyens de connexion | Vie du compte | Suppression du compte | Fait |
+| Compte inactif | 24 mois sans connexion, un e-mail, puis 30 jours. Se connecter annule l'effacement. Durée à valider | Tâche de fond | Prévu |
+| Compte Google resté sans nom ni attestation d'âge | 7 jours | Tâche de fond | Prévu |
 | Nom d'affichage | Vie du compte | Suppression du compte | Prévu |
+| Session de jeu : titre, résumé, dates | Vie de son espace, sans durée propre | Effacement de l'espace | Prévu |
 | Espace ou document en corbeille | 30 jours | Tâche de fond | Prévu |
-| Image d'un document | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
+| Image d'un document, et sa version réduite | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
+| Fichier que plus aucun document ne cite | 24 heures | Tâche de fond | Prévu |
 | Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Prévu |
 | Trace d'un import : identifiants, empreinte et date | Vie du compte, même si l'espace est effacé avant | Suppression du compte | Prévu |
 | Nom d'un invité | Usage jusqu'à la fin de l'accès, effacé 90 jours après au plus | Tâche de fond | Prévu |
 | Journaux techniques d'un invité | 30 jours au plus après la fin de l'accès | Tâche de fond | Prévu |
 | Journal de sécurité | 90 jours, réglable | Tâche de fond | Fait |
-| Sauvegardes | 30 jours | Rotation | À décider avec l'hébergement |
+| Sauvegardes | 30 jours | Rotation | Prévu |
 | Mesures d'usage | 12 mois au plus, le temps de juger les hypothèses. À valider | Tâche de fond | Prévu |
 | Données du mode local | La personne décide | Elle-même, son navigateur, ou une migration confirmée | Prévu |
-| Saisie en attente de réseau, avec un compte | Jusqu'à l'envoi, sur l'appareil | L'envoi au retour du réseau | Prévu |
+| Saisie en attente de réseau, avec un compte | Jusqu'à l'envoi ou la déconnexion, sur l'appareil | L'envoi au retour du réseau, ou la personne qui se déconnecte après un avertissement | Prévu |
 
 **Session jamais terminée.** Les durées d'un invité partent de la fin de son accès, donc de la clôture de la
 session. Une session oubliée se termine d'elle-même 24 heures après la dernière action du MJ
 ([R-SES-32](../../../features/sessions/regles.md)) : ces durées commencent donc toujours.
 
-**Sauvegardes.** Le socle n'en fait aucune. La durée de 30 jours est l'objectif. Une donnée effacée peut donc
+**Sauvegardes.** Le socle n'en fait aucune. Elles seront gardées 30 jours. Une donnée effacée peut donc
 rester dans une sauvegarde pendant ce temps. Après une restauration, les effacements faits depuis la
 sauvegarde doivent être rejoués : la procédure est à écrire.
 
@@ -56,7 +60,7 @@ dans [son domaine](../../../features/accounts/domaine.md#ce-que-chaque-feature-f
 | Journal de sécurité | Gardé jusqu'à 90 jours, sans adresse e-mail | Enquête en cas d'attaque |
 
 - L'écran demande d'abord de régler les espaces qui ont d'autres membres. Le serveur ne bloque pas : la
-  suppression est un droit. Les membres reçoivent un e-mail qui nomme l'espace, pas la personne (R-SPA-45).
+  suppression est un droit. Les membres actifs reçoivent un e-mail qui nomme l'espace, pas la personne (R-SPA-45).
 - Chaque feature efface à l'annonce de la suppression. Un balayage régulier rattrape une annonce perdue. Un
   court délai est donc possible.
 - Un texte gardé peut encore désigner son auteur par son contenu. Effacer le nom ne suffit pas toujours à
@@ -111,8 +115,6 @@ position, et son application à l'espace personnel, sont à valider. Le contrat 
 - La base légale de chaque traitement et la mise en balance des intérêts.
 - Les dates qui font foi si un document change d'espace juste avant une suppression. L'effacement étant
   immédiat, l'écart est faible : c'est l'espace où le document se trouve au moment de l'effacement qui compte.
-- Le sort des sauvegardes.
-- L'échéance d'un compte Google resté sans nom ni attestation. Proposition : 7 jours.
+- La durée d'inactivité d'un compte avant son effacement.
 - Les cas où le délai de réponse est prolongé.
 - La durée des mesures d'usage.
-- Le sort d'une saisie en attente de réseau, si la personne se déconnecte avant l'envoi.

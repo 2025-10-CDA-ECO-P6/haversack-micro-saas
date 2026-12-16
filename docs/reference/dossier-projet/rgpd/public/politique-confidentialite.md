@@ -36,7 +36,7 @@ vos données.
 | Données | Pourquoi | Base légale (à valider) |
 |---|---|---|
 | Adresse e-mail, mot de passe haché ou lien avec Google | Ouvrir votre compte et vous connecter | Contrat |
-| Adresse e-mail et langue | Vous prévenir si un espace dont vous êtes membre est effacé | À valider |
+| Adresse e-mail et langue | Vous prévenir si un espace dont vous êtes membre est effacé, ou si votre compte inactif va l'être | À valider |
 | Nom d'affichage | Vous présenter aux personnes de vos espaces | Contrat |
 | Espaces, documents, sessions, fichiers | Vous fournir le service | Contrat |
 | Heure, adresse IP et navigateur lors des connexions et des changements de sécurité | Protéger les comptes | Intérêt légitime |
@@ -65,11 +65,13 @@ lui (à valider). Adressez-vous d'abord à lui, ou à nous si vous ne pouvez pas
 |---|---|
 | Inscription non terminée | Environ un jour |
 | Compte et contenu | Jusqu'à leur suppression |
+| Compte resté sans connexion | 24 mois. Nous vous écrivons, puis nous l'effaçons 30 jours plus tard, sauf si vous vous connectez (à valider) |
+| Compte Google sans nom ni confirmation de l'âge | 7 jours |
 | Espace ou document mis à la corbeille | 30 jours |
 | Nom d'un invité | Au plus 90 jours après la fin de l'accès |
 | Traces techniques d'un invité | Au plus 30 jours après la fin de l'accès |
 | Journal de sécurité des comptes | 90 jours, même après la suppression du compte |
-| Sauvegardes | À compléter. Objectif : 30 jours |
+| Sauvegardes | 30 jours |
 | Compteurs d'usage | Au plus 12 mois (à valider) |
 
 ## Si vous supprimez votre compte

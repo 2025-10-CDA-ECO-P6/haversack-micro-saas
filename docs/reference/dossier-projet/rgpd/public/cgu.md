@@ -45,6 +45,8 @@ navigateur peut les effacer. Vous pouvez les exporter à tout moment.
 - Vous pouvez exporter chaque espace dans un format ouvert.
 - Vous répondez de ce que vous écrivez et partagez, y compris des droits d'auteur d'un livre de jeu et de ce
   qui concerne d'autres personnes. N'écrivez rien de sensible sur une personne réelle.
+- Si votre contenu décrit d'autres personnes, un [accord de sous-traitance](../dpa-skeleton.md) s'applique. Vous
+  l'acceptez avec ces conditions (à valider).
 - Un contenu illégal peut être retiré. Le signalement et le retrait sont à rédiger par un juriste.
 
 ## 6. Partager
@@ -67,6 +69,7 @@ gratuite seront ajoutés ici avant sa mise en vente, par un juriste.
 
 - Un espace supprimé reste 30 jours dans la corbeille, puis il est effacé.
 - Vous pouvez supprimer votre compte à tout moment. C'est immédiat et définitif.
+- Un compte resté 24 mois sans connexion est effacé, 30 jours après un e-mail, sauf si vous vous connectez (à valider).
 - **Vos espaces partagés disparaissent avec votre compte**, pour tous leurs membres. Prévenez-les, et
   exportez ce que vous voulez garder.
 - Suspension ou fermeture d'un compte par nous : à rédiger par un juriste.

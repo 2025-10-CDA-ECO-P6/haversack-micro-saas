@@ -179,7 +179,7 @@ l'électricité seule : proche des 10,4 g de F5.
 | Métaux et minéraux | Boavizta donne 0,5 à 2,6 g d'équivalent antimoine par an pour les machines. Aucun facteur retenu pour le terminal : pas de total |
 | Fin de vie et transport des machines | Absents de la source |
 | Stockage des fichiers et sauvegardes | Volume et nombre de copies inconnus |
-| Canal en direct | Aucun code, intervalle de relecture à décider |
+| Canal en direct | Aucun code. Réglages de départ à mesurer ([temps réel](../../../architecture/temps-reel.md)) |
 | CI, postes de développement, e-mail, connexion Google | Aucune consommation relevée |
 | Papier | Nombre de pages inconnu |
 

@@ -117,7 +117,7 @@ test qui échouait avant elle.
 Une anomalie critique sur un parcours indispensable suspend la recette. Elle reprend quand la correction est
 vérifiée.
 
-À décider : l'ordre de traitement des anomalies de même gravité.
+À gravité égale, une anomalie du parcours indispensable passe d'abord, puis la plus ancienne.
 
 ## Sortie de recette
 

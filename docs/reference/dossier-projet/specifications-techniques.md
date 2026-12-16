@@ -10,6 +10,7 @@ description: Les technologies, les contraintes techniques et leur état d'avance
 
 Cette page dit sur quoi Haversack est construit et ce que la technique doit respecter. Elle résume et renvoie.
 Les mots « fait », « prévu » et « à décider » sont définis dans [le dossier](README.md#trois-mots-à-distinguer).
+Ce qui attend encore une réponse est dans [les points ouverts](points-ouverts.md).
 
 ## Technologies
 
@@ -21,7 +22,7 @@ Toutes sont en place. Les raisons de chaque choix sont dans
 | API | .NET 10, ASP.NET Core | `global.json`, `Directory.Packages.props` |
 | Accès aux données | EF Core, Npgsql | `Directory.Packages.props` |
 | Base de données | PostgreSQL 19 | `docker-compose.database.yml` |
-| Applications web | Angular 22 : `App` dans le navigateur, `Landing` rendue par un serveur | `src/Web/apps/App/package.json`, `src/Web/apps/Landing/package.json` |
+| Applications web | Angular 22 : `App` dans le navigateur, `Landing` rendue par un serveur Node.js, à remplacer par des fichiers fixes ([décision](../../decisions/1007-angular-pour-les-deux-apps.md)) | `src/Web/apps/App/package.json`, `src/Web/apps/Landing/package.json` |
 | Outils web | Node.js, pnpm | `src/Web/.node-version`, `src/Web/package.json` |
 | Fichiers | Stockage compatible S3 | [Files](../../features/files.md#storage) |
 | E-mail | SMTP ou Postmark | [Email](../../features/email.md) |
@@ -69,8 +70,8 @@ Les données elles-mêmes sont dans [le modèle de données](donnees.md).
 ### Temps réel
 
 Le canal envoie un signal, jamais un contenu. Il ne sert que pendant une session en cours. Au MVP, l'API tourne
-en une seule instance : en ajouter demande un relais commun et l'affinité des connexions
-([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
+en une seule instance, jusqu'à ce que l'essai de charge montre une limite. En ajouter demande un relais commun et
+l'affinité des connexions ([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
 
 Le canal s'ouvrira avec un cookie `HttpOnly` qui ne sert qu'à lui, et le serveur contrôlera l'origine de la demande
 ([détail](../../architecture/temps-reel.md)). Un invité sans compte sera reconnu par un autre cookie `HttpOnly`,
@@ -81,6 +82,9 @@ révocable aussitôt ([accès](../../architecture/acces-aux-espaces.md)). Les de
 Les limites de l'offre gratuite sont dans
 [la vision](../../../conception/vision/vision.md#3-modèle-de-monétisation). Elles ne valent qu'en ligne. En mode
 local, seule la capacité de l'appareil limite.
+
+Une image s'envoie par l'API, qui vérifie le droit, la taille et le format. La politique du navigateur
+(`connect-src 'self'`) ne change donc pas ([bibliothèque](../../features/library/regles.md#images)).
 
 ### Sécurité, données personnelles, qualité
 
@@ -98,22 +102,3 @@ local, seule la capacité de l'appareil limite.
 | Lancer le projet sur sa machine | [First run](../../getting-started/first-run.md) | Fait |
 | Ce que chaque modification doit passer | [Build and CI](../../guides/build-and-ci.md) | Fait |
 | Mettre en ligne | [Deployment](../../guides/deployment.md), et [le dossier d'architecture](dossier-d-architecture.md#déploiement) | Guide fait, aucun environnement ouvert |
-
-## À décider
-
-| Point | Où il est décrit |
-|---|---|
-| Comment la feature spaces apprend qu'un compte est né | [Comptes](../../features/accounts/domaine.md#sinscrire-par-e-mail) |
-| Comment envoyer une image. La politique du navigateur (`connect-src 'self'`) bloque l'envoi direct vers le stockage : passer par l'API, ou ouvrir la règle | [Bibliothèque](../../features/library/domaine.md#à-décider) |
-| Quand effacer un compte Google resté sans nom ni attestation d'âge. Proposition : 7 jours | [Comptes](../../features/accounts/regles.md) |
-| Garder un serveur Node.js pour la page d'accueil, ou la produire en fichiers fixes, plus légers à héberger | Le socle la rend par un serveur ([conteneurs](dossier-d-architecture.md#conteneurs)) |
-| La durée maximale d'une session de connexion. Proposition : 7 jours | [Sécurité](securite.md#comptes-et-sessions) |
-| L'algorithme de hachage des mots de passe, et son nombre de tours | [Sécurité](securite.md#comptes-et-sessions) |
-| Les règles de composition du mot de passe. Proposition : la longueur seule | [Sécurité](securite.md#comptes-et-sessions) |
-| Les détails du cookie d'invité : contenu, durée, défense contre les autres sites, deux sessions dans un navigateur | [Accès aux espaces](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider) |
-| Le repli du canal en direct : coût mesuré, seuil, retour au canal | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
-| Les intervalles du canal : maintien, relecture de la vue, fermeture des connexions sans accès | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
-| L'emplacement du code du canal : la feature sessions, ou un module à part | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
-| Le passage de l'API à plusieurs instances : quand, et avec quel relais | [Temps réel](../../architecture/temps-reel.md#ce-qui-reste-à-décider) |
-| Où est notée l'offre d'un compte, gratuite ou Pro | Aucune table ne la porte encore ([modèle de données](donnees.md#à-décider)) |
-| L'offre d'hébergement | [Note de cadrage](note-de-cadrage.md#à-décider) |

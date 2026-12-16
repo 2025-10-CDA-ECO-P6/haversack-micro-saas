@@ -46,12 +46,12 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Espace | `Space` | Le conteneur de tout contenu. Il a un seul propriétaire, des dossiers et des documents. |
 | Campagne | `CAMPAIGN` | Un espace pour une suite de séances. |
 | One-shot | `ONE_SHOT` | Un espace pour une séance unique. Au MVP, il se comporte comme une campagne. |
-| Espace personnel | `PERSONAL` | L'espace privé d'une personne. Il existe dès que son compte ouvre ses espaces, ou dès le départ en mode local. Il reçoit ce qui est créé hors d'un espace partagé. Il n'a pas d'autre membre que son propriétaire, ni invité, ni session. |
+| Espace personnel | `PERSONAL` | L'espace privé d'une personne. Il naît avec le compte, ou dès le départ en mode local. Il reçoit ce qui est créé hors d'un espace partagé. Il n'a pas d'autre membre que son propriétaire, ni invité, ni session. |
 | Espace partagé | `CAMPAIGN` ou `ONE_SHOT` | Un espace qui peut accueillir des joueurs, même s'il n'en a pas encore. Le terme à employer dans une règle. |
 | Espace de jeu | — | La même chose, dans un texte courant. Jamais à l'écran (AR-05). |
 | Actif, archivé, gelé | `ACTIVE`, `ARCHIVED`, `FROZEN` | Un espace archivé ou gelé se lit sans se modifier. Le MJ archive et désarchive ; le gel suit un retour à l'offre gratuite, après le MVP (UC-15). Un espace personnel reste toujours actif. |
 | Corbeille | `TRASHED` | L'état d'un espace ou d'un document supprimé, restaurable pendant 30 jours. Il est effacé ensuite. Elle n'existe qu'en ligne : en mode local, supprimer efface aussitôt. |
-| Export d'espace | — | Un fichier JSON ouvert qui contient tout un espace, avec ou sans compte. |
+| Export d'espace | — | Tout un espace dans un format ouvert : un fichier JSON en mode local, un ZIP avec les images pour un espace en ligne. |
 
 À l'écran ([AR-05](interface.md#ar-05--mots-campagne-et-espace-personnel)), on écrit « campagne » et « Espace personnel ».
 
@@ -124,6 +124,7 @@ pendant la session : un document épinglé n'est pas partagé pour autant (AR-12
 | « personnelle joueur » | « privé (joueur) » | Forme incomplète |
 | « membre permanent » | « membre » | L'autre cas s'appelle « invité » |
 | « espace de jeu » à l'écran | « campagne » | AR-05 |
+| « cloud » à l'écran | « votre compte » | Vaut pour tout texte affiché |
 | « étiquette » d'un document | « tag » | Un mot par chose |
 | `ScenarioLibrary` | « bibliothèque personnelle » | Elle n'existe pas comme objet |
 | `CAMPAIGN` pour la portée d'une invitation | `SPACE` | `CAMPAIGN` est un type d'espace |

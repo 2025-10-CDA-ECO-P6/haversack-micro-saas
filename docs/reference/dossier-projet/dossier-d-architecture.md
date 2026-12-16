@@ -69,7 +69,7 @@ flowchart LR
     end
     subgraph SRV["Serveur"]
         RELAIS["Relais de l'App<br/>nginx"]
-        LAND["Landing<br/>Angular, rendue par Node.js"]
+        LAND["Landing<br/>Angular, en fichiers fixes"]
         API["API et tâches de fond<br/>ASP.NET Core"]
         RT["Canal en direct<br/>SignalR"]
         DB[("PostgreSQL")]
@@ -97,11 +97,11 @@ flowchart LR
 | Conteneur | Rôle | État |
 |---|---|---|
 | App | L'application du MJ et la surface du joueur | Structure faite, écrans à écrire |
-| Landing | La page publique | Structure faite, contenu à écrire |
+| Landing | La page publique | Structure faite, contenu à écrire. Le code la rend encore par Node.js ; les fichiers fixes sont prévus ([décision](../../decisions/1007-angular-pour-les-deux-apps.md)) |
 | API | Règles, droits, comptes, fichiers, tâches de fond, dans un seul processus ([tâches](../../features/background-jobs.md)) | Socle fait, features à écrire |
-| Canal en direct | Prévenir les joueurs et le MJ connectés. Il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
+| Canal en direct | Prévenir les joueurs et le MJ connectés. Son code sera dans la feature sessions, et il tournera dans l'API | Prévu ([temps réel](../../architecture/temps-reel.md)) |
 | PostgreSQL | Toutes les données en ligne | Fait |
-| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/library/domaine.md)). L'envoi direct depuis le navigateur, par une adresse signée ([Files](../../features/files.md)), est [à décider](specifications-techniques.md#à-décider) pour l'App | Fait, lecture des images prévue |
+| Stockage de fichiers | Les fichiers déposés. L'image d'un document partagé se lira par l'API, qui vérifie d'abord le droit sur le document ([bibliothèque](../../features/library/domaine.md)). Une image s'envoie aussi par l'API, qui vérifie droit, taille et format. L'App n'emploie pas l'envoi direct par adresse signée que propose [Files](../../features/files.md) | Fait, images des documents prévues |
 | Stockage local | Les espaces du mode local | Prévu ([mode local](../../features/local-mode/domaine.md#stockage-du-navigateur)) |
 
 Les frontières de confiance entre ces blocs sont dessinées dans
@@ -181,7 +181,7 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 | [profiles](../../features/accounts/domaine.md#la-feature-profiles) | Quels noms affichent ces comptes ? | spaces |
 | Comptes, du socle | Quels comptes existent encore ? Quelle adresse et quelle langue a ce compte ? | spaces |
 | E-mail, du socle | Prévenir les membres d'un espace effacé (R-SPA-45) | spaces |
-| Fichiers, du socle | Lire l'image d'un document, l'effacer avec lui | library |
+| Fichiers, du socle | Recevoir l'image d'un document, la lire, l'effacer avec lui | library |
 
 ### Événements
 
@@ -195,23 +195,22 @@ flowchart LR
     RT["Canal en direct"]
 
     ACC -->|"UserAccountDeleted"| PRO
-    ACC -->|"UserAccountDeleted"| SPA
+    ACC -->|"UserAccountCreated, UserAccountDeleted"| SPA
     ACC -->|"UserAccountDeleted"| LIB
     SPA -->|"SpaceCreated"| LIB
     LIB -->|"InitialFoldersCreated, FolderDeleted, DocumentsPurged"| SES
     LIB -->|"DocumentVisibilityChanged, DocumentTrashed, DocumentRestored, SharedDocumentChanged"| SES
     LIB -->|"DocumentsPurged"| SPA
     SES -->|"SessionClosed"| SPA
-    SES -->|"SessionClosed, DocumentPinned, DocumentUnpinned"| RT
-    SPA -->|"GuestAccessCreated, pour la vue du MJ"| RT
-    SPA -->|"accès retiré, expiré ou révoqué, espace en corbeille, personnage associé"| RT
+    SES -->|"SessionClosed"| RT
+    SPA -->|"GuestAccessCreated, pour la vue du MJ"| SES
+    SPA -->|"accès retiré, expiré ou révoqué, espace en corbeille, personnage associé"| SES
     SES -->|"signal : la vue a changé"| RT
 ```
 
-Seul `UserAccountDeleted` existe dans le code. Un événement sans destinataire n'est pas dessiné. Le canal reçoit
-les événements de spaces lui-même ou par sessions, selon l'endroit où vivra son code
-([à décider](../../architecture/temps-reel.md#ce-qui-reste-à-décider)). Ce qui se
-passe quand un événement se perd est dans la page de domaine de chaque feature.
+Seul `UserAccountDeleted` existe dans le code. Un événement sans destinataire n'est pas dessiné. Les
+événements de spaces passent par sessions, qui prévient le canal en direct. Ce qui se passe quand un événement se perd
+est dans la page de domaine de chaque feature.
 
 ## Déploiement
 
@@ -255,7 +254,6 @@ flowchart TB
     NAV --> TLS
     TLS --> WAPP
     TLS --> WLAND
-    NAV -.->|"envoi par adresse signée,<br/>à décider"| OBJ
     WAPP --> API
     WLAND --> API
     API --> DB
@@ -271,15 +269,14 @@ flowchart TB
 - **Les migrations** s'appliquent avant l'API, avec un compte de base de données à part
   ([détail](../../guides/deployment.md#migrations-at-release)).
 - **HTTPS** s'arrête au proxy placé devant ([détail](../../guides/deployment.md#behind-a-proxy)).
-- **Plusieurs instances** de l'API demandent des réglages ([liste](../../guides/deployment.md#several-instances)),
-  et un relais pour le canal en direct
-  ([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
+- **Une seule instance de l'API** tourne jusqu'à ce que l'essai de charge montre une limite. Plusieurs demandent des
+  réglages ([liste](../../guides/deployment.md#several-instances)), et un relais pour le canal en direct, à choisir
+  alors ([détail](../../architecture/temps-reel.md#une-ou-plusieurs-instances)).
 - **Sur une machine de développement**, `docker-compose.yml` lance tout, avec des services de remplacement. Ce
   n'est pas un modèle de production.
 
 ## Ce que ces vues ne disent pas
 
-- La machine de chaque étape, les sauvegardes et leur durée : à décider.
+- La machine de chaque étape et l'outil de sauvegarde sont des [points ouverts](points-ouverts.md).
+  Les sauvegardes seront gardées 30 jours.
 - La charge attendue : aucun chiffre n'est fixé.
-- Les points techniques ouverts sont réunis dans
-  [les spécifications techniques](specifications-techniques.md#à-décider).

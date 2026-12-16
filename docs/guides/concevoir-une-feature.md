@@ -53,7 +53,7 @@ responsable du produit peut quand même la mettre au MVP : sa raison va dans les
 restent sous « À décider » de `besoin.md`, ou de `domaine.md` si elle est technique.
 
 **Après le MVP**, une idée tient en une ligne de la section « Après le MVP » de `besoin.md`. Ni règle, ni scénario, ni écran
-avant d'être programmée.
+avant d'être programmée. Deux cas font exception, UC-13 et UC-15 : leurs règles sont déjà écrites, dans `besoin.md`.
 
 **Un choix technique** va sur la page qu'il concerne. [Un ADR](../decisions/README.md#when-to-write-one) reste le dernier
 recours.
@@ -108,7 +108,8 @@ coupe entre le serveur et l'écran.
 Un ticket commence quand tout est vrai :
 
 - [ ] Il livre quelque chose qui se montre. Les tickets dont il dépend existent et viennent avant lui.
-- [ ] Chaque story a un scénario, avec au moins un refus ou une erreur, et chaque refus a son code de réponse.
+- [ ] Chaque story a un scénario, avec au moins un refus ou une erreur, et chaque refus a son code de
+      réponse. Le code se choisit ici, avec la route, pas pendant la conception.
 - [ ] Les cas limites du [gabarit d'acceptation](../_page-templates/conception-acceptation.md) ont été passés en revue.
 - [ ] Ses scénarios ne vérifient rien que le ticket ne livre pas ; sinon, le ticket dit lesquels attendent, et quel
       ticket ou sprint les reprend.
@@ -150,7 +151,8 @@ toutes les pages qui la citent. Si elle portait le plus grand numéro, le procha
 3. Chercher partout l'identifiant, puis **l'ancienne valeur et l'ancienne phrase** : `grep -rnE '4 (joueurs|au plus)' docs conception`.
    Les copies oubliées ne citent pas toujours la règle.
 4. Relire les quatre autres pages de la feature, schémas compris, puis [les effets](#les-effets-à-vérifier).
-5. Si la maquette dit autre chose, l'ajouter à « Écarts avec la maquette » dans `ecrans.md`.
+5. Si la maquette dit autre chose, la corriger dans le même changement, puis la regarder dans un navigateur. Si c'est
+   impossible, le noter sous « Écarts avec la maquette » dans `ecrans.md`.
 
 Tout va dans le même commit. Les pages disent ce qui vaut aujourd'hui : ni ancienne version, ni « avant », ni page gardée
 pour mémoire. Git tient l'historique.

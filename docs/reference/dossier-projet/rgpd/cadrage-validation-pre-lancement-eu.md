@@ -7,7 +7,7 @@ description: Les questions qu'un juriste en droit européen doit trancher avant 
 # Validation juridique avant l'ouverture
 
 Aucun test ne peut répondre à ces questions. Elles bloquent l'ouverture au public, pas le développement.
-Aucun juriste n'a encore été saisi.
+Aucun juriste n'a encore été saisi : il le sera pendant J2. L'ouverture se fait en France d'abord.
 
 ## Les cinq questions
 
@@ -41,6 +41,8 @@ Deux autres bases sont écartées :
 - Garder 90 jours un journal de sécurité avec l'adresse IP est-il proportionné ?
 - Les compteurs d'usage écrits dans le navigateur demandent-ils un consentement ?
 - L'export d'un espace suffit-il pour la portabilité ?
+- Effacer un compte après 24 mois sans connexion, 30 jours après un e-mail, est-ce la bonne durée ?
+- L'accord de sous-traitance peut-il s'accepter avec les conditions générales, comme prévu ?
 - Quels textes s'appliquent au paiement, quand l'offre Pro arrivera ?
 
 ## Ordre des livrables

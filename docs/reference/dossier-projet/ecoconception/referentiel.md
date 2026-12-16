@@ -37,7 +37,9 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 - **Condition de réussite** : toute réponse HTML, CSS, JavaScript ou JSON de plus de 1 ko arrive compressée.
 - **Aujourd'hui** : mesuré, l'App compresse son JavaScript (`src/Web/apps/App/nginx.conf`) ; la Landing ne compresse rien
   (`src/Web/apps/Landing/src/server.ts`).
-- **Mise en œuvre** : préparer les fichiers compressés à la construction, ou compresser dans le proxy de production. Choisir
+- **Mise en œuvre** : la Landing sera produite en fichiers fixes
+  ([décision](../../../decisions/1007-angular-pour-les-deux-apps.md)).
+  Préparer les fichiers compressés à la construction, ou compresser dans le proxy de production. Choisir
   un seul endroit.
 - **À examiner** : une page qui mêle un secret et un texte fourni par le visiteur ne se compresse pas sans avis de
   sécurité. Commencer par les fichiers statiques.
@@ -52,7 +54,7 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 - **Mise en œuvre** : étudier trois solutions, dans la décision sur l'image d'un document
   ([R-LIB-42](../../../features/library/regles.md#images)) : réduire dans le navigateur avant l'envoi ; créer une version réduite sur le
   serveur au dépôt ; refuser une image trop lourde avec un conseil clair. Mesurer le calcul et la place ajoutés.
-- **À décider** : une version réduite compte-t-elle dans les 500 Mo ? Elle doit en tout cas s'effacer avec l'image (R-LIB-43).
+- **Place** : une version réduite ne compte pas dans les 500 Mo, et s'efface avec l'image (R-LIB-43).
 - **Test** : déposer une image de 10 MiB, ouvrir le document, vérifier la taille et la largeur reçues.
 
 ### P3 — Revalider au lieu de retélécharger
@@ -89,7 +91,8 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 
 - **Condition de réussite** : la production tient la charge prévue sur une seule machine moyenne, et une plus grande demande
   une mesure qui la justifie.
-- **Aujourd'hui** : une seule instance de l'API est prévue, par simplicité. Elle tournera
+- **Aujourd'hui** : une seule instance de l'API est prévue, jusqu'à ce que l'essai de charge montre une limite. Elle
+  tournera
   [chez le porteur, puis chez OVH](../dossier-d-architecture.md#déploiement). Ni taille, ni charge attendue.
 - **Mise en œuvre, chez le porteur** : réutiliser une machine existante plutôt qu'en acheter une. Mesurer sa consommation à la
   prise, au repos et pendant l'essai de charge : c'est la seule électricité du projet qui se mesure au lieu de s'estimer.
@@ -107,7 +110,7 @@ davantage. Elle sert aussi à essayer toute la chaîne : mesurer, corriger, test
 | Objectif | Ce qui manque | Pratique complémentaire proposée |
 |---|---|---|
 | O4. Temps pour retrouver un document | Aucune pratique retenue ne le mesure | C1 : chronométrer UF1 et compter ses étapes, pendant la recette |
-| O5. Fin de vie des données | Sessions et comptes inactifs | C2 : proposer au MJ de supprimer une vieille session, et prévenir un compte inactif avant effacement. Demande une décision du produit |
+| O5. Fin de vie des données | Le code : un compte inactif 24 mois est prévenu, puis effacé 30 jours plus tard ([durées](../rgpd/conservation-et-effacement.md#durées)). Une session de jeu vit avec son espace | C2 : vérifier sur des données d'essai qu'un compte inactif est prévenu, puis effacé |
 | Attente pendant une session de 4 heures | Ni l'écran allumé ni le canal ne sont traités | C3 : suspendre la relecture quand l'onglet est caché, et répondre `304` quand rien n'a changé |
 
 C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
@@ -120,7 +123,7 @@ C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 | Pause de frappe avant la recherche et l'enregistrement automatique (RGESN 4.9) | L'éditeur et la recherche |
 | Polices limitées, composants légers (RGESN 2.9, 4.8) | Le choix de l'identité visuelle |
 | Code chargé par écran (RGESN 3.6, 6.5) | Plusieurs écrans. Peut devenir un moyen de P5 |
-| Landing préparée d'avance au lieu d'être calculée à chaque visite (RGESN 7.1) | Une décision : la sécurité actuelle demande un calcul par visite ([raison](../../../features/web-frontend.md#images-and-headers)) |
+| Landing préparée d'avance au lieu d'être calculée à chaque visite (RGESN 7.1) | Le code. C'est [décidé](../../../decisions/1007-angular-pour-les-deux-apps.md), et une autre protection contre les scripts reste à prouver avant ([raison](../../../features/web-frontend.md#images-and-headers)) |
 | Inspection des fichiers moins fréquente quand rien n'est déposé | Une mesure de sa consommation |
 | Essai de charge lancé seulement s'il y a du changement (RGESN 3.7) | Une décision sur la CI |
 | Taille maximale d'un document (RGESN 4.11) | L'éditeur. La limite est décidée : 1 Mio, images à part ([R-LIB-45](../../../features/library/regles.md)) |

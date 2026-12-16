@@ -196,7 +196,8 @@ réseau, sans action de sa part.
 doit pas arrêter toute une table.
 
 **Portée** : coupure passagère, un seul appareil, session active. Charger un document jamais ouvert et
-partager en direct demandent le réseau.
+partager en direct demandent le réseau. Se déconnecter avec une saisie en attente la perd, après un avertissement
+(R-ACC-18).
 
 - Le contenu en cours de saisie reste à l'écran, et une notification dit que la synchronisation attend.
 - Pendant la coupure, le MJ écrit de nouvelles notes, lit les documents chargés et change de panneau.
@@ -215,7 +216,8 @@ sa part.
 
 **Pourquoi** : préparer prend des heures, seul. Une saisie perdue ne se rattrape pas toujours avant la partie.
 
-**Portée** : coupure passagère, un seul appareil. Le contenu jamais ouvert demande le réseau.
+**Portée** : coupure passagère, un seul appareil. Le contenu jamais ouvert demande le réseau. Se déconnecter avec une
+saisie en attente la perd, après un avertissement (R-ACC-18).
 
 - Le contenu en cours reste à l'écran et modifiable, et une notification dit que la synchronisation attend.
 - Au retour du réseau, tout part sans action, et la notification disparaît ou dit que c'est fait.
@@ -464,5 +466,5 @@ Seuils de départ, acceptés le 15 décembre 2026 et à revoir avec les premiers
 | NFR-ECO-04 Session calme | Sans partage, la vue du joueur fait au plus 60 requêtes par heure, et aucune quand l'onglet est caché | Horloge simulée | À coder |
 | NFR-ECO-05 Images | Au plus 300 ko et deux fois la largeur affichée ; l'original seulement à la demande | Test avec une image de 10 MiB | À coder |
 | NFR-ECO-06 Matériel | Les parcours indispensables marchent avec un processeur de dix ans, un navigateur de deux ans, et à 512 kbit/s | Essai à la main, matériel noté ; débit simulé | À essayer |
-| NFR-ECO-07 Tiers et polices | Aucune requête vers un autre domaine, sauf la connexion Google choisie et un dépôt de fichier s'il va droit au stockage. Au plus deux fichiers de police, 100 ko en tout | Navigateur automatisé | Vrai sur la page d'exemple |
+| NFR-ECO-07 Tiers et polices | Aucune requête vers un autre domaine, sauf la connexion Google choisie. Un fichier s'envoie par l'API (R-LIB-53). Au plus deux fichiers de police, 100 ko en tout | Navigateur automatisé | Vrai sur la page d'exemple |
 | NFR-ECO-08 Fin de vie | L'objectif O5 du même budget | Revue du tableau des durées, puis tests | Non tenu |

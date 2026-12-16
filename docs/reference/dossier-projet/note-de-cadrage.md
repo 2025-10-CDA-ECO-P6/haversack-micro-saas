@@ -53,7 +53,7 @@ et [les exclusions](../../../conception/vision/exclusions.md).
 | Joueur invité | Consulte pendant une session, sans compte |
 | Porteur du projet | Décide du périmètre, des priorités et des points ouverts |
 | Équipe de réalisation | Une personne, qui conçoit, code et teste |
-| Juriste en droit européen | Valide les textes et les qualifications avant l'ouverture au public. À saisir |
+| Juriste en droit européen | Valide les textes et les qualifications avant l'ouverture au public. À saisir pendant J2 |
 | Google | Fournit la connexion par compte Google |
 | Hébergeur | Un serveur au domicile du porteur d'abord, puis OVH ([déploiement](dossier-d-architecture.md#déploiement)) |
 | Jury et lecteurs externes | Évaluent la démarche et le résultat |
@@ -86,7 +86,7 @@ flowchart LR
 
 J1, J2 et J3 sont les sprints 4, 5 et 6 du [backlog](../../../conception/backlog.md#les-sprints). Un jalon découpe le
 travail ; il n'est pas une version publique. Le MVP est livré en une fois, après J3.
-Aucune date n'est fixée.
+Aucune date n'est fixée. L'ouverture se fait en France d'abord.
 
 ## Points de décision
 
@@ -117,7 +117,7 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 | Le one-shot reste servi comme une campagne | Non coté | Choix assumé au MVP ; la création accélérée vient après |
 | Un navigateur efface les données locales | Très élevé | Demande de conservation, bandeau, export ([règles](../../features/local-mode/regles.md)) |
 | Un secret du MJ arrive chez un joueur, par un contrôle d'accès oublié | Élevé | [Sécurité](securite.md) et [stratégie de test](strategie-de-test.md) |
-| La validation juridique arrive tard | Non coté | Saisir le juriste dès J2, en parallèle du code |
+| La validation juridique arrive tard | Non coté | Saisir le juriste pendant J2, en parallèle du code |
 | Le coût de l'offre gratuite est inconnu | Non coté | La méthode de calcul est dans la [note business](../../../conception/vision/note-business.md) ; les chiffres demandent une mesure |
 | Une seule personne porte tout | Non coté | Pratiques écrites, contrôles automatiques, périmètre coupé d'abord dans l'important |
 
@@ -128,10 +128,6 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
   [la décision](../../decisions/README.md) concernée.
 - Un changement passe par les contrôles de [la chaîne de construction](../../guides/build-and-ci.md).
 
-## À décider
+## Points ouverts
 
-- Le budget, les dates et la capacité de travail.
-- Les seuils propres à la décision marché.
-- Les pays de l'ouverture et la taille du marché.
-- L'offre d'OVH, sa région et le nom de domaine.
-- Le moment de saisir le juriste. Proposition : pendant J2.
+Ils sont tous dans [la page des points ouverts](points-ouverts.md).

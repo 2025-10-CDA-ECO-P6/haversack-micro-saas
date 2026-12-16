@@ -79,7 +79,7 @@ flowchart TD
     subgraph Joueur["Surface joueur"]
         LienSession["Lien de session reçu"]
         LienEspace["Lien d'espace reçu"]
-        Nom["Accès par lien<br/>saisie du nom"]
+        Nom["Accès par lien<br/>nom de l'espace et du MJ"]
         VueJoueur["Vue joueur"]
         RechercheJoueur["Recherche du joueur"]
         Erreur["Erreur d'accès"]
@@ -105,6 +105,7 @@ flowchart TD
     Gate -->|"Migrer"| Tableau
     Gate -->|"Plus tard"| Tableau
     Tableau -->|"Migration remise à plus tard"| Gate
+    Profil -->|"Migration remise à plus tard"| Gate
     Gate <-->|"Terminer une session locale"| Live
     ChoixNom -->|"Venu d'un accès invité"| VueJoueur
 
@@ -118,7 +119,7 @@ flowchart TD
     Creation -->|"Espace créé"| Campagne
     Tableau <-->|"Ouvrir"| Perso
     Tableau <-->|"Ouvrir l'espace"| Campagne
-    Tableau <-->|"Ouvrir un espace où l'on joue"| VueJoueur
+    Tableau <-->|"Ouvrir un espace où l'on joue,<br/>ou sa session d'invité"| VueJoueur
     Tableau -->|"Reprendre la session"| Live
     Tableau <-->|"Espaces supprimés"| Corbeille
 
@@ -151,24 +152,24 @@ flowchart TD
 
     Live -.->|"Génère"| LienSession
     Parametres -.->|"Génère"| LienEspace
-    LienSession -->|"Sans compte"| Nom
+    LienSession -->|"Non connecté"| Nom
     LienSession -->|"Connecté"| VueJoueur
     LienSession -->|"Connecté, session complète"| Erreur
     LienSession -->|"Lien inutilisable"| Erreur
     LienEspace -->|"Connecté, devient membre"| VueJoueur
-    LienEspace -->|"Sans compte"| Inscription
-    LienEspace -->|"Compte non connecté"| Connexion
+    LienEspace -->|"Non connecté"| Nom
     LienEspace -->|"Connecté, table complète"| Erreur
     LienEspace -->|"Lien inutilisable"| Erreur
     Inscription -->|"Venu d'un lien d'espace"| VueJoueur
-    Connexion -->|"Venu d'un lien d'espace"| VueJoueur
+    Connexion -->|"Venu d'un lien d'espace ou de session"| VueJoueur
     Inscription -->|"Lien d'espace, table complète"| Erreur
-    Connexion -->|"Lien d'espace, table complète"| Erreur
-    Nom -->|"Crée un accès invité personnel"| VueJoueur
+    Connexion -->|"Venu d'un lien, table complète"| Erreur
+    Nom -->|"Lien de session, nom saisi"| VueJoueur
     Nom -->|"Session complète"| Erreur
     Live -.->|"Partage en direct"| VueJoueur
     VueJoueur <--> RechercheJoueur
     Nom -->|"Créer un compte"| Inscription
+    Nom -->|"Se connecter"| Connexion
     VueJoueur -->|"Créer un compte"| Inscription
 
     classDef mj fill:#dbeafe,stroke:#3b82f6,color:#111
@@ -186,8 +187,9 @@ Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'
 - **Suppression de compte.** On y arrive par le profil, jamais directement du tableau de bord.
 - **Dossiers.** La vue campagne montre déjà les dossiers. L'écran de navigation par dossiers sert à les
   organiser : renommer, réordonner, supprimer, déplacer un document.
-- **Du joueur vers le compte.** Pour un invité, la création de compte est la seule sortie de la surface joueur, depuis
-  la saisie du nom comme depuis la vue joueur. Un joueur membre revient au tableau de bord, d'où il ouvre son profil.
+- **Du joueur vers le compte.** Un invité ne sort de la surface joueur que pour créer un compte ou, sur l'écran du
+  lien, pour se connecter. Un joueur membre revient au tableau de bord, d'où il ouvre son profil. Un ancien invité
+  devenu titulaire d'un compte y retrouve sa session par une carte, jusqu'à l'échéance de son accès.
 - **Liens.** Un lien de session crée un accès propre à chaque joueur, que le MJ peut révoquer sans toucher
   aux autres. Un lien d'espace fait de la personne un membre : il demande un compte (RB-09-11).
 - **Inscription depuis un lien d'espace.** Le code reçu par e-mail et le choix du nom s'y
@@ -213,7 +215,7 @@ affiche en code et non en image.
 | [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | accounts |
 | [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | accounts |
 | [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | local-mode |
-| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ, joueur membre | Tous | spaces |
+| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ, joueur membre, ancien invité avec un compte | Tous | spaces |
 | [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | spaces |
 | [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | spaces |
 | [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | spaces |
@@ -408,7 +410,7 @@ renommé ici. Ajouter à ce tableau tout nouveau nom employé sur plusieurs écr
 
 | Région | Sens |
 |---|---|
-| Tableau de bord | Liste des espaces dont on est propriétaire ou membre |
+| Tableau de bord | Liste des espaces dont on est propriétaire ou membre, et de la session suivie comme invité |
 | Vue campagne | Centre d'un espace partagé : dossiers, documents, session, paramètres |
 | Panneau de dossiers | Contenu d'un dossier choisi, dans la vue session |
 | Panneau des documents épinglés | Documents épinglés de la session, toujours accessible |
@@ -425,10 +427,10 @@ renommé ici. Ajouter à ce tableau tout nouveau nom employé sur plusieurs écr
 | Confirmation de migration | Écran qui demande confirmation avant d'envoyer les espaces locaux vers le compte |
 | Zone d'accès via fournisseur externe | Connexion en un geste, avec Google au MVP |
 | Zone de navigation par dossiers | Arborescence d'un espace |
-| Liste des documents | Documents du dossier courant, titre et type |
+| Liste des documents | Documents du dossier courant : titre, type et visibilité (R-LIB-51) |
 | Zone d'accès à la vue session | Lance, configure ou reprend la session, depuis la vue campagne |
 | Zone d'accès aux paramètres | Mène aux paramètres, depuis la vue campagne |
-| Zone d'information du lien | Nom de l'espace ou de la session et du MJ, avant la saisie du nom. Le nom du MJ est [à décider](../features/accounts/regles.md#nom-daffichage) |
+| Zone d'information du lien | Nom de l'espace et du MJ, avant la saisie du nom. La même pour un lien de session et un lien d'espace (R-ACC-09) |
 | Formulaire de saisie du nom | Le nom d'un invité sans compte, et son attestation des 16 ans |
 | Zone d'information RGPD | Dit à l'invité qui garde quoi, pourquoi, combien de temps, et comment exercer ses droits |
 | Zone de documents partagés | Documents visibles par le joueur, dans la vue joueur |
@@ -439,7 +441,7 @@ renommé ici. Ajouter à ce tableau tout nouveau nom employé sur plusieurs écr
 ## Maquettes
 
 Les [maquettes](../../conception/ux/maquettes/README.md) montrent chaque écran en basse fidélité. En cas
-d'écart, le texte fait foi. Les écarts connus sont dans la page `ecrans.md` de chaque feature.
+d'écart, le texte fait foi.
 
 Une nouvelle fiche suit le [gabarit](../../conception/ux/gabarit-ecran.md).
 

@@ -41,7 +41,7 @@ chacun est dans la page d'écrans de sa feature : [mode local](../../features/lo
 [sessions](../../features/sessions/ecrans.md), [comptes](../../features/accounts/ecrans.md),
 [recherche](../../features/search/ecrans.md).
 
-La page d'écrans fait foi, et note ses écarts avec la maquette.
+La page d'écrans fait foi ; la maquette se corrige avec elle.
 
 ## Ce qui n'est pas fait
 

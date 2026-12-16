@@ -1,7 +1,7 @@
 ---
 type: reference
 title: Écoconception
-description: Le cadrage de la démarche d'écoconception, engagée sans résultat à ce jour, avec ses objectifs, ses parties prenantes, son budget et ce qui reste à décider.
+description: Le cadrage de la démarche d'écoconception, engagée sans résultat à ce jour, avec ses objectifs, ses parties prenantes et son budget.
 ---
 
 # Écoconception
@@ -79,7 +79,7 @@ qu'elle. L'axe 5 peut gêner un MJ qui veut garder l'historique de sa campagne :
 | O3b. Vue session et vue du joueur | 500 ko hors images, 30 requêtes, 600 éléments | Inconnue | À faire : les écrans n'existent pas |
 | O3c. Image affichée | 300 ko | Jusqu'à 10 MiB permis aujourd'hui | Règle actuelle, pas une mesure |
 | O4. Temps pour retrouver un document | 5 secondes, déjà fixé par [la recette](strategie-de-test.md#accessibilité-et-performance) | Inconnue | À faire |
-| O5. Fin de vie des données | Chaque type de donnée a une durée et une tâche qui l'efface | Manquent : les sessions et les comptes inactifs | Constat dans [les durées](rgpd/conservation-et-effacement.md#durées) |
+| O5. Fin de vie des données | Chaque type de donnée a une durée et une tâche qui l'efface | Durées décidées, une partie est codée | Constat dans [les durées](rgpd/conservation-et-effacement.md#durées) |
 
 Aucune limite n'est donnée en CO₂e par geste : la durée d'un geste est encore une hypothèse. La fixer après la première
 mesure du parcours.
@@ -154,7 +154,7 @@ Le même questionnaire est proposé à la fin, pour voir ce qui a changé.
 | A. Minimale | P1, P4 et P6 du [référentiel](ecoconception/referentiel.md), plus une mesure avant et après | Va vite, porte sur des choix proches | Laisse de côté le matériel ancien, premier poste | À chiffrer par la personne qui réalise |
 | B. Complète, conseillée | Les six pratiques, chacune avec la feature qui la porte | Couvre le premier poste et les images | Attend la bibliothèque et un vieil ordinateur | À chiffrer par la personne qui réalise |
 
-La charge reste vide, car la capacité de travail n'est pas fixée ([note de cadrage](note-de-cadrage.md#à-décider)).
+La charge reste vide, car la capacité de travail n'est pas fixée ([points ouverts](points-ouverts.md)).
 
 Les pratiques sont réparties dans les trois premiers [sprints](../../../conception/backlog.md#les-sprints).
 
@@ -203,11 +203,6 @@ Trois points de méthode, d'après ce que le porteur a retenu de sa formation :
 | Un screening chiffré en fourchettes | Oui |
 | Cinq à sept pratiques, toutes appliquées | Probable, **à reconfirmer** |
 
-## À décider
+## Points ouverts
 
-- Nommer le référent en écoconception.
-- La date exacte de l'examen, et celle du rendu du rapport.
-- Reconfirmer que cinq à sept pratiques, toutes appliquées, suffisent pour la certification.
-- La fin de vie des sessions et des comptes inactifs.
-- La taille de la machine d'OVH, après l'essai de charge, avec les chiffres publiés par OVH.
-- Les personnes à interroger, avec leur accord.
+Ils sont tous dans [la page des points ouverts](points-ouverts.md).

@@ -104,7 +104,7 @@ la simplicité ou la confidentialité.
 | 5.5 | Prioritaire | Mode « écoute seule » | N/A | - | Aucune vidéo |
 | 5.6 | Modéré | Compression du son | N/A | - | Aucun contenu audio |
 | 5.7 | Modéré | Format adapté pour chaque document | Oui | Partiel | PDF, CSV, texte : [Files, « Categories and visibility »](../../../features/files.md#categories-and-visibility). Plafond de 50 MiB, sans choix propre au produit |
-| 5.8 | Recommandé | Archivage et suppression des contenus | Oui | Prévu en partie | Corbeille de 30 jours, images effacées avec leur document : [durées](../rgpd/conservation-et-effacement.md#durées). Mais une session ne se supprime pas au MVP ([R-SES-33](../../../features/sessions/regles.md#cycle-de-vie)) et rien ne traite un compte inactif |
+| 5.8 | Recommandé | Archivage et suppression des contenus | Oui | Prévu en partie | Corbeille de 30 jours, images effacées avec leur document : [durées](../rgpd/conservation-et-effacement.md#durées). Mais une session ne se supprime pas au MVP ([R-SES-33](../../../features/sessions/regles.md#cycle-de-vie)) : elle vit avec son espace. Un compte inactif est prévenu, puis effacé |
 
 ## 6. Frontend
 
@@ -122,8 +122,8 @@ la simplicité ou la confidentialité.
 
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
-| 7.1 | Recommandé | Cache serveur | Oui | Partiel | `HybridCache` : [Architecture, « The stack »](../../../architecture/README.md#the-stack). La Landing est recalculée à chaque visite : `src/Web/apps/Landing/src/server.ts` |
-| 7.2 | Recommandé | Durées de conservation | Oui | Partiel | Faites pour les comptes et le journal de sécurité, prévues ailleurs : [durées](../rgpd/conservation-et-effacement.md#durées). Manques : sessions, comptes inactifs |
+| 7.1 | Recommandé | Cache serveur | Oui | Partiel | `HybridCache` : [Architecture, « The stack »](../../../architecture/README.md#the-stack). La Landing est recalculée à chaque visite : `src/Web/apps/Landing/src/server.ts`. Des fichiers fixes sont [décidés](../../../decisions/1007-angular-pour-les-deux-apps.md) |
+| 7.2 | Recommandé | Durées de conservation | Oui | Partiel | Faites pour les comptes et le journal de sécurité, prévues ailleurs : [durées](../rgpd/conservation-et-effacement.md#durées) |
 | 7.3 | Modéré | Traitement en arrière-plan signalé | Oui | Prévu | État de synchronisation : [Interface, « Châssis commun »](../../interface.md#châssis-commun) |
 | 7.4 | Prioritaire | Mécanisme de consensus sobre | N/A | - | Aucun registre distribué |
 
@@ -139,7 +139,7 @@ la simplicité ou la confidentialité.
 | 8.6 | Recommandé | Localisation cohérente | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.7 | Recommandé | Chaleur des serveurs | Oui | Absent | [Note de cadrage, « Parties prenantes »](../note-de-cadrage.md#parties-prenantes) |
 | 8.8 | Modéré | Données « chaudes » et « froides » séparées | N/A | - | N/A sous 10 To. À revoir si le volume dépasse ce seuil |
-| 8.9 | Recommandé | Duplication au strict nécessaire | Oui | Absent | Sauvegardes à décider : [Conservation et effacement, « Durées »](../rgpd/conservation-et-effacement.md#durées). Une seule instance limite la duplication, sans que ce soit la raison |
+| 8.9 | Recommandé | Duplication au strict nécessaire | Oui | Absent | Sauvegardes prévues, gardées 30 jours : [Conservation et effacement, « Durées »](../rgpd/conservation-et-effacement.md#durées). Une seule instance limite la duplication, sans que ce soit la raison |
 | 8.10 | Recommandé | Calculs différés hors des pics | Oui | Absent | Les tâches suivent un intervalle fixe, sans heure : [Background jobs, « The jobs »](../../../features/background-jobs.md#the-jobs) |
 
 ## 9. Algorithmie

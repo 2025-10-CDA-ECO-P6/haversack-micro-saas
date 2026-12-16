@@ -96,7 +96,7 @@ flowchart TB
     SEA -->|"titres visibles"| LIB
     SEA -->|"documents de la session"| SES
     ACC -.->|"compte supprimé"| PRO
-    ACC -.->|"compte supprimé"| SPA
+    ACC -.->|"compte créé ou supprimé"| SPA
     ACC -.->|"compte supprimé"| LIB
     SPA -.->|"espace créé"| LIB
     SES -.->|"session terminée"| SPA
@@ -120,14 +120,14 @@ flowchart LR
     PREP["Préparation<br/>(espace partagé)"]
     PERSO["Espace personnel<br/>(préparation seule)"]
     VUE["Vue session<br/>(configuration, en direct, consultation)"]
-    JOUEUR["Surface du joueur<br/>(entrée par un lien, ou par<br/>le tableau de bord pour un membre)"]
+    JOUEUR["Surface du joueur<br/>(entrée par un lien, ou par<br/>le tableau de bord avec un compte)"]
 
     TRANS --> TAB
     TAB --> PREP
     TAB --> PERSO
     TRANS -.->|"noter une idée sans compte"| PERSO
     TAB -->|"reprendre une session"| VUE
-    TAB -->|"ouvrir un espace où l'on joue"| JOUEUR
+    TAB -->|"ouvrir un espace où l'on joue,<br/>ou une session rejointe en invité"| JOUEUR
     PREP -->|"lancer la session, revoir une session passée"| VUE
     VUE -.->|"ce que le MJ partage"| JOUEUR
 ```
