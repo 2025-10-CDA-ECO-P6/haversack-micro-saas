@@ -44,7 +44,7 @@ La feature aura la forme riche, avec un agrégat : une session a des états, et 
 - Elle demande à la feature spaces qui est l'appelant dans l'espace, par `ISpaceAccess`
   ([accès aux espaces](../architecture/acces-aux-espaces.md)).
 - Pendant la séance, un canal prévient les joueurs et le MJ que leur vue a changé. L'application la relit alors
-  par l'API ([temps réel](../architecture/temps-reel.md)).
+  par l'API ([temps réel](../architecture/temps-reel.md)). Le code de ce canal est dans la feature.
 
 Trois sujets voisins vivent ailleurs :
 
@@ -64,9 +64,10 @@ partage, ni lien, ni vue joueur.
 
 ## Configure
 
-Un seul réglage à prévoir : le délai de la fin automatique, 24 heures sans action du MJ par défaut
-([R-SES-32](sessions/regles.md)). Les durées et les limites qui touchent les joueurs, comme les 24 heures de grâce ou
-les six joueurs de l'offre gratuite, sont tenues par la feature spaces.
+À prévoir : le délai de la fin automatique, 24 heures sans action du MJ par défaut ([R-SES-32](sessions/regles.md)),
+et [les réglages du canal en direct](../architecture/temps-reel.md#les-réglages). Les durées et les limites qui
+touchent les joueurs, comme les 24 heures de grâce ou les six joueurs de l'offre gratuite, sont tenues par la feature
+spaces.
 
 ## Tests
 

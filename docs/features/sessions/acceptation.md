@@ -249,6 +249,7 @@ Scénario : Une session locale oubliée se termine à l'ouverture
   Étant donné une session en LIVE, en mode local, sans action du MJ depuis plus de 24 heures
   Quand le MJ ouvre l'application
   Alors la session est en CLOSED
+  Et sa date de fin est celle de la dernière action du MJ, plus 24 heures
   Et un message lui dit qu'elle s'est terminée d'elle-même
 
 @US-06-06 @R-SES-33
@@ -277,6 +278,18 @@ Scénario : Les notes d'une session archivée sont figées
   Quand le MJ tente, depuis la bibliothèque, de changer son texte ou son partage, ou de la mettre en corbeille
   Alors chaque demande est refusée
   Et la note se lit toujours
+
+@US-06-06 @R-SES-35 @R-SES-29
+Plan du scénario : Une note déjà en corbeille suit la corbeille
+  Étant donné une note rattachée à une session, et mise en corbeille
+  Et que le MJ a ensuite archivé la session
+  Quand <événement>
+  Alors <résultat>
+
+  Exemples :
+    | événement                                    | résultat                                             |
+    | le MJ la restaure dans les 30 jours          | elle revient dans la session et ne se modifie plus   |
+    | les 30 jours passent sans restauration       | elle est effacée et la session ne la cite plus       |
 
 @US-06-06 @R-SES-05
 Scénario : Archiver l'espace n'archive pas ses sessions
@@ -448,8 +461,8 @@ Scénario : Le MJ crée un personnage joueur
 @US-07-01 @RB-07-09
 Scénario : Le MJ ouvre la création rapide au clavier
   Étant donné qu'une session est en LIVE
-  Quand le MJ utilise le raccourci de la création rapide
-  Alors elle s'ouvre, sans usage de la souris
+  Quand le MJ appuie sur Alt+N
+  Alors la création rapide s'ouvre, sans usage de la souris
 
 @US-07-01 @RB-07-01 @CR-UC07-04
 Scénario : Un titre vide est refusé à la création
@@ -458,11 +471,11 @@ Scénario : Un titre vide est refusé à la création
   Alors rien n'est créé
   Et un message d'erreur est affiché
 
-@US-07-01 @RB-07-05 @CR-UC07-05
+@US-07-01 @RB-07-05 @RB-07-09 @CR-UC07-05
 Scénario : Pas de création dans une session archivée
   Étant donné qu'une session est en ARCHIVED
-  Quand le MJ cherche à ouvrir la création rapide
-  Alors l'action est désactivée
+  Quand le MJ cherche à ouvrir la création rapide, d'un clic ou par Alt+N
+  Alors l'action est désactivée et rien ne s'ouvre
   Et l'API refuse une demande directe
 
 @US-07-01 @RB-07-04
@@ -471,6 +484,8 @@ Scénario : Tout ou rien
   Quand la création d'un PNJ échoue au moment de l'épingler
   Alors ni le PNJ, ni l'épinglage ne sont enregistrés
 ```
+
+`Alt+N` se vérifie aussi à la main, avec les navigateurs et les lecteurs d'écran : l'un d'eux peut déjà s'en servir.
 
 ### US-07-02 — Ajouter après la partie
 
@@ -617,7 +632,7 @@ Scénario : Le joueur entre par un lien de session
   Étant donné un lien de session utilisable
   Quand Lucas l'ouvre, saisit "Lucas" comme nom d'affichage et atteste avoir au moins 16 ans
   Alors il reçoit un accès personnel à cette session, sans e-mail ni mot de passe
-  Et il voit les documents PUBLIC, dont ceux qui sont épinglés dans la session
+  Et il voit les documents PUBLIC de l'espace
   Et le MJ voit le nom "Lucas" dans la vue session
 
 @US-09-01 @RB-09-05
@@ -653,13 +668,14 @@ Scénario : Le septième joueur est refusé
   Quand un septième, qui n'est pas membre, ouvre le lien et saisit son nom
   Alors aucun accès n'est créé
   Et il voit "Ce lien n'est pas utilisable", sans rien apprendre sur l'espace
-  Et le MJ apprend que la limite est atteinte, avec une invitation à passer à l'offre Pro
+  Et le MJ apprend que la limite est atteinte, et l'offre Pro lui est présentée
 
-@US-09-01 @RB-09-20 @CR-UC09-05
+@US-09-01 @RB-09-20 @R-SPA-49 @CR-UC09-05
 Scénario : Le joueur sait ce que deviennent ses données
   Étant donné que Lucas ouvre un lien de session utilisable
   Quand l'écran de saisie du nom s'affiche
-  Alors il lit que son nom est gardé, combien de temps, et quand il est effacé
+  Alors il lit le nom de l'espace et celui du MJ, mais pas celui de la session
+  Et il lit que son nom est gardé, combien de temps, et quand il est effacé
   Et aucun document de l'espace n'est encore affiché
 
 @US-09-01 @RB-09-18 @CR-UC09-17 @CR-TRANS-17
@@ -719,6 +735,19 @@ Scénario : Un invité est révoqué pendant la session
   Quand le MJ révoque son accès, puis partage un document
   Alors sa connexion est coupée
   Et il ne reçoit aucun signal après la révocation
+
+@US-09-02 @RB-09-06 @R-SES-37
+Scénario : Un invité est révoqué après l'archivage de la session
+  Étant donné une session en ARCHIVED, terminée il y a 2 heures, et un invité dont l'accès dure encore
+  Quand le MJ ouvre cette session et révoque l'accès
+  Alors l'invité ne lit plus rien
+  Et la session est toujours en ARCHIVED, sans autre changement
+
+@US-09-02 @R-SES-37
+Scénario : La zone des joueurs disparaît avec le dernier accès invité
+  Étant donné une session en ARCHIVED, dont tous les accès invités sont finis
+  Quand le MJ ouvre cette session
+  Alors la zone des joueurs n'y figure pas
 
 @US-09-02 @CR-UC09-15
 Scénario : Le jeton de l'invité ne fuit pas
@@ -801,8 +830,15 @@ Scénario : Le joueur n'a pas de personnage
 Scénario : L'invité n'a pas l'historique
   Étant donné que Lucas est entré par un lien de session
   Quand la vue joueur s'affiche
-  Alors il voit les documents PUBLIC de l'espace, dont ceux qui sont épinglés dans sa session
+  Alors il voit les documents PUBLIC de l'espace
   Et il ne voit aucune autre session
+
+@US-12-01 @R-SES-21 @R-SES-14
+Scénario : Le joueur ne sait pas ce qui est épinglé
+  Étant donné deux documents PUBLIC, dont un seul est épinglé dans la session
+  Quand un joueur, membre ou invité, consulte la vue joueur
+  Alors les deux documents sont présentés de la même façon
+  Et la réponse du serveur ne dit pas lequel est épinglé
 
 @US-12-01 @RB-12-05 @R-SES-21
 Scénario : Le membre a l'historique
@@ -862,10 +898,10 @@ Scénario : Le choix ne touche pas aux associations
 
 ## Accès direct par identifiant
 
-Chaque cas devient un test d'intégration. Les règles et la liste commune sont dans
-[l'accès aux espaces](../../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant). Pour
-un `404`, la réponse entière est la même que pour un identifiant absent. Un invité sans compte reçoit `401` pour
-la configuration de la vue et pour toute écriture, quel que soit l'identifiant : ces routes sont réservées aux comptes.
+Chaque cas devient un test d'intégration. Les règles et la liste commune sont dans [l'accès aux
+espaces](../../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant). Pour un `404`, la réponse
+entière est la même que pour un identifiant absent. Un invité sans compte reçoit `401` pour la configuration de la vue
+et pour toute écriture, quel que soit l'identifiant : ces routes sont réservées aux comptes.
 
 | Cas | Réponse | Recette |
 |---|---|---|

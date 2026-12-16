@@ -51,7 +51,9 @@ préparer.
 
 ### Comportements observables
 
-- Lucas clique sur le lien. L'application affiche les métadonnées du lien (nom de l'espace ou de la session, MJ, information RGPD) ; aucun document avant la saisie du nom — pas une page de marketing, pas un formulaire d'inscription.
+- Lucas clique sur le lien. L'application affiche le nom de l'espace, celui du MJ et l'information sur ses données,
+  jamais le nom de la session ; aucun document avant la saisie du nom — pas une page de marketing, pas un formulaire
+  d'inscription.
 - Avant ou à l'entrée en session, Lucas reçoit une information simple sur les données conservées : son `displayName`,
   ses notes éventuelles, la durée de conservation (durée de l'accès + 24 heures de grâce), la suppression de ses notes
   à la fin de l'accès et l'effacement de son nom au plus tard 90 jours après (RB-09-18). Cette information est donnée
@@ -63,8 +65,6 @@ préparer.
 ### Ce que Lucas voit
 
 - Les documents `PUBLIC` de la campagne.
-- Les documents épinglés de la session (uniquement ceux avec `visibility = PUBLIC` — un document épinglé mais
-  `GM_ONLY` n'est pas visible en vue joueur, même épinglé, RB-09-04).
 - Une zone de création de notes de session.
 - Sa fiche de personnage si le MJ lui a associé un personnage (`PLAYER_CHARACTER`).
 
@@ -73,6 +73,7 @@ préparer.
 - Les notes de session `GM_ONLY` du MJ.
 - Les notes de session `PLAYER_PRIVATE` des autres joueurs.
 - Tout contenu que le MJ n'a pas explicitement partagé.
+- Qu'un document est épinglé : ni l'écran ni la réponse du serveur ne le disent (R-SES-21).
 
 ### État laissé par l'étape 1
 
@@ -226,7 +227,9 @@ La vue joueur (UC-12) présuppose que Lucas dispose d'un `SpaceMembership` actif
 - Ses notes `PLAYER_PRIVATE` prises en mode invité seront migrées vers son compte (RB-09-14, US-09-04). Aucune note
   n'est perdue.
 - La migration est irréversible — Lucas ne peut pas repasser en mode sans compte sur ce compte (RB-09-17).
-- Aucune notification ne part vers le MJ au MVP. La demande de Lucas apparaît en `PENDING` dans la liste des membres. Seul le propriétaire l'accepte ou la refuse (RB-09-16, R-SPA-37).
+- Aucune notification ne part vers le MJ au MVP. La demande de Lucas apparaît en `PENDING` dans la liste des membres.
+  Seul le propriétaire l'accepte ou la refuse (RB-09-16, R-SPA-37). Jusqu'à la fin de son accès, une carte de son
+  tableau de bord le ramène à la session, même si sa demande est refusée.
 
 ### Ce que Lucas obtient avec un compte
 

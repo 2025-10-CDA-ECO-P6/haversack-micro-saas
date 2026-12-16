@@ -51,5 +51,5 @@ Une page compte 20 résultats.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | RB-14-07 | Un résultat s'ouvre dans un panneau latéral. La vue session reste active. | US-14-03 | à coder |
-| RB-14-08 | Les documents liés à la session viennent en tête : épinglés, notes de cette session, scénario associé et documents qu'il relie. | UC-14 A5, US-14-03 | à coder |
+| RB-14-08 | Pour le MJ, les documents liés à la session viennent en tête : épinglés, notes de cette session, scénario associé et documents qu'il relie. Pour un joueur, rien ne vient en tête : l'ordre révélerait ce qui est épinglé (R-SES-21). | UC-14 A5, US-14-03, décision de décembre 2026 | à coder |
 | R-SEA-10 | La mise en tête ordonne, sans rien ajouter : un document lié dont le titre ne correspond pas n'apparaît pas. | US-14-03 | à coder |

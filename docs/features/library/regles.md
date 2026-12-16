@@ -15,8 +15,8 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-LIB-01 | Le titre est obligatoire, non vide, de 500 caractères au plus. Un titre sans aucun bloc suffit | UC-04 E1 | à coder |
-| R-LIB-44 | Créer un document demande d'abord son titre, dans un petit formulaire ; ensuite, l'éditeur s'ouvre. La note rapide garde son titre généré (R-LIB-07) | Décision de décembre 2026 | à coder |
-| R-LIB-45 | Un document pèse 1 Mio au plus, images à part, à la saisie comme à l'import. Au-delà, l'enregistrement est refusé et le texte reste à l'écran. Chiffre proposé, à vérifier avec un vrai long scénario | Décision de décembre 2026 | à coder |
+| R-LIB-44 | Créer un document demande d'abord son titre, dans un petit formulaire ; ensuite, l'éditeur s'ouvre. La note rapide garde son titre généré (R-LIB-07). Un document créé depuis un scénario y est lié, et le MJ reste dans le scénario | Décision de décembre 2026 | à coder |
+| R-LIB-45 | Un document pèse 1 Mio au plus, images à part, à la saisie comme à l'import. Au-delà, l'enregistrement est refusé et le texte reste à l'écran. À vérifier avec un vrai long scénario | Décision de décembre 2026 | à coder |
 | R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | à coder |
 | R-LIB-37 | Ranger un document de l'espace personnel dans une campagne le copie dans la campagne, en `GM_ONLY`, et met l'original à la corbeille, en un seul enregistrement. Les liens qui sortent de l'espace sont abandonnés. En mode local, sans corbeille, l'original est supprimé | RB-01-19 | à coder |
 | R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41), une note (R-LIB-08), un document créé depuis l'éditeur de scénario (RB-03-13) et un document créé en session (R-SES-19) | UC-04, UC-05 A4 | à coder |
@@ -63,6 +63,9 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 |---|---|---|---|
 | R-LIB-42 | L'image d'un document se lit en passant par ce document. À chaque demande, le serveur vérifie que l'appelant peut lire le document, puis envoie l'image depuis l'adresse de l'application. Retirer le partage coupe donc aussi l'accès à l'image | Décision de décembre 2026 | à coder |
 | R-LIB-43 | Effacer définitivement un document, un espace ou un compte efface aussi ses fichiers image, sauf ceux qu'un autre document cite encore : un fichier part avec le dernier document qui le cite. Leur place dans les 500 Mo (R-SPA-42) est alors libérée. En corbeille, une image compte encore | Décision de décembre 2026 | à coder |
+| R-LIB-53 | Une image s'envoie par l'API. Le serveur vérifie le droit d'écrire dans l'espace, la taille et le format ; s'il refuse, rien n'est gardé | Décision de décembre 2026 | à coder |
+| R-LIB-54 | Un fichier image que plus aucun document ne cite depuis 24 heures est effacé par un passage régulier. Sa place est alors libérée. Un document en corbeille cite encore ses images | Décision de décembre 2026 | à coder |
+| R-LIB-55 | La version réduite d'une image ne compte pas dans les 500 Mo. Elle s'efface avec l'image | Décision de décembre 2026 | à coder |
 
 ## Scénarios et scènes
 
@@ -80,6 +83,7 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 | R-LIB-15 | Une révélation est créée `GM_ONLY` et ne devient `PUBLIC` que par un partage explicite | US-03-04 | à coder |
 | RB-03-10 | Un scénario a un statut : brouillon, prêt, joué ou archivé. C'est une propriété du type `SCENARIO` | US-03-06 | à coder |
 | RB-03-11 | Le statut de départ est « brouillon » | US-03-06 | à coder |
+| R-LIB-52 | Le dossier Scénarios montre le statut de chaque scénario, et sa liste se filtre par statut | Décision de décembre 2026 | à coder |
 | RB-03-12 | Un document créé depuis l'éditeur est lié aussitôt au scénario ou à la scène en cours | US-03-07 | à coder |
 | RB-03-13 | Ce document va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est le sien. Sans dossier de ce type, il va dans celui du document d'où on l'a créé | US-03-07 | à coder |
 | R-LIB-16 | « Ajouter une scène » crée toujours une nouvelle scène. Une scène n'est partagée entre plusieurs scénarios que par « lier un document existant » | US-03-02, US-03-05 | à coder |
@@ -94,7 +98,7 @@ espace archivé.
 | R-LIB-17 | Un lien relie deux documents du même espace, jamais de deux espaces | Domaine | à coder |
 | R-LIB-18 | Un document en cite un autre une seule fois, à une place donnée. Il peut citer autant de documents que voulu | US-04-05 | à coder |
 | R-LIB-19 | Retirer un lien ne supprime pas le document cité | US-03-05, US-04-05 | à coder |
-| R-LIB-20 | Un lien vers un document que l'appelant ne voit pas, ou en corbeille, est absent de la réponse, sans rien qui le signale | NFR-CONF-01 | à coder |
+| R-LIB-20 | Un lien vers un document que l'appelant ne voit pas est absent de la réponse, sans rien qui le signale. Le MJ voit qu'un lien mène à un document en corbeille et peut le restaurer ; un joueur ne voit rien | NFR-CONF-01, décision de décembre 2026 | à coder |
 
 ## Dossiers
 
@@ -144,6 +148,7 @@ espace archivé.
 | RB-08-06 | Seul le MJ retire un partage | US-08-02 | à coder |
 | RB-08-07 | Retirer un partage remet le document en `GM_ONLY`. Les joueurs ne le lisent plus dès cet instant | US-08-02 | à coder |
 | RB-08-08 | Retirer le partage d'un document déjà `GM_ONLY` ne change rien | US-08-02 | à coder |
+| R-LIB-51 | Dans un espace partagé, chaque ligne de la liste des documents montre « privé MJ » ou « visible ». Dans l'espace personnel, rien ne se partage (R-LIB-27) : la liste ne montre aucun repère | Décision de décembre 2026 | à coder |
 | R-LIB-27 | Un document de l'espace personnel reste `GM_ONLY` : il n'y a personne avec qui le partager, donc le partage y est refusé | Domaine | à coder |
 
 Les règles d'épinglage (RB-08-08b, RB-08-08c, RB-08-09 à RB-08-11) sont dans la feature sessions. Au MVP,
@@ -156,7 +161,7 @@ n'auront d'effet qu'après le MVP, pour la même raison.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | RB-04-02 | Le MJ peut supprimer un document. Il quitte les listes aussitôt et va à la corbeille | US-04-01 | à coder |
-| R-LIB-28 | Un document en corbeille est introuvable pour tous, sauf pour le MJ dans la corbeille. On ne peut ni le modifier, ni le partager, ni le lier | Décision de décembre 2026 | à coder |
+| R-LIB-28 | Un document en corbeille est introuvable pour tous, sauf pour le MJ, dans la corbeille ou par un lien (R-LIB-20). On ne peut ni le modifier, ni le partager, ni le lier | Décision de décembre 2026 | à coder |
 | R-LIB-29 | Pendant 30 jours, le MJ peut le restaurer. Il retrouve ses liens, son dossier et sa visibilité : un document partagé le redevient, et l'interface le rappelle avant de restaurer | Décision de décembre 2026, RB-08-03 | à coder |
 | R-LIB-30 | Après 30 jours, le document est effacé, avec ses blocs, ses tags, ses images (R-LIB-43) et les liens qui partent de lui ou y mènent | Décision de décembre 2026 | à coder |
 
@@ -164,7 +169,7 @@ n'auront d'effet qu'après le MVP, pour la même raison.
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| R-LIB-31 | Dans un espace archivé, les documents et les dossiers se lisent et rien ne s'y écrit : ni suppression, ni partage, ni restauration d'un document. Seul le propriétaire peut encore désarchiver l'espace ou le mettre en corbeille (R-SPA-10). L'effacement de la corbeille des documents continue | UC-02 | à coder |
+| R-LIB-31 | Dans un espace archivé, les documents et les dossiers se lisent et rien ne s'y écrit : ni suppression, ni partage, ni restauration d'un document. Ce que le propriétaire peut encore faire de l'espace est dans R-SPA-10. L'effacement de la corbeille des documents continue | UC-02 | à coder |
 | R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille et images comprises | UC-02 | à coder |
 | R-LIB-33 | Quand un compte est supprimé, ses documents `PLAYER_PRIVATE` sont effacés dans tous les espaces, corbeille comprise et quel que soit leur type. Ceux qui se rattachent à un personnage partent aussi ; la fiche du personnage reste | RB-10-18, NFR-CONF-03 | à coder |
 | R-LIB-34 | Ses autres documents, dans l'espace d'une autre personne, restent sans nom d'auteur | RB-10-18, décision de décembre 2026 | à coder |

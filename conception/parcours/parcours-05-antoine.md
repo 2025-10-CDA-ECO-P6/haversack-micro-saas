@@ -30,7 +30,8 @@ chaque système, la conduite de sessions multi-campagnes, et l'invitation de ses
 les scénarios réutilisables — UC-13 est explicitement hors première livraison
 ([matrice](../vision/matrice-de-priorites.md#uc-13--utiliser-un-scénario-réutilisable)).
 
-Le parcours suppose qu'Antoine crée directement un compte dès le départ — il n'est pas dans un profil d'évaluation méfiant. Il a trois groupes de joueurs, un compte cloud est le prérequis naturel.
+Le parcours suppose qu'Antoine crée directement un compte dès le départ — il n'est pas dans un profil d'évaluation
+méfiant. Il a trois groupes de joueurs, un compte est le prérequis naturel.
 
 ---
 
@@ -45,16 +46,19 @@ Antoine découvre Haversack. Il n'a pas de données locales préexistantes — i
 ### Comportements observables
 
 - Antoine accède à la page d'inscription.
-- Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Son compte est créé (tier `FREE`).
+- Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis
+  choisit son nom d'affichage. Son compte est créé, gratuit.
 - Son **espace personnel** (`SpaceType.PERSONAL`) est créé automatiquement à cette étape — conteneur de premier ordre,
   hors quota, mono-membre, dont Antoine est propriétaire.
 - Aucune donnée locale n'existe — la confirmation de migration n'apparaît pas (UC-10).
 - Il arrive sur la création d'une campagne, sans écran de bienvenue (UC-10, R-ACC-05). Son espace personnel figure déjà au tableau de bord : créer une campagne reste optionnel.
-- Avec un compte `FREE` : 3 campagnes ou one-shots actifs au plus. Antoine a besoin de trois campagnes simultanées — elles tiennent dans la limite du tier `FREE` ; seule une quatrième campagne active exigerait l'offre Pro, vendue après le MVP ([vision](../vision/vision.md#3-modèle-de-monétisation)).
+- Avec un compte gratuit : 3 campagnes ou one-shots actifs au plus. Antoine a besoin de trois campagnes simultanées —
+  elles tiennent dans la limite gratuite ; seule une quatrième campagne active exigerait l'offre Pro, vendue après le
+  MVP ([vision](../vision/vision.md#3-modèle-de-monétisation)).
 
 ### État laissé
 
-- Antoine est `User` authentifié, `AccountTier = FREE` (limite à 3 espaces partagés actifs).
+- Antoine est `User` authentifié, avec un compte gratuit (limite à 3 espaces partagés actifs).
 - Son **espace personnel** existe déjà, créé automatiquement à la création du compte — Antoine en est le propriétaire
   (`MemberRole.OWNER`, pas « MJ » : le glossaire réserve ce raccourci aux espaces partagés où des joueurs existent).
   Aucune `Campagne` (`SpaceType.CAMPAIGN`) n'existe encore.

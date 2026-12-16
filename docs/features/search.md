@@ -22,7 +22,7 @@ dans les pages du dossier.
 Une personne qui a accès à un espace y retrouve un document en tapant une partie de son titre. Elle
 peut garder un seul type. Le MJ cherche dans tout l'espace, sauf les documents privés des joueurs ; un
 joueur cherche dans ce qui lui est visible. Pendant une session, les documents liés à la séance
-viennent en tête.
+viennent en tête pour le MJ.
 
 ## How it works
 

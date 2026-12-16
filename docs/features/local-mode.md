@@ -13,7 +13,7 @@ serveur n'intervient qu'à la migration, par un use case de la feature spaces.
 ## What you get
 
 Un MJ ouvre l'application et prépare sa partie tout de suite, sans compte. Ses données restent dans son
-navigateur. Il peut les exporter dans un fichier. Le jour où il crée un compte, il choisit les espaces à
+navigateur. Il peut les exporter dans un fichier JSON. Le jour où il crée un compte, il choisit les espaces à
 migrer et les retrouve en ligne, avec leurs sessions passées.
 
 Accès : toute personne qui ouvre l'application. La migration demande un compte connecté.
@@ -63,7 +63,7 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 | Bloquer un script injecté | La Content-Security-Policy de `src/Web/apps/App/nginx.conf` refuse tout script en ligne ou venu d'ailleurs | Rien |
 | N'envoyer aucune donnée à un tiers | `connect-src 'self'` refuse toute autre origine | Rien |
 | Ne rien envoyer à l'API de Haversack | L'API est relayée sur la même origine : la politique ne la bloque pas | Un test qui échoue au premier appel à `/api/` (R-LOC-03) |
-| Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si un compte s'est déjà connecté ici (R-LOC-03) |
+| Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si un compte est resté connecté ici (R-LOC-03) |
 | S'ouvrir sans réseau | Rien : l'app se charge depuis le serveur | Un service worker (R-LOC-04) |
 | Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Rien : [pas d'image en mode local](local-mode/domaine.md#limites-du-mode-local-au-mvp), et en ligne l'image viendra de l'adresse de l'application |
 | Interface en français, prête pour une autre langue | Aucun outil de traduction installé | Un choix commun à toute l'app (NFR-I18N-02) |

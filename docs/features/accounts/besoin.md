@@ -9,7 +9,7 @@ description: Pourquoi quelqu'un crée un compte Haversack, comment il y entre, c
 Cette page décrit UC-10, ses stories (US-UC-10) et son parcours UJ-UC-10. Le serveur sait déjà
 créer un compte, connecter, réinitialiser un mot de passe et supprimer : c'est dans
 [Accounts](../accounts.md) et [Authentication](../authentication.md). Restent à coder les écrans, le nom
-d'affichage, l'e-mail de suppression et ce que chaque feature efface.
+d'affichage, l'e-mail de suppression, la fin des comptes inactifs et ce que chaque feature efface.
 
 ## UC-10 — Créer un compte et y passer ses espaces
 
@@ -31,7 +31,7 @@ Le compte répond à un besoin concret. Il n'est jamais imposé au démarrage.
 ### S'inscrire par e-mail
 
 1. La personne ouvre l'inscription, directement ou depuis une invite du mode local.
-2. Elle saisit son adresse et un mot de passe, et atteste avoir 16 ans ou plus.
+2. Elle saisit son adresse et un mot de passe de 12 caractères au moins, et atteste avoir 16 ans ou plus.
 3. Le système répond toujours la même chose : un code à huit chiffres arrive par e-mail. Aucun compte
    n'existe encore.
 4. Elle saisit le code. Le compte est créé, à l'offre gratuite, et elle est connectée.
@@ -52,7 +52,8 @@ Le compte répond à un besoin concret. Il n'est jamais imposé au démarrage.
 ### Se connecter
 
 1. La personne saisit son adresse et son mot de passe.
-2. Le système la connecte et ouvre le tableau de bord, ou l'espace dont elle a ouvert le lien.
+2. Le système la connecte et ouvre le tableau de bord, ou l'espace ou la session dont elle a ouvert
+   le lien.
 
 ### Où l'on arrive
 
@@ -63,6 +64,7 @@ Le compte répond à un besoin concret. Il n'est jamais imposé au démarrage.
 | Nouveau compte, depuis un lien d'espace | L'espace qui l'invite (A3) |
 | Nouveau compte, depuis un accès invité | La session qu'elle suivait |
 | Compte existant, depuis un lien d'espace | L'espace qui l'invite, dont elle devient membre (A3) |
+| Compte existant, depuis un lien de session | La session, avec l'accès relié à son compte |
 | Compte existant, sinon | Le tableau de bord |
 
 La migration, son échec (E5) et sa reprise sont décrits par la feature local-mode.
@@ -85,7 +87,8 @@ La migration, son échec (E5) et sa reprise sont décrits par la feature local-m
   5. Le système envoie un e-mail de confirmation, supprime le compte, puis chaque feature efface ou rend
      anonyme ce qu'elle détient.
   6. Elle est déconnectée et revient à l'accueil.
-- **A5, déconnexion** : elle se déconnecte depuis son profil et revient à l'accueil (R-ACC-16).
+- **A5, déconnexion** : elle se déconnecte depuis son profil et revient à l'accueil (R-ACC-16). Si une saisie n'est pas
+  encore envoyée, l'écran la prévient : elle reste, ou part et perd cette saisie (R-ACC-18).
 
 ### Exceptions
 
@@ -95,6 +98,9 @@ La migration, son échec (E5) et sa reprise sont décrits par la feature local-m
 - **E3, lien de réinitialisation refusé** : l'écran propose d'en demander un nouveau.
 - **E4, espaces avec d'autres membres** : un avertissement, pas un refus.
 - **E5, migration échouée** : le compte existe quand même, et les données locales restent intactes.
+- **E6, compte Google sans nom ni attestation** : il est supprimé après 7 jours (R-ACC-17).
+- **E7, compte inactif** : après 24 mois sans connexion, un e-mail prévient. Sans connexion dans les 30 jours, le compte
+  est supprimé (R-ACC-22).
 
 **Résultat** : la personne a un compte et elle est connectée. Après une suppression, le compte n'existe
 plus, et rien ne permet de revenir en arrière.
@@ -118,9 +124,10 @@ flowchart TD
     V -->|Oui| N[Compte créé et connecté]
     F -->|Google| G{Compte à cette adresse ?}
     G -->|Non| N
-    G -->|Oui| O{Venue d'un<br/>lien d'espace ?}
+    G -->|Oui| O{Venue d'un lien ?}
     O -->|Non| T[Tableau de bord]
-    O -->|Oui| J[L'espace qui invite]
+    O -->|De session| SE
+    O -->|D'espace| J[L'espace qui invite]
     N --> D[Nom d'affichage,<br/>et 16 ans ou plus avec Google]
     D --> S{Situation}
     S -->|Lien d'espace| J
@@ -191,10 +198,10 @@ La note de l'étape du code est une estimation, à vérifier en entretien.
 |---|---|---|
 | US-10-01 | S'inscrire avec une adresse et un mot de passe | Inscription, A3, E1 |
 | US-10-02 | Se connecter avec une adresse et un mot de passe | Connexion, A5, E2 |
-| US-10-03 | Entrer avec Google | Inscription et connexion Google |
+| US-10-03 | Entrer avec Google | Inscription et connexion Google, E6 |
 | US-10-04 | Réinitialiser son mot de passe | A1, E3 |
 | US-10-05 | Mettre à jour son profil | A2 |
-| US-10-06 | Supprimer son compte | A4, E4 |
+| US-10-06 | Supprimer son compte | A4, E4, E7 |
 
 ```mermaid
 flowchart LR

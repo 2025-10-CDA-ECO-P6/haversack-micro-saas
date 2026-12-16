@@ -192,7 +192,7 @@ pour partager des informations avec ses joueurs. **Couture conditionnelle — UC
 Sonia tente de partager une lettre in-game avec ses joueurs. Le bouton est visible
 mais désactivé (RB-01-06). Le CTA lui propose de créer un compte. Elle saisit e-mail et mot de
 passe, atteste avoir 16 ans ou plus, saisit le code reçu par e-mail, puis choisit son nom d'affichage.
-Le compte est créé en tier `FREE`.
+Le compte est gratuit.
 
 La confirmation de migration lui présente les données locales détectées (titre de l'espace,
 volume, date). Elle confirme. L'espace passe en ligne, et sa copie locale est effacée : l'écran
@@ -200,10 +200,10 @@ l'annonce avant (R-LOC-37).
 
 ### Comportements observables
 
-- Compte `User` créé (`AccountTier = FREE`).
+- Compte `User` créé, gratuit.
 - Espace en ligne, accessible sur plusieurs appareils.
 - Fonctionnalités de partage activées.
-- 3 campagnes ou one-shots actifs au plus, 6 joueurs par session (`AccountTier = FREE`).
+- 3 campagnes ou one-shots actifs au plus, 6 joueurs par session.
 
 ### La friction du modèle de membres pour Sonia
 
@@ -273,7 +273,7 @@ Ce qu'elle ne peut pas faire :
 
 3. **Ouvrir une bibliothèque dédiée à ses scénarios.**
    La création dans l'espace personnel est au MVP ; seule l'interface de bibliothèque
-   dédiée (UC-F07 résiduel) est Could Have non MVP ([exclusions](../vision/exclusions.md)).
+   dédiée (UC-F07 résiduel) attend, au même rang qu'UC-13 ([exclusions](../vision/exclusions.md)).
 
 ---
 

@@ -20,7 +20,7 @@ classDiagram
         +SessionStatus status
         +identifiant scenarioId
         +identifiant[] pinnedDocumentIds
-        +identifiant[] sessionNoteIds
+        +SessionNote[] sessionNotes
         +texte summary
         +horodatage startedAt
         +horodatage closedAt
@@ -51,6 +51,11 @@ classDiagram
         +identifiant folderId
         +entier position
     }
+    class SessionNote {
+        <<valueObject>>
+        +identifiant documentId
+        +horodatage localCreatedAt
+    }
     class SessionStatus {
         <<enumeration>>
         LIVE
@@ -58,6 +63,7 @@ classDiagram
         ARCHIVED
     }
     Session --> SessionStatus
+    Session "1" *-- "0..*" SessionNote : sessionNotes
     SessionViewConfig "1" *-- "0..*" SessionViewFolder : focusedFolders
 ```
 
@@ -67,7 +73,7 @@ identifiant.
 | Méthode | Permise en | Fait |
 |---|---|---|
 | `Start` | — | Crée la session en `LIVE` (RB-06-01, RB-06-02) |
-| `Import` | — | Recrée une session `CLOSED` ou `ARCHIVED` venue du mode local, avec ses dates, si elles sont cohérentes (R-LOC-21) |
+| `Import` | — | Recrée une session `CLOSED` ou `ARCHIVED` venue du mode local, avec ses dates, si elles sont cohérentes (R-LOC-21), et la date locale de ses notes (R-LOC-40) |
 | `Close` | `LIVE` | La termine (RB-06-18), à la demande du MJ ou 24 heures après sa dernière action (R-SES-32) |
 | `Rename` | `LIVE`, `CLOSED` | Corrige le titre (R-SES-33) |
 | `Archive` | `CLOSED` | La fige (RB-06-20) |
@@ -84,7 +90,8 @@ case et garantie par un index unique, pour deux lancements simultanés. « Le do
 (R-SES-08) demande la feature library.
 
 **La note de session** n'est pas un objet d'ici. C'est un document de type `LIVE_NOTE`, que la feature
-library possède ; la session ne garde que son identifiant.
+library possède ; la session garde son identifiant et, si elle vient du mode local, sa date locale
+(R-LOC-40).
 
 ## Les états d'une session
 
@@ -112,14 +119,15 @@ stateDiagram-v2
 
 La fin automatique est un passage régulier, sous un [bail](../background-jobs.md#leases). Il lit les sessions
 `LIVE` par la date de la dernière action du MJ (`LastGameMasterActionAt`), appelle `Close`, et les mêmes événements
-partent. Le délai est un réglage.
+partent. Le délai est un réglage. En mode local, l'app fait de même à son ouverture, et note comme date de fin la
+dernière action plus 24 heures (R-SES-32).
 
 Aucun retour n'est possible. « Rouvrir » une session terminée veut dire la compléter, pas la relancer.
 
 ## Les échanges
 
-Une feature en atteint une autre par ses ports ou ses événements, et le port appartient à la feature qui
-possède la donnée ([features et ports](../../architecture/modules-and-boundaries.md#features-meet-through-ports-and-events)).
+Une feature en atteint une autre par ses ports ou ses événements, et le port appartient à la feature qui possède la
+donnée ([features et ports](../../architecture/modules-and-boundaries.md#features-meet-through-ports-and-events)).
 
 ### Ports demandés
 
@@ -140,11 +148,16 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | Parmi ces espaces, lesquels ont une session `LIVE`, et laquelle ? | spaces | Montrer la session en cours et la reprendre, au tableau de bord et dans la vue campagne |
 | Quelles sont les sessions terminées ou archivées de cet espace, avec titre, dates et état ? | spaces | Montrer au MJ les sessions passées dans la vue campagne |
 | Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
-| Quels documents sont liés à la session ? | search | Les classer en premier |
-| Cette note est-elle figée ? | library | Refuser de modifier, de partager, de rendre privée ou de mettre en corbeille la note d'une session `ARCHIVED` (R-SES-35) |
+| Quels documents sont liés à la session ? | search | Les classer en premier pour le MJ, jamais pour un joueur (RB-14-08) |
+| Cette note est-elle figée ? | library | Refuser de modifier, de partager, de rendre privée ou de mettre en corbeille la note d'une session `ARCHIVED`. La restaurer depuis la corbeille reste permis (R-SES-35) |
 | Lire toutes les sessions d'un espace et la configuration de sa vue | spaces | Exporter l'espace |
 | Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer le contenu d'un espace, par le port commun à toutes les features | spaces | Vider la corbeille dans une seule transaction (R-SES-28) |
+
+### Le canal en direct
+
+Le canal fait partie de cette feature ([temps réel](../../architecture/temps-reel.md#où-vit-le-code)). Il n'écoute
+aucune autre feature : les événements de spaces et de library arrivent à sessions, qui le prévient.
 
 ### Événements émis
 
@@ -153,7 +166,7 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 | `SessionStarted` | `Start` | Personne au MVP |
 | `SessionClosed` | `Close` | spaces fixe l'échéance des accès invités ; le canal temps réel prévient les joueurs et se ferme |
 | `SessionArchived` | `Archive` | Personne |
-| `DocumentPinned`, `DocumentUnpinned` | `PinDocument`, `UnpinDocument` | Le canal, si les joueurs peuvent lire le document |
+| `DocumentPinned`, `DocumentUnpinned` | `PinDocument`, `UnpinDocument` | Personne : les joueurs ne savent pas ce qui est épinglé (R-SES-21) |
 
 Un événement sans consommateur figure dans
 [la liste que tient un test](../../guides/reaching-another-feature.md#leave-it-unconsumed).
@@ -384,8 +397,12 @@ sequenceDiagram
         SP->>SP: Garder sa place de membre
     else Personne sans appartenance
         opt Sans compte connecté
-            SP-->>J: Nom de l'espace ou de la session, MJ, information RGPD
-            J->>SP: Nom d'affichage et attestation des 16 ans
+            SP-->>J: Nom de l'espace, nom du MJ, information RGPD
+            alt Il donne son nom
+                J->>SP: Nom d'affichage et attestation des 16 ans
+            else Il se connecte
+                J->>SP: Retour au lien, avec son compte
+            end
         end
         break Déjà six joueurs, offre gratuite du MJ
             SP-->>J: Ce lien n'est pas utilisable
@@ -401,6 +418,7 @@ sequenceDiagram
     SE-->>J: Vue joueur
 ```
 
+Après une connexion, l'entrée reprend au début (R-SPA-50) : la personne est peut-être déjà membre.
 L'entrée appartient à la feature spaces ; son détail est dans [son domaine](../spaces/domaine.md).
 
 ## Les données
@@ -437,6 +455,7 @@ erDiagram
     SessionLiveNotes {
         uuid SessionId PK, FK
         uuid DocumentId PK "document, feature library"
+        timestamptz LocalCreatedAt "vide hors import"
     }
     SessionViewConfigs {
         uuid Id PK
@@ -457,7 +476,7 @@ erDiagram
 |---|---|
 | `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02). `LastGameMasterActionAt` est la date de la dernière action du MJ, d'où part la fin automatique. `ClosedAutomatically` permet de dire au MJ que la session s'est terminée d'elle-même (R-SES-32) |
 | `SessionPinnedDocuments` | Un document y figure une fois par session (R-SES-13). Index sur `DocumentId`, pour oublier un document effacé |
-| `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans library |
+| `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans library. `LocalCreatedAt` est la date d'une note venue du mode local ; elle ne sert qu'à l'ordre des notes (R-LOC-40). Sans elle, la date de création du document donne l'ordre |
 | `SessionViewConfigs` | Une ligne par espace partagé (R-SES-07) |
 | `SessionViewFolders` | `Order` donne l'ordre des panneaux |
 

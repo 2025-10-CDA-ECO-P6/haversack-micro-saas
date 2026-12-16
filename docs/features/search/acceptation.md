@@ -207,6 +207,13 @@ Fonctionnalité: Rechercher depuis la vue session
     Quand un joueur saisit "Document" pendant la session
     Alors "Document privé MJ" n'apparaît pas dans ses résultats
 
+  @US-14-03 @RB-14-08
+  Scénario: L'ordre ne dit pas au joueur ce qui est épinglé
+    Étant donné que les notes "Corbeau A" et "Corbeau B" sont PUBLIC, et que seule "Corbeau B" est épinglée
+    Quand un joueur saisit "Corbeau" pendant la session
+    Alors "Corbeau A" vient avant "Corbeau B"
+    Et rien dans la réponse ne dit que "Corbeau B" est épinglée
+
   @US-14-03 @RB-14-10
   Scénario: Les résultats arrivent par pages
     Étant donné que plus de documents correspondent qu'une page n'en contient

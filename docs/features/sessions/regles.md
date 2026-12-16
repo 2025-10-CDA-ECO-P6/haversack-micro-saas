@@ -23,7 +23,7 @@ les règles du domaine que les stories n'avaient pas numérotées. Rien n'est co
 | RB-06-21 | Les états se suivent dans un seul sens : `LIVE`, `CLOSED`, `ARCHIVED`. | US-06-06 | à coder |
 | RB-06-29 | Une interruption technique ne change pas l'état : la session reste `LIVE`. | US-06-09 | à coder |
 | RB-06-30 | Le MJ peut retrouver une session `LIVE` et la reprendre. | US-06-09 | à coder |
-| R-SES-32 | Une session `LIVE` se termine d'elle-même 24 heures après la dernière action du MJ, comme si le MJ l'avait terminée. À son retour, la vue le lui dit. En mode local, cela se fait à l'ouverture de l'application. | Décision de décembre 2026 | à coder |
+| R-SES-32 | Une session `LIVE` se termine d'elle-même 24 heures après la dernière action du MJ, comme si le MJ l'avait terminée. À son retour, la vue le lui dit. En mode local, cela se fait à l'ouverture de l'application, et la date de fin notée est celle de la dernière action, plus 24 heures. | Décision de décembre 2026 | à coder |
 | R-SES-33 | Le MJ peut corriger le titre d'une session en `LIVE` et en `CLOSED`. Une session ne se supprime pas au MVP : lancée par erreur, elle se termine, puis s'archive. | Décision de décembre 2026 | à coder |
 | R-SES-01 | Une session n'existe que dans un espace partagé. Un espace personnel n'en a pas. | Domaine | à coder |
 | R-SES-02 | Un espace a au plus une session `LIVE`. En lancer une deuxième est refusé. | Domaine | à coder |
@@ -37,9 +37,6 @@ corriger le titre. Regarder l'écran ou le laisser ouvert n'en est pas une. Une 
 donc pas coupée, tant que le MJ agit au moins une fois par jour.
 
 R-SES-32 protège aussi les invités : leurs accès et leurs données ont une fin, même si le MJ oublie la sienne.
-
-À décider : en mode local, la date de fin notée par R-SES-32, celle de l'ouverture de l'application ou la
-dernière action plus 24 heures.
 
 R-SES-05 a deux raisons. L'archivage d'un espace se défait, celui d'une session non : lier les deux figerait
 des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans toucher à ses sessions.
@@ -88,14 +85,10 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-17 | Elle est rangée dans le dossier qui a le rôle `NOTES`, quel que soit son nom, ou dans « Non classés » si ce dossier n'existe plus. | Domaine | à coder |
 | R-SES-34 | Ce que le MJ saisit dans la zone de notes est une note de session. Pour garder un document durable pendant la partie, il emploie la création à la volée (UC-07). | Décision de décembre 2026 | à coder |
 | R-SES-18 | La zone de notes montre celles de la session ouverte. Les notes des autres sessions se trouvent par la recherche. | US-UC-06 | à coder |
-| R-SES-35 | Une note rattachée à une session `ARCHIVED` se lit, mais ne change plus, y compris depuis la bibliothèque : ni son texte, ni son partage, ni mise en corbeille. Elle part seulement avec son espace ou son compte. | Décision de décembre 2026 | à coder |
+| R-SES-35 | Une note rattachée à une session `ARCHIVED` se lit, mais ne change plus, y compris depuis la bibliothèque : ni son texte, ni son partage, ni mise en corbeille. Elle part seulement avec son espace ou son compte. Seule exception : une note déjà en corbeille au moment de l'archivage suit la corbeille. Elle se restaure pendant 30 jours, puis ne change plus, ou elle s'efface (R-SES-29). | Décision de décembre 2026 | à coder |
 
-À décider :
-
-- Ce que devient une saisie gardée sur l'appareil (RB-06-14) si le MJ se déconnecte avant son envoi : la question est
-  posée pour toute saisie dans [accounts](../accounts/regles.md).
-- Le sort d'une note déjà en corbeille quand sa session est archivée. Proposition : elle suit la corbeille, donc elle se
-  restaure pendant 30 jours ou s'efface (R-SES-29).
+Si le MJ se déconnecte avant l'envoi d'une saisie (RB-06-14), la règle est celle de toute saisie : R-ACC-18, dans
+[accounts](../accounts/regles.md).
 
 ## Création à la volée
 
@@ -109,10 +102,8 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | RB-07-06 | Elle est possible depuis une session `CLOSED`. | US-07-02 | à coder |
 | RB-07-07 | Un document créé après la partie dure autant qu'un autre : l'archivage de la session ne l'efface pas. | US-07-02 | à coder |
 | RB-07-08 | Comme RB-07-05, pour l'ajout après la partie. | US-07-02 | à coder |
-| RB-07-09 | Un raccourci clavier ouvre la création rapide depuis la vue session (NFR-ACC-01). | US-07-01 | à coder |
+| RB-07-09 | `Alt+N` ouvre la création rapide depuis la vue session (NFR-ACC-01). Le raccourci est à tester avec les navigateurs et les lecteurs d'écran. | US-07-01, décision de décembre 2026 | à coder |
 | R-SES-19 | Le document va dans le premier dossier dont c'est le type par défaut, comme en RB-03-13 ; une note, dans celui qui a le rôle `NOTES`. Sinon, « Non classés ». Le nom du dossier ne compte pas (AR-20). | US-07-01 | à coder |
-
-À décider : la touche du raccourci, avec les exigences d'accessibilité.
 
 ## Vue joueur
 
@@ -128,16 +119,13 @@ des sessions pour toujours. Et l'espace archivé bloque déjà l'écriture, sans
 | R-SES-20 | Le personnage actif est un choix de l'écran : le serveur ne l'enregistre pas. Les droits viennent de tous les personnages associés, donc un document épinglé reste visible quel que soit ce choix. | US-UC-12 | à coder |
 | RB-06-23 | Le joueur y voit les documents partagés, et la fiche de ses personnages (RB-12-01). Rien d'autre. | US-06-07 | à coder |
 | RB-06-24 | Les notes de session privées MJ n'y figurent pas. | US-06-07 | à coder |
-| RB-12-04 | Un accès à une session donne les documents `PUBLIC` de l'espace et, parmi les épinglés de cette session, ceux que l'appelant peut lire (R-SES-14). Il ne donne aucune autre session. | US-12-01 | à coder |
+| RB-12-04 | Un accès à une session donne les documents `PUBLIC` de l'espace. Épingler un document n'y ajoute rien (R-SES-14). Il ne donne aucune autre session. | US-12-01, décision de décembre 2026 | à coder |
 | RB-12-05 | Un membre lit tous les documents `PUBLIC` et toutes les sessions de l'espace. | US-12-01 | à coder |
-| R-SES-21 | Dans la vue joueur, une session montre son titre, son état, ses dates, et ceux de ses épinglés et de ses notes que le joueur peut lire. | UC-12 | à coder |
+| R-SES-21 | Dans la vue joueur, une session montre son titre, son état, ses dates et celles de ses notes que le joueur peut lire. Rien ne dit qu'un document est épinglé, ni à l'écran, ni dans la réponse du serveur. | Décision de décembre 2026 | à coder |
 | R-SES-22 | Qui a deux accès garde le plus large : la place de membre l'emporte sur l'accès à une session. | US-UC-12 | à coder |
 | R-SES-23 | Le nom de chaque joueur est visible du MJ dans la vue session. Deux joueurs peuvent porter le même : l'écran les distingue par un court suffixe. | US-09-01 | à coder |
 | R-SES-24 | La vue joueur ne montre aucun dossier, ni à un membre, ni à un invité : c'est la structure du MJ. | AR-03 | à coder |
 | R-SES-25 | Au MVP, un joueur ou un invité n'écrit rien. | Cadrage du MVP | à coder |
-
-À décider : le joueur sait-il quels documents sont épinglés dans une session (R-SES-21) ? Proposition : il voit les
-documents qu'il peut lire, sans que l'écran dise qu'ils sont épinglés.
 
 ## Effets sur les autres features
 
@@ -145,9 +133,7 @@ documents qu'il peut lire, sans que l'écran dise qu'ils sont épinglés.
 |---|---|---|---|
 | R-SES-26 | Terminer une session lance le délai de 24 heures de ses accès invités (RB-09-01). La feature spaces tient ce délai. | Domaine | à coder |
 | R-SES-27 | Atteindre un document par une session ne contourne rien : l'accès à l'espace et la visibilité sont vérifiés comme ailleurs. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
-
-À décider : comment révoquer un invité quand la session est archivée moins de 24 heures après sa fin ? Son accès vaut
-encore, mais la vue n'a plus d'action. Proposition : la zone des joueurs reste tant qu'un accès vaut.
+| R-SES-37 | Après l'archivage d'une session, la zone des joueurs reste tant qu'un accès invité dure. Le MJ peut y révoquer un accès, et rien d'autre. La session ne change pas (RB-06-20) : l'accès appartient à la feature spaces. | Décision de décembre 2026 | à coder |
 
 ## Données et effacement
 

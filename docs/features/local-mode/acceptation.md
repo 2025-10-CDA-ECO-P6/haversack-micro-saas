@@ -196,7 +196,7 @@ Fonctionnalité: Migration des données locales vers un compte
     Quand le MJ choisit « Plus tard »
     Alors il arrive sur son tableau de bord
     Et rien n'est envoyé ni effacé
-    Et il peut reprendre la migration depuis son tableau de bord
+    Et il peut reprendre la migration depuis son tableau de bord ou son profil
 
   @US-01-05 @R-LOC-16
   Scénario: Une session en cours bloque son espace
@@ -255,6 +255,21 @@ Fonctionnalité: Migration des données locales vers un compte
       | changement                                          |
       | son contenu a changé sur l'appareil                 |
       | l'espace en ligne a été effacé définitivement       |
+      | l'espace en ligne a été mis en corbeille            |
+
+  @US-01-05 @R-LOC-41 @R-LOC-22 @R-LOC-26
+  Scénario: Un espace personnel modifié après son import
+    Étant donné un espace personnel importé, dont la réponse du serveur s'est perdue
+    Et que, depuis, le MJ y a modifié un document sur l'appareil
+    Quand il relance la migration
+    Alors rien n'est écrit en ligne et la copie locale est intacte
+    Et le rapport propose d'exporter l'espace ou de le verser dans un dossier à part
+    Quand il choisit de le verser
+    Alors l'espace personnel du compte a un nouveau dossier « Import du », suivi de la date, avec ces documents
+    Et les documents déjà en ligne n'ont pas changé
+    Et le compte a toujours un seul espace personnel
+    Quand la même demande est envoyée de nouveau
+    Alors aucun deuxième dossier n'est créé
 
   @US-01-05 @R-LOC-37 @R-LOC-06
   Scénario: La copie locale est effacée après l'import
@@ -264,6 +279,12 @@ Fonctionnalité: Migration des données locales vers un compte
     Alors aucun de ces espaces n'est encore lisible dans le navigateur
     Quand il se déconnecte et rouvre l'application
     Alors l'accueil s'affiche, sans parler de données introuvables
+
+  @US-01-05 @R-LOC-03
+  Scénario: Après une déconnexion, l'application n'appelle plus l'API
+    Étant donné qu'une personne s'est connectée, puis déconnectée, sur cet appareil
+    Quand elle rouvre l'application et commence sans compte
+    Alors aucune requête n'est envoyée à l'API
 
   @US-01-05 @R-LOC-36
   Scénario: Deux documents de même titre sont importés
@@ -301,6 +322,20 @@ Fonctionnalité: Migration des données locales vers un compte
     Quand il importe un espace dont le contenu cite l'identifiant d'un compte B et celui d'un espace existant de B
     Alors un nouvel espace appartient à A
     Et l'espace de B est inchangé
+
+  @US-01-05 @R-LOC-40 @R-LOC-20
+  Scénario: Les notes importées gardent leur ordre
+    Étant donné une session locale terminée, avec une note écrite à 20 h et une autre à 22 h
+    Quand le MJ migre cet espace, puis ouvre la session
+    Alors la note de 22 h est en tête
+    Et la date de création des deux documents est celle que le serveur leur a donnée
+
+  @US-01-05 @R-LOC-42
+  Scénario: Un espace importé garde ses dossiers, sans ajout
+    Étant donné une campagne locale où le MJ a supprimé le dossier Joueurs et créé le dossier Factions
+    Quand il migre cette campagne et que la réaction à « espace créé » a eu lieu
+    Alors la campagne en ligne a les mêmes dossiers que sur l'appareil
+    Et aucun n'est en double, et Joueurs n'est pas revenu
 ```
 
 ## US-01-06 — Comprendre une perte de données
@@ -355,16 +390,16 @@ Fonctionnalité: Export d'un espace
   Scénario: Export de l'espace personnel
     Étant donné que le MJ a des documents dans son espace personnel, avec ou sans compte
     Quand il exporte cet espace
-    Alors un fichier au même format est enregistré sur son poste
+    Alors un fichier est enregistré sur son poste, en JSON sans compte et en ZIP avec un compte
     Et il contient tous les documents de l'espace personnel
 
-  @US-01-07 @RB-01-16 @RB-01-17 @CR-UC01-16
+  @US-01-07 @RB-01-16 @RB-01-17 @R-LOC-14 @CR-UC01-16
   Scénario: Export avec un compte
     Étant donné que le MJ est connecté
     Quand il exporte une campagne depuis les paramètres
-    Alors un fichier au même format est enregistré sur son poste
+    Alors un fichier ZIP est enregistré sur son poste, avec le même JSON que sans compte
     Et il contient toutes les données de la campagne, sauf les documents privés d'autres personnes et ceux en corbeille
-    Et l'export dit ce que deviennent les images de la campagne
+    Et les images des documents exportés y sont jointes
 
   @US-01-07 @RB-01-16 @CR-TRANS-14
   Scénario: On n'exporte pas l'espace d'une autre personne

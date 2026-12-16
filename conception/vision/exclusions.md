@@ -52,7 +52,7 @@ Le MJ crée un nouveau scénario template directement depuis son espace personne
 
 **Condition de retour** : l'interface de bibliothèque de réutilisation inter-espaces (catalogue, instanciation depuis l'espace personnel) — déclenchée par la condition de retour UC-13 (adoption du flux one-shot).
 
-**À décider** : le rang de ce reste. L'ajouter aux Could Have de la [matrice](matrice-de-priorites.md#could-have--valeur-réelle-non-prioritaire-pour-la-validation-initiale), ou dire qu'il suit celui d'UC-13 ?
+**Rang** : celui d'[UC-13](matrice-de-priorites.md#uc-13--utiliser-un-scénario-réutilisable).
 
 ---
 

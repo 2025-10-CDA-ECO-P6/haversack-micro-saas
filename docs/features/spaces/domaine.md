@@ -16,7 +16,7 @@ Un seul objet, `Space`, pour les trois types. Les différences sont dans le comp
 | Comportement | `CAMPAIGN` | `ONE_SHOT` | `PERSONAL` |
 |---|---|---|---|
 | Usage | Plusieurs séances, un groupe stable | Une séance, un groupe qui change | Le contenu hors campagne d'une personne |
-| Création | Par le MJ | Par le MJ, même formulaire | Automatique, au premier accès du compte à ses espaces |
+| Création | Par le MJ | Par le MJ, même formulaire | Automatique, à la naissance du compte (R-SPA-05) |
 | Membres et invités | Oui | Oui | Non, le propriétaire seul |
 | Sessions | Plusieurs | Une attendue, sans l'imposer | Aucune |
 | Archivage et suppression | Oui | Oui | Non |
@@ -38,12 +38,12 @@ classDiagram
         +name
         +description
         +gameSystem
-        +slug : Slug
         +type : SpaceType
         +status : SpaceStatus
         +trashedAt
         +statusBeforeTrash
         +Create()
+        +ChangeDetails()
         +Join()
         +RequestMembership()
         +ActivateMember()
@@ -84,6 +84,7 @@ classDiagram
         +sessionId
         +userId
         +displayName
+        +tokenHash
         +characterId
         +status : GuestAccessStatus
         +expiresAt
@@ -91,6 +92,7 @@ classDiagram
         +Grant()
         +AssociateCharacter()
         +DissociateCharacter()
+        +LinkAccount()
         +SetExpiry()
         +Revoke()
         +Convert()
@@ -170,16 +172,15 @@ c'est un choix de l'écran (RB-12-07).
 **`Invitation`** est un lien. Elle ne garde pas qui l'a utilisée.
 
 **`GuestAccess`** est un agrégat à part, car il vit et finit avec une session, pas avec l'espace. `userId` est
-vide pour une personne sans compte. `displayName` est vide quand `userId` est rempli : le nom vient alors de la
-feature profiles.
+vide pour une personne sans compte. `displayName` et `tokenHash` sont vides quand `userId` est rempli : le nom vient
+alors de la feature profiles, et le compte remplace le cookie.
 
 | Objet valeur | Règle |
 |---|---|
 | `InvitationToken` | UUID v4 d'un générateur cryptographique, unique, fixe (R-SPA-19) |
-| `Slug` | Nom court pour les adresses, tiré du nom, unique chez un propriétaire (R-SPA-04) |
 
-Un accès invité n'a pas de jeton dans une adresse. Un invité sans compte est reconnu par un cookie (R-SPA-44),
-dont les [détails restent à décider](../../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider).
+Un accès invité n'a pas de jeton dans une adresse. Un invité sans compte est reconnu par un cookie (R-SPA-44), dont
+`tokenHash` garde l'empreinte ([détail](../../architecture/acces-aux-espaces.md#le-cookie-dinvité)).
 
 ## États
 
@@ -201,9 +202,12 @@ stateDiagram-v2
     Efface --> [*]
 ```
 
+Dans un espace `ARCHIVED`, `RemoveMember()`, qui sert aussi à refuser une demande, `RevokeInvitation()` et `Revoke()`
+restent permis au propriétaire, et rien d'autre hors désarchivage et corbeille (R-SPA-10).
+
 Un espace personnel reste `ACTIVE`, puis est effacé avec le compte. La suppression du compte efface aussi ses
-autres espaces, depuis n'importe quel état (R-SPA-17). Les adresses des membres se lisent avant l'effacement, qui retire
-leurs appartenances ; les e-mails partent une fois l'effacement enregistré (R-SPA-45).
+autres espaces, depuis n'importe quel état (R-SPA-17). Les adresses des membres se lisent avant l'effacement, qui
+retire leurs appartenances ; les e-mails partent une fois l'effacement enregistré (R-SPA-45).
 
 ### Invitation
 
@@ -228,8 +232,11 @@ stateDiagram-v2
     PENDING --> ACTIVE : tout de suite avec un lien d'espace, sinon par accord du MJ
     PENDING --> REMOVED : demande refusée
     ACTIVE --> REMOVED : retirer, sauf le propriétaire
-    REMOVED --> PENDING : ouvrir un lien créé après le retrait
+    REMOVED --> PENDING : ouvrir un lien d'espace, créé après un éventuel retrait
 ```
+
+`removedAt` n'est rempli que par le retrait d'un membre actif, et reste ensuite. Un refus ne le touche pas : c'est ce
+qui distingue un membre retiré d'un invité refusé (R-SPA-25, R-SPA-51).
 
 ### Accès invité
 
@@ -240,13 +247,17 @@ stateDiagram-v2
     ACTIVE --> REVOKED : révoquer
     ACTIVE --> CONVERTED : créer un compte
     CONVERTED --> EXPIRED : 24 heures après la clôture
-    CONVERTED --> REVOKED : révoquer
+    CONVERTED --> REVOKED : révoquer, ou retirer le membre
     EXPIRED --> [*] : effacé 90 jours après
     REVOKED --> [*] : effacé 90 jours après
 ```
 
 Un accès `CONVERTED` garde les mêmes droits et la même échéance (R-SPA-31). Une personne qui avait déjà un
-compte en ouvrant le lien reçoit un accès `ACTIVE` relié à ce compte : elle n'a rien à convertir.
+compte en ouvrant le lien, ou qui s'y connecte depuis cet écran (R-SPA-50), reçoit un accès `ACTIVE` relié à ce
+compte : elle n'a rien à convertir. Si son navigateur portait déjà un accès à cette session, `LinkAccount()` relie
+celui-là au lieu d'en créer un autre, et il reste `ACTIVE` ; si le compte a déjà accès à la session, l'accès du
+navigateur est révoqué (R-SPA-52). Retirer un membre révoque aussi son accès relié, dans la même transaction
+(RB-11-12).
 
 L'expiration se vérifie à chaque lecture avec `expiresAt`. Elle ne dépend donc pas du passage qui met l'état à
 jour.
@@ -261,18 +272,21 @@ l'effet est obtenu si l'événement se perd.
 
 | Événement | Quand | Qui réagit | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | Un espace est créé | library crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL` | Un passage régulier de library crée les dossiers ; la configuration naît à la première ouverture de la vue |
+| `SpaceCreated` | Un espace est créé | library crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL`. Pour un espace importé, aucun dossier ne s'ajoute | Un passage régulier de library crée les dossiers ; la configuration naît à la première ouverture de la vue |
 | `MemberJoined` | Un membre est ajouté, en attente ou actif | Personne au MVP | Sans effet |
 | `MemberActivated` | Un membre devient actif | Personne au MVP | L'accès est lu en base |
-| `MemberRemoved` | Un membre est retiré | Le canal temps réel ferme sa connexion | Le contrôle à chaque envoi la ferme |
-| `CharacterAssociated`, `CharacterDissociated` | Une association change | Le canal signale au joueur de relire sa vue | La vue se relit à intervalle régulier |
+| `MemberRemoved` | Un membre est retiré | sessions, qui fait fermer sa connexion par le canal en direct | Le contrôle à chaque envoi la ferme |
+| `CharacterAssociated`, `CharacterDissociated` | Une association change | sessions, qui fait signaler au joueur de relire sa vue | La vue se relit à intervalle régulier |
 | `InvitationCreated`, `InvitationRevoked` | Un lien change | Personne au MVP | Sans effet |
 | `SpaceArchived`, `SpaceUnarchived` | L'espace change d'état | Personne : library et sessions lisent l'état par `ISpaceAccess` | Sans effet |
-| `SpaceTrashed` | L'espace passe en corbeille | Le canal ferme ses connexions | Le contrôle à chaque envoi les ferme |
+| `SpaceTrashed` | L'espace passe en corbeille | sessions, qui fait fermer ses connexions | Le contrôle à chaque envoi les ferme |
 | `SpaceRestored` | L'espace revient | Personne au MVP | Sans effet |
-| `GuestAccessCreated` | Un invité entre | La vue session du MJ se met à jour | Elle se relit à intervalle régulier |
-| `GuestAccessExpired`, `GuestAccessRevoked` | Un accès prend fin | Le canal ferme la connexion | Le contrôle à chaque envoi la ferme |
+| `GuestAccessCreated` | Un invité entre | sessions, qui fait signaler au MJ de relire sa vue | Elle se relit à intervalle régulier |
+| `GuestAccessExpired`, `GuestAccessRevoked` | Un accès prend fin | sessions, qui fait fermer la connexion | Le contrôle à chaque envoi la ferme |
 | `GuestAccessConverted` | Un invité crée son compte | Personne au MVP | Sans effet |
+
+Le canal en direct n'écoute pas ces événements lui-même : sessions les reçoit et le prévient
+([temps réel](../../architecture/temps-reel.md)).
 
 Le template demande de lister chaque événement sans consommateur
 ([comment](../../guides/reaching-another-feature.md#leave-it-unconsumed)). Mieux vaut n'écrire un événement de
@@ -282,6 +296,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 
 | Fait | Source | Réaction | Rattrapage |
 |---|---|---|---|
+| `UserAccountCreated` | [Accounts](../accounts/domaine.md) | Créer son espace personnel (R-SPA-05) | S'il manque, il est créé à la première ouverture des espaces |
 | `DocumentsPurged` | [library](../library/domaine.md) | Retirer les associations à un personnage effacé | Un passage régulier demande à library lesquels existent encore |
 | `UserAccountDeleted` | [Accounts](../accounts.md#deleting-an-account) | Effacer ses espaces, ses appartenances, ses accès invités et le registre de ses imports, puis prévenir les membres de ses espaces (R-SPA-45) | Le passage du template sur les données orphelines |
 | Une session est close | La feature sessions | Fixer la fin des accès invités à 24 heures plus tard | Un passage régulier relit les sessions closes |
@@ -292,7 +307,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 
 | Port | Pour | Réponse |
 |---|---|---|
-| `ISpaceAccess` | library, sessions, search et le canal temps réel | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
+| `ISpaceAccess` | library, sessions avec son canal en direct, et search | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
 | Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
 | Espaces existants | library, pour son passage de rattrapage | Les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, ceux qui existent encore |
 | Joueurs d'une session | sessions, pour la vue du MJ | Les membres et les invités qui y ont accès, avec nom, état et personnages, et si la limite de joueurs est atteinte (RB-09-21) |
@@ -307,12 +322,12 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Cette session existe-t-elle dans cet espace ? | sessions | Créer un lien de session (R-SPA-21) |
 | Quelle session est close, et depuis quand ? | sessions | Fixer la fin des accès |
 | Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
-| Quel nom affiche ce compte ? | profiles | Lister les membres |
+| Quel nom affiche ce compte ? | profiles | Lister les membres, et nommer le MJ sur l'écran d'un lien (R-SPA-49) |
 | Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
 | Quelles sont l'adresse et la langue de ce compte ? | Accounts, par `IUserAccountDirectory` | Prévenir les membres d'un espace effacé avec un compte (R-SPA-45) |
 | Envoyer un e-mail | [Email](../email.md), du template | Le même envoi |
-| Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire. L'export dit ce que deviennent les images (R-LOC-14) |
-| Importer le contenu d'un espace local | library, sessions | Écrire dans le même commit que l'espace ([migration](../local-mode/domaine.md#import-dun-espace)) |
+| Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire. Le fichier est un ZIP, images jointes (R-LOC-14) |
+| Importer le contenu d'un espace local | library, sessions | Écrire dans la même transaction que l'espace, dossiers compris ([migration](../local-mode/domaine.md#import-dun-espace)) |
 | Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille, fichiers image compris (R-SPA-14) |
 
 Pour l'effacement, plusieurs features répondent à la même demande. Le port est donc déclaré une seule fois, dans
@@ -326,6 +341,7 @@ les ports communs, et chacune l'implémente
 ```mermaid
 sequenceDiagram
     actor MJ
+    participant A as Comptes
     participant S as Feature spaces
     participant L as Feature library
     participant V as Feature sessions
@@ -344,8 +360,12 @@ sequenceDiagram
             V->>V: Créer la configuration de la vue session
         end
     else Espace personnel
-        MJ->>S: Ouvrir ses espaces pour la première fois
-        S->>S: Créer l'espace PERSONAL, puisqu'il manque
+        alt Compte créé
+            A--)S: UserAccountCreated
+        else Espace manquant
+            MJ->>S: Ouvrir ses espaces pour la première fois
+        end
+        S->>S: Créer l'espace PERSONAL, s'il n'existe pas
         S--)L: SpaceCreated
         L->>L: Créer Non classés seul
     end
@@ -358,8 +378,11 @@ la vue session.
 Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
 d'afficher une erreur.
 
-Le template n'annonce pas la création d'un compte, et un événement pourrait se perdre. L'espace personnel naît
-donc au premier accès du compte à ses espaces ; l'index unique évite d'en créer deux (R-SPA-05).
+Un espace importé arrive avec ses dossiers, écrits dans la même transaction que lui
+([import](../local-mode/domaine.md#import-dun-espace)). La réaction à `SpaceCreated` n'en ajoute pas.
+
+L'événement qui annonce un compte peut se perdre : l'espace personnel naît alors à la première ouverture des espaces.
+L'index unique évite d'en créer deux (R-SPA-05).
 
 ### Inviter un joueur
 
@@ -389,7 +412,7 @@ sequenceDiagram
         S-->>J: Ce lien n'est pas utilisable
     else Utilisable
         opt Pas encore connecté
-            S-->>J: Se connecter ou créer un compte
+            S-->>J: Nom de l'espace et du MJ, puis se connecter ou créer un compte
             J->>A: Connexion, ou inscription avec le code reçu
             J->>S: Reprendre avec le même lien
         end
@@ -413,16 +436,25 @@ sequenceDiagram
 sequenceDiagram
     actor J as Joueur
     participant S as Feature spaces
+    participant A as Comptes
 
     J->>S: Ouvrir le lien
     S->>S: Vérifier l'invitation, l'espace et la session
     alt Inutilisable, compte déjà révoqué de cette session, ou membre retiré après la création du lien
         S-->>J: Ce lien n'est pas utilisable
-    else Membre de l'espace
-        S-->>J: Ouvrir la session, avec ses droits de membre
-    else Personne sans appartenance
-        opt Sans compte
-            S-->>J: Nom de l'espace, MJ et information RGPD
+    else Membre de l'espace, ou compte qui a déjà un accès à cette session
+        S->>S: Révoquer l'accès que porterait aussi le navigateur
+        S-->>J: Ouvrir la session avec cet accès, sans rien compter
+    else Connecté, et le navigateur porte un accès à cette session
+        S->>S: Relier cet accès au compte, puis enregistrer
+        S-->>J: Ouvrir la session, sans rien compter
+    else Aucun accès à cette session
+        opt Pas connecté
+            S-->>J: Nom de l'espace et du MJ, information RGPD, Se connecter
+            break La personne choisit « Se connecter »
+                J->>A: Connexion
+                J->>S: Reprendre avec le même lien, depuis le début
+            end
             J->>S: Nom d'affichage et attestation d'âge
         end
         alt Limite de 6 joueurs atteinte
@@ -460,7 +492,7 @@ sequenceDiagram
     else Le MJ accepte, limite atteinte
         S-->>MJ: Refus expliqué, la demande reste PENDING
     else Le MJ refuse
-        S->>S: Appartenance REMOVED
+        S->>S: Appartenance REMOVED, accès invité inchangé
     end
 ```
 
@@ -558,7 +590,6 @@ erDiagram
         varchar Name "200"
         text Description "facultatif"
         text GameSystem "facultatif"
-        varchar Slug "100"
         varchar Type "CAMPAIGN, ONE_SHOT, PERSONAL"
         varchar Status "ACTIVE, ARCHIVED, FROZEN, TRASHED"
         timestamptz TrashedAt "facultatif"
@@ -600,6 +631,7 @@ erDiagram
         uuid SessionId "sans clé étrangère"
         uuid UserId "facultatif, sans clé étrangère"
         varchar DisplayName "100, vide si compte"
+        varchar TokenHash UK "empreinte du jeton, vide si compte"
         uuid CharacterId "facultatif, sans clé étrangère"
         varchar Status "ACTIVE, EXPIRED, REVOKED, CONVERTED"
         timestamptz ExpiresAt "vide tant que la session dure"
@@ -610,13 +642,13 @@ erDiagram
 
 | Contrainte | Tient |
 |---|---|
-| `Spaces` : `OwnerId` et `Slug` uniques ensemble | R-SPA-04 |
 | `Spaces` : `OwnerId` unique quand le type est `PERSONAL` | R-SPA-05 |
 | `SpaceMemberships` : clé `SpaceId` et `UserId` | R-SPA-24 |
 | `SpaceMemberships` : un seul `OWNER` par espace | RB-02-02 |
 | `MembershipCharacters` : `CharacterId` unique | RB-11-18, entre membres |
 | `GuestAccesses` : `CharacterId` unique parmi les accès en cours | R-SPA-27, entre invités |
 | `GuestAccesses` : `SessionId` et `UserId` uniques ensemble parmi les accès en cours | Un seul accès par compte et par session |
+| `GuestAccesses` : `TokenHash` unique | R-SPA-44 |
 | `Invitations` : `Token` unique | R-SPA-19 |
 | `Invitations` : `SessionId` rempli si, et seulement si, la portée est `SESSION` | R-SPA-21 |
 
@@ -626,6 +658,7 @@ erDiagram
   transaction, en verrouillant l'espace.
 - Les deux limites (espaces et joueurs) se comptent sur plusieurs lignes : il faut un verrou, par compte pour
   l'une, par espace pour l'autre. Une lecture suivie d'une écriture ne suffit pas.
+- Aucune donnée ne note l'offre d'un compte avant l'offre Pro : les limites de l'offre gratuite valent pour tous.
 - La limite de 500 Mo (R-SPA-42) ne se vérifie pas ici : elle l'est au dépôt d'une image, par
   [library](../library/domaine.md#ports) et [Files](../files.md#quotas).
 - Les espaces se trient sur `LastModifiedAt`, ou sur `CreatedAt` tant que l'espace n'a pas changé (R-SPA-46). Le
@@ -648,11 +681,3 @@ erDiagram
 
 La ligne reste quand l'espace est effacé : c'est ce qui évite de croire encore en ligne un espace disparu
 (R-LOC-39). Elle part avec le compte.
-
-Un espace en corbeille garde son nom court, pour revenir tel quel. Une campagne du même nom, créée entre-temps,
-en reçoit un autre.
-
-À décider :
-
-- Les adresses portent l'identifiant de l'espace. Le nom court sert-il encore à quelque chose ?
-- Où est notée l'offre d'un compte, gratuite ou Pro ([modèle de données](../../reference/dossier-projet/donnees.md#à-décider)).

@@ -91,9 +91,10 @@ H5 restent non validées par le terrain.
 
 ---
 
-### H5 — Conversion naturelle vers le compte cloud
+### H5 — Conversion naturelle vers le compte
 
-**Énoncé** : La conversion du mode local vers un compte cloud se produit naturellement quand le besoin de partage ou de cloud apparaît.
+**Énoncé** : La conversion du mode local vers un compte se produit naturellement quand le besoin de partage ou de
+sauvegarde apparaît.
 
 **Statut** : Validée / Invalidée / Non tranchée
 

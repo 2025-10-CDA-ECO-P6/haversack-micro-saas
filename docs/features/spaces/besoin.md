@@ -46,10 +46,12 @@ d'accès sont [ici](regles.md#accès-invité).
 **Résultat** : le MJ peut préparer son contenu. Son tableau de bord montre tous les espaces dont il est
 propriétaire ou membre, et il passe de l'un à l'autre.
 
-### Archiver, supprimer, restaurer
+### Modifier, archiver, supprimer, restaurer
 
+- **Modifier** le nom et la description se fait dans les paramètres de l'espace, par son propriétaire (R-SPA-48).
 - **Archiver** met un espace de côté. Il se lit encore, ne se modifie plus, et ne compte plus dans la limite.
-  Il faut d'abord clore la session en cours. Le MJ peut désarchiver à tout moment, si la limite le permet.
+  Il faut d'abord clore la session en cours. Le propriétaire peut encore y retirer un accès (R-SPA-10), et
+  désarchiver à tout moment, si la limite le permet.
 - **Supprimer** met l'espace en corbeille pendant 30 jours. Une suppression par erreur se rattrape donc.
   Passé ce délai, l'espace est perdu, images comprises.
 - **Supprimer son compte** efface aussi ses espaces, aussitôt et sans corbeille (R-SPA-17). Les membres en
@@ -57,9 +59,6 @@ propriétaire ou membre, et il passe de l'un à l'autre.
 
 Les règles sont dans [Archiver](regles.md#archiver) et
 [Supprimer et restaurer](regles.md#supprimer-et-restaurer).
-
-À décider : peut-on changer le nom et la description d'un espace après sa création ? Aucun écran ne le permet.
-Proposition : oui, dans les paramètres, par le propriétaire.
 
 ## Parcours de création (UJ-UC-02)
 
@@ -118,7 +117,7 @@ Antoine que l'outil accepte tous les systèmes. La limite est le moment naturel 
 flowchart TD
     A[MJ au tableau de bord] --> B{Action choisie}
     B -- Nouvelle campagne --> G{Limite atteinte ?}
-    G -- Oui --> H[Refus et invitation à passer à Pro<br/>US-02-03]
+    G -- Oui --> H[Refus, et présentation de l'offre Pro<br/>US-02-03]
     G -- Non --> C[Formulaire<br/>nom obligatoire]
     B -. Lancer un one-shot, après le MVP .-> D{Scénario existant ?}
     C --> E{Nom présent ?}
@@ -190,10 +189,13 @@ membres, qui s'ouvre depuis les paramètres.
 
 - **E1 — Joueur déjà membre** : le lien ouvre simplement l'espace, sans doublon.
 - **E2 — Invitation expirée** : elle ne se réactive pas. Le MJ en crée une autre.
-- **E3 — Espace archivé** : ses liens ne servent plus tant qu'il est archivé. Ses membres le lisent encore. Les liens
-  d'un espace en corbeille ne servent plus non plus, et personne ne le lit.
+- **E3 — Espace archivé** : ses liens ne servent plus tant qu'il est archivé. Ses membres le lisent encore, et le
+  MJ peut encore en retirer un ou révoquer un lien. Les liens d'un espace en corbeille ne servent plus non plus, et
+  personne ne le lit.
 - **E4 — Limite de 6 joueurs atteinte** : le lien n'ouvre rien, et une demande ne peut pas être acceptée (RB-09-21).
-- **E5 — Membre retiré** : un lien créé avant son retrait ne le fait pas revenir. Il lui en faut un nouveau (R-SPA-25).
+- **E5 — Membre retiré** : un lien créé avant son retrait ne le fait pas revenir. Il lui en faut un
+  nouveau (R-SPA-25).
+- **E6 — Ancien invité refusé** : il ne devient pas membre, mais garde sa session jusqu'à l'échéance (R-SPA-51).
 
 **Résultat** : le lien est utilisable, ou le membre est retiré, ou le joueur a son personnage.
 
@@ -360,8 +362,6 @@ sequenceDiagram
     end
     Note over C,S: Un passage régulier compare offres et espaces,<br/>car l'événement peut se perdre
 ```
-
-À décider : l'ordre de dégel si une offre intermédiaire, avec une limite, apparaît un jour.
 
 ## Questions pour les entretiens
 

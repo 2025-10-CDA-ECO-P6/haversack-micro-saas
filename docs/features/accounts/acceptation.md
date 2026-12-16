@@ -57,6 +57,17 @@ Fonctionnalité: S'inscrire avec une adresse et un mot de passe
     Alors rien n'est envoyé
     Et l'écran dit que l'attestation est nécessaire
 
+  @US-10-01 @R-ACC-20
+  Plan du scénario: La longueur est la seule règle du mot de passe
+    Étant donné que Thomas remplit l'inscription
+    Quand il choisit un mot de passe <mot de passe>
+    Alors il est <résultat>
+
+    Exemples:
+      | mot de passe                               | résultat |
+      | de 11 caractères                           | refusé   |
+      | de 12 lettres minuscules, sans autre signe | accepté  |
+
   @US-10-01 @CR-UC10-04
   Scénario: Un invité crée son compte
     Étant donné que Lucas suit une session comme invité
@@ -106,6 +117,13 @@ Fonctionnalité: Se connecter avec une adresse et un mot de passe
       | avec son adresse et son mot de passe |
       | avec Google                          |
 
+  @US-10-02 @R-ACC-05
+  Scénario: Se connecter depuis un lien de session
+    Étant donné que Lucas a un compte, mais n'est pas connecté
+    Et qu'il a ouvert un lien de session utilisable
+    Quand il choisit "Se connecter" et se connecte
+    Alors il arrive dans cette session, sans rouvrir le lien
+
   @US-10-02 @R-ACC-02 @CR-UC10-06 @CR-TRANS-10
   Plan du scénario: Un refus ne dit jamais pourquoi
     Étant donné une connexion refusée parce que "<cause>"
@@ -133,6 +151,29 @@ Fonctionnalité: Se connecter avec une adresse et un mot de passe
     Quand il choisit "Se déconnecter"
     Alors il arrive à l'accueil
     Et revenir à l'un de ses espaces lui demande de se connecter
+
+  @US-10-02 @R-ACC-18
+  Plan du scénario: Se déconnecter avec une saisie non envoyée
+    Étant donné que le réseau est coupé et qu'une saisie de Thomas n'est pas envoyée
+    Et que l'écran l'a prévenu quand il a choisi "Se déconnecter"
+    Quand il choisit "<choix>"
+    Alors <résultat>
+
+    Exemples:
+      | choix                       | résultat                                                             |
+      | Rester                      | il est toujours connecté, et sa saisie est là                        |
+      | Partir et perdre la saisie  | il est déconnecté, et rien de cette saisie ne reste sur l'appareil   |
+
+  @US-10-02 @R-ACC-19
+  Plan du scénario: Une connexion dure 30 jours au plus
+    Étant donné que Thomas s'est connecté il y a <durée> et utilise l'application chaque jour
+    Quand il ouvre son tableau de bord
+    Alors <résultat>
+
+    Exemples:
+      | durée    | résultat                             |
+      | 29 jours | il le voit                           |
+      | 31 jours | il doit se connecter de nouveau      |
 
   @US-10-02 @CR-UC10-21
   Scénario: Trop d'essais
@@ -180,6 +221,19 @@ Fonctionnalité: Entrer avec Google
     Alors son nom n'est pas enregistré
     Et l'écran dit que l'attestation est nécessaire
     Et il ne va pas plus loin, même à sa connexion suivante
+
+  @US-10-03 @R-ACC-17
+  Plan du scénario: Un compte Google resté sans nom
+    Étant donné que Thomas est entré avec Google il y a <durée>
+    Et qu'il <état>
+    Quand le passage régulier s'exécute
+    Alors son compte <résultat>
+
+    Exemples:
+      | durée   | état                                         | résultat      |
+      | 8 jours | n'a donné ni son nom, ni l'attestation       | n'existe plus |
+      | 6 jours | n'a donné ni son nom, ni l'attestation       | existe encore |
+      | 8 jours | a donné son nom et l'attestation             | existe encore |
 
   @US-10-03 @CR-UC10-09
   Scénario: Un compte existe à cette adresse
@@ -309,6 +363,18 @@ Fonctionnalité: Mettre à jour son profil
     Étant donné que Lucas connaît l'identifiant du compte d'Émilie
     Quand il essaie de lire ou de changer le profil d'Émilie
     Alors la réponse est la même que pour un compte qui n'existe pas
+
+  @US-10-05 @R-ACC-09
+  Plan du scénario: Le nom du MJ sur l'écran d'un lien
+    Étant donné que Lucas n'a accès à aucun espace d'Émilie
+    Quand il ouvre un lien <lien> de son espace
+    Alors l'écran <résultat>
+
+    Exemples:
+      | lien                    | résultat                       |
+      | de session, utilisable  | nomme Émilie                   |
+      | d'espace, utilisable    | nomme Émilie                   |
+      | révoqué                 | ne nomme ni Émilie, ni l'espace |
 ```
 
 ## US-10-06 — Supprimer son compte
@@ -372,6 +438,25 @@ Fonctionnalité: Supprimer son compte
     Quand Émilie prouve son identité et confirme la suppression
     Alors son compte est supprimé quand même
 
+  @US-10-06 @R-ACC-22
+  Scénario: Un compte inactif est prévenu
+    Étant donné qu'Émilie ne s'est pas connectée depuis 24 mois
+    Quand le passage régulier s'exécute
+    Alors elle reçoit un e-mail qui annonce la suppression de son compte
+    Et son compte existe encore
+
+  @US-10-06 @R-ACC-22 @RB-10-18
+  Plan du scénario: Trente jours après l'e-mail
+    Étant donné qu'Émilie a reçu cet e-mail il y a 30 jours
+    Et qu'elle <geste>
+    Quand le passage régulier s'exécute
+    Alors son compte <résultat>
+
+    Exemples:
+      | geste                        | résultat                          |
+      | ne s'est pas connectée       | n'existe plus, ni ses espaces     |
+      | s'est connectée entre-temps  | existe, et rien n'est effacé      |
+
   @US-10-06 @R-ACC-13
   Scénario: L'annonce de la suppression se perd
     Étant donné qu'un compte est supprimé et que le serveur s'arrête juste après
@@ -390,4 +475,5 @@ Fonctionnalité: Supprimer son compte
 | Règle | Comment on la vérifie |
 |---|---|
 | R-ACC-08 | Un test d'architecture : hors de profiles, aucune table ne garde le nom d'affichage d'un compte |
+| R-ACC-21 | Un test lit le nombre de tours réglé ; la recommandation de l'OWASP se vérifie à la main au moment de coder |
 | R-ACC-14 | Les tests du template pour le journal de sécurité ; une relecture à la main pour tout nouveau journal |

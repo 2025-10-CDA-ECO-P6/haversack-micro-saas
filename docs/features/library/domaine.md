@@ -274,15 +274,19 @@ Les signatures exactes se fixeront avec le code. Chaque port appartient à la fe
 |---|---|---|
 | `ISpaceAccess` | [espaces](../spaces/domaine.md) | Accès, type d'espace, personnages associés et lecture seule, à chaque use case. Le type sert à refuser un partage dans l'espace personnel (R-LIB-27) |
 | Espaces existants | [espaces](../spaces/domaine.md) | Énumérer les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, dire ceux qui existent encore, pour effacer le contenu d'espaces disparus |
-| Contenu et effacement d'un fichier | [files](../files.md) | Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42), et effacer les images avec leur document (R-LIB-43). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
-| Place occupée par les fichiers d'un compte | [files](../files.md) | Refuser une image de trop (R-SPA-42). À ajouter : aujourd'hui, files compte par catégorie |
-| Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser de la modifier, de la partager, d'en retirer le partage ou de la supprimer (R-SES-35) |
+| Contenu et effacement d'un fichier | [files](../files.md) | Recevoir une image par l'API, après contrôle du droit, de la taille et du format (R-LIB-53). Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42). Énumérer les images et effacer celles qui ne servent plus, avec leur version réduite (R-LIB-43, R-LIB-54, R-LIB-55). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
+| Place occupée par les fichiers d'un compte | [files](../files.md) | Refuser une image de trop, sans compter les versions réduites (R-SPA-42, R-LIB-55). À ajouter : aujourd'hui, files compte par catégorie |
+| Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser de la modifier, de la partager, d'en retirer le partage ou de la supprimer. Une note déjà en corbeille à l'archivage se restaure encore pendant 30 jours (R-SES-35) |
 
 Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'espace est en lecture seule.
 
 La limite de 500 Mo se vérifie au dépôt d'une image, pour le compte propriétaire de l'espace. files additionne les
 tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte, comme le font déjà
 [ses quotas](../files.md#quotas) : deux dépôts simultanés ne peuvent pas passer ensemble.
+
+Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'` reste tel quel
+(`src/Web/apps/App/nginx.conf`). La lire ne demande rien de plus : elle vient de l'adresse de l'application
+(R-LIB-42), et `img-src 'self'` suffit.
 
 **Offerts**
 
@@ -296,7 +300,7 @@ tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
 | Documents et dossiers existants | sessions et espaces, pour leur passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, corbeille comprise |
 | Chercher par titre | search | Les documents que ce lecteur voit |
-| Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export dit ce que deviennent les images (R-LOC-14) |
+| Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../local-mode/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
 | Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers, liens et fichiers image sont effacés |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
@@ -326,14 +330,19 @@ passe par un port, pas par un événement.
 
 | Événement | De | Réaction | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | espaces | Crée les dossiers de départ | Le passage de rattrapage crée ceux d'un espace qui n'a pas de « Non classés » |
+| `SpaceCreated` | espaces | Crée les dossiers de départ, sauf si l'espace en a déjà | Le passage de rattrapage crée ceux d'un espace qui n'a pas de « Non classés » |
 | `UserAccountDeleted` | comptes | Efface les `PLAYER_PRIVATE` | Le passage d'effacement du template |
 
 Chaque réaction vérifie d'abord ce qui reste à faire : la rejouer ne change rien.
 
-**Passages réguliers**, dans [les tâches de fond](../background-jobs.md) : effacer la corbeille de plus de
-30 jours, créer les dossiers manquants, effacer le contenu des espaces disparus. Chacun travaille par petits
-lots et reprend où il s'est arrêté.
+Un import crée l'espace et ses dossiers dans une seule transaction. Quand `SpaceCreated` arrive, l'espace a donc déjà son
+« Non classés », et la réaction n'ajoute rien.
+
+**Passages réguliers**, dans [les tâches de fond](../background-jobs.md) : effacer la corbeille de plus de 30 jours,
+créer les dossiers manquants, effacer le contenu des espaces disparus, effacer les images que plus rien ne cite. Ce
+dernier note d'abord la date où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24
+heures plus tard ; une image citée de nouveau perd cette date (R-LIB-54). Chacun travaille par petits lots et
+reprend où il s'est arrêté.
 
 ## Flux
 
@@ -535,11 +544,19 @@ erDiagram
         uuid TargetId PK, FK
         int Order
     }
+    UncitedImages {
+        uuid FileId PK "sans clé étrangère"
+        timestamptz Since "première fois vue sans document"
+    }
     DocumentTags {
         uuid DocumentId PK, FK
         varchar Value PK "50"
     }
 ```
+
+La date d'un partage n'est pas gardée. Un futur [historique des
+partages](../../../conception/vision/matrice-de-priorites.md#historique-des-partages-uc-08) ne retrouvera donc pas
+les partages déjà faits.
 
 `Folders` et `Documents` portent aussi les dates et auteurs d'audit, et la version de la ligne, fournis par le
 template.
@@ -621,18 +638,3 @@ ne voit pas : sinon, elle révélerait qu'un document `PLAYER_PRIVATE` existe.
 Elles ajouteront à `Documents` le personnage rattaché et l'accès invité auteur, en vraies colonnes et non dans
 les propriétés, car elles servent à décider d'un droit. L'auteur décide seul de la lecture : le personnage
 n'ouvre rien, donc un nouveau joueur du même personnage n'hérite d'aucune note.
-
-## À décider
-
-- **Déposer une image.** Le navigateur ne peut pas l'envoyer droit au stockage : `connect-src 'self'` le bloque
-  (`src/Web/apps/App/nginx.conf`). Il faut passer par l'API, ou ouvrir la règle. Lire une image ne demande rien de
-  plus : elle vient de l'adresse de l'application (R-LIB-42), et `img-src 'self'` suffit.
-- **Une image retirée d'un document**, sans effacer le document : quand son fichier part-il ? Il compte dans les
-  500 Mo tant qu'il reste.
-- **Un lien vers un document en corbeille.** R-LIB-20 le tait pour tous. Pour un joueur, c'est nécessaire. Le MJ,
-  lui, ne voit pas qu'une scène a perdu son PNJ, alors qu'il pourrait le restaurer. Faut-il le lui dire ?
-- **La date d'un partage.** La table `Documents` ne la garde pas : un
-  [historique des partages](../../../conception/vision/matrice-de-priorites.md#historique-des-partages-uc-08) ne
-  retrouverait pas les partages déjà faits. Ajouter la colonne dès le MVP, ou l'accepter.
-- **L'import depuis le mode local** crée un espace avec ses dossiers. Il doit les créer dans la même
-  transaction que l'espace, pour que la réaction « espace créé » n'en ajoute pas d'autres.

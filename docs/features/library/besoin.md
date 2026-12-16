@@ -55,7 +55,8 @@ peut y écrire.
   sans rien perdre.
 - **A2, lier l'existant** : le MJ lie au scénario ou à une scène un document déjà présent dans l'espace. Lier
   une scène existante la partage entre plusieurs scénarios.
-- **A3, créer depuis le scénario** : le document créé est lié aussitôt au scénario ou à la scène en cours.
+- **A3, créer depuis le scénario** : le document créé est lié aussitôt au scénario ou à la scène en cours, et le MJ
+  reste dans son scénario (R-LIB-44).
 - **A4, improviser** : un titre et quelques blocs suffisent, juste avant ou pendant une séance.
 
 **Exceptions**
@@ -158,7 +159,7 @@ flowchart TD
 | « Deux documents liés » n'est pas évident | « Ajouter une révélation » crée et lie le document tout seul |
 | Le statut paraît superflu | « Brouillon » par défaut, modifiable à tout moment |
 | Créer un doublon sans le savoir | Proposer les documents de même titre avant de créer |
-| La liste des scénarios est longue | Tri par date, filtre par statut ; l'écran est [à décider](#à-décider) |
+| La liste des scénarios est longue | Tri par date, filtre par statut, dans le dossier Scénarios (R-LIB-52) |
 
 Le parcours réussit quand le MJ atteint l'éditeur avec un titre enregistré, écrit un premier bloc, puis,
 s'il le veut, ajoute une scène et un premier lien.
@@ -195,7 +196,7 @@ accès.
 - **A6, à la volée** : un document créé depuis la vue session est un document ordinaire. Le geste est décrit
   par UC-07, dans la feature sessions.
 - **A7, supprimer et restaurer** : un document supprimé part à la corbeille. Le MJ peut le restaurer pendant
-  30 jours ; il est ensuite effacé.
+  30 jours ; il est ensuite effacé. S'il est lié à un autre document, le MJ le voit aussi depuis ce lien (R-LIB-20).
 
 **Exceptions**
 
@@ -204,6 +205,7 @@ accès.
   un document qui n'existe pas.
 - **E3, réseau coupé** : comme UC-03 E2.
 - **E4, document trop lourd** : l'enregistrement est refusé, et le texte reste à l'écran (R-LIB-45).
+- **E5, image refusée** : trop lourde, d'un format non permis ou sans place, elle n'est pas gardée (R-LIB-53).
 
 **Résultat** : un document enregistré, dans un seul dossier, avec sa visibilité.
 
@@ -306,7 +308,7 @@ flowchart TD
 | Créer une note demande trop d'étapes | Un bouton « Note rapide » à part, l'éditeur s'ouvre aussitôt |
 | Les types sont obscurs | Une icône et une courte description, l'option sans type toujours visible |
 | Propriétés et contenu se confondent | Propriétés repliées à côté, contenu toujours au centre |
-| Le MJ oublie qu'un document est privé | La visibilité se lit d'un coup d'œil sur le document |
+| Le MJ oublie qu'un document est privé | La visibilité se lit d'un coup d'œil sur le document, et sur chaque ligne de la liste d'un espace partagé (R-LIB-51) |
 | La crainte de perdre son travail | Enregistrement automatique, état affiché |
 | Retrouver un document après une longue absence | Tri par date de modification, filtre par type, recherche par titre |
 
@@ -452,6 +454,7 @@ Le rang de chaque élément est dans la [matrice](../../../conception/vision/mat
 | Élément | Pourquoi plus tard |
 |---|---|
 | « Référencé par », US-04-06 et CR-UC04-18, avec sa variante pour un PNJ ou une scène, CR-UC03-16 : « en tant que MJ, je veux voir quels documents citent celui que je lis, afin de retrouver son contexte » ; depuis un document, voir ceux qui le citent et les ouvrir ; section vide sans erreur si personne ne le cite | Arrive avec les [relations entre documents, UC-F06](../../../conception/vision/exclusions.md#uc-f06--relations-et-règles-entre-documents-typés) |
+| Créer un scénario réutilisable directement dans l'espace personnel, [UC-F07](../../../conception/vision/exclusions.md) | Suit le rang d'UC-13 |
 | Graphe visuel des liens | S'appuie sur « Référencé par » |
 | Types personnalisés. Leur validation sera souple : un type défini par le MJ ne bloque pas une valeur inattendue | [Could](../../../conception/vision/matrice-de-priorites.md#types-de-document-personnalisés) |
 | Filtrer et chercher par tag, proposer les tags déjà employés | UC-14 A3 |
@@ -611,16 +614,8 @@ versionner un scénario, l'importer ou l'exporter, partager sa bibliothèque.
 
 ## À décider
 
-- **Un repère « privé » ou « visible » dans la liste des documents** : le MJ voit-il la visibilité sans ouvrir le document ?
-  Proposition : oui, un repère sur chaque ligne.
-- **Un document créé depuis un scénario** (US-03-07) : son éditeur s'ouvre-t-il, comme le dit R-LIB-44 ? Proposition :
-  non, le MJ reste dans son scénario, et le document y est lié.
-- **La liste des scénarios**, avec leur statut et un filtre par statut (US-03-06) : quel écran la porte ? Le dossier
-  Scénarios, par exemple, ou aucun avant l'après-MVP.
 - **Après « Marquer comme réutilisable »** : proposer ou non d'archiver l'original resté dans la campagne. À
   poser en entretien.
 - **L'historique des parties** : la question est dans
   [l'annexe du guide d'entretien](../../../conception/decouverte/guide-d-entretien.md#annexe--questions-par-use-case),
   à poser avant US-13-03.
-- **Créer un scénario réutilisable directement dans l'espace personnel** : voir
-  [UC-F07](../../../conception/vision/exclusions.md).

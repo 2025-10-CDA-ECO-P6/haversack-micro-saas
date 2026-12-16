@@ -92,6 +92,33 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | Le temps réel prévient aussi le MJ | [1005](../docs/decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md) | Sa vue montre les joueurs qui entrent |
 | La mesure d'usage est un ticket à part, avant les premiers testeurs | R-LIB-46, R-SES-31, R-SES-36 | Un usage non compté ne se rattrape pas |
 | Voir et fermer ses sessions de connexion attend l'après-MVP | — | Aucun écran ne le permet, donc aucune page ne le promet |
+| L'écran d'un lien montre l'espace et le MJ ; un lien inutilisable ne dit rien | R-SPA-49, R-ACC-09 | Le joueur reconnaît sa table et sait qui l'invite |
+| L'invite à créer un compte a un seul texte, et dit « votre compte », jamais « cloud » | [AR-13](../docs/features/local-mode/ecrans.md#ar-13--invite-à-créer-un-compte) | Un texte, un endroit ; un mot que tout le monde comprend |
+| Un compte Google resté sans nom ni attestation est supprimé après 7 jours | R-ACC-17 | Ne pas garder de données inutiles |
+| Se déconnecter avec une saisie non envoyée : rester, ou partir et la perdre | R-ACC-18 | L'appareil peut être partagé |
+| Une connexion dure 30 jours au plus | R-ACC-19 | Borner l'usage d'un jeton volé, sans reconnexion trop fréquente |
+| Mot de passe de 12 caractères, sans règle de composition, haché par PBKDF2 | R-ACC-20, R-ACC-21 | Le NIST déconseille ces règles ; aucune dépendance de plus |
+| Un compte inactif est prévenu après 24 mois, puis effacé 30 jours plus tard | R-ACC-22 | Ne pas garder de données sans fin. Durée à valider par le juriste |
+| Le propriétaire modifie le nom et la description d'un espace partagé | R-SPA-48 | Une faute de frappe ne doit pas rester |
+| Dans un espace archivé, le propriétaire peut encore retirer un accès | R-SPA-10 | Fermer un accès doit toujours être possible |
+| Un ancien invité retrouve sa session au tableau de bord | RB-09-15 | Il n'a pas à garder le lien |
+| Retirer un membre coupe aussi son accès d'invité ; refuser un invité, non | RB-11-12, R-SPA-51 | Retirer veut dire retirer. Refuser n'est pas exclure |
+| Un invité qui a déjà un compte se connecte depuis l'écran du lien | R-SPA-50 | Éviter deux identités |
+| Un espace n'a pas de nom court | — | Les adresses portent son identifiant |
+| Dans un espace partagé, la liste des documents montre « privé MJ » ou « visible » | R-LIB-51 | Éviter de révéler un secret par erreur |
+| Un document créé depuis un scénario laisse le MJ dans son scénario | R-LIB-44 | Il ne perd pas le fil |
+| Les scénarios et leur statut se voient dans le dossier Scénarios | R-LIB-52 | Pas d'écran de plus |
+| Une image passe par l'API ; un fichier que rien ne cite est effacé après 24 heures ; sa version réduite est hors quota | R-LIB-53 à R-LIB-55 | Contrôler avant de garder, laisser le temps d'annuler, ne compter que ce que le MJ dépose |
+| Le MJ voit un lien vers un document en corbeille et peut le restaurer ; le joueur ne voit rien | R-LIB-20 | Une scène ne perd pas son PNJ en silence |
+| La date d'un partage n'est pas gardée | — | Une seule date ne fait pas un historique |
+| Le joueur ne sait pas ce qui est épinglé, ni par l'écran, ni par l'ordre d'une recherche | R-SES-21, RB-14-08 | L'épinglage est un outil du MJ |
+| Un invité se révoque encore après l'archivage de la session | R-SES-37 | Même raison que pour un espace archivé |
+| Une session locale oubliée finit 24 heures après la dernière action | R-SES-32 | La même règle qu'en ligne |
+| `Alt+N` ouvre la création rapide, à tester | RB-07-09 | Une lettre seule gênerait la saisie |
+| L'export d'un espace en ligne est un ZIP, images jointes | R-LOC-14 | Un export sans images est incomplet |
+| L'import garde l'ordre des notes, n'écrase rien, et tient un espace en corbeille pour absent | R-LOC-39 à R-LOC-41 | Ne jamais perdre la dernière bonne copie |
+| Les compteurs d'usage auront leur propre feature | [Backlog](backlog.md#à-savoir-avant-les-sprints-2-et-3) | Ce sujet n'appartient à aucune autre |
+| L'ouverture se fait d'abord en France ; le juriste est saisi pendant J2 | [Points ouverts](../docs/reference/dossier-projet/points-ouverts.md) | Une langue et un seul cadre à valider |
 | On dit « tag », jamais « étiquette » | [Glossaire](../docs/reference/glossaire.md) | Un mot par chose |
 
 ## Choix techniques

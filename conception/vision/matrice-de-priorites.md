@@ -78,7 +78,7 @@ rédhibitoire. Nadia a abandonné Notion pour cette raison. Rémi ne créera pas
 concrète. Thomas ne migrera pas d'Obsidian — mais il peut évaluer localement.
 
 Le mode local est aussi la fondation du modèle de monétisation non-agressif :
-local gratuit → compte gratuit (cloud + partage) → Pro (illimité).
+local gratuit → compte gratuit (en ligne + partage) → Pro (illimité).
 La valeur est perçue avant l'engagement financier.
 
 **Critère de sortie** : un MJ crée un espace et prépare du contenu sans s'inscrire.
@@ -229,12 +229,12 @@ principale d'utiliser UC-08.
 et des espaces en ligne. Une capacité Must Have (partage) ne peut pas dépendre d'une capacité
 Should Have : le périmètre MVP ne serait pas fiable.
 
-Le MVP est livré en un seul bloc (pas de découpage en deux temps de livraison) : le cloud n'est
+Le MVP est livré en un seul bloc (pas de découpage en deux temps de livraison) : le compte n'est
 pas différable. Le compte est l'upgrade naturel déclenché par l'intention de partager ou la
-peur de perdre ses données locales. La migration des données locales vers le cloud se
+peur de perdre ses données locales. La migration des données locales vers le compte se
 lance après une confirmation du MJ, jamais toute seule (RB-10-04, R-LOC-15).
 
-**Critère de sortie** : un MJ en mode local crée un compte, ses données migrent vers le cloud,
+**Critère de sortie** : un MJ en mode local crée un compte, ses données migrent vers le compte,
 le partage joueurs s'active.
 
 **Risque si absent** : sans UC-10, le second pilier produit (partage
@@ -297,7 +297,8 @@ l'export en version minimale dès le MVP est nécessaire pour que la promesse de
 crédible au premier contact.
 
 **Périmètre MVP — version minimale** : export d'un espace (ou de l'espace personnel) en format ouvert,
-lisible et réutilisable hors de l'application. Disponible en mode local comme avec un compte. L'UX
+lisible et réutilisable hors de l'application. Disponible en mode local comme avec un compte. En ligne, c'est un ZIP,
+images jointes. L'UX
 d'export avancée (granularité, formats multiples, export sélectif) est post-MVP.
 
 **Distinct du réimport** : le réimport d'un fichier de sauvegarde reste Could Have / post-MVP (voir
@@ -341,7 +342,13 @@ navigateur qu'à la création d'un compte**, avec la migration. Aucun appel sort
 directive `connect-src 'self'` reste stricte, et avec elle la garantie observable « aucune donnée envoyée au serveur
 en mode local ».
 
-**Quand et où c'est écrit.** La mesure est un ticket à part, fait avant les premiers testeurs ([backlog](../backlog.md)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46 ([library](../../docs/features/library/regles.md)), R-SES-31 et R-SES-36 ([sessions](../../docs/features/sessions/regles.md)).
+**Sans passer par le mode local.** Un compte créé directement est compté à part : il ne dit rien de la conversion (H5).
+
+**Quand et où c'est écrit.** La mesure est un ticket à part, fait avant les premiers testeurs
+([backlog](../backlog.md)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46
+([library](../../docs/features/library/regles.md)), R-SES-31 et R-SES-36
+([sessions](../../docs/features/sessions/regles.md)). Les compteurs auront leur propre feature, `usage`, conçue avec
+ce ticket.
 
 **Limite de l'instrument, à ne pas taire.** Ce choix implique que les MJ qui ne créent jamais de compte ne transmettent jamais leurs compteurs. L'activation préparation, qui porte précisément sur un usage **sans compte**, n'est donc observée que chez ceux qui convertissent — un biais en faveur des convertis, qui affecte H1 et rend H5 partiellement circulaire. Cette limite est portée par `vision.md §2.3` et doit être rappelée à toute lecture des résultats.
 
@@ -504,9 +511,8 @@ Au MVP, le fichier exporté se lit, mais ne se recharge pas.
 
 **Déclencheur de montée** : des MJ sans compte perdent leurs données et demandent à recharger leur export.
 
-**À décider** : importer depuis un autre outil, comme les 400 notes Obsidian de Thomas, fait-il partie de cet élément,
-ou
-est-ce une idée à part ? Proposition : une idée à part, car le format et l'effort sont différents.
+**Pas compris** : importer depuis un autre outil, comme les 400 notes Obsidian de Thomas, est une idée à part, sans rang
+à ce jour. Le format et l'effort sont différents.
 
 ---
 
@@ -626,8 +632,7 @@ l'exclut du MVP.
 Le MJ consulte la date à laquelle chaque document a été partagé aux joueurs.
 
 **Pourquoi Could Have** : la date de partage n'est ni gardée ni affichée au MVP. US-UC-08
-l'exclut du MVP. La garder dès maintenant, pour ne pas perdre les partages déjà faits, est une question ouverte
-de [library](../../docs/features/library/domaine.md#à-décider).
+l'exclut du MVP. Les partages faits avant cette fonction n'auront donc pas de date.
 
 ---
 

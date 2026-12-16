@@ -180,7 +180,7 @@ Scénario: Retirer un lien sans supprimer le document cité
 En tant que MJ, je veux donner un statut à mon scénario (brouillon, prêt, joué, archivé), afin de suivre
 l'état de ma préparation.
 
-L'écran qui porte la liste des scénarios et son filtre est [à décider](besoin.md#à-décider).
+La liste des scénarios et son filtre sont dans le [dossier Scénarios](ecrans.md#navigation-par-dossiers).
 
 ```gherkin
 @US-03-06 @RB-03-10 @CR-UC03-17
@@ -200,6 +200,20 @@ Scénario: Filtrer les scénarios par statut
   Étant donné que le MJ consulte la liste des scénarios de son espace
   Quand il filtre sur le statut "prêt"
   Alors seuls les scénarios prêts sont affichés
+
+@US-03-06 @R-LIB-52
+Scénario: Le dossier Scénarios montre les statuts
+  Étant donné un scénario "prêt" et un scénario "brouillon" dans le dossier Scénarios
+  Quand le MJ ouvre ce dossier
+  Alors chaque ligne montre le statut du scénario
+  Et un filtre par statut est proposé
+
+@US-03-06 @R-LIB-52
+Scénario: Aucun scénario n'a le statut choisi
+  Étant donné que tous les scénarios du dossier Scénarios sont en "brouillon"
+  Quand le MJ filtre sur le statut "joué"
+  Alors la liste dit qu'aucun scénario n'a ce statut
+  Et elle propose de retirer le filtre
 ```
 
 ### US-03-07 — Créer un document depuis l'éditeur de scénario
@@ -208,12 +222,13 @@ En tant que MJ, je veux créer un PNJ ou une note depuis l'éditeur de mon scén
 sans quitter ma préparation.
 
 ```gherkin
-@US-03-07 @RB-03-12 @RB-03-13 @CR-UC03-20
+@US-03-07 @RB-03-12 @RB-03-13 @R-LIB-44 @CR-UC03-20
 Scénario: Créer un PNJ depuis l'éditeur
   Étant donné que le MJ est dans l'éditeur d'un scénario ou d'une scène
   Et que le dossier Personnages a le type par défaut PNJ
   Quand il crée un PNJ depuis l'éditeur
   Alors le PNJ est créé et lié au scénario ou à la scène en cours
+  Et le MJ est toujours dans l'éditeur du scénario
   Et il se trouve dans le dossier Personnages
 
 @US-03-07 @RB-03-13
@@ -386,7 +401,8 @@ Scénario: Déplacer un document vers un autre dossier
 Scénario: Supprimer un document
   Étant donné un document visible dans l'espace
   Quand le MJ le supprime
-  Alors le document quitte la bibliothèque, les listes et les documents liés
+  Alors le document quitte la bibliothèque et les listes
+  Et un document qui le cite montre au MJ qu'il est en corbeille (R-LIB-20)
   Et il apparaît dans la corbeille de l'espace
 
 @US-04-01 @R-LIB-29
@@ -424,6 +440,45 @@ Scénario: Une image encore citée par une copie n'est pas effacée
   Quand l'un des deux est effacé définitivement
   Alors l'autre montre toujours l'image
   Et le fichier n'est effacé qu'avec le second
+
+@US-04-01 @R-LIB-53
+Scénario: Ajouter une image à un document
+  Étant donné un MJ avec un compte et un document ouvert dans l'éditeur
+  Quand il ajoute une image d'un format et d'une taille permis
+  Alors l'image passe par l'API et apparaît dans le document
+
+@US-04-01 @R-LIB-53
+Plan du scénario: Une image refusée n'est pas gardée
+  Étant donné un document avec du texte
+  Quand <envoi>
+  Alors l'envoi est refusé
+  Et aucun fichier n'est gardé, et le document n'a pas changé
+
+  Exemples:
+    | envoi                                                        |
+    | le MJ envoie un fichier trop lourd                           |
+    | le MJ envoie un fichier d'un format non permis               |
+    | un joueur qui lit ce document envoie une image               |
+
+@US-04-01 @R-LIB-54
+Plan du scénario: Une image que plus rien ne cite
+  Étant donné une image de 2 Mo <état>
+  Quand le passage régulier s'exécute
+  Alors son fichier <résultat>
+
+  Exemples:
+    | état                                                    | résultat                               |
+    | retirée de son document depuis plus de 24 heures        | n'existe plus, et 2 Mo sont libérés    |
+    | déposée et jamais citée depuis plus de 24 heures        | n'existe plus, et 2 Mo sont libérés    |
+    | retirée de son document depuis une heure                | existe encore                          |
+    | citée seulement par un document en corbeille            | existe encore                          |
+
+@US-04-01 @R-LIB-55
+Scénario: La version réduite d'une image
+  Étant donné une image de 2 Mo et sa version réduite
+  Quand la place du compte est calculée
+  Alors seuls les 2 Mo comptent
+  Et effacer l'image efface aussi sa version réduite
 ```
 
 ### US-04-02 — Créer une note rapide sans configuration
@@ -501,6 +556,12 @@ Scénario: Un partage dure entre les séances
   Étant donné un document partagé pendant une séance maintenant terminée
   Quand un joueur membre ouvre l'espace une semaine plus tard
   Alors il lit le document
+
+@US-04-03 @R-LIB-51
+Scénario: La liste dit qui voit chaque document
+  Étant donné un dossier de campagne avec un document GM_ONLY et un document PUBLIC
+  Quand le MJ ouvre ce dossier
+  Alors la première ligne montre "privé MJ" et la seconde "visible"
 
 @US-04-03 @R-LIB-27
 Scénario: Rien ne se partage dans l'espace personnel
@@ -593,6 +654,13 @@ Scénario: Les dossiers de départ d'un espace partagé
   Alors il contient Personnages, Joueurs, Scénarios, Notes et "Non classés"
   Et les trois premiers proposent le type PNJ, personnage joueur et scénario
   Et "Non classés", vide, n'est pas affiché
+
+@R-LIB-21
+Scénario: Un espace importé garde ses dossiers
+  Étant donné un espace local avec ses dossiers
+  Quand il est importé dans un compte, puis que la création de l'espace est annoncée
+  Alors l'espace a les dossiers importés et un seul "Non classés"
+  Et aucun dossier de départ ne s'y ajoute
 
 @RB-02-20 @R-LIB-21 @R-LIB-22
 Scénario: Le dossier de départ d'un espace personnel
@@ -851,6 +919,19 @@ Scénario: Un document partagé ne révèle pas son dossier
 Scénario: Un lien vers un document caché ne se voit pas
   Étant donné un document PUBLIC qui cite un document GM_ONLY
   Quand un joueur lit le document PUBLIC
+  Alors la réponse ne contient ni ce lien, ni son nombre, ni son titre
+
+@UC-04 @R-LIB-20
+Scénario: Le MJ restaure un document depuis un lien
+  Étant donné une scène qui cite un PNJ en corbeille
+  Quand le MJ ouvre la scène
+  Alors le lien dit que le PNJ est en corbeille et propose de le restaurer
+  Et s'il le restaure, le lien est de nouveau ordinaire
+
+@UC-04 @R-LIB-20
+Scénario: Un joueur ne voit pas un lien vers la corbeille
+  Étant donné un document PUBLIC qui cite un autre document PUBLIC, en corbeille
+  Quand un joueur lit le premier
   Alors la réponse ne contient ni ce lien, ni son nombre, ni son titre
 
 @UC-04 @R-LIB-42

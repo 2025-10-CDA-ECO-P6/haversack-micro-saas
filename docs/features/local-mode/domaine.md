@@ -131,7 +131,8 @@ erDiagram
 - Un magasin à part, `app_state`, garde ce qui n'appartient à aucun espace : compteurs d'usage et migration en
   attente.
 - Deux témoins vivent hors de cette base. « Déjà venu » se pose à l'entrée en mode local et se retire après une
-  migration complète (R-LOC-06). « Un compte s'est connecté ici » se pose à la première connexion (R-LOC-03).
+  migration complète (R-LOC-06). « Un compte s'est connecté ici » se pose à la connexion et se
+  retire à la déconnexion (R-LOC-03).
 - `last_game_master_action_at` et `closed_automatically` servent à la fin automatique d'une session (R-SES-32).
 - Les contraintes du schéma sont logiques : IndexedDB n'en vérifie aucune. Supprimer un document retire aussi, dans
   la même transaction IndexedDB, ce qui dépend de lui ou le cite. Sinon l'espace serait refusé à la migration
@@ -179,8 +180,12 @@ stockage, pour que le format reste stable. Elle a deux usages (R-LOC-14) :
 | | Export | Migration |
 |---|---|---|
 | Destination | Un fichier sur l'appareil | Le serveur |
+| Forme | JSON | JSON |
 | Session en cours | Incluse | L'espace n'est pas envoyé |
 | Configuration de la vue session | Incluse | Omise |
+
+Avec un compte, le serveur écrit l'export : un ZIP, avec ce même JSON et les images des documents exportés. La
+migration n'emploie jamais le ZIP, car le mode local n'a pas d'image (R-LOC-33).
 
 ```json
 {
@@ -204,7 +209,8 @@ stockage, pour que le format reste stable. Elle a deux usages (R-LOC-14) :
 
 - `schemaVersion` est un entier obligatoire. `exportedAt` et `appVersion` servent au diagnostic et ne
   décident de rien.
-- Un document porte ses blocs et ses tags. Une session porte ses épinglés et ses notes rattachées.
+- Un document porte ses blocs et ses tags. Une session porte ses épinglés et ses notes rattachées,
+  chaque note avec sa date locale de création.
 - À la migration, `spaces` contient un seul espace par requête.
 - Le fichier ne contient jamais un compte, un membre, un rôle, une date de suppression ni un jeton.
 
@@ -212,6 +218,7 @@ stockage, pour que le format reste stable. Elle a deux usages (R-LOC-14) :
 |---|---|
 | Identifiants | Remplacés. Ils servent à relier les éléments du fichier entre eux |
 | Propriétaire, auteur, dates de création et de modification | Ignorés s'ils sont là, attribués par le serveur |
+| Date locale d'une note de session | Gardée sur le lien entre la session et la note, pour l'ordre seulement (R-LOC-40) |
 | Type d'un document, propriétés, visibilité | Revalidés par le domaine |
 | Statut de l'espace | `ACTIVE` ou `ARCHIVED` seulement. Un espace archivé arrive archivé (R-LOC-38) |
 | Statut de session | `CLOSED` ou `ARCHIVED` seulement |
@@ -297,8 +304,8 @@ rend la liste complète.
 ### Ordre de création
 
 1. L'espace, ou l'espace personnel du compte.
-2. Les dossiers. « Non classés » et les dossiers de départ se rapprochent de ceux que
-   crée la feature, pour ne pas les avoir en double.
+2. Ses dossiers, dans la même transaction. Ce sont ceux de l'appareil, « Non classés » compris, et rien ne s'y ajoute
+   (R-LOC-42). Dans l'espace personnel du compte, « Non classés » existe déjà : les documents rejoignent celui-là.
 3. Les documents et leurs blocs.
 4. Les liens entre documents, une fois tous les documents créés.
 5. Les sessions, puis leurs notes et leurs épinglés.
@@ -310,8 +317,8 @@ pose en deux temps : vide d'abord, rempli à la fin.
 
 Deux protections se complètent :
 
-- L'en-tête [`Idempotency-Key`](../../architecture/http-api.md#idempotency-key) du template, une valeur par
-  espace et par contenu. Une requête renvoyée à l'identique reçoit la première réponse, pendant 24 heures par
+- L'en-tête [`Idempotency-Key`](../../architecture/http-api.md#idempotency-key) du template, une valeur par espace,
+  par contenu et par choix du MJ. Une requête renvoyée à l'identique reçoit la première réponse, pendant 24 heures par
   défaut.
 - Un registre des imports dans spaces : le compte, l'identifiant local de l'espace, l'espace créé et
   l'empreinte du contenu importé. Il est unique par compte et par identifiant local, et s'écrit dans le même
@@ -324,16 +331,22 @@ Pour un espace déjà au registre, le serveur compare (R-LOC-39) :
 |---|---|---|
 | Même empreinte, espace présent en ligne | Un succès, avec l'espace existant | Effacée |
 | Empreinte différente | « Déjà importé, modifié depuis » ; rien n'est écrit | Gardée |
-| L'espace importé n'existe plus | « Déjà importé, plus en ligne » ; rien n'est écrit | Gardée |
+| L'espace importé n'existe plus, ou est en corbeille | « Déjà importé, plus en ligne » ; rien n'est écrit | Gardée |
+| Espace personnel, empreinte différente, et le MJ demande de le verser | Un succès, avec un nouveau dossier (R-LOC-41) | Effacée |
 
 L'empreinte se calcule sans `exportedAt` ni `appVersion`, qui changent d'un envoi à l'autre. Importer comme un
 nouvel espace demande un nouvel identifiant local, car le registre est unique par identifiant ; la limite du
 compte s'applique alors.
 
+Un compte n'a qu'un espace personnel (R-LOC-22), donc le sien ne s'importe pas comme un nouvel espace. Ses documents
+vont tous dans le dossier `Import du <date>`, car un dossier n'en contient pas d'autre (RB-05-03). Le registre prend
+alors la nouvelle empreinte, dans le même commit : relancer ne crée pas un deuxième dossier.
+
 ### Événements
 
-Un import réussi lève les événements ordinaires de création, publiés après le commit et au plus une fois. La
-création des dossiers de départ, déclenchée par celle d'un espace, devra reconnaître un espace importé.
+Un import réussi lève les événements ordinaires de création, publiés après le commit et au plus une fois. La réaction
+à « espace créé » reconnaît un espace importé et n'y ajoute aucun dossier (R-LOC-42). La configuration de la vue
+session se crée à la première ouverture de la vue (RB-06-07).
 
 ## Limites du mode local au MVP
 

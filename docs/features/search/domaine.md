@@ -19,7 +19,7 @@ Aucun agrégat, aucune table, aucun événement. Un résultat est une vue d'un d
 | Titre | Ce qui a été comparé |
 | Type | Ce qui le groupe, ou rien |
 | Visibilité | Montrée au MJ seulement |
-| Lié à la session | Vrai s'il vient en tête (RB-14-08) |
+| Lié à la session | Vrai s'il vient en tête. Donné au MJ seulement (RB-14-08) |
 | Date de modification | Aide à reconnaître le bon document |
 
 ## Ports demandés
@@ -30,7 +30,7 @@ La recherche n'offre aucun port et ne reçoit aucun événement. Elle lit trois 
 | Feature | Ce que le port rend | Remarque |
 |---|---|---|
 | [spaces](../spaces/domaine.md) | Le droit de l'appelant dans l'espace | `ISpaceAccess`, décrit dans [l'accès aux espaces](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess) |
-| [sessions](../sessions/domaine.md) | Les identifiants liés à une session : épinglés, notes, scénario | Seulement pour une recherche en session. Si la session n'est pas de cet espace, ou si un invité en désigne une autre que la sienne, la recherche répond `404` |
+| [sessions](../sessions/domaine.md) | Les identifiants liés à une session : épinglés, notes, scénario | Seulement pour une recherche du MJ en session. Si la session n'est pas de cet espace, ou si un invité en désigne une autre que la sienne, la recherche répond `404` |
 | [library](../library/domaine.md) | Une page de titres visibles, et son total | Reçoit le droit, le texte, le type et les identifiants à mettre en tête |
 
 - **La visibilité se décide dans library**, dans la requête elle-même. La recherche ne retire jamais un
@@ -42,7 +42,7 @@ La recherche n'offre aucun port et ne reçoit aucun événement. Elle lit trois 
 
 ## Ordre et pages
 
-1. Les documents liés à la session, si la recherche en vient.
+1. Pour le MJ, les documents liés à la session, si la recherche en vient.
 2. Puis le type, dans l'ordre des types fournis, « Sans type » à la fin.
 3. Puis le titre, et l'identifiant pour départager.
 

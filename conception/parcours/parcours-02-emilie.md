@@ -242,19 +242,20 @@ joueurs » — l'action est désactivée avec un appel à l'action vers la créa
 ### Comportements observables
 
 - Émilie clique sur le CTA « Créer un compte ».
-- Elle renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Son compte est créé (tier `FREE`).
+- Elle renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis
+  choisit son nom d'affichage. Son compte est créé, gratuit.
 - La **confirmation de migration** lui présente les campagnes locales détectées (titres, volume, date) avec leur
   historique de session (sessions terminées, notes de session, documents épinglés, résumés).
 - Si une session est encore en `LIVE`, l'écran lui signale qu'elle doit être clôturée avant migration — Émilie a déjà
   clôturé la session à l'étape 5, cette condition est satisfaite.
 - Émilie confirme. La migration démarre, espace par espace, tout-ou-rien.
-- Après migration : ses campagnes et tout leur historique de session sont disponibles en cloud. La `SessionViewConfig`
+- Après migration : ses campagnes et tout leur historique de session sont en ligne. La `SessionViewConfig`
   ne suit pas : elle se refait. La copie locale de chaque espace confirmé est effacée, ce que l'écran annonce avant
   (R-LOC-37).
 
 ### État laissé
 
-- Émilie est `User` authentifiée, `AccountTier = FREE`.
+- Émilie est `User` authentifiée, avec un compte gratuit.
 - Ses campagnes sont en ligne.
 - Tout l'historique de session (sessions terminées, notes de session, documents épinglés, résumés) a migré intégralement.
 - Partage avec les joueurs (UC-08) et accès joueur (UC-09) sont accessibles.
@@ -322,12 +323,12 @@ Ces points viennent de la [fiche persona](../decouverte/personas/persona-02-emil
 
 | # | Couture | Étapes | Statut | Détail |
 |---|---|---|---|---|
-| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. UC-05 A6 crée les dossiers de départ à la création. |
+| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible avec ou sans compte. UC-05 A6 crée les dossiers de départ à la création. |
 | C2 | Campagne créée → configuration dossiers | 1 → 2 | **Continue** | UC-05 précondition = campagne existante + MJ propriétaire. Satisfait dès la création. |
 | C3 | Dossiers configurés → lancement de session | 2 → 3 | **Continue** | UC-06 précondition = campagne existante + MJ authentifié ou en mode local. Les deux chemins sont couverts explicitement. |
 | C4 | Session LIVE → création à la volée | 3 → 4 | **Continue** | UC-07 précondition = session en LIVE ou CLOSED + MJ propriétaire ou en mode local. Satisfait. |
 | C5 | Session LIVE → clôture | 4 → 5 | **Continue** | Le MJ clique « Terminer », et la session passe en CLOSED (UC-06). Il peut ajouter des notes rétroactives et créer des éléments à la volée en CLOSED. |
 | C6 | Session CLOSED → enrichissement bibliothèque | 5 → 6 | **Continue** | UC-04 précondition = campagne existante + MJ y ayant accès. Satisfait en mode local. Les documents créés à la volée sont accessibles depuis la bibliothèque de contenu. |
 | C7 | Enrichissement bibliothèque → partage joueurs | 6 → 7 | **Continue** | UC-08 demande un MJ avec un compte. UC-10 s'intercale : la tentative de partage mène à la création du compte, la migration emporte l'historique, puis Émilie invite ses joueurs (UJ-UC-01, UJ-UC-10). |
-| C8 | Migration cloud → session avec joueurs | 7 → 8 | **Continue** | UC-08 et UC-09 préconditions satisfaites après UC-10. L'historique de session migre intégralement (UC-10). La `SessionViewConfig` est recréée. |
+| C8 | Passage au compte → session avec joueurs | 7 → 8 | **Continue** | UC-08 et UC-09 préconditions satisfaites après UC-10. L'historique de session migre intégralement (UC-10). La `SessionViewConfig` est recréée. |
 | C9 | Capture à la volée → vue joueur (partage) | 4 (mode local) | **Continue (limitation)** | En mode local, le partage est désactivé (RB-01-07) : aucune note ne devient `PUBLIC`, et aucun `GuestAccess` ne peut exister. C'est une limite du mode local, pas une rupture. |

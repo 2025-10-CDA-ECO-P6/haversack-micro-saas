@@ -20,7 +20,8 @@
 
 ## Présentation du parcours
 
-Thomas (persona-01) est un MJ expérimenté, méfiant vis-à-vis du lock-in. Il découvre Haversack, veut évaluer l'outil avant de s'engager, et finit par migrer vers un compte cloud pour pouvoir partager avec ses joueurs.
+Thomas (persona-01) est un MJ expérimenté, méfiant vis-à-vis du lock-in. Il découvre Haversack, veut évaluer l'outil
+avant de s'engager, et finit par migrer vers un compte pour pouvoir partager avec ses joueurs.
 
 Le parcours couvre six étapes enchaînées. Pour chaque étape : ce que Thomas fait et obtient (comportements observables clés), l'état laissé et présupposé, et la **couture** vers l'étape suivante — vérification explicite que l'état laissé par N coïncide avec l'état présupposé par N+1.
 
@@ -172,7 +173,7 @@ joueurs autorisés.
 ### État laissé par l'étape 4
 
 - Au moins un `Document` avec `visibility = PUBLIC` existe dans la campagne.
-- Thomas a un compte actif (`AccountTier = FREE` au minimum).
+- Thomas a un compte actif (gratuit au minimum).
 - La campagne existe en ligne (migration faite avec UC-10).
 
 ### Couture vers l'étape 5
@@ -199,7 +200,7 @@ les paramètres de campagne. Il partage ce lien. Le joueur clique sur le lien.
 - Page d'entrée immédiate : ce que le lien ouvre et l'information sur ses données. Aucun contenu avant la saisie du nom.
 - Saisie d'un **nom d'affichage uniquement** (pas d'email, pas de mot de passe), avec l'attestation des 16 ans (R-SPA-33).
 - Un `GuestAccess` de portée `SESSION` est créé : `status = ACTIVE`.
-- Le joueur accède à la **vue session joueur** : documents `PUBLIC`, documents épinglés ; une zone de notes de session
+- Le joueur accède à la **vue session joueur** : documents `PUBLIC` ; une zone de notes de session
   s'y ajoutera *(après le MVP, voir la [matrice](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
 - Le joueur pourra créer des notes de session avec `visibility = PLAYER_PRIVATE`, liées à son personnage associé si renseigné *(après le MVP)*.
 - L'accès expire à la fermeture de la session + 24 heures (fenêtre de grâce).
@@ -223,8 +224,8 @@ UC-10 (passage au compte) est déjà réalisé dans le parcours décrit — Thom
 étape 6 couvre donc une situation différente : la migration complète des données locales **qui n'auraient pas encore
 été migrées** (si Thomas a créé son compte en urgence pour partager une information, certaines campagnes locales
 peuvent être restées en attente de migration — UC-10 E5). Alternativement, si Thomas a un compte mais n'a pas encore
-migré toutes ses campagnes locales, la confirmation de migration peut être présentée à tout moment depuis son espace
-de travail.
+migré toutes ses campagnes locales, la confirmation de migration peut être présentée à tout moment depuis son tableau
+de bord ou son profil.
 
 **Cette étape est donc couverte comme finalisation de la migration, pas comme première création de compte.** Couture : Thomas accède à son espace de travail, y trouve ses campagnes importées et ses campagnes locales en attente. **Couture continue.**
 
@@ -240,7 +241,8 @@ Déroulé détaillé : UJ-UC-10
 
 Thomas crée son compte (si pas encore fait) ou reprend une migration en attente. Le déclencheur principal dans ce parcours : Thomas tente de partager une information avec ses joueurs depuis le mode local — la fonctionnalité est désactivée, il clique sur le CTA « Créer un compte ».
 
-Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis choisit son nom d'affichage. Le compte est créé (tier `FREE`).
+Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis
+choisit son nom d'affichage. Le compte est créé, gratuit.
 
 L'application présente la **confirmation de migration** : les campagnes locales détectées (titres, volume estimé, date
 de création) sont listées. Thomas doit confirmer explicitement avant que la migration commence. Cet écran protège
@@ -252,8 +254,9 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 
 ### Ce que Thomas obtient (comportements observables clés)
 
-- Compte actif (`AccountTier = FREE`).
-- Campagnes migrées accessibles en cloud (3 espaces partagés actifs au plus en `FREE`), avec tout leur historique de session (sessions terminées, notes de session, documents épinglés, résumés) migré et consultable.
+- Compte actif, gratuit.
+- Campagnes migrées accessibles en ligne (3 espaces partagés actifs au plus avec un compte gratuit), avec tout leur
+  historique de session (sessions terminées, notes de session, documents épinglés, résumés) migré et consultable.
 - Une session en cours (`LIVE`) détectée est signalée par cet écran : elle doit être clôturée avant migration
   (RB-10-04, RB-10-09).
 - La configuration de la vue session (`SessionViewConfig`) est recréée après migration — les panneaux configurés en local ne sont pas repris.
@@ -272,12 +275,12 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 
 | # | Couture | Étapes | Statut | Détail |
 |---|---|---|---|---|
-| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. |
+| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible avec ou sans compte. |
 | C2 | Campagne locale → lancement de session | 2 → 3 | **Continue** | UC-06 précondition = campagne existante + MJ authentifié ou en mode local. Les deux chemins sont explicitement couverts. |
 | C3 | Session locale → partage joueurs | 3 → 4 | **Continue** | UC-08 demande des joueurs qui peuvent entrer, ce que le mode local ne permet pas. UC-10 s'intercale : session seul en mode local, création du compte, puis session avec joueurs. L'historique de session suit la migration (RB-10-04, RB-10-09). |
 | C4 | Compte actif → partage d'un document | 4 (après UC-10) | **Continue** | UC-08 précondition = campagne existante + joueurs/`GuestAccess` accessibles. Satisfaite dès qu'un `GuestAccess` ou `SpaceMembership` existe. Le lien de session est généré par Thomas (UC-09 nominal). |
 | C5 | Document partagé → accès joueur sans compte | 4 → 5 | **Continue** | UC-09 précondition = compte MJ `FREE` minimum + lien généré. Satisfait après UC-10. Le `GuestAccess` créé à l'arrivée du joueur consomme le document `PUBLIC`. |
-| C6 | Accès invité → migration cloud | 5 → 6 | **Continue** | La migration (UC-10) est positionnée avant l'étape 4 dans ce parcours. L'étape 6 couvre la finalisation pour les campagnes locales en attente (UC-10 E5). |
+| C6 | Accès invité → passage au compte | 5 → 6 | **Continue** | La migration (UC-10) est positionnée avant l'étape 4 dans ce parcours. L'étape 6 couvre la finalisation pour les campagnes locales en attente (UC-10 E5). |
 | C7 | Limite `FREE` : partage avec joueurs | 4 + 5 | **Continue** | Un compte `FREE` accepte 6 joueurs par session ([vision](../vision/vision.md#3-modèle-de-monétisation), RB-09-21). |
 | C8 | Dossiers de départ → `SessionViewConfig` | 2 → 3 | **Continue** | La `SessionViewConfig` est créée une fois les dossiers de départ en place, et les contient (RB-06-07). La vue session peut donc s'ouvrir même sans configuration préalable des panneaux (message d'invitation à configurer à la première session). |
 | C9 | Notes du joueur (`PLAYER_PRIVATE`) en mode local *(après le MVP)* | 3 (mode local) | **Continue (limitation)** | La vue joueur demande un compte côté MJ. Une note `PLAYER_PRIVATE` suppose un `GuestAccess` ou un `SpaceMembership`, impossibles en mode local : aucun joueur n'y prend de notes. |
@@ -295,5 +298,5 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 
 - **Limite FREE et joueurs** : un compte `FREE` accepte 6 joueurs par session. Le groupe de Thomas, 6 joueurs, tient tout juste : un joueur de passage serait refusé, et Pro n'est vendu qu'après le MVP.
 
-- **`SessionViewConfig` à refaire après la migration** : après migration locale→cloud, les panneaux de la vue session
-  configurés en local ne sont pas repris. Thomas devra reconfigurer sa vue session en cloud.
+- **`SessionViewConfig` à refaire après la migration** : après le passage au compte, les panneaux de la vue session
+  configurés en local ne sont pas repris. Thomas devra reconfigurer sa vue session en ligne.

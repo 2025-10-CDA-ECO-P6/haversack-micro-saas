@@ -35,14 +35,18 @@ Comment passer d'une idée à un ticket prêt est dans
 
 ### À savoir avant les sprints 2 et 3
 
-- **Sprint 2** : décider comment une image est envoyée et réduite
-  ([library](../docs/features/library/domaine.md#à-décider)).
+- **Sprint 2** : une image s'envoie par l'API (R-LIB-53), et sa version réduite ne compte pas dans les 500 Mo (R-LIB-55).
+  La façon de la réduire se choisit avec le ticket.
 - **Sprint 3** : faire d'abord le ticket de la [mesure d'usage](vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp),
   avant les premiers testeurs. Il porte la préparation (R-LIB-46) ; la vue session (R-SES-31) et le partage (R-SES-36)
-  viennent avec leur sprint. À décider à ce moment : quelle feature reçoit les compteurs, et comment compter un compte créé
-  sans passer par le mode local.
+  viennent avec leur sprint. Les compteurs ont leur propre feature, `usage`, à concevoir avec ce ticket. Un compte créé sans
+  passer par le mode local est compté à part.
+- **Sprint 3** : régler les comptes avant d'ouvrir, dans un ticket : durée d'une connexion (R-ACC-19), mot de passe
+  (R-ACC-20, R-ACC-21).
+- **Page d'accueil** : la produire en fichiers fixes demande d'abord de prouver une autre protection contre les scripts
+  ([1007](../docs/decisions/1007-angular-pour-les-deux-apps.md)).
 - **Sprint 3** : décrire le serveur à domicile (modèle, année, processeur, mémoire), prévoir un wattmètre et un nom de
-  domaine. Les [précautions](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) sont dans la vue de
+  domaine ([points ouverts](../docs/reference/dossier-projet/points-ouverts.md)). Les [précautions](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) sont dans la vue de
   déploiement. Le passage chez OVH et l'ouverture au public attendent
   [le juriste](../docs/reference/dossier-projet/rgpd/cadrage-validation-pre-lancement-eu.md).
 
@@ -135,8 +139,7 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
   liste, gras et italique.
 - **Pendant la tranche** : un document a un seul bloc de texte. La forme JSON des nœuds suit l'éditeur choisi.
 - **Décidé** : l'enregistrement (R-LIB-49), le conflit entre deux onglets (R-LIB-48), l'onglet fermé hors ligne
-  (R-LIB-50). Garder la saisie sur l'appareil attend la question posée dans
-  [accounts](../docs/features/accounts/regles.md).
+  (R-LIB-50), et la déconnexion avec une saisie non envoyée (R-ACC-18).
 - **À vérifier** : 1 Mio avec un vrai long scénario.
 - **Terminé quand** : un contenu inconnu est refusé par le serveur, aucun script ne peut s'exécuter, et deux onglets qui
   modifient le même document ne s'écrasent pas en silence.

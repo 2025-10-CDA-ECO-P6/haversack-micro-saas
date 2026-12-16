@@ -69,7 +69,8 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
 - **A6 — Épingler ou retirer.** Le document entre dans les épinglés ou les quitte. Il ne change pas dans
   l'espace.
 - **A7 — Archiver.** Le MJ archive une session terminée. L'application prévient que c'est définitif, puis
-  tout passe en lecture seule, y compris ses notes (R-SES-35). Rien d'autre n'archive une session : ni un
+  tout passe en lecture seule, y compris ses notes (R-SES-35). Tant que l'accès d'un invité dure, le MJ peut
+  encore le révoquer (R-SES-37). Rien d'autre n'archive une session : ni un
   délai, ni l'archivage de l'espace.
 
 ### Exceptions de la vue session
@@ -298,8 +299,8 @@ joueurs.
 ### Déroulement A, par un lien de session
 
 1. Le MJ crée le lien et l'envoie par le moyen de son choix.
-2. Le joueur l'ouvre. Il voit le nom de l'espace ou de la session, celui du MJ, et ce que deviennent ses
-   données. Aucun document ne s'affiche encore.
+2. Le joueur l'ouvre. Il voit le nom de l'espace, celui du MJ, et ce que deviennent ses données. Le nom de
+   la session ne s'affiche jamais ici (R-SPA-49), et aucun document encore.
 3. Il saisit un nom d'affichage et atteste avoir au moins 16 ans (R-SPA-33). Ni adresse, ni mot de passe.
 4. Il entre dans la vue joueur. Son accès est personnel : le MJ peut le révoquer sans toucher aux autres.
 5. Son accès prend fin 24 heures après la fin de la session.
@@ -307,7 +308,8 @@ joueurs.
 ### Déroulement B, par un lien d'espace
 
 1. Le MJ crée le lien dans les paramètres de la campagne et l'envoie.
-2. Le joueur l'ouvre. Sans compte connecté, il se connecte ou en crée un (UC-10).
+2. Le joueur l'ouvre. Sans compte connecté, il voit le même écran, avec le nom de l'espace et celui du MJ,
+   puis il se connecte ou crée un compte (UC-10).
 3. Il devient membre aussitôt : le lien vaut l'accord du MJ. Avec l'offre gratuite, il faut une place libre (E2).
 4. Il lit les documents partagés et l'historique des sessions, jusqu'à ce que le MJ retire sa place.
 
@@ -315,7 +317,8 @@ joueurs.
 
 - **A1 — Joueur déjà connecté.** Un lien de session ne lui demande pas de nom. S'il est membre, il entre avec
   sa place et son historique. Sinon, il reçoit un accès invité relié à son compte, qui finit comme les
-  autres 24 heures après la session.
+  autres 24 heures après la session. S'il a un compte sans être connecté, il choisit « Se connecter » sur
+  l'écran du lien, puis revient à la session de la même façon (R-SPA-50).
 - **A2 — L'invité crée un compte.** Il part de sa vue, et l'écran lui rappelle pourquoi : garder son accès.
   L'accès en cours suit le compte et garde la même échéance. Pour devenir membre, il lui faut l'accord du MJ,
   ou un lien d'espace.
@@ -327,7 +330,7 @@ joueurs.
 - **E1 — Lien invalide.** Même écran, même message.
 - **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte six joueurs, membres et
   invités confondus. Le septième voit le même message, une fois son nom saisi s'il n'a pas de compte. Cela vaut
-  aussi pour un lien d'espace. Le MJ est prévenu, avec une invitation à passer à l'offre Pro.
+  aussi pour un lien d'espace. Le MJ est prévenu, et l'offre Pro lui est présentée.
 
 **Résultat** : sans compte, un accès à une session et un nom visible du MJ. Avec un lien d'espace, une place
 de membre qui dure.
@@ -341,7 +344,9 @@ flowchart TD
     B -->|Non| E["Ce lien n'est pas utilisable<br/>Contacter le MJ"]
     B -->|Lien de session| G{Déjà connecté ?}
     B -->|Lien d'espace| L{Connecté à un compte ?}
-    G -->|Non| H["Saisit un nom d'affichage<br/>et atteste ses 16 ans"]
+    G -->|Non| S["Voit l'espace et le MJ"]
+    S -->|Sans compte| H["Saisit un nom d'affichage<br/>et atteste ses 16 ans"]
+    S -->|Se connecter| G
     G -->|Oui, sans être membre| I["Entrée sans saisie de nom<br/>accès relié au compte"]
     G -->|Oui, membre| X["Entre avec sa place de membre"]
     X --> K
@@ -353,7 +358,7 @@ flowchart TD
     L -->|Oui| T5{"Déjà membre, offre Pro<br/>ou moins de six joueurs ?"}
     T5 -->|Oui| M["Membre de l'espace<br/>historique compris"]
     T5 -->|Non| E2
-    L -->|Non| N["Se connecte ou crée un compte<br/>UC-10"]
+    L -->|Non| N["Voit l'espace et le MJ, puis<br/>se connecte ou crée un compte<br/>UC-10"]
     N --> T5
     K --> O{L'invité crée un compte ?}
     O -->|Oui| P["L'accès suit le compte<br/>US-09-04"]
@@ -400,8 +405,9 @@ l'obtient.
 
 - **A1 — Plusieurs personnages.** Le joueur choisit celui qu'il joue ce soir, et peut en changer à tout
   moment. Ce choix met une fiche en avant ; il ne change ni ses droits, ni les associations du MJ.
-- **A2 — Accès à une seule session.** L'invité voit les documents partagés de l'espace, dont ceux
-  qui sont épinglés dans sa session, mais pas l'historique. Aucun joueur, même membre, ne parcourt les dossiers du MJ.
+- **A2 — Accès à une seule session.** L'invité voit les documents partagés de l'espace, mais pas
+  l'historique. Aucun joueur, même membre, ne parcourt les dossiers du MJ, ni ne sait ce qui est épinglé
+  (R-SES-21).
 - **A3 — Aucun personnage.** Le joueur lit les documents partagés. Un message lui dit que le MJ ne lui a pas
   encore associé de personnage.
 
@@ -427,7 +433,7 @@ flowchart TD
     Choix --> Fiche
     Fiche --> Portee{Quel accès ?}
     SansFiche --> Portee
-    Portee -->|Une session| VueSession["Documents partagés<br/>Épinglés partagés de sa session<br/>Pas d'historique"]
+    Portee -->|Une session| VueSession["Documents partagés<br/>Pas d'historique"]
     Portee -->|Membre| VueMembre["Documents partagés<br/>Historique des sessions"]
     Fiche --> Change{Changer de personnage ?}
     Change -->|Oui| Choix
@@ -684,7 +690,6 @@ journey
         Arriver dans la vue joueur: 5: Lucas
     section Il consulte
         Lire les documents partagés: 5: Lucas
-        Lire les épinglés partagés: 5: Lucas
     section Il devient membre
         Créer un lien d'espace: 5: Thomas
         Envoyer le lien: 5: Thomas
@@ -723,7 +728,7 @@ journey
         Lire sa fiche: 4: Lucas
     section Lucas, invité d'une session
         Arriver par un lien de session: 5: Lucas
-        Lire les épinglés partagés: 5: Lucas
+        Lire les documents partagés: 5: Lucas
         Constater l'absence d'historique: 2: Lucas
     section Thomas et ses deux personnages
         Arriver dans la vue joueur: 5: Thomas

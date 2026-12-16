@@ -41,7 +41,7 @@ espace convient : campagne, one-shot ou espace personnel.
 - **A3, filtre par tag** : [après le MVP](#après-le-mvp).
 - **A4, joueur** : la recherche ne rend que ce qui lui est visible. Sa fiche de personnage en fait
   partie (RB-12-01).
-- **A5, pendant une session** : les documents épinglés, les notes de la session et ceux du scénario
+- **A5, pendant une session** : pour le MJ, les documents épinglés, les notes de la session et ceux du scénario
   associé viennent en tête.
 
 **Exceptions**
@@ -73,8 +73,8 @@ flowchart TD
     J --> L{Résultat ?}
     K --> L
     L -->|Aucun| M[État vide :<br/>modifier, retirer le filtre,<br/>créer pour le MJ]
-    L -->|Oui, préparation| N[Résultats par type]
-    L -->|Oui, session| O[« Dans cette session » en tête,<br/>puis résultats par type]
+    L -->|Oui, préparation ou joueur| N[Résultats par type]
+    L -->|Oui, MJ en session| O[« Dans cette session » en tête,<br/>puis résultats par type]
     N --> P[Le document s'ouvre]
     O --> Q[Le document s'ouvre<br/>dans le panneau latéral]
     Q --> R{Fermer le panneau ?}
@@ -102,7 +102,7 @@ sequenceDiagram
         R-->>E: 404
     else Accès trouvé
         S-->>R: rôle ou session, personnages associés
-        opt Recherche depuis une session
+        opt Recherche du MJ depuis une session
             R->>C: Documents liés à la session
             C-->>R: épinglés, notes, scénario (ou 404 : session d'un autre espace,<br/>ou autre que celle de l'invité)
         end

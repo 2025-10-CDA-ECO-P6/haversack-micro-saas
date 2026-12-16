@@ -16,6 +16,7 @@ esquisses.
 |---|---|---|
 | Adresse, mot de passe, sessions, lien avec Google, langue | Le module d'authentification du template | existe |
 | Inscription en attente du code | Le même module | existe |
+| Date de la dernière connexion | Le même module | à coder (R-ACC-22) |
 | Nom d'affichage | La feature profiles | à coder |
 | Rôle dans un espace, limites de l'offre | [spaces](../spaces/domaine.md) | à coder |
 
@@ -30,6 +31,7 @@ sequenceDiagram
     participant A as Authentification
     participant M as E-mail
     participant N as profiles
+    participant S as spaces
 
     P->>E: Adresse, mot de passe, 16 ans ou plus
     E->>A: Inscription
@@ -46,6 +48,7 @@ sequenceDiagram
         E-->>P: Ressaisir, ou recevoir un autre code
     else Code accepté
         A->>A: Crée le compte, adresse prouvée
+        A-)S: UserAccountCreated
         A-->>E: Connecté
         P->>E: Choisit son nom
         E->>N: Enregistre le nom
@@ -56,8 +59,9 @@ sequenceDiagram
 Le détail des limites (durée du code, essais, renvois) est dans
 [Accounts](../accounts.md#registration-and-email-confirmation).
 
-L'espace personnel naît au premier accès du compte à ses espaces (R-SPA-05) : le template n'annonce pas la
-création d'un compte, et rien ne peut ainsi se perdre.
+La naissance d'un compte, par e-mail ou avec Google, s'annonce par un événement, `UserAccountCreated`. spaces crée alors
+l'espace personnel. Si l'annonce se perd, il est créé à la première ouverture (R-SPA-05). Le template n'a pas cet
+événement : il s'ajoute à côté de `UserAccountDeleted`.
 
 ## Se connecter et rester connecté
 
@@ -73,7 +77,7 @@ sequenceDiagram
         A-->>E: Une seule erreur
     else Accepté
         A-->>E: Jeton d'accès court, jeton de renouvellement
-        E-->>P: Tableau de bord, ou l'espace dont le lien a été ouvert
+        E-->>P: Tableau de bord, ou l'espace ou la session dont le lien a été ouvert
     end
     loop Quand le jeton d'accès expire
         E->>A: Présente le jeton de renouvellement
@@ -82,6 +86,8 @@ sequenceDiagram
         else Jeton déjà utilisé
             A->>A: Termine toutes les sessions du compte
             A-->>E: Refus
+        else Connexion de plus de 30 jours
+            A-->>E: Refus, se connecter de nouveau
         end
     end
 ```
@@ -94,6 +100,7 @@ sequenceDiagram
     participant E as Écran
     participant G as Google
     participant A as Authentification
+    participant S as spaces
 
     P->>E: « Continuer avec Google »
     E->>G: Demande d'identité
@@ -105,9 +112,10 @@ sequenceDiagram
     else Compte prouvé à cette adresse
         A->>A: Relie Google au compte
         A-->>E: Connecté
-        E-->>P: Tableau de bord, ou l'espace dont le lien a été ouvert
+        E-->>P: Tableau de bord, ou l'espace ou la session dont le lien a été ouvert
     else Aucun compte prouvé
         A->>A: Crée le compte et met fin aux inscriptions en attente
+        A-)S: UserAccountCreated
         A-->>E: Connecté, compte créé
         E-->>P: Confirmer le nom d'affichage, attester 16 ans ou plus
     end
@@ -180,6 +188,19 @@ sequenceDiagram
 - **Aucun compte fantôme** ne reste : ni état « supprimé », ni adresse remplacée. L'adresse est libre
   pour un nouveau compte, qui repart vide.
 
+## Supprimer un compte sans demande
+
+Un passage régulier, à ajouter aux [tâches de fond](../background-jobs.md), supprime deux sortes de comptes :
+
+| Compte | Ce que fait le passage |
+|---|---|
+| Créé avec Google depuis plus de 7 jours, sans profil (R-ACC-17) | Il le supprime. Sans nom enregistré, il n'y a pas d'attestation non plus (R-ACC-15) |
+| Sans connexion depuis 24 mois (R-ACC-22) | Il envoie l'e-mail et note la date d'envoi. Trente jours plus tard, il supprime le compte, sauf connexion entre-temps |
+
+Chaque suppression publie `UserAccountDeleted`, comme une suppression demandée. Le module d'authentification doit donc
+garder trois données de plus : la naissance par Google, la dernière connexion et la date de l'e-mail. Une connexion
+efface cette dernière.
+
 ## Ce que chaque feature fait
 
 | Feature | Supprime | Garde, sous une identité anonyme |
@@ -194,7 +215,7 @@ sequenceDiagram
 
 - « Après le MVP » : d'ici là, personne n'écrit dans l'espace d'un autre, et il n'y a rien à effacer ni à garder.
 - Les espaces du compte sont effacés sans passer par la corbeille : plus personne ne pourrait les
-  restaurer. spaces prévient les autres membres par e-mail (R-SPA-45).
+  restaurer. spaces prévient les autres membres actifs par e-mail (R-SPA-45).
 - library et sessions apprennent la fin d'un espace par spaces, pas par le compte.
 - Le template efface l'auteur des lignes partagées (`CreatedBy`, `LastModifiedBy`). library ne peut donc
   pas s'y fier pour retrouver les documents privés d'un compte : elle garde l'auteur dans une donnée à
@@ -212,9 +233,8 @@ Un profil est un nom relié à un compte. Il n'a pas d'état à protéger au-del
 | Enregistrer son nom | Le titulaire | Crée ou remplace le nom |
 
 **Port offert** : donner le nom de plusieurs comptes à partir de leurs identifiants. spaces s'en sert pour
-la liste des membres. Un compte sans profil est rendu sans nom.
-L'appelant du port a déjà vérifié l'accès à l'espace (R-ACC-09). Le nom du MJ sur l'écran d'un lien est
-[à décider](regles.md#nom-daffichage).
+la liste des membres, et pour le nom du MJ sur l'écran d'un lien utilisable. Un compte sans profil est rendu sans nom.
+L'appelant du port a déjà vérifié l'accès à l'espace, ou que le lien est utilisable (R-ACC-09).
 
 **Événement reçu** : `UserAccountDeleted`, qui supprime le profil.
 
@@ -236,6 +256,9 @@ erDiagram
         text password_hash "vide avec Google seul"
         text language
         timestamptz created_at
+        bool born_from_google "à ajouter"
+        timestamptz last_signed_in_at "à ajouter"
+        timestamptz inactivity_notice_at "à ajouter, nullable"
     }
     EXTERNAL_LOGIN {
         text provider PK
@@ -255,5 +278,5 @@ erDiagram
     }
 ```
 
-Seule `PROFILE` est à créer. Les trois autres résument les tables du template, dont les noms et les
-colonnes exacts sont dans ses migrations.
+Seule la table `PROFILE` est à créer, avec trois colonnes sur `ACCOUNT`. Le reste résume les tables du template,
+dont les noms et les colonnes exacts sont dans ses migrations.

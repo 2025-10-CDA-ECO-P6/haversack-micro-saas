@@ -28,7 +28,7 @@ La limite du nombre d'espaces (RB-02-10) et l'espace personnel hors quota (RB-02
 |---|---|---|---|
 | RB-01-01 | En mode local, aucune donnée n'est envoyée au serveur. C'est une promesse faite à la personne, pas un détail technique | UC-01, NFR-CONF-02 | À coder, App |
 | RB-01-15 | Le navigateur ne garde aucun jeton, secret ni identifiant de connexion | UC-01 | À coder, App |
-| R-LOC-03 | L'app n'appelle jamais `/api/` en mode local, pas même pour chercher une session au démarrage. Elle ne le fait que si un témoin sans secret dit qu'un compte s'est connecté ici | RB-01-01 | À coder, App |
+| R-LOC-03 | L'app n'appelle jamais `/api/` en mode local, pas même pour chercher une session au démarrage. Elle ne le fait que si un témoin sans secret dit qu'un compte s'est connecté ici. Ce témoin se retire à la déconnexion | RB-01-01, décision de décembre 2026 | À coder, App |
 | R-LOC-04 | Après une première visite, l'app s'ouvre et fonctionne sans réseau | NFR-OFF-01 | À coder, App : il faut un service worker |
 | R-LOC-31 | Les compteurs d'usage ne contiennent aucun contenu et ne partent qu'avec une migration confirmée | NFR-CONF-02 | À coder, App |
 
@@ -86,7 +86,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 |---|---|---|---|
 | RB-01-16 | Tout espace s'exporte, avec ou sans compte, par son propriétaire. Le fichier est à lui. Les documents `PLAYER_PRIVATE` d'autrui n'y sont pas (RB-06-25) | UC-01 A4 | À coder, App et serveur |
 | RB-01-17 | Le format est ouvert, documenté et lisible sans Haversack | UC-01 A4 | À coder, App et serveur |
-| R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments. En ligne, les documents en corbeille n'y sont pas, et l'export dit ce que deviennent les images de l'espace | US-01-07 | À coder, App et serveur |
+| R-LOC-14 | L'export contient tout l'espace, y compris une session en cours et la configuration de la vue session. La migration emploie le même format, mais ne reprend pas ces deux éléments. Sans compte, c'est un fichier JSON. En ligne, c'est un ZIP : le même JSON et les images des documents exportés ; les documents en corbeille n'y sont pas | US-01-07, décision de décembre 2026 | À coder, App et serveur |
 
 ## Migration : confirmer
 
@@ -95,7 +95,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 | RB-01-09 | Créer un compte depuis le mode local ouvre la migration. Elle ne démarre qu'après une confirmation explicite. RB-10-04 en donne le détail | UC-01 A1 | À coder, App et serveur |
 | RB-10-04 | L'app montre les espaces trouvés : titre, volume, date de dernière modification, et historique de session (sessions terminées, notes, épinglés, résumés). Elle signale toute session en cours. Le serveur refuse tout import sans la confirmation, quel que soit l'outil qui l'appelle | UC-10 | À coder, App et serveur |
 | RB-10-09 | Un compte créé avec Google suit exactement la même confirmation | UC-10 | À coder, App |
-| R-LOC-15 | La migration se lance à la création du compte, ou plus tard depuis le tableau de bord ou les paramètres. Jamais toute seule | UC-10 | À coder, App |
+| R-LOC-15 | La migration se lance à la création du compte, ou plus tard depuis le tableau de bord ou le profil. Jamais toute seule | UC-10, décision de décembre 2026 | À coder, App |
 | R-LOC-16 | Une seule confirmation vaut pour tous les espaces choisis. Chacun se décoche. Un espace dont une session est `LIVE` ne peut pas être choisi tant qu'elle n'est pas terminée | UC-10 | À coder, App |
 | R-LOC-19 | Le serveur applique les limites du compte : 3 espaces partagés actifs. Un espace de trop est refusé et reste sur l'appareil. L'espace personnel ne compte pas dans les trois | UC-10, RB-02-10, RB-02-19 | À coder, serveur |
 
@@ -110,7 +110,7 @@ falsifiable. Une personne devant le poste peut toujours confirmer l'import de do
 |---|---|---|---|
 | R-LOC-17 | Un espace est importé en entier, dans une transaction, ou refusé en entier. Le sort d'un espace ne change pas celui des autres | UC-10 | À coder, serveur |
 | R-LOC-18 | Tout l'historique de session suit : sessions terminées ou archivées, notes, épinglés, résumés. La configuration de la vue session n'est pas reprise et se refait | UC-10 | À coder, serveur |
-| R-LOC-20 | Le contenu reçu n'a aucune autorité. Le serveur attribue les identifiants, le propriétaire, l'auteur et les dates de création et de modification. Les identifiants locaux ne servent qu'à relier les éléments entre eux | Domaine | À coder, serveur |
+| R-LOC-20 | Le contenu reçu n'a aucune autorité. Le serveur attribue les identifiants, le propriétaire, l'auteur et les dates de création et de modification. Les identifiants locaux ne servent qu'à relier les éléments entre eux, et la date locale d'une note qu'à l'ordre (R-LOC-40) | Domaine | À coder, serveur |
 | R-LOC-21 | L'import passe par les mêmes objets du domaine qu'une saisie ordinaire. Aucun contrôle n'est écrit deux fois | Domaine | À coder, serveur |
 | R-LOC-22 | L'espace personnel local se verse dans celui du compte, qui existe déjà : un compte n'en a jamais deux | Domaine | À coder, serveur |
 | R-LOC-23 | Un type de document est désigné par son nom technique. Un type que le serveur ne connaît pas fait refuser l'espace | Domaine | À coder, serveur |
@@ -140,8 +140,9 @@ Raisons de refus d'un espace :
 | Type de document inconnu | Changer le type |
 | Référence vers un élément absent | Retirer le lien |
 | Version du format non reconnue | Recharger l'application, puis réessayer |
-| Déjà importé, mais modifié depuis sur l'appareil | L'exporter, ou l'importer comme un nouvel espace |
-| Déjà importé, mais l'espace n'existe plus en ligne | L'exporter, ou l'importer comme un nouvel espace |
+| Campagne ou one-shot déjà importé, mais modifié depuis sur l'appareil | L'exporter, ou l'importer comme un nouvel espace |
+| Espace personnel déjà importé, mais modifié depuis sur l'appareil | L'exporter, ou le verser dans un dossier à part (R-LOC-41) |
+| Déjà importé, mais l'espace n'existe plus en ligne ou y est en corbeille | L'exporter, ou l'importer comme un nouvel espace |
 
 ## Autres règles
 
@@ -153,4 +154,7 @@ Raisons de refus d'un espace :
 | R-LOC-36 | Le serveur calcule le nom technique d'un document à l'import et numérote les doublons. Deux titres identiques ne bloquent donc rien | Décision de décembre 2026 | À coder, serveur |
 | R-LOC-37 | Dès que le serveur confirme un espace, sa copie locale est effacée : toute personne qui utilise l'appareil pourrait la lire. L'écran l'annonce avant la confirmation et propose d'exporter. Seule exception : R-LOC-39 | Décision de décembre 2026 | À coder, App |
 | R-LOC-38 | Un espace archivé sur l'appareil arrive archivé et ne compte pas dans la limite (RB-02-13) | Décision de décembre 2026 | À coder, serveur |
-| R-LOC-39 | Le registre des imports note l'empreinte du contenu importé. Si le contenu local a changé depuis, ou si l'espace importé n'existe plus en ligne, relancer la migration n'est pas un succès : l'app garde la copie locale et le dit au MJ, qui peut l'exporter ou l'importer comme un nouvel espace | Décision de décembre 2026 | À coder, App et serveur |
+| R-LOC-39 | Le registre des imports note l'empreinte du contenu importé. Si le contenu local a changé depuis, ou si l'espace importé n'existe plus en ligne, relancer la migration n'est pas un succès : l'app garde la copie locale et le dit au MJ, qui peut l'exporter ou l'importer comme un nouvel espace. Un espace en corbeille en ligne est traité comme absent. Pour l'espace personnel modifié, voir R-LOC-41 | Décision de décembre 2026 | À coder, App et serveur |
+| R-LOC-40 | À l'import, la date locale d'une note de session est gardée sur le lien entre la session et sa note. Elle ne sert qu'à ranger les notes dans l'ordre : la date de création du document reste celle du serveur | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-41 | Un espace personnel modifié après son import se verse dans un nouveau dossier de l'espace personnel du compte, nommé `Import du <date>`. Rien de ce qui est déjà en ligne n'est écrasé | Décision de décembre 2026 | À coder, App et serveur |
+| R-LOC-42 | L'import crée l'espace et ses dossiers dans une seule transaction. La réaction à « espace créé » n'ajoute aucun dossier à un espace importé | Décision de décembre 2026 | À coder, serveur |

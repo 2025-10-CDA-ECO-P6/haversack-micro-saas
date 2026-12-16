@@ -15,7 +15,9 @@ Son parcours Haversack se déroule sur deux moments distants dans le temps :
 1. **Premier contact** : Nadia découvre l'outil, décide de ne pas créer de compte tout de suite, crée une campagne en mode local, prépare un minimum de contenu, lance une session avec la vue session sans avoir configuré de panneaux.
 2. **Retour après six semaines** : Nadia revient. Elle ne se souvient plus de l'emplacement de ses notes. Elle utilise la recherche pour se réorienter, puis relance une session.
 
-Le parcours s'arrête au moment où Nadia décide — ou non — de créer un compte pour partager avec ses joueurs. Cette décision n'est pas l'objet du présent parcours ; elle est documentée dans le parcours Thomas (migration locale→cloud).
+Le parcours s'arrête au moment où Nadia décide — ou non — de créer un compte pour partager avec ses joueurs. Cette
+décision n'est pas l'objet du présent parcours ; elle est documentée dans le parcours Thomas (du mode local au
+compte).
 
 ---
 

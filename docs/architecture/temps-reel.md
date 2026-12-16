@@ -7,8 +7,7 @@ description: Comment les joueurs voient un partage sans recharger la page pendan
 # Temps réel
 
 **Rien de ce que décrit cette page n'est codé.** Le projet ne contient ni hub SignalR, ni flux, ni
-features sessions et library. La page fixe ce que le canal devra garantir, et
-[ce qui reste à décider](#ce-qui-reste-à-décider).
+features sessions et library. La page fixe ce que le canal devra garantir.
 
 En bref : pendant une session en cours, le serveur prévient les joueurs connectés que leur vue a
 changé, par exemple après un partage, et le MJ qu'un invité est entré. Le canal ne décide d'aucun
@@ -23,18 +22,24 @@ droit : il applique la même décision que l'API, décrite dans [l'accès aux es
   retiré (RB-08-07), une note de session rendue visible (RB-06-13) ou la fin de la session. La liste
   complète est dans les deux tableaux d'événements de [sessions](../features/sessions/domaine.md#événements-émis).
 - Il prévient aussi le MJ qu'un invité est entré, car sa vue montre les joueurs.
+- Il ne dit rien d'un épinglage : les joueurs ne savent pas ce que le MJ épingle (R-SES-21).
 
 **Le message est un signal, pas un contenu.** Il dit « la vue a changé », et le client relit la vue
 par l'API. Le contrôle d'accès du contenu reste ainsi à un seul endroit, et un message perdu ou reçu
 deux fois ne fait pas de dégât. Le signal ne porte ni titre, ni contenu, ni identifiant d'un document
 que son destinataire ne voit pas. Lors d'un retrait, il dit seulement que la vue a changé.
 
+## Où vit le code
+
+Le code du canal est dans la feature sessions : il ne sert que pendant une session. Il n'écoute aucune autre
+feature. Les événements de spaces et de library arrivent à sessions, qui prévient le canal
+([événements reçus](../features/sessions/domaine.md#événements-reçus)).
+
 ## Le transport
 
-SignalR porte le canal. Il fait partie d'ASP.NET Core et sait utiliser trois transports : WebSocket,
-Server-Sent Events (SSE) et long-polling. Le transport retenu est SSE, tant que le flux est
-descendant : c'est une réponse HTTP qui reste ouverte. WebSocket ne se justifie que si les joueurs envoient un jour des
-messages par le canal.
+SignalR porte le canal. Il fait partie d'ASP.NET Core et sait utiliser trois transports : WebSocket, Server-Sent
+Events (SSE) et long-polling. Le transport retenu est SSE, tant que le flux est descendant : c'est une réponse HTTP
+qui reste ouverte. WebSocket ne se justifie que si les joueurs envoient un jour des messages par le canal.
 
 Trois réglages du projet comptent :
 
@@ -43,7 +48,7 @@ Trois réglages du projet comptent :
 - Le relais `src/Web/apps/App/nginx.conf` ne transmet pas les en-têtes `Upgrade` et `Connection` que
   demande WebSocket. Il coupe aussi une réponse muette pendant 60 secondes, la valeur par défaut de
   nginx. L'intervalle entre deux messages de maintien reste donc plus court que le plus petit délai
-  d'inactivité du chemin, et aussi long qu'il le permet pour limiter le trafic. Le délai d'attente du
+  d'inactivité du chemin. Sa valeur de départ est dans [les réglages](#les-réglages). Le délai d'attente du
   client reste plus long que cet intervalle.
 - Le même relais garde les réponses en tampon, la valeur par défaut de nginx, ce qui peut retenir les
   messages. La route du flux doit le désactiver (`proxy_buffering off`), ou l'API envoyer
@@ -64,7 +69,7 @@ peut l'écrire.
 autres voies et leurs défauts sont dans [la décision 1005](../decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md).
 Il convient le mieux à SignalR avec SSE, car chaque app appelle l'API par un relais de sa propre
 origine. Contre les requêtes intersites, le serveur contrôle l'origine de chaque ouverture du canal et refuse toute
-autre que la sienne. Si le canal ne s'ouvre pas, la [relecture périodique](#les-messages-perdus) prend le relais. Dans
+autre que la sienne. Si le canal ne s'ouvre pas, la [relecture de repli](#le-coût-et-le-repli) prend le relais. Dans
 tous les cas, le canal n'accepte pas `access_token` dans l'URL.
 
 Le jeton d'un lien d'invitation est autre chose : chaque personne l'emploie une fois, à son entrée, et le même lien
@@ -92,7 +97,7 @@ personnage, elle, dépend du destinataire. Le contrôle par personne est donc n�
 sequenceDiagram
     actor J as Joueur (membre ou invité)
     actor MJ
-    participant API
+    participant API as API (sessions)
     participant C as Canal temps réel
     participant S as Port ISpaceAccess (spaces)
 
@@ -110,7 +115,8 @@ sequenceDiagram
     MJ->>API: Partager un document
     API->>API: Enregistrer (commit)
     API-->>MJ: Succès
-    API->>C: Événement : la visibilité a changé
+    Note over API: library annonce le changement à sessions
+    API->>C: La visibilité a changé
     loop Pour chaque connexion
         C->>S: Accès toujours valide ?
         alt Accès valide et changement qui le concerne
@@ -125,7 +131,7 @@ sequenceDiagram
     end
 
     MJ->>API: Clore la session
-    API->>C: Événement : session close
+    API->>C: Session close
     C-->>J: Signal de fin
     C--xJ: Fermer toutes les connexions
 ```
@@ -139,6 +145,7 @@ garantit pas :
 
 - Le client lit sa vue, joueur ou MJ, après chaque connexion et chaque reconnexion.
 - Il la relit aussi à intervalle régulier, pour rattraper un signal perdu sans coupure.
+  Sa valeur de départ est dans [les réglages](#les-réglages).
 - Un document retiré qui resterait affiché est déjà refusé par l'API.
 
 Une panne du canal n'interrompt pas la session : le MJ continue de partager par l'API (NFR-PERF-03,
@@ -153,22 +160,24 @@ dans [les exigences](../reference/exigences.md)).
 | Session du compte terminée, ou jeton expiré | La connexion est fermée ; le client s'identifie de nouveau |
 | Espace mis en corbeille | Comme une perte d'accès |
 
-La révocation déclenche la coupure immédiate par un événement. Comme un événement peut se perdre, deux
-contrôles le complètent : celui de chaque envoi, et un passage régulier qui ferme les connexions dont
-l'accès n'est plus valide. Ce passage ferme aussi celles d'une session close dont l'événement s'est
-perdu.
+La révocation déclenche la coupure immédiate, par un événement de spaces que reçoit sessions. Comme un événement peut
+se perdre, deux contrôles le complètent : celui de chaque envoi, et un passage régulier qui ferme les connexions dont
+l'accès n'est plus valide ([les réglages](#les-réglages) en donnent l'intervalle). Ce passage ferme aussi celles d'une
+session close dont l'événement s'est perdu.
 
 Le template vérifie qu'une session de compte est vivante à chaque requête. Un flux ouvert n'est qu'une
 seule requête : le canal doit refaire ce contrôle lui-même.
 
 ## Une ou plusieurs instances
 
-Au MVP, l'API tourne en une seule instance. Deux mécanismes manquent pour en ajouter une :
+L'API tourne en une seule instance, jusqu'à ce que l'essai de charge montre une limite. Deux mécanismes manquent pour
+en ajouter une :
 
 - **L'affinité.** SignalR ouvre une connexion SSE ou long-polling en plusieurs requêtes, qui doivent
   toutes atteindre la même instance. Seul WebSocket s'en passe, si la négociation est sautée.
 - **Un relais entre instances.** Une instance ne connaît que ses propres connexions, et les événements
-  restent dans le processus. Il faut un relais commun, par exemple Redis, absent du projet.
+  restent dans le processus. Il faut un relais commun, par exemple Redis, absent du projet. Il se
+  choisira quand la limite sera connue.
 
 Si un worker est ajouté un jour, il sera un processus à part : un événement levé par un de ses jobs
 n'atteindra pas les connexions de l'API. [Le déploiement](../guides/deployment.md#several-instances)
@@ -180,6 +189,9 @@ Chaque connexion ouverte occupe de la mémoire et une connexion réseau pendant 
 plusieurs heures. Le repli consiste à fermer le canal et à laisser le client relire la vue à
 intervalle régulier. Les droits ne changent pas, seul le délai d'affichage augmente.
 
+Le repli est d'abord manuel : un réglage de l'API ferme le canal, et le même réglage le rouvre. Aucun seuil ne le
+déclenche. Le coût se mesure par session concurrente.
+
 Deux points à prévoir :
 
 - Les joueurs d'une même table partagent souvent une adresse, et
@@ -187,6 +199,18 @@ Deux points à prévoir :
   relectures de toute la table s'additionnent.
 - En HTTP/1.1, un navigateur ouvre au plus six connexions par origine. Plusieurs onglets avec chacun
   un flux SSE peuvent bloquer l'app.
+
+## Les réglages
+
+Ces valeurs de départ sont à mesurer pendant de vraies séances.
+
+| Réglage | Départ | Ce qu'il fixe |
+|---|---|---|
+| Maintien | 15 secondes | Le temps entre deux messages qui gardent la connexion ouverte |
+| Contrôle des accès | 1 minute | Le temps entre deux passages qui ferment les connexions sans accès |
+| Relecture normale | 1 minute | Le temps entre deux relectures de la vue, quand le canal est ouvert |
+| Relecture de repli | 10 secondes | Le temps entre deux relectures de la vue, quand le canal est fermé |
+| Repli | Inactif | Ferme le canal et laisse la relecture prendre le relais |
 
 ## Les cas à tester
 
@@ -198,20 +222,14 @@ Deux points à prévoir :
 | Partage d'un document | Chaque joueur connecté reçoit le signal, et sa relecture montre le document |
 | Retrait du partage | Le signal part sans identifiant ni titre, et la relecture ne montre plus le document |
 | Nouvel invité | Le MJ connecté reçoit le signal, les joueurs ne reçoivent rien |
-| Document `GM_ONLY` épinglé | Rien n'est envoyé aux joueurs |
+| Document épinglé, partagé ou non | Rien n'est envoyé aux joueurs |
 | Fiche `GM_ONLY` modifiée | Seul le joueur associé reçoit le signal |
 | Accès invité révoqué pendant la session | La connexion est coupée, aucun envoi ne suit |
 | Même cas, événement de révocation perdu | Aucun envoi ne suit, et le passage régulier coupe la connexion |
 | Fin de la session | Toutes les connexions sont fermées |
+| Repli activé par réglage | Le canal se ferme et refuse de s'ouvrir ; un partage apparaît à la relecture suivante |
+| Repli désactivé | Le canal s'ouvre de nouveau, et les signaux reprennent |
+| Connexion muette pendant plus de 60 secondes | Elle reste ouverte, grâce aux messages de maintien |
 
-La CI peut vérifier que le repli se déclenche sur une valeur simulée. Elle ne peut pas vérifier le
+La CI peut vérifier que le réglage ferme et rouvre le canal. Elle ne peut pas vérifier le
 coût réel d'une longue séance.
-
-## Ce qui reste à décider
-
-- **Le repli** : la mesure du coût, le seuil, qui le détecte et comment on revient au canal. Le coût se
-  mesure par session concurrente, et le seuil est un réglage de l'API, pas une valeur dans une page.
-- **Les intervalles** : le maintien de la connexion, la relecture de la vue et le passage qui ferme les
-  connexions sans accès.
-- **L'emplacement du code** : dans la feature sessions, ou dans un module d'infrastructure à part.
-- **Le passage à plusieurs instances** : à quel moment, et avec quel relais.

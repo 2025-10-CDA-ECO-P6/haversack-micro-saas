@@ -34,6 +34,12 @@ Fonctionnalité: Espace personnel par défaut
     Et cet espace contient seulement le dossier « Non classés »
 
   @US-02-00 @R-SPA-05
+  Scénario: L'espace personnel naît avec le compte
+    Étant donné une personne qui vient de créer son compte et n'a pas ouvert ses espaces
+    Quand la feature spaces apprend la naissance du compte
+    Alors un espace PERSONAL existe pour ce compte
+
+  @US-02-00 @R-SPA-05
   Scénario: L'espace personnel manquant est créé une seule fois
     Étant donné un compte qui n'a pas encore d'espace PERSONAL
     Quand il ouvre ses espaces dans deux onglets au même moment
@@ -56,6 +62,13 @@ Fonctionnalité: Espace personnel par défaut
       | action                            |
       | créer une invitation              |
       | démarrer une session              |
+
+  @US-02-00 @R-SPA-06 @R-LIB-51
+  Scénario: Aucun repère de visibilité dans l'espace personnel
+    Étant donné l'espace PERSONAL d'un MJ, avec un document
+    Quand il ouvre la liste des documents
+    Alors la ligne montre le titre et le type
+    Et elle ne montre ni « privé MJ », ni « visible »
 
   @US-02-00 @R-SPA-07
   Plan du scénario: Un espace personnel reste actif
@@ -141,12 +154,45 @@ Fonctionnalité: Création d'une campagne
     Et sa saisie est conservée
     Et aucun espace incomplet n'est créé
 
-  @US-02-01 @R-SPA-04
+  @US-02-01 @RB-02-01
   Scénario: Deux campagnes du même nom
     Étant donné un MJ propriétaire de la campagne "Les Brumes"
     Quand il crée une autre campagne "Les Brumes"
     Alors les deux campagnes existent
-    Et leurs noms courts sont différents
+```
+
+## Modifier un espace
+
+Ces scénarios viennent de la règle ; aucune story ne les porte.
+
+```gherkin
+Fonctionnalité: Nom et description d'un espace
+
+  @R-SPA-48
+  Scénario: Changer le nom et la description
+    Étant donné le propriétaire de la campagne "Les Brumes"
+    Quand il change son nom et sa description dans les paramètres
+    Alors la campagne porte le nouveau nom et la nouvelle description
+
+  @R-SPA-48 @RB-02-01
+  Scénario: Refuser un nom vide
+    Étant donné le propriétaire de la campagne "Les Brumes"
+    Quand il efface son nom et valide
+    Alors un message dit que le nom est obligatoire
+    Et la campagne garde son nom
+
+  @R-SPA-48 @R-SPA-10
+  Scénario: Ne pas renommer un espace archivé
+    Étant donné un espace archivé
+    Quand son propriétaire tente de changer son nom
+    Alors la réponse est 409
+    Et le nom ne change pas
+
+  @R-SPA-48
+  Scénario: Un joueur tente de renommer l'espace
+    Étant donné un membre PLAYER
+    Quand il tente de changer le nom de l'espace
+    Alors la réponse est 403
 ```
 
 ## Retrouver ses espaces
@@ -179,7 +225,7 @@ Fonctionnalité: Limite de 3 espaces partagés actifs
     Quand il tente d'en créer un autre
     Alors la création est refusée
     Et un message dit que la limite de 3 est atteinte
-    Et il est invité à passer à Pro
+    Et l'offre Pro lui est présentée
     Et son espace personnel n'est pas cité dans le compte
 
   @US-02-03 @RB-02-12
@@ -264,6 +310,39 @@ Fonctionnalité: Archivage d'un espace
     Étant donné un espace archivé
     Quand son propriétaire tente de modifier un document
     Alors la réponse est 409
+
+  @R-SPA-10 @RB-11-07 @RB-11-11 @R-SPA-36
+  Plan du scénario: Retirer un accès dans un espace archivé
+    Étant donné un espace archivé, avec un membre, un lien ACTIVE et un accès invité en cours
+    Quand son propriétaire choisit de <action>
+    Alors <résultat>
+    Et l'espace reste archivé
+
+    Exemples:
+      | action                  | résultat                             |
+      | retirer le membre       | le membre ne lit plus l'espace       |
+      | révoquer le lien        | l'invitation passe à REVOKED         |
+      | révoquer l'accès invité | l'invité n'a plus accès à la session |
+
+  @R-SPA-10 @RB-11-01 @RB-11-16
+  Plan du scénario: Ne rien ajouter dans un espace archivé
+    Étant donné un espace archivé qui a un membre
+    Quand son propriétaire tente de <action>
+    Alors la réponse est 409
+
+    Exemples:
+      | action                             |
+      | créer une invitation               |
+      | associer un personnage à ce membre |
+
+  @R-SPA-10 @R-SPA-37
+  Scénario: Refuser une demande dans un espace archivé, sans pouvoir l'accepter
+    Étant donné un espace archivé qui a une demande PENDING
+    Quand son propriétaire tente de l'accepter
+    Alors la réponse est 409
+    Et la demande reste PENDING
+    Quand il la refuse
+    Alors la demande passe à REMOVED
 
   @R-SPA-10 @R-SPA-11
   Scénario: Supprimer un espace archivé
@@ -398,6 +477,18 @@ Fonctionnalité: Création d'un lien d'invitation
     Alors elle ne devient pas membre et voit « Ce lien n'est pas utilisable »
     Et le lien ne compte pas d'utilisation de plus
     Et le MJ voit que la limite de 6 joueurs est atteinte
+
+  @R-SPA-49
+  Plan du scénario: L'écran d'un lien dit qui invite
+    Étant donné un <lien> utilisable de la campagne "Les Brumes", dont Thomas est propriétaire
+    Quand une personne non connectée l'ouvre
+    Alors elle voit le nom "Les Brumes" et celui de Thomas, avant de rien saisir
+    Et le nom de la session n'est ni affiché, ni dans la réponse du serveur
+
+    Exemples:
+      | lien            |
+      | lien d'espace   |
+      | lien de session |
 
   @US-11-01 @RB-09-12
   Scénario: Rejoindre sans compte
@@ -536,6 +627,21 @@ Fonctionnalité: Retrait d'un membre
     Alors il voit « Ce lien n'est pas utilisable »
     Et aucun accès invité n'est créé
 
+  @US-11-03 @RB-11-12 @R-SPA-31
+  Scénario: Retirer un membre coupe aussi son accès d'invité
+    Étant donné que Julien, entré comme invité, a créé son compte puis est devenu membre
+    Et que la session est close depuis moins de 24 heures
+    Quand Thomas retire Julien
+    Alors la session répond 404 à Julien dès sa requête suivante
+
+  @US-11-03 @R-SPA-38 @RB-11-12 @RB-11-14
+  Scénario: Après un retrait, seul un lien d'espace fait revenir
+    Étant donné que Thomas a retiré Julien, dont l'accès invité à la session a été révoqué du même coup
+    Quand Julien ouvre un nouveau lien de cette session
+    Alors il voit « Ce lien n'est pas utilisable »
+    Quand il ouvre un nouveau lien d'espace
+    Alors il est de nouveau membre ACTIVE
+
   @US-11-03 @R-SPA-01
   Scénario: Le propriétaire ne se retire pas
     Étant donné que Thomas est propriétaire de l'espace
@@ -634,6 +740,26 @@ Fonctionnalité: Accès invité
     Alors la réponse est 401
     Et le script de la page ne peut pas lire son cookie
 
+  @R-SPA-44
+  Scénario: Deux sessions dans le même navigateur
+    Étant donné une personne sans compte, entrée dans deux sessions par deux liens
+    Quand elle ouvre l'une puis l'autre
+    Alors elle lit les deux
+    Quand le MJ révoque son accès à la première
+    Alors elle lit encore la seconde
+
+  @R-SPA-44
+  Scénario: Une écriture venue d'un autre site
+    Étant donné un invité sans compte
+    Quand un autre site envoie une écriture avec son cookie
+    Alors la demande est refusée et rien n'est enregistré
+
+  @R-SPA-44
+  Scénario: La base ne contient pas le jeton d'un invité
+    Étant donné un invité sans compte, entré par un lien de session
+    Quand on lit son accès en base
+    Alors on y trouve l'empreinte du jeton, jamais le jeton
+
   @R-SPA-33
   Scénario: Un invité n'atteste pas son âge
     Étant donné une personne sans compte qui ouvre un lien de session valide
@@ -676,6 +802,63 @@ Fonctionnalité: Accès invité
     Quand le MJ la refuse
     Alors la demande passe à REMOVED
     Et cette personne n'est pas membre de l'espace
+
+  @R-SPA-51 @R-SPA-25
+  Scénario: Un invité refusé garde sa session
+    Étant donné un ancien invité refusé comme membre, dont l'accès n'est pas échu
+    Quand il rouvre son lien de session, encore actif
+    Alors la session s'ouvre, avec ses droits d'invité
+    Et le lien ne compte pas d'utilisation de plus
+
+  @R-SPA-51 @R-SPA-36 @R-SPA-38
+  Scénario: Le MJ révoque un invité refusé
+    Étant donné un ancien invité refusé comme membre, dont l'accès n'est pas échu
+    Quand le MJ révoque cet accès
+    Alors la session lui répond 404 dès sa requête suivante
+    Et son lien de session affiche « Ce lien n'est pas utilisable »
+
+  @RB-09-15
+  Scénario: Retrouver sa session depuis le tableau de bord
+    Étant donné un invité qui a créé son compte et quitté la session
+    Quand il ouvre son tableau de bord avant l'échéance de son accès
+    Alors une carte le ramène à la session
+    Quand l'échéance est passée
+    Alors la carte n'y est plus
+
+  @R-SPA-50 @RB-09-03
+  Scénario: Se connecter depuis le lien de session
+    Étant donné une personne qui a un compte, sans être connectée ni membre de l'espace
+    Quand elle ouvre un lien de session et choisit « Se connecter »
+    Alors, une fois connectée, elle revient à la session sans donner de nom
+    Et son accès invité est relié à son compte
+
+  @RB-09-15 @RB-09-03
+  Scénario: La carte vaut aussi pour un compte existant
+    Étant donné une personne entrée dans une session par un lien, avec un compte qu'elle avait déjà
+    Quand elle ouvre son tableau de bord avant l'échéance de son accès
+    Alors une carte la ramène à la session
+
+  @R-SPA-52 @R-SPA-09
+  Scénario: Se connecter après être entré sous un nom
+    Étant donné une personne entrée dans une session sous un nom, et qui a un compte sans accès à cette session
+    Quand elle rouvre le lien et se connecte
+    Alors son accès est relié à son compte, et aucun autre n'est créé
+    Et elle compte une fois dans la limite de 6 joueurs
+
+  @R-SPA-52 @R-SPA-09
+  Scénario: Se connecter avec un compte qui a déjà accès
+    Étant donné une personne entrée dans une session sous un nom, et dont le compte a déjà accès à cette session
+    Quand elle rouvre le lien et se connecte
+    Alors elle entre avec l'accès de son compte
+    Et l'accès du navigateur passe à REVOKED
+    Et elle compte une fois dans la limite de 6 joueurs
+
+  @R-SPA-50
+  Scénario: La connexion échoue depuis le lien de session
+    Étant donné une personne qui a choisi « Se connecter » sur un lien de session
+    Quand sa connexion est refusée
+    Alors aucun accès n'est créé
+    Et elle peut encore entrer en donnant un nom
 
   @R-SPA-41 @RB-11-18
   Scénario: Un invité garde son personnage en devenant membre

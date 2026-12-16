@@ -33,11 +33,23 @@ retirée (`PENDING`, `REMOVED`), un accès expiré ou révoqué (`EXPIRED`, `REV
   ([autorisation](request-pipeline.md#authorisation)).
 - Un accès invité vaut pour une séance, et jusqu'à 24 heures après sa clôture (RB-09-01). Un accès
   durable à l'espace demande un compte (RB-09-11) : le lien d'espace crée un membre, jamais un invité.
-- Le cookie d'invité est prévu, pas codé. Il est `HttpOnly` : le script de la page ne le lit pas. L'accès qu'il
-  désigne est relu à chaque requête, donc une révocation vaut aussitôt. Il n'est accepté que sur les routes
-  ouvertes aux invités ; ailleurs, il est ignoré et l'appelant n'est personne (`401`).
+- Le [cookie d'invité](#le-cookie-dinvité) n'est accepté que sur les routes ouvertes aux invités ; ailleurs, il est
+  ignoré et l'appelant n'est personne (`401`).
+- L'invité est porté jusqu'au use case par une abstraction à part : `ICurrentUser` ne connaît qu'un compte.
 - Le personnage actif choisi à l'écran ne change aucun droit. Les droits viennent de tous les
   personnages associés à la personne (RB-12-07, RB-11-17).
+
+### Le cookie d'invité
+
+Il est prévu, pas codé.
+
+| Point | Choix |
+|---|---|
+| Contenu | Un jeton aléatoire. Le serveur n'en garde que l'empreinte |
+| Nombre | Un cookie par accès : un navigateur peut donc suivre deux sessions |
+| Attributs | `HttpOnly`, que le script de la page ne lit pas ; `Secure` ; `SameSite=Lax` |
+| Requête venue d'un autre site | L'origine est vérifiée sur chaque écriture |
+| Fin | Le serveur en décide. L'accès est relu à chaque requête, donc une révocation vaut aussitôt |
 
 ## Les deux couches
 
@@ -66,7 +78,8 @@ Une feature en atteint une autre par ses ports ou ses événements, jamais par s
 ([features et ports](modules-and-boundaries.md#features-meet-through-ports-and-events)). La feature
 spaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
 persistance l'implémente. Les features library, sessions et search le prennent dans leurs handlers, et le
-canal temps réel s'en sert aussi, comme le montre [le guide](../guides/reaching-another-feature.md#a-read-port).
+canal en direct, dans sessions, s'en sert aussi, comme le montre
+[le guide](../guides/reaching-another-feature.md#a-read-port).
 
 Esquisse, dont les noms restent à fixer avec le code :
 
@@ -116,7 +129,7 @@ flowchart TD
     E -- non --> R404
     E -- oui --> F{Action permise à<br/>ce membre ou à cet invité ?}
     F -- non --> R403[403]
-    F -- oui --> G{Écriture dans un espace<br/>en lecture seule ?}
+    F -- oui --> G{Écriture que la lecture seule<br/>de l'espace refuse ?}
     G -- oui --> R409[409]
     G -- non --> OK[Succès]
 ```
@@ -168,13 +181,15 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 | Document `PLAYER_PRIVATE` | l'auteur seul | l'auteur seul |
 | Dossiers | non : la vue joueur ne montre pas la structure du MJ (AR-03) | non |
 | Sessions | toutes, historique compris | la sienne |
-| Documents épinglés d'une session | ceux qui lui sont visibles | ceux de sa session qui lui sont visibles |
+| Documents épinglés d'une session | ceux qui lui sont visibles, sans dire qu'ils sont épinglés | ceux de sa session qui lui sont visibles, de même |
 | Vue joueur | lecture | celle de sa session |
 | Invitations, accès invités, membres | non | non |
 | Types personnalisés | non | non |
 | Configuration de la vue session | non | non |
 | Association d'un personnage | lecture de la sienne | lecture de la sienne |
 
+- Avant tout accès, l'écran d'un lien utilisable donne le nom de l'espace et celui du MJ, rien d'autre de l'espace
+  (R-SPA-49).
 - Un invité lit tous les documents `PUBLIC` de l'espace, pas seulement ceux de sa séance. Il
   lui manque l'historique des sessions et les dossiers (RB-12-04).
 - Les blocs, les images, les liens et les tags suivent leur document. Une image se lit en passant par lui :
@@ -190,7 +205,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 | Démarrer et conduire une session, épingler | MJ |
 | Inviter, révoquer une invitation, retirer un membre, associer un personnage | `OWNER` seul (RB-11-01, RB-11-07, RB-11-11, RB-11-16) |
 | Révoquer un accès invité, accepter un invité comme membre | `OWNER` seul (R-SPA-36, R-SPA-37) |
-| Archiver, désarchiver, supprimer, restaurer ou exporter l'espace | `OWNER` seul (RB-01-16 pour l'export) |
+| Modifier le nom ou la description, archiver, désarchiver, supprimer, restaurer ou exporter l'espace | `OWNER` seul (R-SPA-48, et RB-01-16 pour l'export) |
 
 Au MVP, un joueur et un invité lisent sans rien écrire. Après le MVP, un invité pourra écrire ses
 propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
@@ -200,7 +215,7 @@ propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
 
 | État | Effet |
 |---|---|
-| Archivé | Se lit, refuse toute écriture, sauf le désarchivage et la mise en corbeille. Son lien d'invitation n'est plus utilisable (RB-11-09) |
+| Archivé | Se lit, refuse toute écriture, sauf les gestes du propriétaire que R-SPA-10 laisse : désarchiver, mettre en corbeille, retirer un membre, refuser une demande, révoquer un lien ou un accès invité. Son lien d'invitation n'est plus utilisable (RB-11-09) |
 | Gelé, après le MVP | Se lit, refuse toute écriture |
 | En corbeille | Introuvable pour tous. Seul le propriétaire le retrouve, dans la restauration, pendant 30 jours |
 | Personnel | Un seul membre, son propriétaire. Ni invité, ni invitation, ni session |
@@ -237,7 +252,8 @@ ses compteurs ignorent aussi les éléments cachés.
   répond `404`, pas une liste vide.
 - **Recherche** : elle reste dans l'espace courant (RB-14-01).
 - **Sans espace unique**, comme « mes espaces » ou le tableau de bord : la requête part des
-  appartenances de l'appelant, dans la feature spaces. Une autre feature qui en a besoin demande les
+  appartenances de l'appelant, dans la feature spaces ; le tableau de bord y ajoute ses accès invités en cours,
+  reliés à son compte (RB-09-15). Une autre feature qui en a besoin demande les
   espaces accessibles à un port de spaces. Ces use cases forment une courte liste fermée.
 
 Un test d'architecture, à écrire avec le code, vérifiera que tout autre use case portant sur un espace
@@ -255,6 +271,8 @@ d'un identifiant absent.
 | Membre retiré, ou invité révoqué ou expiré | `404` |
 | Invité, autre session, dossier ou fiche de l'espace | `404` |
 | Invité converti sans appartenance active, hors de sa session | `404` |
+| Ancien invité devenu membre puis retiré, sa session encore dans ses 24 heures | `404` |
+| Invité refusé comme membre, sa session avant l'échéance | `200` |
 | Joueur ou invité, document `GM_ONLY`, même épinglé | `404` |
 | Joueur ou invité, fiche `GM_ONLY` d'un personnage associé à autrui | `404` |
 | Joueur ou invité, fiche `GM_ONLY` de son personnage | `200` |
@@ -262,11 +280,12 @@ d'un identifiant absent.
 | Nouvel invité associé au personnage d'un ancien joueur, note de cet ancien joueur | `404` |
 | Espace ou document en corbeille, hors de la restauration | `404` |
 | Joueur ou invité, modification d'un document `PUBLIC` | `403` |
-| Joueur membre, création d'une invitation ou export de l'espace | `403` |
+| Joueur membre, création d'une invitation, changement de nom ou export de l'espace | `403` |
 | Joueur membre, action sur une invitation, un accès invité ou un autre membre par son identifiant | `404` |
 | Invité avec compte, gestion des invitations ou des membres | `404` |
 | Invité sans compte, route réservée aux comptes | `401` |
-| MJ, écriture dans un espace archivé, hors désarchivage et mise en corbeille | `409` |
+| MJ, écriture dans un espace archivé, hors des gestes que R-SPA-10 laisse | `409` |
+| Propriétaire, retrait d'un membre, refus d'une demande ou révocation dans un espace archivé | succès |
 
 Les autres cas d'un invité supposent une route qui lui est ouverte, ou un invité relié à un compte.
 
@@ -274,9 +293,3 @@ Une écriture sur une ressource invisible répond comme sur une ressource absent
 précis, `412` avec `If-Match: *`
 ([ETag et If-Match](http-api.md#etag-and-if-match)). Les cas propres à la diffusion sont dans
 [le temps réel](temps-reel.md#les-cas-à-tester).
-
-## Ce qui reste à décider
-
-- **Les détails du cookie d'invité.** Son contenu, sa durée, sa défense contre les requêtes venues d'un autre
-  site, et le cas d'une personne invitée à deux sessions dans le même navigateur. `ICurrentUser` ne connaît qu'un
-  compte : la façon de porter un invité jusqu'au use case reste aussi à fixer.

@@ -64,8 +64,8 @@ flowchart LR
     UC10 --> US0105
 ```
 
-US-01-05 attend la création de compte. L'export (US-01-07) sert aussi avec un compte : le fichier est le
-même, mais c'est alors le serveur qui l'écrit.
+US-01-05 attend la création de compte. L'export (US-01-07) sert aussi avec un compte : le serveur écrit alors un
+fichier ZIP, avec le même JSON et les images (R-LOC-14).
 
 ## UC-01 — Utiliser l'application sans compte
 
@@ -136,7 +136,7 @@ Quand le navigateur a tout effacé, l'application ne peut pas toujours faire la 
 **A4 — Export d'un espace**
 
 1. Le MJ choisit d'exporter un espace, dans les paramètres d'une campagne ou sur l'écran de l'espace personnel.
-2. Un fichier JSON est enregistré sur son poste. Il en est propriétaire.
+2. Un fichier est enregistré sur son poste : du JSON sans compte, un ZIP avec un compte. Il en est propriétaire.
 
 ### Exception
 
@@ -177,7 +177,7 @@ Sans donnée locale, il n'y a pas d'étape de migration : le nouveau compte arri
 ### Alternatives
 
 - **A1 — Plus tard.** Le MJ ne confirme pas. Rien n'est envoyé, rien n'est effacé. Il reprend la migration
-  depuis son tableau de bord ou ses paramètres.
+  depuis son tableau de bord ou son profil (R-LOC-15).
 - **A2 — Session en cours.** L'espace concerné ne peut pas être choisi. Le MJ ouvre la vue session, termine la
   session et revient. Il peut aussi migrer les autres espaces sans attendre. Une session oubliée se termine
   d'elle-même à l'ouverture de l'application (R-SES-32).
@@ -189,8 +189,9 @@ Sans donnée locale, il n'y a pas d'étape de migration : le nouveau compte arri
 **E5 — Échec ou coupure.** Le réseau tombe, le serveur ne répond pas ou le navigateur se ferme. Un espace
 importé le reste. Un espace en échec est refusé en entier, et ses données locales sont intactes. Le rapport
 donne la raison, espace par espace. La migration reste en attente, et le MJ la reprend quand il veut, sans
-doublon. Si l'espace était déjà arrivé mais a changé depuis sur l'appareil, ou s'il n'existe plus en ligne, rien
-n'est effacé : le MJ l'exporte, ou l'importe comme un nouvel espace (R-LOC-39).
+doublon. Si l'espace était déjà arrivé mais a changé depuis sur l'appareil, ou s'il n'existe plus en ligne ou y est
+en corbeille, rien n'est effacé : le MJ l'exporte, ou l'importe comme un nouvel espace (R-LOC-39). L'espace
+personnel, lui, se verse dans un dossier à part de celui du compte (R-LOC-41).
 
 ### Résultat
 
@@ -263,20 +264,8 @@ navigateur et partent avec la migration. La
 [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) les
 définit, et dit le biais qui en découle : on ne mesure que les personnes qui créent un compte.
 
-À décider :
-
-- La feature qui reçoit les compteurs côté serveur.
-- Les « paramètres » d'où le MJ reprend une migration remise à plus tard (R-LOC-15) : son profil, ou ceux d'une
-  campagne ? Le tableau de bord la propose dans tous les cas.
-- Le témoin « un compte s'est connecté ici » (R-LOC-03) : se retire-t-il à la déconnexion ? Proposition : oui, sinon
-  l'application appellerait l'API en mode local.
-- L'ordre des notes d'une session après la migration : le serveur attribue les dates des documents (R-LOC-20), donc la
-  plus récente ne se reconnaît plus. Proposition : garder la date locale sur le lien entre la session et sa note.
-- Les images dans l'export d'un espace en ligne : jointes au fichier, ou absentes avec un message qui le dit ?
-- Un espace importé, puis mis en corbeille en ligne : le traiter comme un espace qui n'existe plus (R-LOC-39) ?
-  Proposition : oui, par prudence.
-- Un espace personnel modifié après son import : un compte n'en a qu'un (R-LOC-22), donc « importer comme un
-  nouvel espace » ne s'y applique pas tel quel. D'ici là, il reste sur l'appareil et s'exporte.
+Côté serveur, les compteurs auront leur propre feature, usage. Elle se conçoit avec le ticket de mesure du sprint 3.
+Un compte créé sans passer par le mode local y est compté à part.
 
 ## Après le MVP
 

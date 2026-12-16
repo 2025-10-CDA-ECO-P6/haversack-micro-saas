@@ -11,17 +11,20 @@ Status: Accepted
 
 ## Context
 
-Un joueur de passage ouvre un lien, donne un nom et entre dans la partie. Lui demander un compte ferait fuir une partie
-de la table. Il faut pourtant le reconnaître d'une requête à l'autre, pouvoir le retirer sans toucher aux autres, et
-effacer ses données peu après la partie.
+Un joueur de passage ouvre un lien, donne un nom et entre dans la partie. Lui demander un compte ferait fuir une
+partie de la table. Il faut pourtant le reconnaître d'une requête à l'autre, pouvoir le retirer sans toucher aux
+autres, et effacer ses données peu après la partie.
 
 ## Decision
 
 - Le lien est une invitation. Chaque personne qui l'ouvre reçoit **son propre accès**, limité à une session.
 - Sans compte, cet accès est reconnu par un **cookie `HttpOnly` réservé aux invités**.
+- Le cookie porte un **jeton aléatoire**, dont le serveur ne garde que l'empreinte. Il y en a un par accès. Ses
+  attributs sont dans [l'accès aux espaces](../architecture/acces-aux-espaces.md#le-cookie-dinvité).
 - L'accès est relu à chaque requête : le MJ le retire, et il ne vaut plus rien.
 - Le cookie n'ouvre que les routes prévues pour les invités. Ailleurs, la personne n'est pas connectée : `401`.
 - Si la personne crée un compte, l'accès est relié à ce compte. Elle ne devient membre qu'avec l'accord du MJ.
+- Dans le code, l'invité est porté par une abstraction à part de `ICurrentUser`, qui ne connaît que les comptes.
 
 Rien n'est codé. Des tests d'intégration vérifieront la révocation immédiate et le refus hors des routes d'invité. Les
 règles sont dans [la feature spaces](../features/spaces/regles.md).
@@ -39,8 +42,10 @@ règles sont dans [la feature spaces](../features/spaces/regles.md).
 
 - L'API connaît deux sortes d'appelants. Chaque route dit si elle accepte les invités.
 - Un cookie part tout seul avec la requête : il faut une défense contre les requêtes venues d'un autre site.
+  Le cookie est `SameSite=Lax`, et l'origine est vérifiée sur les écritures.
+- Une personne peut suivre deux sessions dans le même navigateur.
 - Effacer ses cookies fait perdre l'accès. Le lien permet d'en demander un autre.
-- Le contenu du cookie et sa durée [restent à fixer](../architecture/acces-aux-espaces.md#ce-qui-reste-à-décider).
+- Le serveur décide de la fin de l'accès, pas la durée du cookie.
 
 ## When this decision does not apply
 

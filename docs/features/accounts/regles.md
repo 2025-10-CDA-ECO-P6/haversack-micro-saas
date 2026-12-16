@@ -18,8 +18,11 @@ n'existe.
 | R-ACC-03 | L'écran d'inscription demande d'attester avoir 16 ans ou plus. Sans cela, rien n'est envoyé. | [Choix de prudence](../../reference/dossier-projet/rgpd/conservation-et-effacement.md#âge) | à coder |
 | R-ACC-15 | Avec Google, la même attestation est demandée sur l'écran du choix du nom : le nom n'est pas enregistré sans elle. Dans les deux cas, aucune autre trace n'est gardée. | Décision de décembre 2026 | à coder |
 | R-ACC-04 | Google est le seul fournisseur proposé. Son ajout est un réglage, sans code serveur. | UC-10 | à régler ([`ExternalIdentity`](../../reference/configuration.md#externalidentity)) |
-| R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant ([arrivées](besoin.md#où-lon-arrive)). | UC-10 | à coder |
+| R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant. Venue d'un lien de session, elle revient à cette session ([arrivées](besoin.md#où-lon-arrive)). | UC-10, décision de décembre 2026 | à coder |
 | R-ACC-16 | On se déconnecte depuis le profil, puis on revient à l'accueil. | Décision de décembre 2026 | à coder |
+| R-ACC-18 | Si une saisie n'est pas encore envoyée, l'écran prévient avant de déconnecter. La personne reste, ou part et perd cette saisie. Après son départ, rien de cette saisie ne reste sur l'appareil. | Décision de décembre 2026 | à coder |
+| R-ACC-19 | Une connexion dure 30 jours au plus, même utilisée. Ensuite, la personne se connecte de nouveau. | Décision de décembre 2026 | à régler : le template sait borner une connexion, mais ne fixe aucune borne |
+| R-ACC-17 | Un compte créé avec Google, resté sans nom ni attestation des 16 ans, est supprimé 7 jours après sa création. | Décision de décembre 2026 | à coder |
 
 RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature local-mode.
 
@@ -29,11 +32,18 @@ RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature 
 |---|---|---|---|
 | RB-10-10 | Un compte créé avec Google n'a pas de mot de passe. Il s'en donne un premier par le lien de réinitialisation, reçu à son adresse prouvée. Google continue de fonctionner. | UC-10, US-10-03 | tenue par le template ([réinitialisation](../accounts.md#password-reset-and-email-change)) |
 | RB-10-12 | Un lien de réinitialisation vaut 15 minutes. Dès qu'un mot de passe est changé, tous les liens déjà envoyés cessent de valoir. | US-10-04 | durée à régler, le reste tenu par le template |
+| R-ACC-20 | Un mot de passe fait 12 caractères au moins. Aucune règle ne porte sur sa composition. | Décision de décembre 2026 | à régler : le template demande déjà 12 caractères, mais aussi une minuscule, une majuscule, un chiffre, un signe et 4 caractères différents |
+| R-ACC-21 | Un mot de passe est haché par PBKDF2, celui d'ASP.NET Core Identity. Son nombre de tours suit la recommandation de l'OWASP, vérifiée au moment de coder. | Décision de décembre 2026 | PBKDF2 : tenu par le template ; nombre de tours : à régler |
 
 Pour RB-10-12, le template donne une heure par défaut : régler `PasswordReset:TokenLifespan` sur
 `00:15:00` ([réglage](../../reference/configuration.md#passwordreset)). Demander un nouveau lien n'annule pas
-le précédent, qui expire seul. Un essai refusé, par exemple pour un mot de passe trop faible, n'use pas
+le précédent, qui expire seul. Un essai refusé, par exemple pour un mot de passe trop court, n'use pas
 le lien. Le risque est borné : un lien vit 15 minutes, et le premier changement réussi annule tous les autres.
+
+Pour R-ACC-19, régler `RefreshToken:MaximumSessionLifetimeInDays` sur 30
+([réglage](../../reference/configuration.md#refreshtoken)). Une connexion inutilisée finit plus tôt, après les 7
+jours de `LifetimeInDays`. Pour R-ACC-20, mettre les quatre `PasswordRequire…` à `false` et
+`PasswordRequiredUniqueChars` à 1.
 
 Le reste est dans le template : [politique de mot de passe et verrouillage](../../reference/configuration.md#identity),
 [preuve d'identité](../authentication.md#re-authentication), [sessions](../authentication.md#sessions).
@@ -49,19 +59,13 @@ La future feature profiles possède ce nom. Le compte du template ne le connaît
 | R-ACC-06 | Le nom n'est pas vide et fait 100 caractères au plus, espaces de bord retirés. Deux comptes peuvent porter le même. | [Glossaire](../../reference/glossaire.md) | à coder |
 | R-ACC-07 | Le nom est demandé après la création du compte. Avec Google, il est prérempli et se corrige. | UC-10 | à coder |
 | R-ACC-08 | Aucune feature ne recopie le nom d'un compte : elle le demande à profiles au moment d'afficher. | RB-10-16 | à coder |
-| R-ACC-09 | Le nom d'autrui ne se voit que dans un espace partagé avec lui. Aucune route ne donne le profil d'un autre compte. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
+| R-ACC-09 | Le nom d'autrui ne se voit que dans un espace partagé avec lui. Seule exception : le nom du MJ se lit sur l'écran d'un lien utilisable, avant tout accès. Un lien inutilisable ne dit rien. Aucune route ne donne le profil d'un autre compte. | [Accès aux espaces](../../architecture/acces-aux-espaces.md), décision de décembre 2026 | à coder |
 
 Une personne qui ferme l'application avant d'avoir choisi son nom le choisit à la connexion suivante, avant tout
 autre écran. Les autres ne la voient donc jamais sans nom.
 
-À décider : le nom du MJ se lit-il sur l'écran d'un lien, avant tout accès ? R-ACC-09 l'interdit, et l'écran du lien le
-montre. Proposition : l'admettre, pour un lien utilisable seulement.
-
-À décider : avec Google, le compte existe avant le nom et l'attestation (R-ACC-15). Si la personne s'arrête là, il
-reste sans nom ni attestation, et sans échéance. Proposition : le supprimer après 7 jours.
-
-À décider : une saisie attend le réseau sur l'appareil (NFR-OFF-04, NFR-OFF-05) et la personne se déconnecte (R-ACC-16).
-Faut-il la prévenir et garder la saisie, ou l'effacer ? L'appareil peut être partagé.
+Avec Google, le compte existe avant le nom et l'attestation (R-ACC-15). Si la personne s'arrête là, R-ACC-17 le
+supprime.
 
 ## Suppression du compte
 
@@ -74,6 +78,10 @@ Faut-il la prévenir et garder la saisie, ou l'effacer ? L'appareil peut être p
 | R-ACC-12 | Dans les espaces des autres, le nom d'un compte supprimé devient « Compte supprimé ». | UC-10 A4 | à coder |
 | R-ACC-13 | Chaque feature applique son effacement deux fois : à l'annonce de la suppression, puis par un balayage régulier qui rattrape une annonce perdue. | [ADR 0002](../../decisions/0002-events-after-commit-without-an-outbox.md) | mécanisme tenu par le template, une politique par feature à coder |
 | R-ACC-14 | Aucun journal n'associe un compte à son adresse. | RGPD, article 17 | tenue par le template pour [le journal de sécurité](../accounts.md#the-security-log) ; une règle à suivre pour tout nouveau journal |
+| R-ACC-22 | Après 24 mois sans connexion, un compte reçoit un e-mail qui annonce sa suppression. Il est supprimé 30 jours plus tard, sauf si la personne se connecte avant. | Décision de décembre 2026 | à coder |
+
+Le juriste doit valider les durées de R-ACC-22. Une suppression de R-ACC-17 ou de R-ACC-22 efface la même chose qu'une
+suppression demandée (RB-10-18).
 
 Au MVP, personne n'écrit dans l'espace d'un autre : R-ACC-12 n'aura d'effet qu'après.
 

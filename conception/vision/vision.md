@@ -74,7 +74,7 @@ Le MVP valide deux hypothèses en parallèle :
 1. **Hypothèse produit** : un MJ paiera pour un outil qui réduit la friction de préparation
    et de pilotage, même sans fonctionnalités avancées (IA, table virtuelle, gestion de règles).
 2. **Hypothèse de monétisation** : le modèle local-gratuit-Pro permet une adoption sans résistance
-   initiale et une conversion naturelle vers le cloud lorsque le besoin de partage apparaît.
+   initiale et une conversion naturelle vers le compte lorsque le besoin de partage apparaît.
 
 ### 2.2 Choix produit assumés
 
@@ -89,7 +89,7 @@ Justification :
 **Aucun compte obligatoire pour commencer.** Un MJ peut ouvrir l'application et commencer
 à créer du contenu — dans son espace personnel ou en créant un espace de jeu — sans
 s'inscrire. Les données sont stockées localement dans le navigateur.
-Le compte n'arrive que lorsque le MJ veut partager avec ses joueurs ou sauvegarder dans le cloud.
+Le compte n'arrive que lorsque le MJ veut partager avec ses joueurs ou sauvegarder en ligne.
 Cette décision réduit la friction d'onboarding pour les profils les plus résistants (Nadia, Rémi)
 et structure le modèle de monétisation — voir section 3.
 
@@ -166,7 +166,7 @@ Pour valider le concept et justifier une suite, le MVP doit démontrer cinq hypo
 | **H2** | La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche, accès au contenu préparé, création à la volée. | ≥ 50 % des MJ ayant atteint activation préparation atteignent **activation vue session** (session ouverte ET réellement utilisée en partie). Signal de valeur confirmé : ≥ 50 % d'entre eux l'utilisent sur 2 sessions ou plus. | 30 jours pour la première activation vue session. 60 jours pour le signal de répétabilité (2 sessions+). | Activation vue session (mesure d'usage) + entretiens pour raison de non-adoption. |
 | **H3** | Le partage d'informations aux joueurs est plus fluide que les solutions actuelles (Discord, Google Docs, papier). | ≥ 40 % des MJ ayant animé une session avec joueurs atteignent **activation partage** (document partagé + au moins un joueur l'a consulté). La perception « plus fluide » est confirmée en entretien : ≥ 3 MJ sur 5 interrogés rapportent une fluidité supérieure aux solutions actuelles. | 60 jours pour activation partage. Entretiens parallèles ou récapitulatifs. | Activation partage (mesure d'usage). Entretiens utilisateurs (guide existant). |
 | **H4** | L'accès joueur sans compte n'est pas un frein à l'adoption du groupe entier. | Sur les sessions où un partage a eu lieu, ≥ 70 % comptent au moins un joueur ayant effectivement consulté le contenu partagé. Les abandons à l'entrée (joueurs ne consultant pas) se vérifient en entretien — moins de 2 joueurs sur 10 rapportent avoir renoncé à l'étape d'entrée. | 60 jours. | Activation partage (mesure d'usage : taux de consultation côté joueur). Entretiens pour identifier les motifs d'abandon. |
-| **H5** | La conversion du mode local vers un compte cloud se produit naturellement quand le besoin de partage ou de sauvegarde apparaît. | ≥ 10 % des MJ actifs en mode local (activation préparation atteinte) créent un compte. Le déclencheur est constaté : intention de partager ou sauvegarde cloud (pas migration forcée). | 90 jours. | Mesure d'usage (passage du mode local au compte, constaté à la création du compte). Entretiens pour identifier le déclencheur explicite. |
+| **H5** | La conversion du mode local vers un compte se produit naturellement quand le besoin de partage ou de sauvegarde apparaît. | ≥ 10 % des MJ actifs en mode local (activation préparation atteinte) créent un compte. Le déclencheur est constaté : intention de partager ou sauvegarde en ligne (pas migration forcée). | 90 jours. | Mesure d'usage (passage du mode local au compte, constaté à la création du compte). Entretiens pour identifier le déclencheur explicite. |
 
 **Calibrage des seuils** : ces seuils reflètent les attentes pour une cohorte d'early adopters recrutés. Chaque seuil peut être ajusté avant le lancement de l'observation (jamais pendant) en fonction du profil réel de la cohorte ou de changements de périmètre produit.
 
@@ -187,7 +187,7 @@ Pour valider le concept et justifier une suite, le MVP doit démontrer cinq hypo
 > **Support de démonstration de H2.** La vue session a ses maquettes basse-fidélité, tirées d'UJ-UC-06 et
 > des critères d'acceptation : voir [les maquettes](../ux/maquettes/README.md).
 
-**Un seul MVP, et le risque qui va avec.** Livrer d'abord la vue session en local, puis le cloud et le
+**Un seul MVP, et le risque qui va avec.** Livrer d'abord la vue session en local, puis le compte et le
 partage, aurait isolé les hypothèses. Cette option est écartée au profit d'un produit complet d'emblée :
 si l'adoption est faible, il sera plus difficile de dire quel pilier a échoué. La mesure séparée par
 pilier compense en partie. Le MVP fait aussi le pari qu'une expérience joueur de simple consultation
