@@ -68,7 +68,7 @@ touche ni le propriétaire suivant ni la politique suivante. Une politique dont 
 peut pas traiter la page, est journalisée et réessayée au passage suivant, sans qu'aucun propriétaire soit tenu pour
 disparu, et la politique suivante est balayée malgré tout. `SweepOrphanedUserDataTests` vérifie les deux.
 `SharedAuthorErasurePolicy` liste, comme propriétaires, les identifiants tenus dans `CreatedBy` et `LastModifiedBy` de
-chaque enregistrement audité sans `OwnerId`, en une seule requête sur tous, et efface un compte supprimé de ces
+chaque ligne auditée sans `OwnerId`, en une seule requête sur tous, et efface un compte supprimé de ces
 colonnes, donc une ligne qu'aucun compte ne possède ne garde aucun auteur disparu. Un passage converge : une politique
 qui supprime ne laisse aucune ligne du propriétaire, une politique qui anonymise remet les lignes à
 `UserId.DeletedAccount`, qu'aucune feature ne liste parmi ses propriétaires, et la politique des auteurs laisse null à
@@ -109,7 +109,7 @@ lancent le passage.
 
 Un bail n'est pas un jeton de clôture (*fencing token*) : le rôle de leader peut se perdre au milieu d'un passage sans
 que le passage le sache. Chaque passage sous bail énonce donc ce que coûte une répétition, et les autres passages sont
-idempotents. Un passage qui valide une ligne à la fois enregistre par `TrySaveAsync`, dans
+idempotents. Un passage qui fait le commit d'une ligne à la fois sauvegarde par `TrySaveAsync`, dans
 `src/Application/H.Application.Core/Common/Ports/UnitOfWorkExtensions.cs` : une ligne changée entre-temps termine le
 passage avec un avertissement, et le passage suivant la relit à neuf.
 
@@ -190,4 +190,4 @@ malgré tout, pour que cette ligne soit là à lire.
 ## Décisions
 
 - [0002 Événements après le commit, sans outbox](../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md) :
-  pourquoi un balayage double chaque événement.
+  pourquoi un balayage rattrape chaque événement perdu.

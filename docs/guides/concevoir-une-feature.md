@@ -8,8 +8,8 @@ description: Comment passer d'une idée à des tickets prêts à coder, quelles 
 
 ## Quand
 
-Une idée arrive, ou une feature écrite doit changer. À la fin, les pages disent quoi coder et comment savoir que c'est bon.
-La suite, le code, est dans [adding a feature](ajouter-une-feature.md).
+Une idée arrive, ou une feature écrite doit changer. À la fin, les pages disent quoi coder et comment savoir que c'est
+bon. La suite, le code, est dans [Ajouter une feature](ajouter-une-feature.md).
 
 ## Choisir la taille
 

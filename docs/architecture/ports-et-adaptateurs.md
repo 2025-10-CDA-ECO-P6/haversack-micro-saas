@@ -42,7 +42,7 @@ Les ports transverses, et ce qui implémente chacun :
 | `IUserDataErasurePolicy` | chaque feature qui possède des données d'utilisateur |
 
 `ICurrentLanguage` est à côté de son sujet, dans `Common/Localization` près de `CurrentLanguage`, plutôt que
-dans `Common/Ports` : c'est un contrat de localisation que des adaptateurs lisent pour rédiger un mail, pas un
+dans `Common/Ports` : c'est un contrat de localisation que des adaptateurs lisent pour rédiger un e-mail, pas un
 port qu'un use case appelle, et chaque host l'implémente, comme il implémente `ICurrentUser`.
 
 Un port et un use case répondent différemment. Un port répond par ce que l'adaptateur a observé : un record
@@ -112,7 +112,7 @@ configuration, les classes d'enregistrement, et les types de base dont un module
 ## Le module en mémoire
 
 `Haversack.Infrastructure.InMemory` contient des doublures pour les ports qu'un test ne devrait pas atteindre
-pour de vrai : le relais de mail, une horloge qui n'avance que sur ordre, et les ports tournés vers
+pour de vrai : le relais d'e-mail, une horloge qui n'avance que sur ordre, et les ports tournés vers
 l'extérieur des features qui en ont. Aucun host ne le compose. Un test appelle `AddInMemoryModule` après les
 modules qu'il remplace, et le module retire leurs enregistrements avant d'ajouter les siens : une doublure ne
 dépend donc jamais du fait d'être enregistrée en dernier.

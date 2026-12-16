@@ -60,7 +60,7 @@ feature](../guides/ajouter-une-feature.md#ajouter-un-use-case).
 | Ports | un store pour les écritures, des requêtes pour les lectures | le repository (domaine), des requêtes pour les lectures |
 | Persistance | le record est le modèle ; le store le prépare | record, mapper, tracker |
 | Validation | FluentValidation, appelé par le service | FluentValidation dans le pipeline des use cases, puis les invariants de l'agrégat |
-| Traces et logs | aucun : le service est appelé directement, hors du pipeline des use cases ; une équipe ajoute un span ou un log quand elle en a besoin, ou promeut la feature | un span, une durée et un log d'échec par use case, fournis par le pipeline |
+| Traces et journaux | aucun : le service est appelé directement, hors du pipeline des use cases ; une équipe ajoute un span ou une ligne de journal quand elle en a besoin, ou promeut la feature | un span, une durée et un log d'échec par use case, fournis par le pipeline |
 | Commit | `IUnitOfWork` | `IUnitOfWork`, la même frontière |
 | Concurrence | le `xmin` de la ligne | le `xmin` de la racine |
 

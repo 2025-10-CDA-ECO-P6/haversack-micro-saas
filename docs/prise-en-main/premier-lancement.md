@@ -34,7 +34,7 @@ celui qui s'exécute.
 
 ## Faire le bootstrap une fois
 
-Le lancer juste après la génération, comme le dit `dotnet new` en terminant. Le projet épingle son propre outil,
+Le lancer une fois par clone : il restaure les outils et prépare le poste. Le projet épingle son propre outil,
 `dotnet cleanarch`, dans `.config/dotnet-tools.json` à la version du template dont il est issu : restaurer donc
 d'abord les outils locaux. Il faut le réseau, pour restaurer les paquets et les outils locaux, mais
 pas Docker.
@@ -44,35 +44,23 @@ dotnet tool restore
 dotnet cleanarch bootstrap
 ```
 
-Committer ce qu'il change avant toute autre chose.
+Sur un clone, il ne change aucun fichier suivi par git : il n'y a rien à committer.
 Il met la solution en forme, écrit l'index de chaque dossier sous `docs/` d'après ses pages, écrit la
 référence OpenAPI que lit le test de contrat
 ([API HTTP](../architecture/api-http.md#versions-et-document-openapi)), restaure les outils
-locaux (dont `dotnet-ef`), puis crée la migration initiale de chaque contexte de base de données dans le dossier
-`Migrations` de son projet.
+locaux (dont `dotnet-ef`), puis vérifie que chaque contexte de base de données a sa migration initiale.
 [L'outil du projet](../reference/cli.md) liste les commandes qu'offre ensuite `dotnet cleanarch`.
-Le projet est livré sans migration : la première est écrite pour le modèle propre à ce projet, et elle est
-au projet dès le commit ([migrations](../guides/migrations.md#la-migration-initiale)).
-Il écrit ensuite le client .NET quand l'application web appelle l'API à travers lui, et crée l'application comme le
-décrit le fichier d'échafaudage de son dossier, avec le générateur que nomme ce fichier.
+Les deux migrations initiales, `InitialCreate`, sont dans le dépôt
+([migrations](../guides/migrations.md#la-migration-initiale)) : il les garde telles quelles.
+
 Il installe enfin l'espace de travail web et génère son client d'API TypeScript, ce qui demande Node.js et
 pnpm.
 
-Les deux étapes sont obligatoires. Les directives using se trient autour du nom du projet, donc leur ordre n'est
-juste qu'une fois que le projet a son nom. Le build ne contrôle pas cet ordre : tant que le bootstrap n'a pas tourné,
-`dotnet cleanarch format --check` échoue, et `verify` avec lui.
-Sans migration, l'API ne peut pas créer son schéma, les tests d'écart des migrations échouent, et `verify`
-refuse de démarrer.
-C'est aussi la première étape de la CI, donc un premier push échouerait.
+Ce qu'il crée dans un projet tout neuf est décrit dans [l'outil du projet](../reference/cli.md#bootstrap).
 
-Un projet généré par `dotnet new` n'est pas encore un dépôt git : lancer `git init` et faire le premier
-commit des fichiers générés avant le bootstrap, pour que le commit suivant ne contienne que ce que le bootstrap
-a écrit. `dnx CleanArch.Create -- new --setup` fait pour vous le `git init`, les deux commits, le bootstrap et la
-copie de `.env`.
 
 Quand le bootstrap s'arrête, son dernier message dit quelle étape a échoué et ce qui n'est pas fait, et ce qu'il
-a déjà fait reste fait. Un projet créé par le lanceur garde aussi toute la sortie du bootstrap dans
-`artifacts/bootstrap.log`, que git ignore. Relancer le bootstrap une fois la cause corrigée. Si
+a déjà fait reste fait. Relancer le bootstrap une fois la cause corrigée. Si
 `dotnet tool restore` échoue sur `cleanarch.cli`, la version du template dont ce projet est issu n'est
 sur aucune source NuGet que la machine utilise : nuget.org ne contient que les versions publiées, donc une version
 pas encore publiée, ou un template empaqueté en local, n'y a pas de paquet. Mettre le paquet
@@ -199,29 +187,40 @@ montrent comment l'installer.
 Générer le squelette d'une feature qui appartient à son appelant :
 
 ```bash
-dotnet cleanarch add feature Widgets Widget --access owner --deletion delete
+dotnet cleanarch add feature Gadgets Gadget --access owner --deletion delete
 ```
 
 La commande écrit les fichiers, un manifeste sous `.feature-manifest`, et la page de la feature dans
 `docs/features/` ; elle fait les modifications qui composent la feature et ajoute ses lignes à
 `docs/reference/api.md` ; puis elle liste la page dans l'index de la documentation, compile, ajoute la
-migration `AddWidgets` pour les nouvelles tables et réécrit la référence OpenAPI. Reconstruire la pile et
-lancer les tests :
+migration `AddGadgets` pour les nouvelles tables et réécrit la référence OpenAPI.
+
+La page et les lignes écrites sont en anglais, et un test refuse une page de `docs/` dans cette langue. Avant les
+tests, les traduire, renommer la page en français, puis lancer `docs-index`, comme le dit [la
+documenter](../guides/ajouter-une-feature.md#la-documenter) :
+
+```bash
+dotnet cleanarch docs-index
+```
+
+Reconstruire la pile et lancer les tests :
 
 ```bash
 docker compose up -d --build --wait
 dotnet cleanarch test --no-integration
 ```
 
-`/api/v1/widgets` répond maintenant dans Scalar. [Ajouter une feature](../guides/ajouter-une-feature.md) dit quoi
-écrire ensuite.
+`/api/v1/gadgets` répond maintenant dans Scalar. [Ajouter une feature](../guides/ajouter-une-feature.md) dit quoi
+écrire ensuite. Si ce n'était qu'un essai, rien n'est committé : `git status` montre ce que la commande a écrit, à
+défaire avec git. Une feature déjà committée se retire avec [`remove feature`](../guides/retirer-une-feature.md).
 
 ## Ajouter une partie
 
-Pour ajouter plus tard une application web, un paquet web partagé ou un projet de présentation, lancer
-`dotnet cleanarch add web-app`, `dotnet cleanarch add web-package` ou
-`dotnet cleanarch add presentation` à la racine du projet.
-[La vue d'ensemble](vue-d-ensemble.md#comment-ce-projet-a-été-généré) dit ce qu'est chaque partie.
+Pour ajouter plus tard une application web, un paquet web partagé ou un projet de présentation, lancer `dotnet
+cleanarch add web-app`, `dotnet cleanarch add web-package` ou `dotnet cleanarch add presentation` à la racine du
+projet. [La vue d'ensemble](vue-d-ensemble.md#comment-ce-projet-a-été-généré) dit ce qu'est chaque partie. `add
+presentation` laisse des lignes à placer à la main : voir [ce que l'outil lit mot pour
+mot](../reference/cli.md#ce-que-loutil-lit-mot-pour-mot).
 
 ## Ensuite
 

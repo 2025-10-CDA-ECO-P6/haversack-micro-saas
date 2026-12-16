@@ -26,10 +26,11 @@ dotnet cleanarch remove feature <Features> --apply   # la supprime, modifiée ou
 
 Le rapport lit `.feature-manifest/<Features>.json` et trie ce que la suppression de la feature implique :
 
-- ce que `--apply` supprime : les fichiers que les générateurs ont écrits et que personne n'a changés depuis, dont
-  les fichiers changés par les champs que `add field` a ajoutés, la page de la feature, et chaque modification que le
+- ce que `--apply` supprime : les fichiers que les générateurs ont écrits et que personne n'a changés depuis, dont les
+  fichiers changés par les champs que `add field` a ajoutés, la page de la feature, et chaque modification que le
   manifeste consigne, dont celles de `add use-case`, `add setting` et `add event`, chacune défaite exactement comme
-  elle a été faite ;
+  elle a été faite. Une page renommée en français et une ligne traduite ne sont plus reconnues : le rapport les range
+  avec ce qui a déjà disparu, et elles se suppriment à la main d'après sa liste ;
 - ce qu'il supprime bien que cela ait changé depuis : un fichier de la feature modifié, ou un fichier ajouté à ses
   dossiers ;
 - ce qui a déjà disparu, qu'il laisse tel quel ;
@@ -56,7 +57,7 @@ Il supprime ce que le manifeste consigne, quels que soient les templates de code
 laisse telles quelles les copies de ce projet sous `code-templates/`, comme le dit
 [changer le code généré](changer-le-code-genere.md#ce-que-la-feature-consigne).
 
-`--apply` ne change rien tant qu'un fichier qu'il supprimerait ou modifierait n'est pas commité dans son état actuel,
+`--apply` ne change rien tant qu'un fichier qu'il supprimerait ou modifierait n'est pas committé dans son état actuel,
 puisque seul `git restore` rend ce qu'il supprime, ni tant qu'un changement de modèle attend une migration
 (`migrations add --check`), ni tant que du code extérieur à la feature l'utilise.
 Il supprime et défait ensuite tout ou rien, réécrit l'index de la documentation sans la page de la feature, compile
@@ -67,7 +68,7 @@ et pnpm.
 Une modification est retrouvée par ses lignes, à côté de la ligne près de laquelle elle a été placée ou, quand les
 lignes d'une autre feature se sont glissées entre elles, là où ses lignes n'apparaissent qu'une fois ; une
 modification dont les lignes ont changé depuis arrête `--apply`, qui nomme le fichier, jusqu'à ce qu'elles soient
-remises ou retirées à la main et commitées. La première feature qui porte l'identifiant d'un compte, une feature à
+remises ou retirées à la main et committées. La première feature qui porte l'identifiant d'un compte, une feature à
 propriétaire ou un agrégat partagé, contient les fichiers de suppression de compte que partagent les suivantes : elle
 part donc en dernier, et une feature qu'une autre utilise part après celle-ci.
 

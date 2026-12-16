@@ -20,25 +20,25 @@ projet contient exactement un contexte : nommer le projet, c'est donc nommer le 
 
 ## L'outil
 
-`dotnet-ef` est un outil local, épinglé dans `.config/dotnet-tools.json` et restauré par bootstrap. Les
-fabriques de conception lisent `ConnectionStrings__Default` dans l'environnement et se rabattent sur l'adresse
-de la base Compose, sans identifiants : ajouter ou vérifier une migration ne demande donc aucun host en marche.
-`database update` se connecte : avant de la lancer, donner à `ConnectionStrings__Default` la chaîne de connexion
-de `appsettings.Development.json`, ou celle de la base à migrer.
+`dotnet-ef` est un outil local, épinglé dans `.config/dotnet-tools.json` et restauré par bootstrap. Les fabriques de
+conception lisent `ConnectionStrings__Default` dans l'environnement et se rabattent sur l'adresse de la base Compose,
+sans identifiants de connexion : ajouter ou vérifier une migration ne demande donc aucun host en marche. `database
+update` se connecte : avant de la lancer, donner à `ConnectionStrings__Default` la chaîne de connexion de
+`appsettings.Development.json`, ou celle de la base à migrer.
 
 ## La migration initiale
 
-Ce projet ne livre aucune migration. `bootstrap` crée la première de chaque contexte, `InitialCreate`, dans le
-dossier `Migrations` de son projet, pour le modèle et la base propres à ce projet ; la committer. Son étape est
-une commande à part :
+La première migration de chaque contexte, `InitialCreate`, est dans le dépôt, dans le dossier `Migrations` de son
+projet. `bootstrap` l'a écrite pour le modèle et la base propres à ce projet ; il la recrée si le dossier a été
+supprimé :
 
 ```bash
 dotnet cleanarch bootstrap
 ```
 
-La migration est écrite pour le fournisseur de base de données de ce projet et n'est pas portable vers un autre.
-Un contexte qui a déjà un instantané du modèle est laissé tel quel : un second passage ne change donc rien. Tant
-que la migration initiale n'existe pas, `migrations add`, `database update`, `migrations bundle` et `verify`
+La migration est écrite pour le fournisseur de base de données de ce projet et n'est pas portable vers un autre. Un
+contexte qui a déjà un instantané du modèle est laissé tel quel : un second passage ne change donc rien. Quand la
+migration initiale d'un contexte manque, `migrations add`, `database update`, `migrations bundle` et `verify`
 refusent, et `PendingModelChangesTests` échoue.
 
 Tant qu'aucune base ne l'a appliquée, la changer plutôt que d'empiler des migrations : supprimer le dossier

@@ -17,10 +17,14 @@ passe à la main, comme le dit [la chaîne d'approvisionnement](../guides/build-
 
 | Chemin | Ce que c'est |
 |---|---|
-| `src/Web/apps/<Name>` | une app : ses sources, `Dockerfile`, `nginx.conf`, `compose.yml` et `README.md` |
+| `src/Web/apps/<Name>` | une app : ses sources, `Dockerfile`, `compose.yml`, `README.md`, et `nginx.conf` pour une app monopage |
 | `src/Web/packages/api-client` | le client TypeScript généré depuis le document OpenAPI de l'API |
 | `src/Web/packages/tsconfig`, `src/Web/packages/eslint-config` | les réglages partagés du compilateur et du lint |
 | `src/Web/packages/browser-smoke` | le test de fumée Playwright qui pilote chaque app dans Chromium contre la pile |
+
+Ce projet en a deux, toutes deux en Angular : `App`, l'outil, est une app monopage ; `Landing`, la page de
+présentation, est rendue sur son propre serveur Node. [ADR 1007](../decisions/1007-angular-pour-les-deux-apps.md)
+prévoit de livrer `Landing` en fichiers statiques : ce n'est pas encore codé.
 
 Chaque app se déploie seule. Son serveur de développement, et dans Compose son conteneur nginx ou, pour une app rendue
 sur le serveur, son serveur Node, relaie `/api/` et `/health` vers l'API, donc le navigateur parle à une seule origine
@@ -40,7 +44,7 @@ La CLI tourne avec son entrée fermée, depuis le dossier temporaire où elle é
 donc échouer `add web-app`, en laissant le dossier de l'app inchangé, au lieu d'attendre une réponse : le descripteur
 dans le dossier de l'app donne à la CLI toutes les réponses dans ses arguments.
 
-Commiter l'app avec le lockfile. À partir de là, l'app appartient à ce projet : `add web-app` n'y touche plus, et les
+Committer l'app avec le lockfile. À partir de là, l'app appartient à ce projet : `add web-app` n'y touche plus, et les
 pages restent à écrire.
 
 ## La lancer
@@ -65,12 +69,12 @@ se déploie, monte en charge et revient en arrière à part de l'API, même si u
 les deux ensemble. Une API qui servirait les apps construites porterait le build de chaque app dans son image, se
 redéploierait pour un changement de page, donnerait aux apps ses propres en-têtes de sécurité et ne laisserait à une
 app rendue sur le serveur aucun endroit où tourner. Des apps sur des origines à elles listeraient chaque origine dans
-les réglages de l'API, passeraient un preflight pour chaque appel qui envoie un en-tête, et auraient besoin que CORS
-autorise les identifiants pour qu'un cookie traverse. Une seule passerelle devant toutes les apps et l'API est un
-service de plus que chaque projet fait tourner, dont les routes suivent chaque app ajoutée ; un déploiement peut
-toujours en placer une devant les relais. Le relais est un saut de plus par appel, dont l'app tient les délais et les
-limites de corps au pas de ceux de l'API. `WebAppTests.AWebApp_ServesItsPageAndRelaysApiToTheApi` vérifie le relais de
-chaque app de la pile.
+les réglages de l'API, passeraient une requête préliminaire (preflight) pour chaque appel qui envoie un en-tête, et
+auraient besoin que CORS autorise les identifiants de connexion pour qu'un cookie traverse. Une seule passerelle
+devant toutes les apps et l'API est un service de plus que chaque projet fait tourner, dont les routes suivent chaque
+app ajoutée ; un déploiement peut toujours en placer une devant les relais. Le relais est un saut de plus par appel,
+dont l'app tient les délais et les limites de corps au pas de ceux de l'API.
+`WebAppTests.AWebApp_ServesItsPageAndRelaysApiToTheApi` vérifie le relais de chaque app de la pile.
 
 Un client qui n'est pas une app web de ce workspace, une app de bureau ou mobile, un script ou un site que sert une
 autre équipe, appelle l'API sur l'origine même de l'API. Une app de navigateur sur une autre origine a besoin de son
@@ -112,17 +116,17 @@ réponse venue d'un proxy ou d'un plantage n'est pas un document de problème.
 
 Après tout changement du contrat de l'API, lancer `pnpm api` dans `src/Web`, ou `dotnet cleanarch openapi` : il
 construit l'API, écrit sa référence OpenAPI et régénère `src/Web/packages/api-client/src/generated/schema.ts`, qui est
-commité pour qu'une app vérifie ses types sans le SDK .NET. `pnpm api --no-build` écrit à la place la référence depuis
-le dernier build de l'API. `add feature`, `add field` et `add use-case` lancent `dotnet cleanarch openapi` après le
-leur, qui appelle `pnpm api <reference>`.
+committé pour qu'une app vérifie ses types sans le SDK .NET. `pnpm api --no-build` écrit à la place la référence
+depuis le dernier build de l'API. `add feature`, `add field` et `add use-case` lancent `dotnet cleanarch openapi`
+après le leur, qui appelle `pnpm api <reference>`.
 
 `openapi-typescript` écrit le schéma depuis le document même de l'API, parce que des types écrits à la main
 s'éloignent de ce que l'API renvoie : un changement du contrat est une erreur de type dans chaque app qui s'appuyait
 sur l'ancien, trouvée au build. La CI régénère le schéma et échoue à la moindre différence. Chaque framework appelle
-l'API par la même enveloppe, au lieu que chacun règle HTTP, les erreurs et les identifiants dans son propre style :
-les identifiants entrent par un fournisseur `accessToken` et la liste `middleware`, et un appelant ne se décide que
-sur les codes. Cette enveloppe est la forme à quitter dès qu'une app a besoin du client HTTP de son framework pour
-quelque chose qu'elle ne peut pas porter.
+l'API par la même enveloppe, au lieu que chacun règle HTTP, les erreurs et les identifiants de connexion dans son
+propre style : ces derniers entrent par un fournisseur `accessToken` et la liste `middleware`, et un appelant ne se
+décide que sur les codes. Cette enveloppe est la forme à quitter dès qu'une app a besoin du client HTTP de son
+framework pour quelque chose qu'elle ne peut pas porter.
 
 ## Se connecter
 
@@ -271,7 +275,7 @@ quitter le workspace reçoit une étape de build à lui.
 Retirer une app, c'est supprimer son dossier, sa ligne `include:` et sa ligne de port, puis lancer `pnpm install`.
 
 Un projet généré sans app web ajoute sa première avec la même commande plus `--workspace`, `--project-name <Project>`
-et `--scope`, ce qui crée aussi `src/Web`, `.github/workflows/web.yml` ; le côté API est déjà dans chaque projet.
+et `--scope`, ce qui crée aussi `src/Web` et `.github/workflows/web.yml` ; le côté API est déjà dans chaque projet.
 `add web-app` écrit alors les lignes que `src/Web/README.md` liste pour le workspace avant celles de l'app, et
 consigne les deux ; créer l'app comme ci-dessus.
 
@@ -292,7 +296,7 @@ contenu, les huit caractères base64url après un tiret qu'écrivent Vite et Ang
 autre fichier, `index.html` et une icône comme `apple-touch-icon-180x180.png` par exemple, est revalidé, et un chemin
 inconnu retombe sur `index.html` pour le routeur de l'app. `WebNginxTests` vérifie le motif contre les deux formes et
 ces noms. Son emplacement `/api/` accepte des corps jusqu'à 31 Mio : les 30 Mio que permet au plus
-`Files:ApiUploadMaxBytes`, plus les 16 Kio d'enrobage multipart que l'endpoint d'envoi accepte aussi, arrondis au Mio
+`Files:ApiUploadMaxBytes`, plus les 16 Kio d'enveloppe multipart que l'endpoint d'envoi accepte aussi, arrondis au Mio
 supérieur. L'API répond à un envoi qu'elle refuse par son propre document de problème, et nginx ne répond jamais par
 un `413` en HTML. La politique de l'app Angular permet les styles en ligne, qu'Angular insère à l'exécution, et jamais
 les scripts en ligne.
@@ -332,7 +336,7 @@ donc un redémarrage déconnecte tout le monde, sauf s'il reçoit un `store` ([s
 
 ## CI
 
-Le job web installe avec le lockfile gelé, passe le lint, teste et construit chaque app et chaque paquet, lance
-`pnpm api` et échoue quand le client généré diffère de celui qui est commité. Un job d'image construit chaque app sous
+Le job web installe avec le lockfile gelé, passe le lint, teste et construit chaque app et chaque paquet, lance `pnpm
+api` et échoue quand le client généré diffère de celui qui est committé. Un job d'image construit chaque app sous
 `src/Web/apps` qui contient un `Dockerfile` et un `package.json`, et vérifie qu'elle tourne sous un autre utilisateur
 que root et n'expose que 8080. Les détails sont dans [Build et CI](../guides/build-et-ci.md).

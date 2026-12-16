@@ -38,7 +38,7 @@ n'atteint jamais son handler ; le comportement répond un `Result` en échec, qu
 construire sans que le comportement connaisse `T`, grâce à `IFailable<TSelf>`. Le commit reste `IUnitOfWork`,
 appelé par le handler.
 
-Les événements du domaine ne sont pas des messages Mediator. Ils gardent leur propre dispatcher et
+Les événements du domaine ne sont pas des messages Mediator. Ils gardent leur propre répartiteur et
 `IDomainEventConsumer<TEvent>`, avec leur livraison après le commit
 ([ADR 0002](0002-les-evenements-apres-le-commit-sans-outbox.md)), et les comportements du pipeline n'atteignent
 pas leurs consommateurs.

@@ -12,11 +12,11 @@ module retirables, et les tests d'architecture tiennent chacune d'elles.
 
 ## Une infrastructure par capacité
 
-Chaque capacité est un projet, avec un seul appel d'enregistrement et, là où elle stocke des données, un seul
-contexte sur les schémas qu'elle possède. Un module contient toute la technologie de sa capacité : le module
-d'e-mail porte ses deux transports, choisis par configuration, plutôt qu'un projet par transport. La jointure
-qui apporte la portabilité est le port de l'application que le module implémente, une couche plus à
-l'intérieur ; un second projet en dessous serait une interface sous l'interface qui compte.
+Chaque capacité est un projet, avec un seul appel d'enregistrement et, là où elle stocke des données, un seul contexte
+sur les schémas qu'elle possède. Un module contient toute la technologie de sa capacité : le module d'e-mail porte ses
+deux transports, choisis par configuration, plutôt qu'un projet par transport. Le point de séparation qui apporte la
+portabilité est le port de l'application que le module implémente, une couche plus à l'intérieur ; un second projet en
+dessous serait une interface sous l'interface qui compte.
 
 Un module référence les projets d'application dont il implémente les ports et `Haversack.Infrastructure.Core`.
 Il ne référence jamais un module voisin, et `Haversack.Infrastructure.Persistence` ne référence aucun module
@@ -61,23 +61,22 @@ annuaire enregistré avant lui : le module qui possède les comptes répond pour
 un type de host qui implémente un port qu'un module fournit.
 
 La raison est l'extraction : chaque référence qui passe au-delà d'un port est une modification dont la feature
-restante aurait besoin avant que l'autre puisse partir. `FeatureIsolationTests` lit à la fois le projet
-d'application et celui de persistance, parce qu'une requête peut lire les lignes d'une autre feature sans
-qu'aucune signature ne le montre. Il lit aussi les features à l'intérieur de l'authentification, dans
-`Haversack.Application.Auth` et `Haversack.Infrastructure.Auth`, où une feature n'en atteint une autre que par
-ses `Ports`. Ce que plusieurs d'entre elles partagent n'a pas de feature à soi : les lignes d'utilisateur et
-de rôle d'ASP.NET Core Identity et l'annuaire posé dessus sont dans `Common/Identity/` du projet
-d'infrastructure. Comme le reste de ce `Common/`, il ne connaît aucune feature : `AuthDbContext` applique
-toutes les configurations de lignes qu'il trouve dans son assembly et ne déclare aucun set pour les lignes
-d'une feature ; les adaptateurs les lisent donc par `Set<T>()`, et `EveryModuleCommon_KnowsNoFeature` tient
-tout le dossier sans exception. Un adaptateur qui lit un compte par son identifiant passe par cet annuaire,
-`IAppUserDirectory`, plutôt que par `UserManager` ; l'annuaire écarte aussi ce qu'une requête échouée a laissé
-en attente sur le compte et construit les claims du compte, ce qu'`UserManager` n'offre pas en tant que tel.
-Une recherche par e-mail ou par connexion externe n'a rien à ajouter aux `FindByEmailAsync` et
-`FindByLoginAsync` d'`UserManager`, et les appelle directement. Les règles que partagent les features, la
-réauthentification et l'invalidation des identifiants, sont dans `Common/` du projet d'application, qui ne
-voit une feature que par ses `Ports`, comme le vérifie le même test. `ModuleDependencyTests` garde les
-dossiers `Common/` libres de toute feature, `PortConventionTests` refuse un port que personne n'appelle, et
+restante aurait besoin avant que l'autre puisse partir. `FeatureIsolationTests` lit à la fois le projet d'application
+et celui de persistance, parce qu'une requête peut lire les lignes d'une autre feature sans qu'aucune signature ne le
+montre. Il lit aussi les features à l'intérieur de l'authentification, dans `Haversack.Application.Auth` et
+`Haversack.Infrastructure.Auth`, où une feature n'en atteint une autre que par ses `Ports`. Ce que plusieurs d'entre
+elles partagent n'a pas de feature à soi : les lignes d'utilisateur et de rôle d'ASP.NET Core Identity et l'annuaire
+posé dessus sont dans `Common/Identity/` du projet d'infrastructure. Comme le reste de ce `Common/`, il ne connaît
+aucune feature : `AuthDbContext` applique toutes les configurations de lignes qu'il trouve dans son assembly et ne
+déclare aucun set pour les lignes d'une feature ; les adaptateurs les lisent donc par `Set<T>()`, et
+`EveryModuleCommon_KnowsNoFeature` tient tout le dossier sans exception. Un adaptateur qui lit un compte par son
+identifiant passe par cet annuaire, `IAppUserDirectory`, plutôt que par `UserManager` ; l'annuaire écarte aussi ce
+qu'une requête échouée a laissé en attente sur le compte et construit les claims du compte, ce qu'`UserManager`
+n'offre pas en tant que tel. Une recherche par e-mail ou par connexion externe n'a rien à ajouter aux
+`FindByEmailAsync` et `FindByLoginAsync` d'`UserManager`, et les appelle directement. Les règles que partagent les
+features, la réauthentification et l'invalidation des identifiants de connexion, sont dans `Common/` du projet
+d'application, qui ne voit une feature que par ses `Ports`, comme le vérifie le même test. `ModuleDependencyTests`
+garde les dossiers `Common/` libres de toute feature, `PortConventionTests` refuse un port que personne n'appelle, et
 `ContainerCompositionTests` un port sans enregistrement. [Atteindre une autre
 feature](../guides/appeler-une-autre-feature.md) donne les étapes de chaque voie d'entrée.
 
@@ -95,7 +94,7 @@ deux : **connaît-il une feature ?**
 |---|---|---|
 | `<Layer>.Core/Common/` | des mécanismes indépendants du métier ; rien n'y peut jamais nommer une feature | `Result`, `PageRequest`, `IUnitOfWork`, `AggregateRoot`, `UserId` |
 | `<Layer>/Common/` | ce que plusieurs features partagent en tant que métier | un objet valeur que possèdent deux agrégats |
-| le `Common/` de l'API | les mécanismes HTTP que partage chaque feature du host | la base des controllers, les documents de problème, les préconditions, l'idempotence |
+| le `Common/` de l'API | les mécanismes HTTP que partage chaque feature du host | la base des contrôleurs, les documents de problème, les préconditions, l'idempotence |
 | le `Common/` d'un module | ce qui sert le module lui-même | son contexte, ses options partagées |
 
 `Common/Tagging/`, dans les deux projets métier, est le cas exemplaire : `TagSet` nomme le type métier `Tag`,

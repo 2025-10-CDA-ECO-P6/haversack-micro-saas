@@ -73,9 +73,10 @@ chacun.
    `Haversack.Application.Core` que chaque host enregistre, ou un service que `AddUseCasePipeline` enregistre
    lui-même. `ContainerCompositionTests` compose les hosts sous validation stricte et nomme une dépendance que
    personne n'enregistre.
-6. Enregistrer une mesure sur `UseCaseInstruments`, dont chaque host exporte déjà la source d'activité et le meter :
-   `ObservabilityRegistrationTests` garantit cet enregistrement, et un meter à part en demanderait un dans chaque
-   host. Un nouvel instrument prend sa ligne dans [l'observabilité](../features/observabilite.md).
+6. Enregistrer une mesure sur `UseCaseInstruments`, dont chaque host exporte déjà la source d'activité et l'instrument
+   de mesure (meter) : `ObservabilityRegistrationTests` garantit cet enregistrement, et un instrument de mesure à part
+   en demanderait un dans chaque host. Un nouvel instrument prend sa ligne dans
+   [l'observabilité](../features/observabilite.md).
 7. Le tester dans `tests/Application/H.Application.Core.UnitTests/Common/UseCases/UseCasePipelineTests.cs`.
    Son `Pipeline` envoie des messages sondes à travers un médiateur généré et le véritable enregistrement :
    y enregistrer ce dont le behaviour dépend, puis prouver ce qu'il fait d'un message auquel il s'applique et d'un

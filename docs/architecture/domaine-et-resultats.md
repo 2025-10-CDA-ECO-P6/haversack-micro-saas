@@ -47,7 +47,7 @@ Une racine lève un événement par `RaiseDomainEvent`, et l'événement attend 
 publication collecte, au début de la sauvegarde, les événements des agrégats préparés sur le contexte en cours
 de sauvegarde, les publie une fois que cette sauvegarde a fait son commit, et les rend si la sauvegarde
 échoue. Dans une transaction explicite, il les retient jusqu'au commit de cette transaction, les abandonne si
-elle est annulée, même quand l'annulation elle-même échoue, et les rend si son commit échoue ; un savepoint
+elle est annulée, même quand l'annulation (rollback) elle-même échoue, et les rend si son commit échoue ; un savepoint
 qui échoue les laisse retenus pour le commit ou l'annulation qui suit. Un événement n'est donc jamais observé
 pour une transaction annulée : une annulation abandonne le travail, et ce qui vient ensuite dans le scope ne
 porte pas ses événements. Une transaction seulement libérée, comme le fait `await using` quand une instruction
@@ -74,22 +74,20 @@ qui retient des événements refuse le `Commit()` synchrone.
 Un fait qu'aucun agrégat ne porte, comme l'issue propre d'une opération, est publié par
 `IDomainEventPublisher` par le use case qui l'a rendu vrai, après son propre commit.
 
-Les consommateurs tournent dans le processus, après le commit et hors de sa transaction, chacun dans un scope
-à lui avec son propre contexte : un consommateur qui sauvegarde fait le commit d'une transaction à lui, et un
-consommateur qui échoue ne laisse rien de préparé pour le suivant. Un consommateur implémente
-`IDomainEventConsumer<TEvent>` dans le dossier `Services/Consumers` de sa feature, ce qui l'enregistre à côté
-des autres consommateurs de l'événement ([enregistrement par
-convention](couches-et-projets.md#enregistrement-par-convention)) ; celui qui lève une exception est consigné
-dans les logs et sauté, donc la livraison a lieu au plus une fois. Chaque consommateur revérifie donc sa
-précondition quand il tourne et est idempotent par sa forme, et c'est un balayage, pas une nouvelle tentative,
-qui garantit un fait à ne pas perdre. Il lit dans l'événement pour qui il agit, jamais dans `ICurrentUser`,
-puisqu'une tâche de fond n'a pas d'appelant et que l'appelant d'une requête est celui qui a levé l'événement.
-`DomainEventTests` échoue quand un événement n'est ni consommé ni listé avec la raison pour laquelle il ne
-l'est pas, et quand le constructeur d'un consommateur prend l'appelant, `ICurrentUser` ou la session courante
-là où il y en a une, ou ce qui y mène : `IServiceProvider`, `IServiceScopeFactory`, ou l'`ISender` ou
-l'`IMediator` du médiateur, dont le use case le lit. [Atteindre une autre
-feature](../guides/appeler-une-autre-feature.md#un-événement-du-domaine) montre comment en lever un, le consommer et
-tester les deux.
+Les consommateurs tournent dans le processus, après le commit et hors de sa transaction, chacun dans un scope à lui
+avec son propre contexte : un consommateur qui sauvegarde fait le commit d'une transaction à lui, et un consommateur
+qui échoue ne laisse rien de préparé pour le suivant. Un consommateur implémente `IDomainEventConsumer<TEvent>` dans
+le dossier `Services/Consumers` de sa feature, ce qui l'enregistre à côté des autres consommateurs de l'événement
+([enregistrement par convention](couches-et-projets.md#enregistrement-par-convention)) ; celui qui lève une exception
+est journalisé et sauté, donc la livraison a lieu au plus une fois. Chaque consommateur revérifie donc sa précondition
+quand il tourne et est idempotent par sa forme, et c'est un balayage, pas une nouvelle tentative, qui garantit un fait
+à ne pas perdre. Il lit dans l'événement pour qui il agit, jamais dans `ICurrentUser`, puisqu'une tâche de fond n'a
+pas d'appelant et que l'appelant d'une requête est celui qui a levé l'événement. `DomainEventTests` échoue quand un
+événement n'est ni consommé ni listé avec la raison pour laquelle il ne l'est pas, et quand le constructeur d'un
+consommateur prend l'appelant, `ICurrentUser` ou la session courante là où il y en a une, ou ce qui y mène :
+`IServiceProvider`, `IServiceScopeFactory`, ou l'`ISender` ou l'`IMediator` du médiateur, dont le use case le lit.
+[Atteindre une autre feature](../guides/appeler-une-autre-feature.md#un-événement-du-domaine) montre comment en lever
+un, le consommer et tester les deux.
 
 ## Result pour les échecs attendus, exceptions pour les bugs
 
@@ -132,11 +130,11 @@ Chaque message traverse le même pipeline, qu'`AddUseCasePipeline` enregistre un
 | Comportement | Rôle |
 |---|---|
 | `TracingBehaviour` | ouvre une activité au nom du message sur `UseCaseInstruments` et enregistre `haversack.use_cases.duration`, étiquetée par use case et par issue |
-| `LoggingBehaviour` | consigne un use case échoué avec son code d'erreur, jamais son message |
+| `LoggingBehaviour` | journalise un use case échoué avec son code d'erreur, jamais son message |
 | `ValidationBehaviour` | lance les validateurs du message et répond `request.validationFailed` sans atteindre le handler |
 
 Le comportement de validation rend un échec du type `Result` propre au handler, par `IFailable<TSelf>` : un
-handler part donc d'un message que ses validateurs ont accepté. Dans le handler, les logs passent par
+handler part donc d'un message que ses validateurs ont accepté. Dans le handler, les journaux passent par
 `ILogger`, et la frontière de transaction est `IUnitOfWork`. [Ajouter un comportement au
 pipeline](../guides/ajouter-un-behaviour-au-pipeline.md) dit comment en ajouter un.
 

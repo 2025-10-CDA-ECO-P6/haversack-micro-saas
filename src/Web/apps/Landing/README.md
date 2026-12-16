@@ -91,8 +91,9 @@ throws an `ApiError` whose `fieldErrors` are the problem document's `errors`.
 ### The pages the mailed links open
 
 Password-reset and email-change mails link to pages this app does not have yet. Add
-`/reset-password` and `/confirm-email-change` as the contract in `docs/features/comptes.md`
-("The pages the mailed links open") describes, then point `PasswordReset:ResetPasswordUrl` and
+`/reset-password` and `/confirm-email-change` as
+[the contract of the accounts page](../../../../docs/features/comptes.md#les-pages-quouvrent-les-liens-des-e-mails)
+describes, then point `PasswordReset:ResetPasswordUrl` and
 `EmailChange:ConfirmEmailChangeUrl` at this app's origin. The registration mail carries a code
 rather than a link: a registration page asks for it and posts it with the `registrationId` that
 `register` answered, as the same contract describes.

@@ -23,12 +23,12 @@ aucune :
 |---|---|
 | `ASPNETCORE_ENVIRONMENT=Development`, sous lequel l'API applique au démarrage les migrations en attente, aucune une fois les services `migrate` passés, et sert à tous son document OpenAPI et sa référence | `Production`, la valeur par défaut quand la variable n'est pas définie |
 | une base dans un conteneur, son mot de passe lisible par tous dans `.env.example`, un seul compte pour tout | une base que vous exploitez ou louez, son mot de passe venu d'un coffre de secrets, et un compte de migration distinct de celui de l'exécution, comme le dit [les migrations à la release](#les-migrations-à-la-release) |
-| Mailpit, qui attrape tous les mails, atteint sans TLS (`EMAIL_SECURITY=None`, `EMAIL_ALLOW_INSECURE_TRANSPORT=true`, que les hosts refusent hors de Development) | un relais en `StartTls` ou `SslOnConnect`, avec `Email:Smtp:AllowInsecureTransport` à false |
+| Mailpit, qui attrape tous les e-mails, atteint sans TLS (`EMAIL_SECURITY=None`, `EMAIL_ALLOW_INSECURE_TRANSPORT=true`, que les hosts refusent hors de Development) | un relais en `StartTls` ou `SslOnConnect`, avec `Email:Smtp:AllowInsecureTransport` à false |
 | du HTTP en clair sur des ports liés à `127.0.0.1` | TLS au proxy placé devant, comme le dit [derrière un proxy](#derrière-un-proxy) |
 | `Cors:AllowedOrigins` vide, `AllowedHosts` à `*` | une origine seulement pour un navigateur qui appelle l'API depuis une autre origine, et vos propres noms d'hôte |
 | la clé de signature publique de développement, que les hosts refusent hors de Development | une clé à vous, venue du coffre de secrets ; [remplacer la clé de signature](remplacer-la-cle-de-signature.md) la change plus tard |
 | des mots de passe de 8 caractères sans classe exigée, un verrouillage de 1 minute après 10 échecs, des jetons d'accès de 60 minutes | les valeurs par défaut de [la référence de configuration](../reference/configuration.md#identité-et-jetons), que `.env.example` remplace |
-| des liens envoyés par mail qui ouvrent `http://localhost:8080` ; les hosts refusent un lien `http` hors de Development | les pages `https` de votre propre front |
+| des liens envoyés par e-mail qui ouvrent `http://localhost:8080` ; les hosts refusent un lien `http` hors de Development | les pages `https` de votre propre front |
 | un trousseau Data Protection stocké en clair dans la base | des clés chiffrées avec un certificat à vous, comme le dit [le trousseau au repos](#le-trousseau-au-repos) |
 | un stockage d'objets avec une clé d'accès fixe, atteint sans TLS (`STORAGE_ALLOW_INSECURE_TRANSPORT=true`, que les hosts refusent hors de Development) | un bucket atteint en TLS, avec un rôle d'instance et aucune clé dans la configuration |
 
@@ -99,13 +99,13 @@ répliques en course sur la table d'historique.
 
 ## Configuration et secrets
 
-La configuration charge `appsettings.json`, puis `appsettings.Development.json` en Development seulement, puis
-les secrets utilisateur, puis les variables d'environnement. Un déploiement fournit chaque valeur laissée vide
-dans `appsettings.json` par une variable d'environnement, les sections jointes par `__` :
-`ConnectionStrings__Default`, `Cors__AllowedOrigins__0`. `Jwt__Key` en fait partie, sur les seuls hosts qui
-émettent des sessions : ne pas la mettre dans le déploiement d'un host qui ne fait que vérifier un identifiant
-qu'il n'a pas émis ou que lancer les tâches de fond
-([les hosts qui détiennent la clé de signature](../features/authentification.md#les-hosts-qui-détiennent-la-clé-de-signature)).
+La configuration charge `appsettings.json`, puis `appsettings.Development.json` en Development seulement, puis les
+secrets utilisateur, puis les variables d'environnement. Un déploiement fournit chaque valeur laissée vide dans
+`appsettings.json` par une variable d'environnement, les sections jointes par `__` : `ConnectionStrings__Default`,
+`Cors__AllowedOrigins__0`. `Jwt__Key` en fait partie, sur les seuls hosts qui émettent des sessions : ne pas la mettre
+dans le déploiement d'un host qui ne fait que vérifier un identifiant de connexion qu'il n'a pas émis ou que lancer
+les tâches de fond ([les hosts qui détiennent la clé de
+signature](../features/authentification.md#les-hosts-qui-détiennent-la-clé-de-signature)).
 
 Chaque section est validée au démarrage : une valeur absente ou hors limites arrête le host avant qu'il n'ouvre
 un port, en nommant chaque clé en échec. Prendre les secrets dans un gestionnaire de secrets, jamais dans un
@@ -131,14 +131,14 @@ d'AWS Systems Manager ou un fournisseur HashiCorp Vault, par exemple. Ce projet 
 4. Stocker chaque secret sous la clé que nomme la référence de configuration : le fournisseur convertit son
    propre séparateur en `:`, et sa documentation l'indique.
 5. Donner au processus l'adresse du coffre et son identité depuis la plateforme, une identité managée ou un rôle
-   d'instance, jamais un identifiant dans un fichier ; l'adresse est la seule valeur que le coffre ne peut pas
-   contenir.
+   d'instance, jamais un identifiant de connexion dans un fichier ; l'adresse est la seule valeur que le coffre ne
+   peut pas contenir.
 
 Les validateurs jugent ensuite au démarrage la configuration fusionnée : un secret obligatoire que seul le
 coffre contient passe donc, et un secret qui lui manque arrête le host et nomme sa clé. Un fournisseur qui ne
 peut pas atteindre son coffre lève une exception au chargement de la configuration, avant tout validateur, sauf
 s'il est marqué optionnel. Chaque classe d'options est lue une fois, au démarrage : un secret changé dans le
-coffre atteint un host quand il redémarre. Aucune valeur n'est écrite dans les logs : ne jamais journaliser un
+coffre atteint un host quand il redémarre. Aucune valeur n'est écrite dans les journaux : ne jamais journaliser un
 objet d'options ni un vidage de la configuration.
 
 ## Derrière un proxy
@@ -173,7 +173,7 @@ appelle directement le port de l'API peut donc lui aussi écrire les en-têtes t
 | Cache | `HybridCache` est dans le processus ; un niveau partagé est un enregistrement `IDistributedCache` |
 | Instances web | n'en faire tourner qu'une d'une application rendue sur le serveur : ses sessions vivent dans sa mémoire ; plusieurs demanderaient un `store` partagé et que chaque navigateur reste sur une même instance, puisque chacune rafraîchit une session de son côté ([le front web](../features/front-web.md#se-connecter)) |
 | Pool de connexions | garder instances × `Database:MaxPoolSize` sous le `max_connections` du serveur |
-| Jetons envoyés par mail | le trousseau Data Protection est persisté avec les tables d'identité, donc chaque instance lit les mêmes clés ; chacune porte le même certificat, comme le dit [le trousseau au repos](#le-trousseau-au-repos) |
+| Jetons envoyés par e-mail | le trousseau Data Protection est persisté avec les tables d'identité, donc chaque instance lit les mêmes clés ; chacune porte le même certificat, comme le dit [le trousseau au repos](#le-trousseau-au-repos) |
 
 [Les tâches de fond](../features/taches-de-fond.md#plusieurs-instances) traitent des baux.
 
@@ -182,7 +182,7 @@ appelle directement le port de l'API peut donc lui aussi écrire les en-têtes t
 Le trousseau Data Protection signe les jetons de réinitialisation du mot de passe et de changement d'e-mail,
 ainsi que les états des cérémonies de passkey. Il vit dans la table `DataProtectionKeys`, et chaque host qui
 compose le module d'identité le lit et l'écrit. Sans `DataProtection:CertificatePath`, chaque clé est stockée en
-clair, et ASP.NET Core écrit `No XML encryptor configured` dans les logs quand il en crée une : quiconque lit
+clair, et ASP.NET Core écrit `No XML encryptor configured` dans les journaux quand il en crée une : quiconque lit
 cette table, depuis une sauvegarde ou un compte en lecture seule, forge ces jetons pour n'importe quel compte
 jusqu'à l'expiration de la clé, 90 jours après sa création.
 
@@ -199,11 +199,11 @@ un host sans le certificat écrit ses clés en clair et ne peut pas lire celles 
    privée RSA arrête chacun d'eux au démarrage, en nommant la clé.
 
 Les clés écrites en clair auparavant restent lisibles, et restent en clair jusqu'à leur expiration. Supprimer
-leurs lignes, puis redémarrer les hosts, leur en fait créer une chiffrée, au prix des jetons envoyés par mail et
+leurs lignes, puis redémarrer les hosts, leur en fait créer une chiffrée, au prix des jetons envoyés par e-mail et
 des cérémonies de passkey encore en cours.
 
 La date d'expiration du certificat n'affaiblit pas le chiffrement : une fois passée, les hosts démarrent
-toujours et écrivent dans les logs un avertissement qui nomme la clé et la date. Pour remplacer le certificat,
+toujours et écrivent dans les journaux un avertissement qui nomme la clé et la date. Pour remplacer le certificat,
 mettre le nouveau dans `CertificatePath` et celui qu'il remplace dans `PreviousCertificatePath` et
 `PreviousCertificatePassword`, qui ne sert qu'à déchiffrer. Un changement de certificat ne crée aucune clé : la
 clé en service reste celle par défaut jusqu'à son expiration. Garder donc le certificat précédent 90 jours,
@@ -240,7 +240,7 @@ gh attestation verify oci://ghcr.io/<owner>/<repository>/<service>@<digest> --re
 `<service>` est le service de `docker-compose.yml` qui construit l'image, et `<digest>` le digest qu'affiche le
 résumé de la release, avec la commande exacte. La vérification répond avec le workflow et le commit qui ont
 construit l'image, et échoue pour une image que le workflow de ce dépôt n'a pas attestée. Un paquet privé
-demande d'abord `docker login ghcr.io`. Déployer par digest, qu'une étiquette déplacée plus tard ne peut pas
+demande d'abord `docker login ghcr.io`. Déployer par digest, qu'un tag déplacé plus tard ne peut pas
 changer.
 
 ## Avant la mise en service

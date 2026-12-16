@@ -116,11 +116,11 @@ Server, et qui porte le schéma dans son nom sur SQLite.
 | `web` | présente avec l'espace de travail web : son `scope` npm, ses `apps` avec le `framework`, l'`audience`, le `rendering` et le `port` de la machine avec lesquels chacune a été ajoutée, et les `packages` qui y ont été ajoutés |
 | `presentation` | chaque projet de présentation sous `src/Presentation` sauf `Presentation.Core` et le client .NET, l'API et le worker compris : son `name`, la partie du nom de son projet qui suit le nom de ce projet, et son `framework` |
 
-Les options sont un fait du jour de la génération, et aucune commande ne les réécrit : retirer une feature
-d'exemple laisse `examples` tel quel. Une partie ajoutée plus tard est enregistrée par la commande qui la raccorde,
-`add web-app` pour une application ou un paquet web et `add presentation` pour un projet de présentation. Une clé
-que ce tableau ne nomme pas est gardée par chaque commande qui écrit le fichier. `ProjectFileTests` échoue quand le
-fichier et l'arborescence ne sont pas d'accord.
+Les options sont un fait du jour de la génération, et aucune commande ne les réécrit : retirer une feature d'exemple
+laisse `examples` tel quel. Une partie ajoutée plus tard est enregistrée par la commande qui la raccorde, `add
+web-app` pour une application, `add web-package` pour un paquet web et `add presentation` pour un projet de
+présentation. Une clé que ce tableau ne nomme pas est gardée par chaque commande qui écrit le fichier.
+`ProjectFileTests` échoue quand le fichier et l'arborescence ne sont pas d'accord.
 
 La solution, à côté, est `Haversack.slnx`, au format XML qu'écrit `dotnet new sln`, et aucun
 `.sln` ne se trouve à côté d'elle ni à sa place ; `ProjectFileTests` tient cela aussi. Un projet est une seule

@@ -1,7 +1,7 @@
 ---
 type: decision
 title: 0001. Le domaine n'est pas mappé par EF
-description: Pourquoi EF mappe des records de lignes et jamais les types du domaine, et comment un agrégat est persisté par des lignes, un mapper et un store.
+description: Pourquoi EF mappe des records de lignes et jamais les types du domaine, et comment un agrégat est persisté par des lignes, un mapper et un tracker.
 status: Accepted
 ---
 
@@ -29,7 +29,7 @@ EF mappe des records de lignes, jamais des types du domaine. Un agrégat est per
   map, la liste des agrégats à écrire, la source de leurs événements.
 
 Trois intercepteurs de `SaveChanges` passent dans cet ordre : le flush écrit chaque agrégat suivi sur ses
-lignes, l'intercepteur d'audit marque ce qui vient d'être écrit, et le dispatcher publie les événements après le
+lignes, l'intercepteur d'audit marque ce qui vient d'être écrit, et le répartiteur publie les événements après le
 commit. Comme ce sont des intercepteurs et non des étapes de l'unité de travail, tout `SaveChangesAsync`
 écrit et publie, et la surcharge synchrone est refusée
 ([ADR 0002](0002-les-evenements-apres-le-commit-sans-outbox.md)).
@@ -48,9 +48,9 @@ donnée enregistrée.
 - Un agrégat coûte un record, un mapper et un tracker de plus qu'une entité mappée ; le générateur
   les écrit. Une feature sans état à protéger n'a aucun des trois
   ([formes de feature](../architecture/formes-d-une-feature.md#de-la-forme-simple-à-la-forme-riche)).
-- Aucun code ne peut enregistrer en contournant les intercepteurs, et aucun n'en a besoin.
+- Aucun code ne peut sauvegarder en contournant les intercepteurs, et aucun n'en a besoin.
 
-[Le pipeline d'enregistrement](../architecture/modele-de-persistance.md#le-pipeline-de-sauvegarde) décrit l'ordre et
+[Le pipeline de sauvegarde](../architecture/modele-de-persistance.md#le-pipeline-de-sauvegarde) décrit l'ordre et
 ce que chaque étape peut supposer.
 
 ## À revoir quand

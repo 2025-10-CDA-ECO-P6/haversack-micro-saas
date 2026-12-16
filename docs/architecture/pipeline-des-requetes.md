@@ -17,17 +17,17 @@ d'autorisation par le seul fait d'exister.
 | En-têtes transmis | en premier, avant que quoi que ce soit lise l'adresse du client ou le schéma d'URL |
 | En-têtes de sécurité, en-têtes de cache | écrits depuis `OnStarting`, pour qu'une réponse écrite par le gestionnaire d'exceptions, le limiteur de débit ou un endpoint de santé les porte aussi |
 | Log des requêtes (`UseHttpLogging`) | à l'extérieur du gestionnaire d'exceptions, pour que son entrée indique le statut que l'appelant a reçu |
-| Limite de taille des requêtes | avant que quoi que ce soit lise le corps ; son `413` est quand même consigné |
+| Limite de taille des requêtes | avant que quoi que ce soit lise le corps ; son `413` est quand même journalisé |
 | Gestionnaire d'exceptions, pages de code de statut | transforment une exception ou un statut nu en document de problème |
-| CORS | répond aux requêtes préliminaires avant tout travail |
+| CORS | répond aux requêtes préliminaires (preflight) avant tout travail |
 | Limiteur de débit | avant la langue et le délai, pour qu'une requête rejetée ne fasse aucun travail et ne lance aucun chronomètre |
 | Langue de la requête | fixe la langue de ce que la requête écrit |
 | Délai de la requête | avant l'authentification, pour que son échéance la couvre |
 | Authentification, autorisation | dans `Program.cs`, juste après `UseHttpPipeline()` |
 
-Un host ne peut pas insérer une étape au milieu. La place de chaque étape protège les étapes qui la suivent :
-un middleware placé parmi elles pourrait donc lire un corps avant que sa taille soit limitée, ou répondre hors
-du format d'erreur. `RequestPipelineTests` tient l'ordre : les en-têtes transmis d'abord, le log avant la
+Un host ne peut pas insérer une étape au milieu. La place de chaque étape protège les étapes qui la suivent : un
+middleware placé parmi elles pourrait donc lire un corps avant que sa taille soit limitée, ou répondre hors du format
+d'erreur. `RequestPipelineTests` tient l'ordre : les en-têtes transmis d'abord, le journal des requêtes avant la
 limite de taille, le pipeline avant tout middleware du host.
 
 TLS se termine en amont. L'API écoute en HTTP simple sur le port 8080, n'installe aucune redirection HTTPS et
@@ -36,15 +36,16 @@ proxy placé devant, et [la pile](README.md#la-pile) consigne le choix.
 
 ## Autorisation
 
-L'autorisation refuse par défaut. Une politique de repli exige un utilisateur authentifié : un endpoint est
-donc protégé sauf s'il s'en exclut par `[AllowAnonymous]`. Les deux endpoints de santé s'en excluent, de même
-que, en Development seulement, le document OpenAPI et sa page de référence. `DefaultDenyAuthorizationTests`
-lit chaque endpoint que mappe le host et attend `401` de chacun de ceux qui ne s'excluent pas, sans jeton et
-avec un jeton quelconque. `AdministratorPolicyTests` tient qu'un appelant ordinaire reçoit `403` avec un code,
-et un anonyme `401`, sur les routes d'administration.
+L'autorisation refuse par défaut. Une politique de repli exige un utilisateur authentifié : un endpoint est donc
+protégé sauf s'il s'en exclut par `[AllowAnonymous]`. Les deux endpoints de santé s'en excluent, de même que, en
+Development seulement, le document OpenAPI et sa page de référence. `DefaultDenyAuthorizationTests` lit chaque
+endpoint que mappe le host et attend `401` de chacun de ceux qui ne s'excluent pas, sans jeton et avec un faux jeton.
+`AdministratorPolicyTests` tient qu'un appelant ordinaire reçoit `403` avec un code, et un anonyme `401`, sur les
+routes d'administration.
 
-La connexion, l'inscription et son code, le rafraîchissement, la déconnexion et la réinitialisation du mot de
-passe sont anonymes aussi : c'est par chacune que se présente un appelant qui n'a aucun jeton de cette API.
+La connexion, l'inscription et son code, le rafraîchissement, la déconnexion et la réinitialisation du mot de passe
+sont anonymes aussi : c'est par chacune que se présente un appelant qui n'a aucun jeton de cette API. `confirm-email`
+et `resend-confirmation-email`, retirées, le sont encore pour répondre `410` à tous.
 
 `HttpSurfaceTests.EveryAnonymousEndpoint_IsOnTheList` tient la surface anonyme : une nouvelle action anonyme
 est une ligne ajoutée à `AnonymousActions.Names`, et un endpoint minimal exclu par `.AllowAnonymous()` une
@@ -53,9 +54,9 @@ ligne ajoutée à `AnonymousActions.FluentEndpoints`, les deux listes que lit ce
 Le repli s'applique aussi quand aucun endpoint ne correspond : une route inconnue répond donc `401` à un
 appelant anonyme plutôt que `404`.
 
-`AuthorizationPolicies.Administrator` est la seule politique nommée : elle exige le rôle que le déploiement
-configure comme celui de l'administrateur, et garde les endpoints de maintenance et d'administration. Une
-nouvelle politique s'enregistre à côté d'elle. C'est le host qui vérifie un rôle, jamais le use case.
+`AuthorizationPolicies.Administrator` est la seule politique nommée : elle exige le rôle `Admin`, et garde les
+endpoints de maintenance et d'administration. Une nouvelle politique s'enregistre à côté d'elle. C'est le host qui
+vérifie un rôle, jamais le use case.
 
 Un use case connaît l'appelant, pas ses rôles : `ICurrentUser` nomme l'appelant et ne porte aucun rôle, si
 bien qu'un handler limite sa requête au propriétaire mais ne peut pas demander si l'appelant est
@@ -90,7 +91,7 @@ lesquels un client peut compter :
 | Membre | Contient |
 |---|---|
 | `code` | le nom stable, en notation pointée, de la situation ; un client se décide sur lui, jamais sur `detail` |
-| `traceId` | l'identifiant qui relie la réponse à l'entrée de log et à la trace du serveur |
+| `traceId` | l'identifiant qui relie la réponse à l'entrée du journal et à la trace du serveur |
 | `type` | `ProblemTypes:BaseUri` suivi du code |
 
 `ProblemDetailsNormaliser` est l'unique entonnoir : un `400` que le framework a produit avant que le moindre
@@ -98,7 +99,7 @@ code de ce projet tourne reçoit quand même les trois membres. Les `413`, `429`
 portent aussi, quoi que dise l'en-tête `Accept` de la requête. Le framework écrit un lien de RFC comme `type`
 de ce qu'il répond ; celui du projet prend sa place, et un `type` qu'un rédacteur a choisi est gardé. Le
 framework mettrait l'identifiant W3C de la trace active dans `traceId` ; chaque problème porte à la place
-l'identifiant de trace de la requête, le `RequestId` du scope de l'entrée du log des requêtes, à côté de celui
+l'identifiant de trace de la requête, le `RequestId` du scope de l'entrée du journal des requêtes, à côté de celui
 de la trace. Un `500` porte une phrase fixe et le `traceId`, jamais le texte d'une exception.
 `ProblemResponse.WriteAsync` écrit, par cet entonnoir, chaque problème que ce projet écrit à la main : les
 `401` et `403` du schéma bearer, le `413`, le `429`, le `504` et le `500`. Le rédacteur, l'entonnoir, le
@@ -110,21 +111,20 @@ l'API](../reference/api.md#error-codes).
 
 ## Log des requêtes
 
-Chaque requête, sauf celles que servent les deux endpoints de santé, écrit une seule entrée, par le log HTTP
+Chaque requête, sauf celles que servent les deux endpoints de santé, écrit une seule entrée, par le journal HTTP
 d'ASP.NET Core avec `CombineLogs` : méthode, chemin, statut et durée en millisecondes, sous la catégorie
-`Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware`, qu'`appsettings.json` élève à `Information`
-au-dessus du `Warning` de `Microsoft.AspNetCore`. `AddApiRequestLog` nomme ces quatre champs un par un,
-puisque la valeur par défaut du framework ajoute les en-têtes : l'entrée ne comprend jamais un en-tête, dont
-l'en-tête `Authorization` et les cookies, ni la chaîne de requête, ni le corps ; un secret d'authentification
-ne peut donc pas atteindre un log par accident. Les identifiants de trace viennent du scope de log :
-`RequestId` est l'identifiant de trace de la requête, `TraceId` et `SpanId` ceux de la trace. Les endpoints de
-santé désactivent l'entrée par `WithHttpLogging(HttpLoggingFields.None)`, endpoint par endpoint, si bien
-qu'une requête sous `/health` que ni l'un ni l'autre ne sert, un `404`, est consignée comme toute autre.
-`RequestLogRedactionTests` tient les champs, l'entrée unique, l'identifiant de trace et le silence des sondes.
-Seule l'API écrit cette entrée ; les autres hosts n'ont pas de log des requêtes. Les logs sont du JSON produit
-par `AddJsonConsole`, qui échappe les sauts de ligne d'un chemin ou d'une valeur d'en-tête : un appelant ne
-peut donc pas forger une ligne de log (`LogFormatTests` le tient) ;
-[Observabilité](../features/observabilite.md) couvre leur export.
+`Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware`, qu'`appsettings.json` élève à `Information` au-dessus du
+`Warning` de `Microsoft.AspNetCore`. `AddApiRequestLog` nomme ces quatre champs un par un, puisque la valeur par
+défaut du framework ajoute les en-têtes : l'entrée ne comprend jamais un en-tête, dont l'en-tête `Authorization` et
+les cookies, ni la chaîne de requête, ni le corps ; des identifiants de connexion ne peuvent donc pas atteindre un
+journal par accident. Les identifiants de trace viennent du scope du journal : `RequestId` est l'identifiant de trace
+de la requête, `TraceId` et `SpanId` ceux de la trace. Les endpoints de santé désactivent l'entrée par
+`WithHttpLogging(HttpLoggingFields.None)`, endpoint par endpoint, si bien qu'une requête sous `/health` que ni l'un ni
+l'autre ne sert, un `404`, est journalisée comme toute autre. `RequestLogRedactionTests` tient les champs, l'entrée
+unique, l'identifiant de trace et le silence des sondes. Seule l'API écrit cette entrée ; les autres hosts n'ont pas
+de journal des requêtes. Les journaux sont du JSON produit par `AddJsonConsole`, qui échappe les sauts de ligne d'un
+chemin ou d'une valeur d'en-tête : un appelant ne peut donc pas forger une ligne de journal (`LogFormatTests` le
+tient) ; [Observabilité](../features/observabilite.md) couvre leur export.
 
 ## Limitation de débit
 
@@ -153,7 +153,7 @@ Kestrel, fixée à partir de la même valeur, arrête un corps en morceaux qui n
 l'endpoint d'envoi de fichier relève la limite à `Files:ApiUploadMaxBytes` plus 16 Kio d'enveloppe multipart.
 
 Chaque endpoint tourne sous `RequestTimeouts:Default`, cinq minutes par défaut. Une requête encore sans
-réponse à l'échéance reçoit `504` `request.timeout` ; celle que le client abandonne est consignée comme `499`
+réponse à l'échéance reçoit `504` `request.timeout` ; celle que le client abandonne est journalisée comme `499`
 `request.cancelled`. La valeur par défaut dépasse le pire cas propre à la base, un délai de commande retenté
 par la stratégie d'exécution : la requête n'annule donc jamais une écriture qui est encore en train de
 retenter sans risque. Un endpoint dont le travail dure plus longtemps nomme sa propre politique par
@@ -161,13 +161,13 @@ retenter sans risque. Un endpoint dont le travail dure plus longtemps nomme sa p
 
 ## CORS et en-têtes de sécurité
 
-CORS refuse par défaut : un `Cors:AllowedOrigins` vide n'autorise aucune origine, et une entrée vide est
-écartée avant la validation. Une origine listée peut envoyer n'importe quel en-tête et n'importe quelle
-méthode, peut lire `Retry-After`, `ETag`, `Location`, `Idempotency-Replayed` et `WWW-Authenticate`, et garde
-sa requête préliminaire en cache pendant dix minutes. Les identifiants ne sont jamais autorisés : c'est la
-combinaison d'identifiants et d'une origine permissive qui fait de CORS une faille. Le cookie du jeton de
-rafraîchissement en dépend : aucune autre origine ne peut envoyer l'en-tête personnalisé qui le déverrouille
-avec le cookie attaché.
+CORS refuse par défaut : un `Cors:AllowedOrigins` vide n'autorise aucune origine, et une entrée vide est écartée avant
+la validation. Une origine listée peut envoyer n'importe quel en-tête et n'importe quelle méthode, peut lire
+`Retry-After`, `ETag`, `Location`, `Idempotency-Replayed` et `WWW-Authenticate`, et garde sa requête préliminaire
+(preflight) en cache pendant dix minutes. Les identifiants de connexion ne sont jamais autorisés : c'est la
+combinaison d'identifiants de connexion et d'une origine permissive qui fait de CORS une faille. Le cookie du jeton de
+rafraîchissement en dépend : aucune autre origine ne peut envoyer l'en-tête personnalisé qui le déverrouille avec le
+cookie attaché.
 
 Chaque réponse porte `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
 `X-Frame-Options: DENY` et une `Content-Security-Policy` qui refuse par défaut, et aucun en-tête `Server` ou
@@ -176,7 +176,7 @@ nonce pour son unique script en ligne ; la politique propre à l'API n'est pas a
 
 ## Langue de la réponse
 
-L'`Accept-Language` de la requête choisit la langue de ce que la requête écrit, comme un mail. ASP.NET Core
+L'`Accept-Language` de la requête choisit la langue de ce que la requête écrit, comme un e-mail. ASP.NET Core
 analyse l'en-tête ; parmi ses entrées, l'étiquette bien formée au `q` le plus haut gagne, un `q` absent compte
 pour 1, `q=0` exclut une étiquette, les égalités gardent l'ordre de l'en-tête, et un joker ou une entrée mal
 formée est sauté.
@@ -191,5 +191,5 @@ Comme pour `ICurrentUser`, c'est le host qui répond au port. `AddLocalizationOp
 appelle, enregistre `ConfiguredLanguage`, qui répond toujours `Localization:DefaultCulture`. Lire un en-tête
 demande ASP.NET Core, que `Haversack.Presentation.Core` ne peut pas atteindre
 (`ThePortableProjects_DoNotReachTheAspNetFramework`) : l'API enregistre donc son propre `RequestLanguage` à sa
-place, et un autre host qui écrit un mail en servant une requête fait de même. [Ports et
+place, et un autre host qui écrit un e-mail en servant une requête fait de même. [Ports et
 adaptateurs](ports-et-adaptateurs.md) dit pourquoi le port n'est pas sous `Common/Ports`.

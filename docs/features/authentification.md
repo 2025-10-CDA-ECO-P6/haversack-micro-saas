@@ -48,13 +48,13 @@ prend effet avant l'expiration du jeton.
 Le jeton porte `stamp_fingerprint`, une empreinte SHA-256 du tampon en base64url, jamais le tampon lui-même : qui lit
 un jeton, un script injecté dans la page par exemple, n'apprend rien dont Identity dérive des codes. Le tampon fait
 160 bits aléatoires, donc son empreinte ne peut pas être inversée, et une clé ne le cacherait qu'à quelqu'un qui
-détient déjà le tampon, au prix d'un secret à renouveler. `SecurityStampVerifier` compare l'empreinte du tampon actuel
+détient déjà le tampon, au prix d'un secret à remplacer. `SecurityStampVerifier` compare l'empreinte du tampon actuel
 en temps constant ; un jeton émis avant un renouvellement, ou pour un compte supprimé depuis, est refusé. Le module
 n'enregistre que les fournisseurs de jetons qu'il utilise : celui de l'application d'authentification, et ses propres
 `PasswordResetTokenProvider` et `EmailChangeTokenProvider`. Les fournisseurs Email et Phone d'Identity, dont les codes
 dérivent du tampon, ne sont pas enregistrés : une feature qui envoie un code par e-mail enregistre celui dont elle a
 besoin. Le module compose le cœur d'Identity plutôt que `AddIdentity` et n'enregistre aucun schéma à lui, donc aucun
-des schémas de cookie d'Identity n'est enregistré : une API à jeton bearer ne lit aucun cookie.
+des schémas de cookie d'Identity n'est enregistré : l'API ne lit aucun cookie d'authentification d'Identity.
 
 Le jeton de rafraîchissement est une valeur aléatoire opaque de 32 octets, dont seule une empreinte SHA-256 est
 stockée. `POST /api/v1/auth/refresh` le consomme et renvoie une nouvelle paire. Présenter un jeton déjà consommé est
@@ -63,7 +63,7 @@ traité comme un vol : toutes les sessions du compte sont révoquées.
 Un jeton de rafraîchissement vit `RefreshToken:LifetimeInDays`, 7 jours par défaut, à partir de l'instant de son
 émission, et chaque rotation émet le suivant avec une durée de vie complète : la durée est glissante. Une session
 rafraîchie au moins une fois pendant cette durée ne se termine donc jamais d'elle-même ; elle se termine à une
-déconnexion, à un changement d'identifiants, à un rejeu ou au verrou d'un administrateur.
+déconnexion, à un changement d'identifiants de connexion, à un rejeu ou au verrou d'un administrateur.
 
 `RefreshToken:MaximumSessionLifetimeInDays` borne une session à partir de sa connexion, le `CreatedAt` de sa famille ;
 sans valeur, ce qui est le défaut, rien ne la borne. Une rotation au-delà de la borne est refusée avec la réponse que
@@ -78,7 +78,7 @@ Un jeton ne porte aucun identifiant de clé, et aucun document JWKS ne publie le
 `Jwt:Key`, puis chacune des `Jwt:PreviousKeys`, toutes lues dans la configuration, puisque chaque host qui valide un
 jeton détient déjà le secret et qu'essayer une ou deux clés HS256 ne coûte rien. Une clé asymétrique et un jeu de clés
 publié sont la forme à prendre dès qu'une partie qui ne détient aucun secret doit valider les jetons ;
-[renouveler la clé de signature](../guides/remplacer-la-cle-de-signature.md) donne les étapes.
+[remplacer la clé de signature](../guides/remplacer-la-cle-de-signature.md) donne les étapes.
 
 ### Les hosts qui détiennent la clé de signature
 
@@ -90,9 +90,9 @@ d'authentification sans aucun schéma, que le gestionnaire de connexion d'Identi
 `SessionPrincipalVerifier`, qui refuse un principal sans claims, sans empreinte de tampon, sans session, sans compte,
 avec une session terminée depuis ou celle d'un autre compte, ou avec un tampon renouvelé depuis. Aucune des deux
 moitiés n'enregistre de schéma d'authentification : l'API ajoute le schéma bearer, dont les événements appellent les
-deux, et le portail son cookie. L'API appelle les deux, comme tout host qui connecte un appelant ; un host qui ne fait
-que vérifier un justificatif qu'il n'a pas émis, ou que lancer les tâches de fond, n'appelle que la première. Un tel
-host n'a pas besoin de `Jwt:Key`, donc qui le compromet ne peut pas forger un jeton pour l'API. Les use cases qui
+deux. L'API appelle les deux, comme tout host qui connecte un appelant ; un host qui ne fait que vérifier des
+identifiants de connexion qu'il n'a pas émis, ou que lancer les tâches de fond, n'appelle que la première. Un tel host
+n'a pas besoin de `Jwt:Key`, donc qui le compromet ne peut pas forger un jeton pour l'API. Les use cases qui
 connectent un appelant y sont enregistrés malgré tout, puisque Mediator enregistre tous les handlers du module, mais
 chacun d'eux ouvre sa session par `ISessionTokensService.StartSessionAsync`, qui refuse sur un tel host avec un
 message qui nomme `AddSessionTokens`. Il signe d'abord le jeton d'accès et écrit la session ensuite, donc une
@@ -114,25 +114,26 @@ compte, puisqu'en supprimer un supprime ses autorisations, comme le montre `Refr
 avant l'existence d'`auth_time` n'en porte aucun et compte comme une connexion ancienne. `RecentSignInTests`
 rafraîchit une session au-delà de cinq minutes et se voit demander de se connecter de nouveau.
 
-Un changement d'identifiants (mot de passe, second facteur, retrait d'une passkey) termine toutes les autres
-sessions ; une réinitialisation de mot de passe ou un changement d'adresse confirmé les termine toutes.
+Un changement d'identifiants de connexion (mot de passe, second facteur, retrait d'une passkey) termine toutes les
+autres sessions ; une réinitialisation de mot de passe ou un changement d'adresse confirmé les termine toutes.
 
 Les sessions terminées dépendent de l'origine du changement. Faits depuis une session, un changement de mot de passe,
-l'armement ou l'abandon du second facteur, ou le retrait d'une passkey épargnent cette session, qui vient de
-prouver la nouvelle posture ; une réinitialisation ne vient d'aucune session et n'en épargne aucune, pas plus qu'un
-changement d'adresse confirmé, que le verrou ou le changement de rôle d'un administrateur, ni qu'un jeton qui ne nomme
-aucune session. Le tampon de sécurité fait échouer chaque jeton d'accès à sa validation suivante, mais les jetons de
+l'armement ou l'abandon du second facteur, ou le retrait d'une passkey épargnent cette session, qui vient de prouver
+la nouvelle posture ; une réinitialisation ne vient d'aucune session et n'en épargne aucune, pas plus qu'un changement
+d'adresse confirmé, que le verrou ou le changement de rôle d'un administrateur, ni qu'un jeton qui ne nomme aucune
+session. Le tampon de sécurité fait échouer chaque jeton d'accès à sa validation suivante, mais les jetons de
 rafraîchissement sont propres à ce projet et survivent à un renouvellement du tampon. Tout changement d'identifiants
-passe donc par `CredentialInvalidationPolicy`, qui révoque les autorisations, renouvelle le tampon par
+de connexion passe donc par `CredentialInvalidationPolicy`, qui révoque les autorisations, renouvelle le tampon par
 `ISecurityStampService` et enregistre le renouvellement, dans cet ordre, comme le montre
 `CredentialInvalidationPolicyTests`. Révoquer d'abord fait qu'un renouvellement qui échoue ne laisse quand même aucune
 autorisation derrière lui : il réessaie une fois quand une autre requête a écrit le compte entre-temps, puis lève une
 exception, et rien n'est enregistré ; un compte déjà disparu n'a pas de tampon à renouveler et n'est pas enregistré
-non plus, comme le montre `SecurityStampServiceTests`. Un use case qui révoque aussi un autre justificatif le fait
-avant d'appeler la politique, pour la même raison. Identity renouvelle de lui-même le tampon pour certains de ces
-changements, donc le tampon y change deux fois ; aucun use case n'émet de jeton entre les deux. Une nouvelle opération
-qui retire un accès appelle la politique plutôt que de renouveler elle-même le tampon. `logout-all` révoque toutes les
-autorisations et ne renouvelle rien : le jeton d'accès qui l'a demandé se termine malgré tout avec sa session.
+non plus, comme le montre `SecurityStampServiceTests`. Un use case qui révoque aussi un autre identifiant de connexion
+le fait avant d'appeler la politique, pour la même raison. Identity renouvelle de lui-même le tampon pour certains de
+ces changements, donc le tampon y change deux fois ; aucun use case n'émet de jeton entre les deux. Une nouvelle
+opération qui retire un accès appelle la politique plutôt que de renouveler elle-même le tampon. `logout-all` révoque
+toutes les autorisations et ne renouvelle rien : le jeton d'accès qui l'a demandé se termine malgré tout avec sa
+session.
 
 Une session enregistre le `User-Agent` de son client à sa dernière utilisation, pour qu'un détenteur distingue ses
 appareils, et aucune adresse. Terminer une session tient en deux instructions conditionnelles, la famille puis ses
@@ -146,8 +147,9 @@ attaquant peut déclencher à volonté. La rotation ne fait que signaler un jeto
 Un jeton d'accès se termine avec sa session, pas à son expiration. Chaque requête lit la famille que nomme son `sid`,
 par clé primaire, à côté du compte que lit la vérification du tampon, et refuse le jeton dès que cette famille est
 révoquée ou disparue, quelle qu'en soit la cause : `logout`, `logout-all`, la liste des sessions, un changement
-d'identifiants, un rejeu ou le verrou d'un administrateur. Le rafraîchissement du client échoue aussi, donc il se
-connecte de nouveau. Une autre session du compte continue de fonctionner, comme le montre `EndedSessionTokenTests`.
+d'identifiants de connexion, un rejeu ou le verrou d'un administrateur. Le rafraîchissement du client échoue aussi,
+donc il se connecte de nouveau. Une autre session du compte continue de fonctionner, comme le montre
+`EndedSessionTokenTests`.
 
 ### Second facteur
 
@@ -214,14 +216,14 @@ WebAuthn sur ASP.NET Core Identity. L'enregistrement prend deux appels (`passkey
 connexion entière, donc elle ne demande jamais le second facteur. L'état de la cérémonie voyage scellé jusqu'au
 client, vit cinq minutes et se dépense une seule fois.
 
-Identity garde l'état entre les deux appels dans un cookie, or cette API ne pose aucun cookie pour la connexion et ne
-garde aucune session entre les appels, donc le client le porte : un protecteur de données limité dans le temps le
-scelle sous un usage propre à chaque sorte de cérémonie et, pour un enregistrement, à chaque compte, pendant
-`Passkey:CeremonyLifetime`. Il est dépensé à sa première présentation, avant toute vérification, par une seule
+Identity garde l'état entre les deux appels dans un cookie, or cette API ne pose aucun cookie pour l'état de la
+cérémonie et ne garde aucune session entre les appels, donc le client le porte : un protecteur de données limité dans
+le temps le scelle sous un usage propre à chaque sorte de cérémonie et, pour un enregistrement, à chaque compte,
+pendant `Passkey:CeremonyLifetime`. Il est dépensé à sa première présentation, avant toute vérification, par une seule
 insertion dont la clé est son empreinte. La base de données décide donc laquelle de deux présentations l'emporte, sur
-n'importe quelle instance, et un état capturé ne peut pas connecter deux fois, même avec une passkey synchronisée
-qui ne tient aucun compteur de signatures. Un état réécrit, expiré, de la mauvaise sorte ou déjà dépensé est refusé
-comme une cérémonie qui ne se vérifie pas.
+n'importe quelle instance, et un état capturé ne peut pas connecter deux fois, même avec une passkey synchronisée qui
+ne tient aucun compteur de signatures. Un état réécrit, expiré, de la mauvaise sorte ou déjà dépensé est refusé comme
+une cérémonie qui ne se vérifie pas.
 
 Les cérémonies exigent la vérification de l'utilisateur, qu'aucun réglage n'assouplit, donc la possession et le
 contrôle de l'utilisateur ont lieu ensemble : les deux facteurs qu'apportent un mot de passe et un code. Enregistrer
@@ -288,14 +290,14 @@ scripting lit aussi `localStorage`, et le jeton survit à la page pendant des jo
 peut utiliser le jeton d'accès tant que la page vit, mais jamais garder la session. Le cookie est limité à l'hôte et
 ne porte pas de préfixe `__Host-`, qui imposerait `Path=/` et l'enverrait avec chaque requête. `SameSite=Strict`
 arrête les autres sites, mais un autre port du même hôte est le même site ; ce qu'une telle page ne peut pas faire,
-c'est envoyer un en-tête personnalisé avec des identifiants, puisque la requête passe par un preflight et que la
-politique CORS n'autorise jamais les identifiants. Les use cases voient une chaîne : `BrowserSession`, dans la couche
-API, est seul à connaître le cookie. Toute valeur de l'en-tête autre que `cookie` est un `400`. Un
-backend-for-frontend qui garderait tous les jetons sur un serveur épargnerait le cookie au navigateur, au prix d'un
-serveur à côté de chaque application monopage, que nginx sert seul. L'ingress du déploiement envoie HSTS, ce qui
-empêche une page en HTTP simple de planter un cookie de ce nom. `BrowserSessionTests` et `RefreshTokenCookieTests`
-vérifient le cookie, l'en-tête et les refus. Une app de navigateur servie depuis un autre site que l'API est refusée
-par `SameSite=Strict`, et demande de revoir ce mode.
+c'est envoyer un en-tête personnalisé avec des identifiants de connexion, puisque la requête passe par une requête
+préliminaire (preflight) et que la politique CORS n'autorise jamais les identifiants de connexion. Les use cases
+voient une chaîne : `BrowserSession`, dans la couche API, est seul à connaître le cookie. Toute valeur de l'en-tête
+autre que `cookie` est un `400`. Un backend-for-frontend qui garderait tous les jetons sur un serveur épargnerait le
+cookie au navigateur, au prix d'un serveur à côté de chaque application monopage, que nginx sert seul. L'ingress du
+déploiement envoie HSTS, ce qui empêche une page en HTTP simple de planter un cookie de ce nom. `BrowserSessionTests`
+et `RefreshTokenCookieTests` vérifient le cookie, l'en-tête et les refus. Une app de navigateur servie depuis un autre
+site que l'API est refusée par `SameSite=Strict`, et demande de revoir ce mode.
 
 Les apps web monopages de ce projet utilisent ce mode par le paquet `api-client` : le jeton d'accès reste dans une
 variable, le cookie porte le jeton de rafraîchissement, et un seul rafraîchissement tourne à la fois. Une app rendue
@@ -306,8 +308,9 @@ au navigateur un cookie de session à lui. La façon dont une app se connecte es
 ## Rôles et politiques
 
 L'autorisation refuse par défaut : chaque endpoint exige un appelant authentifié, sauf s'il porte `[AllowAnonymous]`
-([Pipeline des requêtes](../architecture/pipeline-des-requetes.md#autorisation)). La propriété est vérifiée dans chaque
-requête en base, jamais par une politique ([ADR 0004](../decisions/0004-la-propriete-est-dans-la-requete.md)).
+([Pipeline des requêtes](../architecture/pipeline-des-requetes.md#autorisation)). La propriété est vérifiée dans
+chaque requête en base, jamais par une politique ([ADR 0004](../decisions/0004-la-propriete-est-dans-la-requete.md)) ;
+pour le contenu d'un espace, l'accès vient de l'espace ([accès aux espaces](../architecture/acces-aux-espaces.md)).
 
 Une seule politique, `Administrator`, protège les routes d'administration et de maintenance. Elle exige le rôle
 `Admin`, tenu dans le schéma d'identité et accordé par `PUT /api/v1/auth/accounts/{userId}/roles/Admin` par un autre
@@ -335,8 +338,8 @@ La section `Identity` est la seule politique de mot de passe : Identity l'appliq
 la réinitialisation, et ses refus reviennent sur le champ du mot de passe. Les validateurs de requête ne vérifient que
 la présence et un plafond de 256 caractères. La longueur a un plancher de 8 que la configuration ne peut pas abaisser.
 
-`Passkey:ServerDomain` se fixe une seule fois, avant le premier enregistrement : le changer invalide toutes les clés
-d'accès.
+`Passkey:ServerDomain` se fixe une seule fois, avant le premier enregistrement : le changer invalide toutes les
+passkeys.
 
 ## Tests
 

@@ -47,7 +47,7 @@ quel autre.
 
 `Haversack.Infrastructure.Core` contient ce dont plusieurs modules ont besoin et qu'aucun ne possède : l'unité
 de travail, les trois intercepteurs de sauvegarde, les bases du tracker d'agrégats et du repository,
-l'horloge, les modèles de mail, l'adaptateur de cache et les options de la base de données. Il ne référence
+l'horloge, les modèles d'e-mail, l'adaptateur de cache et les options de la base de données. Il ne référence
 que `Haversack.Application.Core`, et ne contient aucun fournisseur de base de données : la base qu'un contexte
 atteint est le choix de son module.
 
@@ -65,7 +65,7 @@ frontières](modules-et-frontieres.md#les-modules).
 |---|---|
 | Une seule politique HTTP sortante sur les valeurs par défaut d'`IHttpClientFactory` | `AddOutboundHttp()` |
 | La langue par défaut de tout ce qu'un host écrit | `LocalizationOptions` |
-| Logs, traces et métriques OTLP, au nom de l'assembly du host | `AddObservability` |
+| Journaux, traces et métriques OTLP, au nom de l'assembly du host | `AddObservability` |
 | L'appelant d'un processus qui n'a pas de requête | `NoCallerCurrentUser` |
 | La boucle sur laquelle tourne le travail récurrent | `PeriodicJob` |
 | Le scope dans lequel tourne un passage, dont les ports répondent que personne n'appelle | `CreateBackgroundScope()` |
@@ -90,19 +90,19 @@ partagé d'ASP.NET Core ; il admet la référence de ce projet tant que `Http/` 
 (`PresentationCore_DeclaresTheSharedFramework_ExactlyWhenItHoldsItsHttpHalf`), et
 `OnlyTheHttpHalfOfPresentationCore_NamesAspNet` y refuse un type d'ASP.NET Core partout ailleurs. Une
 référence de framework est transitive : tout host qui référence ce projet tourne sur le framework partagé
-d'ASP.NET Core, le worker compris, dont l'image est celle de l'API. La seule exemption est
+d'ASP.NET Core. La seule exemption est
 `Haversack.Infrastructure.Auth`, qui connecte les appelants avec `SignInManager` pour les mots de passe, les
 seconds facteurs et les passkeys : ce type, le gestionnaire de passkeys et `IHttpContextAccessor` ne sont
 livrés que dans le framework partagé, que le projet déclare. Le test le nomme avec cette raison et échoue dès
 que le projet n'a plus besoin du framework.
 
 Un host garde une mince extension par-dessus l'enregistrement partagé de la télémétrie : l'API ajoute
-l'instrumentation d'ASP.NET Core et de Npgsql et ses propres compteurs, parce qu'elle seule peut référencer
-ces paquets.
+l'instrumentation d'ASP.NET Core et ses propres instruments de mesure (meters), parce qu'elle seule peut référencer
+ces paquets. Celle de Npgsql vient du module de persistance ([observabilité](../features/observabilite.md#traces)).
 
 ## Le host de l'API
 
-`Haversack.Api` est le seul projet sur le Web SDK. Il contient les controllers, les tâches de fond, la racine
+`Haversack.Api` est le seul projet sur le Web SDK. Il contient les contrôleurs, les tâches de fond, la racine
 de composition dans `Program.cs`, qui enregistre ses services par `ApiComposition.cs`, et sous `Common/` les
 mécanismes HTTP que partage chaque feature.
 
@@ -210,18 +210,21 @@ migre rien, puisque les méthodes qui font l'un et l'autre vivent dans l'API, qu
 référencer. Deux hosts lançant les tâches exécuteraient chaque passage deux fois, avec le bail pour seule
 séparation. `TheJobs_RunInOneHost` tient qu'un seul host appelle `AddBackgroundJobs`.
 
+`ApiComposition.AddServices` compose l'API ainsi, hors médiateur, versions, OpenAPI, politique de repli et contrôles
+de santé :
+
 ```csharp
-builder.Services.AddOutboundHttp();
-builder.Services.AddApplicationModule(builder.Configuration);
-builder.Services.AddCacheStore();
-builder.Services.AddPersistenceModule(builder.Configuration);
-builder.Services.AddEmailModule(builder.Configuration);
-builder.Services.AddStorageModule(builder.Configuration);
-var controllers = builder.Services.AddControllers();
-builder.Services.AddHttpPipeline(builder.Configuration);
-builder.Services.AddApiObservability(builder.Configuration);
-builder.Services.AddBackgroundJobs(builder.Configuration);
-builder.Services.AddAuthFeature(builder.Configuration);
+services.AddOutboundHttp();
+services.AddApplicationModule(configuration);
+services.AddCacheStore();
+services.AddPersistenceModule(configuration);
+services.AddEmailModule(configuration);
+services.AddStorageModule(configuration);
+var controllers = services.AddControllers();
+services.AddHttpPipeline(configuration);
+services.AddApiObservability(configuration);
+services.AddBackgroundJobs(configuration);
+services.AddAuthFeature(configuration);
 ```
 
 `AddAuthFeature` compose les use cases d'authentification, le module d'identité, son contrôle de

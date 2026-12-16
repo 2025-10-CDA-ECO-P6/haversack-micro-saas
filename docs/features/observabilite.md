@@ -25,23 +25,23 @@ Duration: 12
 ```
 
 et ses scopes portent `RequestId`, l'identifiant de trace de la requête, et `TraceId`. L'entrée est une liste fixe de
-champs. Elle ne lit jamais les en-têtes, les cookies, la chaîne de requête ni le corps, donc un identifiant secret ne
-peut pas atteindre le journal par elle ; ce que l'on journalise soi-même n'a pas cette garantie. Seule l'API l'écrit.
-Un use case qui échoue écrit une entrée de plus, sous la catégorie `Haversack.UseCases` au niveau `Information` : le
-nom de son message, son code d'erreur et sa durée, jamais le message lui-même. Le document de problème d'un refus
-porte le même `traceId` que le `RequestId` de l'entrée, donc le signalement d'un client se relie à l'entrée du
-journal, et l'entrée à la trace.
+champs. Elle ne lit jamais les en-têtes, les cookies, la chaîne de requête ni le corps, donc un identifiant de
+connexion ne peut pas atteindre le journal par elle ; ce que l'on journalise soi-même n'a pas cette garantie. Seule
+l'API l'écrit. Un use case qui échoue écrit une entrée de plus, sous la catégorie `Haversack.UseCases` au niveau
+`Information` : le nom de son message, son code d'erreur et sa durée, jamais le message lui-même. Le document de
+problème d'un refus porte le même `traceId` que le `RequestId` de l'entrée, donc le signalement d'un client se relie à
+l'entrée du journal, et l'entrée à la trace.
 
-Avec `OpenTelemetry:Enabled`, les mêmes enregistrements partent aussi par OTLP, vers l'endpoint et avec le protocole
-qu'utilisent les métriques et les traces, et la console continue d'écrire. Chaque enregistrement exporté porte son
-niveau, sa catégorie, ses identifiants de trace et de span, son message mis en forme, ses scopes et, comme attributs,
-les valeurs que nomme le message : ce que porte la ligne de la console, pas plus. Le collecteur reçoit ces valeurs
-dans des champs protobuf, donc un saut de ligne dans une valeur reste dans son champ ; c'est pourquoi la règle qui
-veut que chaque host écrive du JSON dans la console n'a pas besoin d'équivalent ici. L'export applique les mêmes
-seuils `Logging:LogLevel:*` que la console. Il n'ajoute à un enregistrement aucun en-tête, cookie ni corps de
-requête : la ligne de requête ci-dessus n'en lit aucun, et tout ce que l'on journalise soi-même est exporté tel
-qu'écrit. Garder donc un identifiant secret ou une valeur personnelle hors d'un message, d'un scope et d'une valeur
-structurée, comme pour la console.
+Avec `OpenTelemetry:Enabled`, les mêmes entrées partent aussi par OTLP, vers l'endpoint et avec le protocole
+qu'utilisent les métriques et les traces, et la console continue d'écrire. Chaque entrée exportée porte son niveau, sa
+catégorie, ses identifiants de trace et de span, son message mis en forme, ses scopes et, comme attributs, les valeurs
+que nomme le message : ce que porte la ligne de la console, pas plus. Le collecteur reçoit ces valeurs dans des champs
+protobuf, donc un saut de ligne dans une valeur reste dans son champ ; c'est pourquoi la règle qui veut que chaque
+host écrive du JSON dans la console n'a pas besoin d'équivalent ici. L'export applique les mêmes seuils
+`Logging:LogLevel:*` que la console. Il n'ajoute à une entrée aucun en-tête, cookie ni corps de requête : la ligne de
+requête ci-dessus n'en lit aucun, et tout ce que l'on journalise soi-même est exporté tel qu'écrit. Garder donc un
+identifiant de connexion ou une valeur personnelle hors d'un message, d'un scope et d'une valeur structurée, comme
+pour la console.
 
 ### Ce qui n'atteint jamais un journal
 
@@ -62,11 +62,11 @@ Un consommateur d'événement du domaine journalise des identifiants et des heur
 
 ## Métriques
 
-Avec `OpenTelemetry:Enabled`, l'API exporte par OTLP les meters d'ASP.NET Core, de `HttpClient`, du runtime .NET, du
-pool de connexions Npgsql et du limiteur de débit.
+Avec `OpenTelemetry:Enabled`, l'API exporte par OTLP les instruments de mesure (meters) d'ASP.NET Core, de
+`HttpClient`, du runtime .NET, du pool de connexions Npgsql et du limiteur de débit.
 
 Sur une instance qui lance les tâches de fond, les boucles ajoutent `Haversack.Jobs.Files` et
-`Haversack.Jobs.Maintenance`. Chaque use case, dans chaque host, enregistre sa durée sur le meter
+`Haversack.Jobs.Maintenance`. Chaque use case, dans chaque host, enregistre sa durée sur l'instrument de mesure
 `Haversack.UseCases`, dans l'histogramme `haversack.use_cases.duration` étiqueté par son `use_case`, le nom du
 message, et son `outcome` (`success`, `failure` ou `exception`). Un consommateur d'événement du domaine enregistre sur
 le même histogramme, étiqueté par son `consumer`, le nom de type du consommateur, et son `outcome` (`success` ou
@@ -80,13 +80,13 @@ une alerte sur une série plate : c'est une boucle arrêtée.
 
 Les traces de l'API couvrent les requêtes entrantes (sondes de santé exclues) et les appels `HttpClient` sortants. Le
 module de persistance enregistre lui-même l'instrumentation Npgsql, donc chaque host qui le compose trace ses
-commandes SQL et exporte le meter du pool de connexions Npgsql, le worker et les autres starters autant que l'API,
-sans rien à ajouter à leur `AddServices`. Chaque use case ajoute un span nommé d'après son message, de la source
-`Haversack.UseCases`, étiqueté par son `outcome` et, en cas d'échec, son `error_code`. Chaque consommateur d'événement
-du domaine ajoute un span nommé d'après son type, de la même source, étiqueté par son `consumer`, le `domain_event`
-qu'il traite et son `outcome` ; il s'ouvre dans le scope propre au consommateur. Un service de la forme simple est
-appelé hors du pipeline des use cases et n'a ni span ni métrique, sauf si l'on en ajoute :
-[les formes](../architecture/formes-d-une-feature.md#côte-à-côte) le disent. Chaque trace est échantillonnée, un enfant
+commandes SQL et exporte l'instrument de mesure du pool de connexions Npgsql, sans rien à ajouter à leur
+`AddServices`. Chaque use case ajoute un span nommé d'après son message, de la source `Haversack.UseCases`, étiqueté
+par son `outcome` et, en cas d'échec, son `error_code`. Chaque consommateur d'événement du domaine ajoute un span
+nommé d'après son type, de la même source, étiqueté par son `consumer`, le `domain_event` qu'il traite et son
+`outcome` ; il s'ouvre dans le scope propre au consommateur. Un service de la forme simple est appelé hors du pipeline
+des use cases et n'a ni span ni métrique, sauf si l'on en ajoute : [les
+formes](../architecture/formes-d-une-feature.md#côte-à-côte) le disent. Chaque trace est échantillonnée, un enfant
 suivant la décision de son parent, sauf si `OTEL_TRACES_SAMPLER` nomme un autre échantillonneur. Le nom et la version
 du service sont lus dans l'assembly `Haversack.Api` et l'instance dans le nom de la machine ; `OTEL_SERVICE_NAME` et
 `OTEL_RESOURCE_ATTRIBUTES` les remplacent, par exemple quand plusieurs déploiements partagent un collecteur.
@@ -115,8 +115,7 @@ Ne jamais fixer `OTEL_DOTNET_EXPERIMENTAL_ASPNETCORE_DISABLE_URL_QUERY_REDACTION
 des requêtes que le host reçoit ou envoie, avec le jeton ou la valeur personnelle qu'elles portent.
 
 Les scopes exportés sont ceux du framework : l'identifiant et le chemin de la requête (jamais sa chaîne de requête),
-l'identifiant de la connexion, les identifiants de trace et de span. Le projet n'en ouvre aucun à lui, et le SDK MCP
-non plus.
+l'identifiant de la connexion, les identifiants de trace et de span. Le projet n'en ouvre aucun à lui.
 
 Un collecteur injoignable est sans danger : le démarrage réussit, et les exports ratés sont signalés sur la source
 d'événements propre à l'exportateur, pas dans le journal.

@@ -197,9 +197,10 @@ Les contrats de requête et de réponse, et toute autorisation au-delà du refus
 ### Tests
 
 Les règles que la feature protège, chacune avec un test vu en échec, et les tests d'intégration contre la base de
-données du projet sous `tests/Integration/H.Api.IntegrationTests` ;
-[les tests](tester.md#où-vont-les-tests-dune-nouvelle-feature) disent quel type contient quoi. Ajouter le schéma de la feature
-aux schémas que `TestDatabase` vide entre les tests.
+données du projet sous `tests/Integration/H.Api.IntegrationTests` ; [les
+tests](tester.md#où-vont-les-tests-dune-nouvelle-feature) disent quel type contient quoi. Pour une feature écrite à la
+main, ajouter son schéma à ceux que `TestDatabase` vide entre les tests : `add feature` l'a déjà fait pour les
+siennes.
 
 ### Migration
 
@@ -428,8 +429,10 @@ Certaines listes ne changent que volontairement, et un test échoue tant qu'elle
 1. Remplacer chaque ligne d'invite de la page de la feature par ce que fait la feature : ce qu'obtient un appelant,
    les règles, les routes, les réglages, les tests ; et la `description` de son frontmatter par la question à laquelle
    la page répond, en une phrase.
-2. Traduire ce que le générateur a écrit en anglais, dans cette page et dans les tableaux de `docs/reference/`, renommer
-   la page en français, puis lancer `dotnet cleanarch docs-index`, pour que l'index des features la montre.
+2. Traduire ce que le générateur a écrit en anglais, dans cette page et dans les tableaux de `docs/reference/`, sauf
+   le titre qui porte le nom de code de la feature, que l'outil relit ([ce qu'il lit mot pour
+   mot](../reference/cli.md#ce-que-loutil-lit-mot-pour-mot)) ; renommer la page en français, puis lancer `dotnet
+   cleanarch docs-index`, pour que l'index des features la montre.
 3. Un choix que fait la feature va sur sa page, avec sa raison. Un ADR, dans `docs/decisions/`, numéroté à partir de
    1000 et lié depuis le `## Décisions` de la page, est un dernier recours, comme le dit
    [quand en écrire un](../decisions/README.md#quand-en-écrire-un).

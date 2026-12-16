@@ -22,7 +22,7 @@ du code, et Testcontainers pour PostgreSQL. Ces outils sont des lignes de
 | Architecture | une propriété d'une population (« chaque use case… », « aucun type du domaine… ») et la composition du vrai host | le comportement d'un seul type | `tests/Architecture/H.Architecture.Tests` |
 | Intégration | ce que seule la vraie pile décide : l'authentification, la propriété dans la requête, les courses, le schéma, les vrais stores | une logique qu'un test unitaire décide déjà branche par branche | `tests/Integration/` |
 | Contrat | la surface dont dépend un client : les routes, les statuts, les `code` des problèmes, le document OpenAPI, chaque membre de réponse tel qu'il est transmis | les détails internes | `tests/Integration/H.Api.IntegrationTests/OpenApi/`, les tests des codes d'erreur, une lecture de la réponse transmise par feature |
-| Bout en bout | la pile telle qu'elle est livrée se compose et fonctionne : le fichier Compose, les images, les migrations au démarrage, le trajet des mails, le stockage d'objets, le relais web | tout ce qu'un type inférieur peut prouver | `tests/EndToEnd/H.EndToEnd.Tests`, en HTTP contre la pile Compose |
+| Bout en bout | la pile telle qu'elle est livrée se compose et fonctionne : le fichier Compose, les images, les migrations au démarrage, le trajet des e-mails, le stockage d'objets, le relais web | tout ce qu'un type inférieur peut prouver | `tests/EndToEnd/H.EndToEnd.Tests`, en HTTP contre la pile Compose |
 | Smoke test de charge | rien ne se défait sous la concurrence | une barrière ; il ne fait jamais échouer un build | `tests/Load/smoke.js`, un script k6 contre une pile en marche |
 | Smoke test du navigateur | ce qu'un navigateur bloque ou casse dans chaque application web servie : une violation de la Content-Security-Policy, une erreur de console, une exception non interceptée, un appel au relais qui échoue, un premier chargement au-dessus de son budget | ce qu'un type inférieur peut prouver ; un parcours ou le contenu d'un écran | `src/Web/packages/browser-smoke`, Playwright dans Chromium contre la pile Compose |
 
@@ -49,8 +49,8 @@ lente pour se lancer à chaque changement.
 | Un message que son validateur refuse n'atteint jamais son handler | unitaire ; architecture pour « chaque message » et « chaque validateur » | `UseCasePipelineTests` ; `ContainerCompositionTests`, `ValidatorTargetTests` |
 | Validation des requêtes et de la configuration | unitaire ; architecture pour « chaque section a un validateur » | les tests des validateurs, lignes aux bornes seulement ; `ConfigurationSurfaceTests` |
 | Couches, dossiers, listes fermées, composition | architecture | `tests/Architecture/H.Architecture.Tests`, dont `ContainerCompositionTests` |
-| Un record écrit un secret dans un log | architecture | `SecretPrintingTests` |
-| Le contrat HTTP | contrat | `OpenApiDocumentTests` face à la référence commitée ; `ErrorCodeTableTests` et `ErrorCodeStatusTests` face à [la référence de l'API](../reference/api.md#error-codes) |
+| Un record écrit un secret dans un journal | architecture | `SecretPrintingTests` |
+| Le contrat HTTP | contrat | `OpenApiDocumentTests` face à la référence committée ; `ErrorCodeTableTests` et `ErrorCodeStatusTests` face à [la référence de l'API](../reference/api.md#error-codes) |
 | Refus par défaut | intégration sur chaque endpoint mappé ; architecture pour la liste des anonymes | `DefaultDenyAuthorizationTests`, `HttpSurfaceTests` |
 | Propriété des données, dans la requête ([ADR 0004](../decisions/0004-la-propriete-est-dans-la-requete.md)) | intégration, chaque point d'entrée qui nomme une ligne ; architecture pour la signature du chargement par propriétaire | les tests de propriété de chaque feature dans la suite d'intégration ; `OwnedAggregateLoadTests` |
 | Connexion, sessions, double authentification, passkeys, verrouillage | intégration ; unitaire pour les refus de chaque use case | les dossiers d'intégration `Security/` et `Auth/`, `tests/Integration/H.Infrastructure.Auth.IntegrationTests` |
@@ -75,7 +75,7 @@ Une feature qui apporte un risque à elle ajoute une ligne ici.
   écritures se rencontrent ; un test qui lit chaque membre de chaque réponse que sert la feature.
 - **Contrat :** les codes de la feature, en lignes de [la référence de l'API](../reference/api.md#error-codes),
   et la référence OpenAPI réécrite par `dotnet cleanarch openapi` et lue pendant la revue.
-- **Bout en bout :** rien, sauf si la feature change ce que la pile fait tourner : un nouveau service, un mail,
+- **Bout en bout :** rien, sauf si la feature change ce que la pile fait tourner : un nouveau service, un e-mail,
   un relais.
 - **Rien** pour la composition, le refus par défaut ou les conventions de dossiers : les tests sur toute la
   surface prennent la feature en compte.
@@ -113,11 +113,11 @@ Hors de Windows, `test`, `check`, `coverage` et `verify` laissent de côté un p
 le nomment avant et après le passage, comme le dit
 [les tests qui ne tournent que sous Windows](build-et-ci.md#les-tests-qui-ne-tournent-que-sous-windows).
 
-Chaque projet d'intégration démarre un conteneur PostgreSQL et un host pour toute la suite, et chaque classe
-rejoint une même collection : les tests se lancent donc l'un après l'autre. `IntegrationTestBase` remet à zéro la base, la
-boîte aux lettres, le log capturé et l'horloge avant chaque test ; `TestDatabase` vide les schémas qu'il liste, et un schéma qu'il ne liste pas
-laisse fuir des lignes dans le test suivant. La suite `Storage/` démarre le stockage d'objets que la pile fait
-tourner, sur l'image que `ComposeImages.Of` lit dans `docker-compose.yml`.
+Chaque projet d'intégration démarre un conteneur PostgreSQL et un host pour toute la suite, et chaque classe rejoint
+une même collection : les tests se lancent donc l'un après l'autre. `IntegrationTestBase` remet à zéro la base, la
+boîte aux lettres, le journal capturé et l'horloge avant chaque test ; `TestDatabase` vide les schémas qu'il liste, et
+un schéma qu'il ne liste pas laisse fuir des lignes dans le test suivant. La suite `Storage/` démarre le stockage
+d'objets que la pile fait tourner, sur l'image que `ComposeImages.Of` lit dans `docker-compose.yml`.
 
 `global.json` désigne Microsoft.Testing.Platform comme exécuteur : chaque projet de test est une application
 console, et la plateforme lance les modules que liste la solution. Un projet de test absent de `Haversack.slnx`
@@ -144,10 +144,10 @@ docker rm -f $(docker ps -aq --filter label=org.testcontainers=true)
 vérifie que celle de chaque host tourne sous un autre utilisateur que root et n'expose que le port 8080, démarre
 la pile sous un nom de projet à elle, et attend que chaque host qui sert du HTTP réponde à `/health` depuis
 l'extérieur, puisqu'aucun host .NET ne déclare de healthcheck. La commande lance ensuite la suite, affiche les
-logs de la pile en cas d'échec, et supprime la pile avec ses volumes. `--keep-stack` la laisse tourner, et
+journaux de la pile en cas d'échec, et supprime la pile avec ses volumes. `--keep-stack` la laisse tourner, et
 `--wait-timeout` borne chaque attente, à 300 secondes par défaut. La pile de développement garde ses données,
 mais elle occupe les mêmes ports : l'arrêter d'abord. Un host qui ne sert pas de HTTP, comme un worker, est vu
-en marche une fois la pile démarrée, et rien de plus : qu'il termine ou non une passe se voit dans ses logs, pas
+en marche une fois la pile démarrée, et rien de plus : qu'il termine ou non une passe se voit dans ses journaux, pas
 dans cette vérification.
 
 La suite lit les ports dans l'environnement, puis dans `.env.example`, comme le fait Compose : une variable
@@ -160,7 +160,7 @@ pour qu'un dépôt devienne lisible en quelques secondes.
 | Classe de test | Risque qu'elle tient |
 |---|---|
 | `StackTests` | la pile démarre, migre et se déclare prête ; une route non mappée est refusée avec le code de problème de l'API |
-| `SessionTests` | le mail d'inscription atteint Mailpit avec un code qui crée le compte ; la connexion, `/auth/me`, le rafraîchissement et la déconnexion fonctionnent sur la vraie pile, et le jeton de rafraîchissement est refusé après la déconnexion |
+| `SessionTests` | l'e-mail d'inscription atteint Mailpit avec un code qui crée le compte ; la connexion, `/auth/me`, le rafraîchissement et la déconnexion fonctionnent sur la vraie pile, et le jeton de rafraîchissement est refusé après la déconnexion |
 | `FileTransferTests` | un dépôt sur l'autorisation signée atteint le stockage d'objets, la passe d'inspection se lance, et le contenu revient par son URL signée |
 | `WebAppTests` | chaque application web sert sa page et relaie `/api` vers l'API |
 
@@ -174,13 +174,12 @@ un test rouge.
 ## Le smoke test de charge
 
 `tests/Load/smoke.js` fait monter dix utilisateurs virtuels de k6 contre une pile en marche, sous des seuils qui
-décrivent un système cassé : moins de 1 % de requêtes en échec, 99 % de vérifications réussies, et le 95e
-centile sous dix secondes. Sa préparation inscrit un compte, le vérifie avec le code du mail que garde mailpit,
-lu par l'API de mailpit comme un utilisateur le lit, et se connecte ; chaque utilisateur lit ensuite les
-endpoints de santé et une page de la première feature d'exemple que contient le projet, listes de tâches, notes
-ou fichiers. Un `429` y compte comme une réponse : tous les utilisateurs envoient depuis une seule adresse,
-au-delà de ce que le limiteur de débit lui accorde. Le limiteur répond avant la vérification du jeton et de la
-route : la préparation lit donc d'abord une page, et arrête le passage si elle n'obtient pas un `200`.
+décrivent un système cassé : moins de 1 % de requêtes en échec, 99 % de vérifications réussies, et le 95e centile sous
+dix secondes. Sa préparation inscrit un compte, le vérifie avec le code de l'e-mail que garde Mailpit, lu par l'API de
+Mailpit comme un utilisateur le lit, et se connecte ; chaque utilisateur lit ensuite les endpoints de santé et une
+page de fichiers. Un `429` y compte comme une réponse : tous les utilisateurs envoient depuis une seule adresse,
+au-delà de ce que le limiteur de débit lui accorde. Le limiteur répond avant la vérification du jeton et de la route :
+la préparation lit donc d'abord une page, et arrête le passage si elle n'obtient pas un `200`.
 
 ```bash
 k6 run -e BASE_URL=http://localhost:8080 -e MAILPIT_URL=http://localhost:8025 tests/Load/smoke.js
@@ -279,7 +278,7 @@ rouge, rétablir le code, et vérifier que l'échec nommait bien ce qui était v
 | Un projet de présentation n'ouvre ses éléments internes qu'à ses propres tests unitaires | un `InternalsVisibleTo` chacun |
 | Une partie retirée emporte ses faits, jamais un fichier de test dont les autres faits tiennent encore | le fait qui a besoin de la partie s'en va, les faits voisins restent |
 | Les routes anonymes sont testées sur l'uniformité de leurs réponses, pas seulement sur le refus | `LoginUniformityTests` |
-| Un changement d'identifiants se prouve en rejouant le jeton en circulation | `SecurityStampRotationTests` |
+| Un changement d'identifiants de connexion se prouve en rejouant le jeton en circulation | `SecurityStampRotationTests` |
 
 Les appels async passent `TestContext.Current.CancellationToken` ; les arguments génériques de NSubstitute
 utilisent `Arg.Any<CancellationToken>()`.
@@ -303,8 +302,8 @@ utilisent `Arg.Any<CancellationToken>()`.
   `Options/` masque `Options.Create` : utiliser `new OptionsWrapper<T>(…)`.
 - Une cérémonie de passkey a besoin d'un en-tête `Origin`, que TestServer n'envoie pas ; `PasskeyTestSupport`
   l'ajoute.
-- Un mail de compte part après la réponse : un test le lit donc avec `RequireLastEmailToAsync`, qui attend que
-  la file se vide, et appelle `Fixture.SettleMailAsync()` avant d'affirmer qu'aucun mail n'est parti.
+- Un e-mail de compte part après la réponse : un test le lit donc avec `RequireLastEmailToAsync`, qui attend que
+  la file se vide, et appelle `Fixture.SettleMailAsync()` avant d'affirmer qu'aucun e-mail n'est parti.
 - Un projet de tests unitaires sans aucun test se termine avec le code 8 ; les projets du domaine et de
   l'application ne l'ignorent que tant qu'ils ne contiennent aucun dossier de test.
 - Les fichiers `.cs` sont en UTF-8 avec BOM, et un fichier sans BOM fait échouer `format --check` ; les fichiers

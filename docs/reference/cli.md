@@ -152,7 +152,7 @@ donnent les étapes autour d'elles.
 |---|---|
 | `add web-app` | installe le paquet de templates à la version qu'enregistre `cleanarch.json`, lance `dotnet new cleanarch-webapp`, fait les modifications que son `README.md` liste hors de ses dossiers quand le framework les demande, enregistre l'application dans `cleanarch.json`, puis crée l'application avec la CLI officielle de son framework |
 | `add web-package` | la même chose avec `cleanarch-webpackage`, qui n'a rien à créer ; elle existe une fois que `cleanarch.json` enregistre un espace de travail web |
-| `add presentation` | la même chose avec `cleanarch-presentation` : les modifications que liste son `README.md`, l'enregistrement dans `cleanarch.json`, puis ses pages |
+| `add presentation` | la même chose avec `cleanarch-presentation` : les modifications que liste son `README.md`, l'enregistrement dans `cleanarch.json`, puis ses pages ; dans ce projet, elle s'arrête avant et laisse ces lignes à [placer à la main](#ce-que-loutil-lit-mot-pour-mot) |
 
 Elles posent les questions du template d'élément et répondent à celles qui portent sur ce projet d'après
 `cleanarch.json`. Chacune prend `--name` (`-n`), `--yes` (`-y`) pour la valeur par défaut de chaque option non
@@ -222,11 +222,11 @@ sont propres à ce projet, `eject` les crée, `adopt` s'exécute avant que l'out
 pas. Une commande que `cleanarch.json` refuse n'a rien à éjecter, et un `tools/<command>.cs` déjà présent n'est
 jamais écrasé.
 
-`dotnet cleanarch adopt` écrit `cleanarch.json` pour un projet généré avant l'outil, d'après ses
-fichiers, et est refusée s'il en existe un ; `--dry-run` l'affiche, et `--template-version` donne la
-version quand `docs/prise-en-main/vue-d-ensemble.md` ne la nomme plus. Elle lit `targetFramework` dans
-`Directory.Build.props`, et n'écrit rien quand ce fichier n'en fixe aucun. Elle enregistre `agentFilesExample`
-à `false` : les lignes qu'écrit cette option sont à remplacer par l'équipe, donc aucun fichier ne dit qu'elle a été
+`dotnet cleanarch adopt` écrit `cleanarch.json` pour un projet généré avant l'outil, d'après ses fichiers, et est
+refusée s'il en existe un ; `--dry-run` l'affiche, et `--template-version` donne la version, que la commande cherche
+sinon dans la page getting-started/overview du template, absente ici sous ce nom. Elle lit `targetFramework` dans
+`Directory.Build.props`, et n'écrit rien quand ce fichier n'en fixe aucun. Elle enregistre `agentFilesExample` à
+`false` : les lignes qu'écrit cette option sont à remplacer par l'équipe, donc aucun fichier ne dit qu'elle a été
 donnée.
 
 ## Prendre une version plus récente
@@ -261,15 +261,15 @@ restent donc tels quels, sinon une commande échoue ou écrit au mauvais endroit
 
 | Page | Texte gardé | Qui le lit |
 |---|---|---|
-| [API](api.md) | les titres `Routes`, `Error codes`, `Files` et `Resources`, l'amorce `Under` devant un préfixe, la valeur `any`, les en-têtes de tableau | `add feature`, `add use-case`, les tests d'architecture |
-| [Configuration](configuration.md) | les titres `Files` et `Beyond the sections`, le titre de chaque section, les en-têtes de tableau qui commencent par `Key` | `add setting`, les tests d'architecture |
+| [API](api.md) | les titres `Routes`, `Error codes`, `Files` et `Resources`, l'amorce `Under` devant un préfixe, la valeur `any`, les en-têtes de tableau, et le titre qui porte le nom de code d'une feature générée, comme `Gadgets` | `add feature`, `add use-case`, les tests d'architecture |
+| [Configuration](configuration.md) | les titres `Files` et `Beyond the sections`, le titre de chaque section, les en-têtes de tableau qui commencent par `Key`, et le titre qui porte le nom de code d'une feature générée | `add setting`, les tests d'architecture |
 
 Une ligne qu'un générateur ajoute arrive en anglais : la traduire dans le même changement. Il écrit la page d'une
 feature sous le nom du code, qui est en anglais : la renommer en français, puis lancer `dotnet cleanarch docs-index`.
 
 `add presentation` place ses lignes dans la documentation en cherchant des phrases anglaises qui n'y sont plus. Il
-s'arrête alors avant de modifier un fichier existant, laisse les fichiers du nouveau projet et liste les lignes à
-placer : les placer à la main, en français dans `docs/`.
+s'arrête alors avant de modifier un fichier existant, rend quand même le code 0, laisse les fichiers du nouveau projet
+et liste les lignes à placer : les placer à la main, en français dans `docs/`.
 
 ## Les pages que l'outil cite sous un autre nom
 

@@ -44,8 +44,8 @@ You need the .NET SDK `global.json` pins and Docker with Compose v2.
 The web workspace also needs Node.js and pnpm (`npm install --global corepack`, then `corepack enable`).
 
 ```bash
-dotnet tool restore                     # once, right after generating, online
-dotnet cleanarch bootstrap              # once, right after generating, online; commit what it writes
+dotnet tool restore                     # once per clone, online
+dotnet cleanarch bootstrap              # once per clone, online; it leaves nothing to commit
 cp .env.example .env
 docker compose up -d --build --wait
 ```
@@ -67,7 +67,7 @@ to the API, the tests and a first feature.
 dotnet cleanarch test --no-integration   # the tests that need no Docker
 dotnet cleanarch verify                  # the whole gate, Docker needed
 dotnet cleanarch help                    # every command and its options
-dotnet cleanarch help verify             # one command alone
+dotnet cleanarch verify --help           # one command alone
 docker compose down                      # stop the stack
 ```
 

@@ -80,7 +80,7 @@ sont ce que le rapport liste sous **Removed**, et ce qui remplace chaque tâche 
    `code-templates/` : une copie dont l'outil plus récent a changé le template avertit, par un message qui
    commence par `warning: `, et écrit toujours depuis la copie. Prendre le changement de l'outil en copiant de
    nouveau le template et en y fusionnant le texte de ce projet avec `git merge-file`, depuis la copie intacte
-   commitée avant sa modification, comme le montre
+   committée avant sa modification, comme le montre
    [changer le code généré](changer-le-code-genere.md#quand-loutil-change-un-template).
 10. Lancer `dotnet cleanarch format`, qui ordonne les directives using comme l'a fait bootstrap, puis
     `dotnet cleanarch verify`.
@@ -209,7 +209,7 @@ Les templates de code de `add event` et de `add setting` ne prennent plus d'indi
 test qu'ils écrivent compose la couche application par `AddApplicationModule` : une copie qui nomme l'indicateur
 est refusée. Copier donc de nouveau le template et y reporter les changements de la copie.
 
-## Un projet qui définit les anciennes clés de mail
+## Un projet qui définit les anciennes clés d'e-mail
 
 Un projet généré avant le déplacement des clés SMTP sous `Email:Smtp`, et de la section Postmark sous `Email`,
 définit les anciennes clés. Son host s'arrête au démarrage et nomme la clé qui remplace chacune de celles qu'il
@@ -230,10 +230,10 @@ trouve encore. Renommer chacune, dans les fichiers appsettings, l'environnement 
 Le rapport liste les anciennes clés qu'un fichier appsettings d'ici définit encore ; une valeur définie dans
 l'environnement ou dans un déploiement est à chercher par vous.
 
-## Un projet qui confirme les adresses par un lien envoyé par mail
+## Un projet qui confirme les adresses par un lien envoyé par e-mail
 
 Un projet généré avant le code d'inscription crée un compte quand une adresse s'inscrit, et confirme l'adresse
-quand son titulaire ouvre un lien reçu par mail. La version plus récente ne crée aucun compte tant que l'adresse
+quand son titulaire ouvre un lien reçu par e-mail. La version plus récente ne crée aucun compte tant que l'adresse
 n'a pas prouvé un code qui lui est envoyé
 ([inscription](../features/comptes.md#inscription-et-confirmation-de-ladresse-e-mail)). Un projet généré avant elle
 devrait la prendre, et faire à la main ce que le rapport ne peut pas faire :
@@ -246,7 +246,7 @@ devrait la prendre, et faire à la main ce que le rapport ne peut pas faire :
    l'environnement et du déploiement, `CONFIRM_EMAIL_URL` sous Compose comprise : plus rien ne les lit. La
    nouvelle section `Registration` n'a besoin d'aucune valeur.
 4. Remplacer la page `/confirm-email` d'un front par une étape de sa page d'inscription qui demande le code reçu
-   par mail, comme le dit [le contrat des pages](../features/comptes.md#les-pages-quouvrent-les-liens-des-e-mails) :
+   par e-mail, comme le dit [le contrat des pages](../features/comptes.md#les-pages-quouvrent-les-liens-des-e-mails) :
    `register/verify` prend le code avec le `registrationId` et connecte le compte.
 
 Un lien envoyé avant la mise à niveau n'ouvre plus rien : `confirm-email` et `resend-confirmation-email`

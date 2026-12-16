@@ -34,7 +34,7 @@ portent les migrations.
 | `files` | `StoredFiles`, `StoredFileTags`, `ContentSweepCheckpoints` | `AppDbContext` |
 | `platform` | `IdempotencyKeys` | `AppDbContext` |
 | `public` | `__EFMigrationsHistory` du contexte métier | `AppDbContext` |
-| `identity` | `User`, `Role`, `UserRoles`, `UserClaims`, `UserLogins`, `RoleClaims`, `UserTokens`, `RefreshTokens`, `RefreshTokenFamilies`, `UserPasskeys`, `SpentPasskeyCeremonies`, `SpentExternalTokens`, `SecurityEvents`, `DataProtectionKeys`, et sa propre `__EFMigrationsHistory` | `AuthDbContext` |
+| `identity` | `User`, `Role`, `UserRoles`, `UserClaims`, `UserLogins`, `RoleClaims`, `UserTokens`, `RefreshTokens`, `RefreshTokenFamilies`, `UserPasskeys`, `SpentPasskeyCeremonies`, `SpentExternalTokens`, `PendingRegistrations`, `SecurityEvents`, `DataProtectionKeys`, et sa propre `__EFMigrationsHistory` | `AuthDbContext` |
 
 Chaque contexte déclare les noms de ses schémas sous forme de constantes, et chaque table nomme son schéma
 dans sa propre configuration : aucun schéma par défaut n'est donc fixé, et un mapping ne peut pas glisser dans
@@ -75,14 +75,14 @@ identifiant ou par la lecture d'une liste. Un agrégat que le scope a retiré re
 lecture par identifiant ne répond rien et la lecture d'une liste l'omet, bien que sa ligne reste dans la table
 jusqu'à ce que la sauvegarde la supprime.
 
-La feature n'écrit à la main ni la carte d'identité des agrégats ni leur report sur les lignes. Son repository
+La feature n'écrit à la main ni la carte d'identité des agrégats ni leur flush sur les lignes. Son repository
 dérive d'`AggregateRepository`, dont `LoadOrTrack` interroge d'abord le tracker et ne mappe une ligne que pour
 un agrégat que le scope n'a pas rencontré. Son tracker dérive d'`AggregateTracker`, à qui sont donnés la
 colonne de version du record et le `WriteTo` du mapper, et sert le repository et les intercepteurs de
 sauvegarde comme une seule instance par scope, par `IAggregateTracker<TAggregate, TRecord>`. À la sauvegarde,
 le tracker écrit chaque agrégat vivant sur sa ligne, saute celui que le scope a retiré, et nomme la version à
 laquelle l'agrégat a été lu : une écriture concurrente est donc un conflit. `AggregateTrackerFlushTests` tient
-ce report, et `SharedInstanceRegistrationTests` l'instance unique.
+ce flush, et `SharedInstanceRegistrationTests` l'instance unique.
 
 Le mapper est total dans un sens : tout ce qui est stocké devient donc de l'état du domaine. Sur une ligne
 suivie, il écrit les colonnes du domaine et laisse la version et les marques d'audit tranquilles : c'est donc
@@ -99,16 +99,16 @@ Trois intercepteurs de `SaveChanges` s'exécutent, dans l'ordre où le contexte 
 
 | Intercepteur | Rôle |
 |---|---|
-| Report des agrégats | écrit chaque agrégat suivi sur ses lignes, avant qu'EF calcule son diff |
+| Flush des agrégats | écrit chaque agrégat suivi sur ses lignes, avant qu'EF calcule son diff |
 | Marques d'audit | pose `CreatedAt`, `CreatedBy`, `LastModifiedAt`, `LastModifiedBy` sur ce qui a changé |
 | Publication des événements du domaine | collecte les événements des agrégats préparés, et les publie après le commit, celui d'une transaction explicite quand il y en a une |
 
-Ce sont des intercepteurs plutôt que des étapes de l'unité de travail : un `SaveChangesAsync()` isolé reporte
-et publie donc aussi, tandis que le `SaveChanges()` synchrone est refusé ([ADR
+Ce sont des intercepteurs plutôt que des étapes de l'unité de travail : un `SaveChangesAsync()` isolé écrit les
+agrégats et publie donc aussi, tandis que le `SaveChanges()` synchrone est refusé ([ADR
 0002](../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md)). Le contexte métier attache les trois par
 `UseAggregateFlushing`, `UseAuditStamping` et `UseDomainEventDispatch`. Aucun code sous `src` n'appelle le
-`SaveChanges()` synchrone sur aucun contexte, et un test d'architecture le tient. Le contexte d'identité n'en
-attache aucun : il n'a ni agrégat ni ligne auditée.
+`SaveChanges()` synchrone sur aucun contexte, et un test d'architecture le tient. Le contexte d'identité n'en attache
+aucun : il n'a ni agrégat ni ligne auditée.
 
 Les marques notent l'acteur que nomme `IAuditActor` : l'appelant dans une requête, personne dans une tâche de
 fond ([Mécanismes partagés](mecanismes-partages.md#appelant-courant-et-acteur-daudit) dit qui répond). Une écriture
@@ -146,12 +146,11 @@ enregistre `IContextUnitOfWork<TContext>` pour lui, et le module métier enregis
 sur le sien. Une frontière non typée pourrait faire le commit des écritures d'un contexte par un autre et
 annoncer un succès avec zéro ligne.
 
-Certaines écritures n'appartiennent pas à la requête, et font leur commit sur un contexte à elles : une
-réservation d'idempotence doit survivre quoi que fasse le use case qui suit. Les stores d'ASP.NET Core
-Identity font leur commit en rendant la main, et émettre, renouveler ou révoquer un jeton de rafraîchissement
-fait le commit de l'unité de travail de la requête, parce qu'un droit accordé doit être durable avant que sa
-valeur quitte le processus. Le renouvellement d'un jeton de rafraîchissement est une transaction à lui seul,
-rejouée en entier sur une panne passagère.
+Certaines écritures n'appartiennent pas à la requête, et font leur commit sur un contexte à elles : une réservation
+d'idempotence doit survivre quoi que fasse le use case qui suit. Les stores d'ASP.NET Core Identity font leur commit
+en rendant la main, et émettre, remplacer par rotation ou révoquer un jeton de rafraîchissement fait le commit de
+l'unité de travail de la requête, parce qu'un droit accordé doit être durable avant que sa valeur quitte le processus.
+La rotation d'un jeton de rafraîchissement est une transaction à lui seul, rejouée en entier sur une panne passagère.
 
 ## Supprimer retire les lignes
 
@@ -178,14 +177,13 @@ bien qu'un écrivain qui perd une course entre son chargement et son commit ne t
 `concurrency.conflict`. Rien ne le retente : réappliquer une décision prise sur un état qui n'existe plus est
 justement la mise à jour perdue que la version empêche.
 
-Une mise à jour en masse écrit sans passer par le pipeline de sauvegarde : `ExecuteUpdate` ne met aucune
-version dans sa clause `WHERE`, elle écrase donc tout ce dont un autre appelant a fait le commit depuis.
-`VersionedBulkUpdateTests` refuse `ExecuteUpdate` et `ExecuteUpdateAsync` sur un record dont la configuration
-appelle `IsVersion()`, quelle que soit la base, pour que le code d'une feature passe de l'une à l'autre sans
-changement ; une table sans version garde ses mises à jour en masse. Il lit le record que nomme chaque appel
-et les configurations qui appellent elles-mêmes `IsVersion()` : il manque donc une mise à jour en masse dont
-la cible est un paramètre générique laissé ouvert, et une version fixée par une extension que partagent les
-configurations.
+Une mise à jour en masse écrit sans passer par le pipeline de sauvegarde : `ExecuteUpdate` ne met aucune version dans
+sa clause `WHERE`, elle écrase donc tout ce dont un autre appelant a fait le commit depuis. `VersionedBulkUpdateTests`
+refuse `ExecuteUpdate` et `ExecuteUpdateAsync` sur un record dont la configuration appelle `IsVersion()`, quelle que
+soit la base, pour que le code d'une feature passe de l'une à l'autre sans changement ; une table sans version garde
+ses mises à jour en masse. Il lit le record que nomme chaque appel et les configurations qui appellent elles-mêmes
+`IsVersion()` : il laisse donc passer une mise à jour en masse dont la cible est un paramètre générique laissé ouvert,
+et une version fixée par une extension que partagent les configurations.
 
 Une sauvegarde qui enfreint un index unique est transformée de la même façon en `UniquenessConflictException`,
 à laquelle répond `409` `uniqueness.conflict`. Un store qui a un message à lui pour une clé donnée (un nom
@@ -198,7 +196,7 @@ mise à jour ou une suppression `concurrency.conflict`, bien que l'écriture soi
 après le `409` la voit. C'est une limite connue, pas un comportement voulu : distinguer les deux demanderait
 une ligne écrite par chaque transaction et recherchée en cas de doute, ce qu'une unité de travail générique ne
 peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, comme
-le fait le renouvellement du jeton de rafraîchissement avec le `verifySucceeded` d'EF.
+le fait la rotation du jeton de rafraîchissement avec le `verifySucceeded` d'EF.
 `LostCommitAcknowledgementTests` tient la limite : une correction le change donc en même temps que ce
 paragraphe.
 
@@ -210,12 +208,13 @@ feature](../guides/ajouter-une-feature.md#la-générer) ; dans une feature qui n
 écriture gagne. Un conflit est refusé plutôt que fusionné, ce qui reste juste jusqu'à ce qu'un client ait
 besoin de changements fusionnés, comme quand plusieurs personnes modifient un même document à la fois.
 
-La propriété fait partie de la lecture : une requête nomme le propriétaire dans son prédicat, si bien que la
-ligne d'un autre utilisateur ne quitte jamais la base et reçoit exactement la même réponse qu'une ligne
-absente. Une commande charge un agrégat possédé par son propriétaire et son identifiant ensemble, par le
-`GetAsync(ownerId, id, cancellationToken)` de son repository, et répond le même `404` quand rien ne revient ;
-un agrégat que tient déjà l'unité de travail est rendu sous le même prédicat. `OwnedAggregateLoadTests` refuse
-un port qui charge un agrégat possédé sans le propriétaire.
+La propriété fait partie de la lecture : une requête nomme le propriétaire dans son prédicat, si bien que la ligne
+d'un autre utilisateur ne quitte jamais la base et reçoit exactement la même réponse qu'une ligne absente. Une
+commande charge un agrégat possédé par son propriétaire et son identifiant ensemble, par le `GetAsync(ownerId, id,
+cancellationToken)` de son repository, et répond le même `404` quand rien ne revient ; un agrégat que tient déjà
+l'unité de travail est rendu sous le même prédicat. `OwnedAggregateLoadTests` refuse un port qui charge un agrégat
+possédé sans le propriétaire. Le contenu d'un espace suit la même idée avec l'espace à la place du propriétaire
+([accès aux espaces](acces-aux-espaces.md)).
 
 ## Texte et temps
 

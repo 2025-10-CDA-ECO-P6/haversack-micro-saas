@@ -4,10 +4,10 @@ Written by `dotnet cleanarch docs-index` from the frontmatter of each page:
 edit the pages, then run it again.
 
 - [Décisions](README.md) - Pourquoi un ADR est un dernier recours, quand un choix en mérite un malgré tout, comment les ADR sont numérotés et remplacés, et quelles décisions ce projet contient.
-- [0001. Le domaine n'est pas mappé par EF](0001-le-domaine-n-est-pas-mappe-par-ef.md) - Accepted. Pourquoi EF mappe des records de lignes et jamais les types du domaine, et comment un agrégat est persisté par des lignes, un mapper et un store.
+- [0001. Le domaine n'est pas mappé par EF](0001-le-domaine-n-est-pas-mappe-par-ef.md) - Accepted. Pourquoi EF mappe des records de lignes et jamais les types du domaine, et comment un agrégat est persisté par des lignes, un mapper et un tracker.
 - [0002. Les événements après le commit, sans outbox](0002-les-evenements-apres-le-commit-sans-outbox.md) - Accepted. Pourquoi les événements du domaine sont publiés dans le processus après le commit, au plus une fois, sans outbox ni nouvelle tentative.
 - [0003. Les use cases sont des messages Mediator, et les ports sont explicites](0003-les-use-cases-sont-des-messages-mediator-et-les-ports-sont-explicites.md) - Accepted. Pourquoi un use case est un message Mediator et son handler, et pourquoi les ports d'une feature restent des interfaces explicites.
-- [0004. La propriété est dans la requête](0004-la-propriete-est-dans-la-requete.md) - Accepted. Pourquoi le propriétaire est dans le prédicat de chaque requête, si bien que l'enregistrement d'un autre appelant répond 404 exactement comme un enregistrement absent.
+- [0004. La propriété est dans la requête](0004-la-propriete-est-dans-la-requete.md) - Accepted. Pourquoi le propriétaire est dans le prédicat de chaque requête, si bien que la ligne d'un autre appelant répond 404 exactement comme une ligne absente.
 - [1000. Sans compte, l'app marche sans serveur](1000-sans-compte-l-app-marche-sans-serveur.md) - Accepted. Pourquoi l'app sans compte fonctionne entièrement dans le navigateur, avec des contrôles simples, et laisse au serveur la vérification complète.
 - [1001. Passer au compte est un import](1001-passer-au-compte-est-un-import.md) - Accepted. Pourquoi un espace local rejoint le compte une seule fois, en entier et dans un seul sens, au lieu d'être synchronisé.
 - [1002. Tout contenu est un document](1002-tout-contenu-est-un-document.md) - Accepted. Pourquoi un scénario, une scène, un personnage ou une note sont un même objet, avec un type facultatif, et non des classes séparées.

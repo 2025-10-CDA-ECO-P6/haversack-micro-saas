@@ -41,7 +41,7 @@ modules et n'implémente que ce qui lit sa requête. Un port auquel plusieurs fe
 ## Un port d'écriture
 
 La feature `<A>` change un état que possède la feature `<B>`, et le changement fait partie de l'opération de `<A>` :
-les deux sont commités, ou aucun ne l'est.
+les deux sont committés, ou aucun ne l'est.
 
 1. Déclarer le port dans le dossier d'application de `<B>`,
    `src/Application/H.Application/Features/<B>/Ports/<Capability>/I<Capability>.cs`, comme le disent
@@ -63,7 +63,7 @@ les deux sont commités, ou aucun ne l'est.
    committer par `IUnitOfWork` : les lignes des deux features vivent dans le contexte métier, donc ce seul commit
    enregistre les deux, et les événements levés par l'agrégat de `<B>` sont publiés après lui.
 5. Tester le service de `<B>` avec des doublures du repository de `<B>`, un test par statut ; tester le handler de
-   `<A>` avec une doublure du port, y compris avec un statut qui refuse et ne laisse rien de commité.
+   `<A>` avec une doublure du port, y compris avec un statut qui refuse et ne laisse rien de committé.
 
 Quand plusieurs features répondent chacune à la même demande, le port est déclaré une seule fois, sous
 `Common/Ports/` de `Haversack.Application.Core`, et chaque propriétaire l'implémente ; l'appelant prend toutes les
@@ -112,7 +112,7 @@ consommateur d'un événement listé retire donc son entrée.
 
 La livraison se fait au plus une fois, dans le processus, sans outbox et sans nouvel essai. Un consommateur qui lève
 une exception est journalisé en `Error`, avec le nom du consommateur et celui de l'événement, et sauté ; les autres
-consommateurs de l'événement s'exécutent quand même, et l'opération qui l'a levé a déjà commité et répondu. Un
+consommateurs de l'événement s'exécutent quand même, et l'opération qui l'a levé a déjà fait son commit et répondu. Un
 événement se perd aussi quand le processus s'arrête entre le commit et le consommateur. Une réaction dont la perte
 compterait a donc un balayage derrière elle : une tâche sous bail qui rétablit le même effet à partir de l'état
 stocké, si bien que l'événement ne fait que la rendre rapide ([les tâches de fond](../features/taches-de-fond.md)).

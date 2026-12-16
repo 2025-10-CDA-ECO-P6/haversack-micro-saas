@@ -91,12 +91,12 @@ d'une tâche de fond sans attendre. Il est enregistré une fois, lit l'UTC, et c
 UTC : une colonne qui mêle des valeurs locales et UTC rend toute comparaison fausse en silence. Un use case
 lit l'horloge et passe `now` à l'agrégat, qui ne lit jamais l'heure lui-même.
 
-Un instant qu'envoie un client est le même instant avec un autre décalage, et il atteint le stockage en UTC :
-le `timestamptz` de PostgreSQL refuse un `DateTimeOffset` dont le décalage n'est pas zéro, et les autres
-fournisseurs stockeraient une colonne qui mêle les décalages. Un agrégat qui prend un tel instant le garde par
-`ToUniversalTime()` (`Reminder.DueAt`), un service sur un store le fait là où il reçoit l'instant
-(l'expiration d'une clé d'accès), et une requête le fait là où elle analyse un filtre ou décode une clé de
-curseur. L'instant n'est jamais altéré, seul son décalage l'est, et une réponse le porte toujours en UTC.
+Un instant qu'envoie un client est le même instant avec un autre décalage, et il atteint le stockage en UTC : le
+`timestamptz` de PostgreSQL refuse un `DateTimeOffset` dont le décalage n'est pas zéro, et les autres fournisseurs
+stockeraient une colonne qui mêle les décalages. Un agrégat qui prend un tel instant le garde par `ToUniversalTime()`,
+un service sur un store le fait là où il reçoit l'instant, et une requête le fait là où elle analyse un filtre ou
+décode une clé de curseur. L'instant n'est jamais altéré, seul son décalage l'est, et une réponse le porte toujours en
+UTC.
 
 Dans les tests, le module en mémoire la remplace par un `FakeTimeProvider`, qui n'avance que sur ordre.
 

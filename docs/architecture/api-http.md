@@ -27,7 +27,7 @@ sert pas.
 
 L'API se décrit par un document OpenAPI par version, généré par `Microsoft.AspNetCore.OpenApi`. En
 Development, le document est servi sur `/openapi/v1.json` et Scalar l'affiche sur `/scalar`. Ses résumés
-viennent de la documentation XML des controllers et des contrats, que le générateur ne lit que dans l'assembly
+viennent de la documentation XML des contrôleurs et des contrats, que le générateur ne lit que dans l'assembly
 qui appelle `AddOpenApi` : cet appel reste dans l'`ApiComposition.cs` de l'API.
 
 Le contrat relu est ce document, versionné dans le dépôt sous
@@ -50,14 +50,16 @@ Chaque échec est un document de problème avec un `code` stable en notation poi
 `code`, jamais sur la prose de `detail`, qui ne fait pas partie du contrat. Une même situation répond toujours
 le même statut et le même code, sur chaque endpoint.
 
-La ressource d'un autre utilisateur reçoit exactement la même réponse qu'une ressource absente, `404`, jamais
-`403` : un `403` confirmerait que l'identifiant existe.
+La ressource d'un autre utilisateur reçoit exactement la même réponse qu'une ressource absente, `404`, jamais `403` :
+un `403` confirmerait que l'identifiant existe. Pour le contenu d'un espace, c'est [l'accès à
+l'espace](acces-aux-espaces.md#404-ou-403) qui décide : `404` si l'appelant ne voit pas la ressource, `403` s'il la
+voit et que seule l'action lui est refusée.
 
 Un `401` demande au client de rafraîchir son jeton d'accès et de réessayer, avec une exception : un `401` dont
 le `WWW-Authenticate` porte `error="insufficient_user_authentication"` (RFC 9470) demande une nouvelle
 connexion, puisqu'un rafraîchissement garde l'heure de l'ancienne. Seule une opération qui
 [réauthentifie](../features/authentification.md#réauthentification) le répond. Un jeton d'accès dont la session a
-pris fin, par une déconnexion ou un changement d'identifiants, répond `401` à sa requête suivante, et le
+pris fin, par une déconnexion ou un changement d'identifiants de connexion, répond `401` à sa requête suivante, et le
 rafraîchissement qui suit aussi : le client se connecte de nouveau
 ([sessions](../features/authentification.md#sessions)).
 
@@ -186,12 +188,13 @@ Les métadonnées vivent dans le corps, que chaque client analyse déjà : `item
 
 ### Tri et filtres
 
-Les champs triables sont une liste autorisée que chaque feature déclare dans son `ICollectionPolicy`, avec son
-tri par défaut, ses tailles de page et son nombre de termes. Un nom de champ est ramené à sa forme canonique
-d'après la liste autorisée dans l'application, et la persistance le transforme en colonne par la table de tri
-de la feature, qui lève une exception sur un champ qu'elle ne contient pas : aucune chaîne de l'appelant
-n'atteint donc une requête. Chaque champ triable a un index qui commence par `OwnerId` et finit par `Id`, et
-`Id` ferme chaque `ORDER BY` : des lignes de clés égales n'échangent donc jamais leur place entre deux pages.
+Les champs triables sont une liste autorisée que chaque feature déclare dans son `ICollectionPolicy`, avec son tri par
+défaut, ses tailles de page et son nombre de termes. Un nom de champ est ramené à sa forme canonique d'après la liste
+autorisée dans l'application, et la persistance le transforme en colonne par la table de tri de la feature, qui lève
+une exception sur un champ qu'elle ne contient pas : aucune chaîne de l'appelant n'atteint donc une requête. Chaque
+champ triable a un index qui commence par `OwnerId`, ou par l'espace pour le contenu d'un espace ([ADR
+1004](../decisions/1004-l-acces-passe-par-l-espace.md)), et qui finit par `Id` ; et `Id` ferme chaque `ORDER BY` : des
+lignes de clés égales n'échangent donc jamais leur place entre deux pages.
 
 Les filtres sont des paramètres de requête typés, jamais un langage d'expressions : une grammaire que le
 client compose est un planificateur de requêtes, une surface d'injection et une chute de performance que ce
@@ -211,10 +214,10 @@ position, et la page 500 coûte ce que coûte la page 1. Elle ne répond pas de 
 tout l'ensemble des correspondances, et permet un seul terme de tri, sur un champ que la politique déclare
 apte au curseur ; un champ qui peut être nul ne l'est jamais.
 
-Le curseur est opaque mais non signé : il ne porte que des valeurs d'une ligne déjà servie à l'appelant, et la
-requête filtre toujours sur le propriétaire. Il est lié en dernier, selon l'ordre pour lequel il a été émis :
-un curseur envoyé avec un autre tri, ou avec la pagination par décalage, est refusé, et un curseur falsifié
-répond `cursor.invalid`, jamais un `500`.
+Le curseur est opaque mais non signé : il ne porte que des valeurs d'une ligne déjà servie à l'appelant, et la requête
+filtre toujours sur le propriétaire, ou sur l'espace. Il est lié en dernier, selon l'ordre pour lequel il a été émis :
+un curseur envoyé avec un autre tri, ou avec la pagination par décalage, est refusé, et un curseur falsifié répond
+`cursor.invalid`, jamais un `500`.
 
 ## En-têtes de cache
 

@@ -6,7 +6,7 @@ description: <description>
 
 # <Feature> : acceptation
 
-Aucun de ces scénarios n'a encore de test. Les étiquettes relient chaque scénario à sa story et à ses règles.
+Aucun de ces scénarios n'a encore de test. Les repères `@` relient chaque scénario à sa story et à ses règles.
 
 ## US-NN-NN — <Story>
 

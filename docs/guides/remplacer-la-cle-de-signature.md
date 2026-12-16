@@ -30,7 +30,7 @@ valider les jetons demande plutôt une clé asymétrique et un jeu de clés publ
 |---|---|
 | Un jeton d'accès | accepté jusqu'à son expiration tant que sa clé figure dans `Jwt:PreviousKeys`, refusé une fois la clé retirée |
 | Un jeton de rafraîchissement | rien : c'est une valeur aléatoire stockée hachée, jamais signée avec la clé, donc chaque session survit ([sessions](../features/authentification.md#sessions)) |
-| Une clé d'accès, ou un cookie de session que garde un host à rendu serveur | rien : une clé d'accès est une valeur aléatoire stockée hachée, et un cookie est protégé par les clés Data Protection de son host ; aucun des deux n'est signé avec cette clé |
+| Un cookie de session que garde un host à rendu serveur | rien : il est protégé par les clés Data Protection de son host, jamais signé avec cette clé |
 
 Une clé qui a fuité est l'exception : les jetons qu'elle a signés doivent cesser de marcher aussitôt, donc elle
 ne va jamais dans `Jwt:PreviousKeys`. Définir la nouvelle `Jwt:Key` seule ; un appelant refusé avec `401` se

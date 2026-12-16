@@ -38,7 +38,7 @@ il y a moins de cinq minutes.
 | POST | `/confirm-email` † | 410 | Anonyme. Retirée : répond `auth.emailConfirmation.retired` et ne fait rien. |
 | POST | `/resend-confirmation-email` † | 410 | Anonyme. Retirée : répond `auth.emailConfirmation.retired` et ne fait rien. |
 | POST | `/login` † | 200 | Anonyme. `status` vaut `authenticated` (avec `tokens`) ou `twoFactorRequired` (avec `challengeToken`). |
-| POST | `/login/two-factor` † | 200 | Anonyme. Le défi et un code ou un code de secours ; répond comme `login`. |
+| POST | `/login/two-factor` † | 200 | Anonyme. Le défi et un code ou un code de récupération ; répond comme `login`. |
 | POST | `/login/external` † | 200 | Anonyme. `provider`, `idToken` et le `nonce` dont le jeton porte le SHA-256, facultatif pour un fournisseur dont `RequireNonce` vaut `false` ; répond comme `login`, plus `accountCreated`. |
 | POST | `/passkeys/sign-in/options` † | 200 | Anonyme. Les options de `navigator.credentials.get()` et l'`authenticationState` scellé. |
 | POST | `/passkeys/sign-in` † | 200 | Anonyme. L'assertion et l'état ; toujours `authenticated`. |
@@ -56,7 +56,7 @@ il y a moins de cinq minutes.
 | POST | `/confirm-email-change` † | 204 | `newEmail` et `token`, tirés du lien reçu par e-mail. |
 | POST | `/delete-account` † | 204 | Réauthentifie ; le compte et ses sessions disparaissent aussitôt. |
 | POST | `/two-factor/setup` † | 200 | Prépare une clé ; change le tampon de sécurité, donc se reconnecter avant de confirmer. |
-| POST | `/two-factor/confirm` † | 200 | Le mot de passe actuel, vérifié comme le ferait une réauthentification, et un code ; arme le facteur, renvoie dix codes de secours, met fin à toutes les autres sessions. |
+| POST | `/two-factor/confirm` † | 200 | Le mot de passe actuel, vérifié comme le ferait une réauthentification, et un code ; arme le facteur, renvoie dix codes de récupération, met fin à toutes les autres sessions. |
 | POST | `/two-factor/disable` † | 204 | Réauthentifie, code compris ; met fin à toutes les autres sessions. |
 | POST | `/passkeys/register/options` † | 200 | Les options de `navigator.credentials.create()` et le `registrationState` scellé. |
 | POST | `/passkeys/register` † | 200 | L'identifiant de connexion (credential), l'état, un nom facultatif ; réauthentifie. |

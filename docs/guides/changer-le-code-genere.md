@@ -38,7 +38,7 @@ dossier.
    consigne la version de l'outil dont elle vient et le SHA-256 de ce texte. La commande n'écrase jamais un fichier :
    un template déjà copié est listé comme gardé.
 
-3. Commiter les copies intactes, puis les modifier dans le langage décrit [plus bas](#le-langage). Le premier commit
+3. Committer les copies intactes, puis les modifier dans le langage décrit [plus bas](#le-langage). Le premier commit
    est la base dont une fusion ultérieure a besoin, comme le dit
    [prendre le changement de l'outil](#quand-loutil-change-un-template).
 
@@ -488,7 +488,7 @@ Un `code-templates/manifest.json` que l'outil ne peut pas lire donne aussi un av
 `code-templates/manifest.json`, écrite à la main au lieu d'être copiée, n'est jamais comparée.
 
 Pour prendre le changement, mettre la copie de côté, copier de nouveau le template, et y reporter les changements de
-ce projet. Quand la copie intacte a été commitée avant d'être modifiée, ce commit contient la base d'une fusion à
+ce projet. Quand la copie intacte a été committée avant d'être modifiée, ce commit contient la base d'une fusion à
 trois voies, et `git merge-file` fusionne à partir d'elle le texte de ce projet et le nouveau texte de l'outil :
 
 ```bash

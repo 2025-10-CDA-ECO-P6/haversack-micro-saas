@@ -58,8 +58,9 @@ de templates de code, les copies de ce projet là où il en a, comme le disent
   composent toujours chaque host, et sa variable dans `docker-compose.yml` et `.env.example`, vide : Compose refuse
   de démarrer tant qu'elle n'est pas renseignée. Un secret n'a jamais de valeur dans un fichier suivi par git.
 
-Ce qui reste à faire à la main : l'étape 4, la phrase qui dit dans chaque cellule Notes ce que la clé change, la
-valeur du secret dans `dotnet user-secrets` ou dans l'environnement, et une valeur pour tout test qui démarre un host.
+Ce qui reste à faire à la main : l'étape 4, la traduction en français des lignes écrites dans la référence de la
+configuration, la phrase qui dit dans chaque cellule Notes ce que la clé change, la valeur du secret dans `dotnet
+user-secrets` ou dans l'environnement, et une valeur pour tout test qui démarre un host.
 
 Là où le `ApplicationModule` du projet ne contient pas de `AddApplicationModule`, suivre les étapes à la main.
 

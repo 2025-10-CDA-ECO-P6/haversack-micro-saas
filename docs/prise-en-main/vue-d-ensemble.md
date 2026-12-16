@@ -64,11 +64,12 @@ Pour changer une valeur, retirer la partie à la main ou l'ajouter :
 - `dotnet cleanarch add web-app`, `dotnet cleanarch add web-package` et
   `dotnet cleanarch add presentation`, lancées à la racine du projet, demandent les mêmes parties et les ajoutent
   à ce projet.
-- `dotnet new cleanarch-presentation -n <Name> --framework blazor-server --project-name Haversack`
-  ajoute un projet de présentation (`mcp`, `avalonia`, `wpf`, ou `worker` avec `-n Worker`, marchent aussi). Donner
-  les valeurs `--auth`, `--examples`, `--files` et `--database` de ce projet quand ce ne sont pas celles par défaut ;
-  ensuite, `dotnet cleanarch add presentation --name <Name>` ajoute, hors du dossier du nouveau projet, les lignes
-  que liste le README écrit dans ce dossier, enregistre le projet et crée ses pages.
+- `dotnet new cleanarch-presentation -n <Name> --framework blazor-server --project-name Haversack` ajoute un projet de
+  présentation (`mcp`, `avalonia`, `wpf`, ou `worker` avec `-n Worker`, marchent aussi). Donner les valeurs `--auth`,
+  `--examples`, `--files` et `--database` de ce projet quand ce ne sont pas celles par défaut ; ensuite, lancer
+  `dotnet cleanarch add presentation --name <Name>`. Ici, cette commande s'arrête avant de modifier un fichier
+  existant, même si elle rend le code 0, et liste les lignes à placer à la main ([la
+  raison](../reference/cli.md#ce-que-loutil-lit-mot-pour-mot)).
 
 ## Pourquoi il commence ainsi
 

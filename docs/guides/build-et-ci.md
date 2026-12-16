@@ -73,18 +73,16 @@ Un changement est terminé quand ceci passe, sans dérogation :
 dotnet cleanarch verify
 ```
 
-La commande refuse de démarrer tant qu'un contexte n'a pas de migration, puis lance la vérification de l'index
-de la documentation, la restauration, `format --check`, le build, les tests, la vérification d'écart des
-migrations pour chaque contexte, et la liste des vulnérabilités. Le plancher de couverture est une commande à
-part, `coverage`. Quand le projet contient le client .NET, elle lance `openapi --check` après `verify`, pour
+La commande refuse de démarrer tant qu'un contexte n'a pas de migration, puis s'arrête à la première étape qui
+échoue ; [l'outil du projet](../reference/cli.md) donne la liste et l'ordre. Le plancher de couverture est une
+commande à part, `coverage`. Quand le projet contient le client .NET, elle le compare à la référence OpenAPI, pour
 qu'un changement de contrat sans son client régénéré échoue : la vérification régénère le client dans un dossier
 temporaire avec le Kiota qu'épingle le manifeste des outils, et échoue sur toute différence avec le `Generated/`
-commité. Avec un espace de travail web, elle lance ensuite `pnpm install --frozen-lockfile` et compare
-`src/Web/packages/api-client/src/generated/schema.ts` à ce qu'écrit `openapi-typescript` depuis la référence
-OpenAPI, pour qu'un changement de contrat sans `pnpm api` échoue avec un message qui nomme cette commande, puis
-`pnpm audit`, et, une fois que `cleanarch.json` enregistre l'espace de travail, `pnpm lint`, `pnpm test` et
-`pnpm build`. Ces étapes ont besoin de Node.js et de pnpm : sans pnpm, `verify` s'arrête avant elles et dit
-comment l'installer, et aucune option ne les saute.
+committé. Avec un espace de travail web, elle compare `src/Web/packages/api-client/src/generated/schema.ts` à ce
+qu'écrit `openapi-typescript` depuis la référence OpenAPI, pour qu'un changement de contrat sans `pnpm api` échoue
+avec un message qui nomme cette commande. Les étapes du web passent avant la restauration et le build de la solution.
+Elles ont besoin de Node.js et de pnpm : sans pnpm, `verify` s'arrête avant elles et dit comment l'installer, et
+aucune option ne les saute.
 
 Sur une machine à court de mémoire, `-m:<N>` limite `restore`, `build`, `test`, `coverage` et `verify` à N nœuds
 MSBuild et N projets de test en même temps, comme dans `dotnet cleanarch verify -m:4`.
@@ -122,7 +120,7 @@ l'outil et garde les directives que l'outil écrit.
 | `S2068` | `.editorconfig` `src/Infrastructure/H.Infrastructure.Core/Common/Contexts/DefaultConnectionString.cs` | La valeur de repli, à la conception, de la base Compose locale, pas un secret. |
 | `S2326` | `.editorconfig` `src/Infrastructure/H.Infrastructure.Core/Common/Saving/IContextUnitOfWork.cs` | `TContext` est un marqueur qui donne un générique fermé par contexte. |
 | `S3267` | `.editorconfig` `src/Infrastructure/H.Infrastructure.Persistence/Features/Files/Rows/Mapping/StoredFileMapper.cs` | Une réconciliation avec deux effets de bord, pas un filtre. |
-| `S2139` | `.editorconfig` `src/Presentation/H.Api/Common/Hosting/DevelopmentDatabaseExtensions.cs` | L'amorçage de la base de développement écrit une fois un log critique, puis fait échouer le démarrage. |
+| `S2139` | `.editorconfig` `src/Presentation/H.Api/Common/Hosting/DevelopmentDatabaseExtensions.cs` | L'amorçage de la base de développement écrit une fois une ligne de journal critique, puis fait échouer le démarrage. |
 | `S1075` | `.editorconfig` `src/Presentation/H.Presentation.Core/Http/Errors/ProblemTypes.cs` | La base par défaut des types de problème, sur le domaine réservé `.example` ; `ProblemTypesOptions.BaseUri` la remplace. |
 | `generated_code`, `IDE0005` | `.editorconfig` `**/Migrations/*.cs` | `dotnet ef` écrit les migrations, et une migration qu'une base a appliquée n'est jamais réécrite. |
 | `generated_code` | `.editorconfig` `**/Generated/**.cs` | Kiota écrit le dossier `Generated/` du client .NET, et `openapi` le réécrit en entier. |
@@ -147,12 +145,14 @@ sur un BOM ou un CR, et `format` retire les deux.
 |---|---|---|
 | `.github/workflows/ci.yml` | push et pull request vers `main` ou `develop`, et lancement manuel | restauration, format, build, chaque projet de test de la solution, tests avec la couverture et le plancher, et l'analyse Sonar autour d'eux quand elle est configurée ; la vérification de l'index de la documentation que `verify` lance en premier ; le manifeste Compose ; chaque image que Compose construit, celle de chaque host sans privilèges et n'exposant que 8080, puis la pile, la suite de bout en bout contre elle et le smoke test du navigateur avec une application web |
 | `.github/workflows/load.yml` | chaque semaine, et lancement manuel | le smoke test de charge contre la pile démarrée depuis `.env.example` |
-| `.github/workflows/release.yml` | une étiquette `v*.*.*` | de nouveau la vérification du format, le build et les tests, les bundles de migration, et une image par service que Compose construit, celle de chaque host et de chaque application web, poussée vers GHCR |
+| `.github/workflows/release.yml` | un tag git `v*.*.*` | de nouveau la vérification du format, le build et les tests, les bundles de migration, et une image par service que Compose construit, celle de chaque host et de chaque application web, poussée vers GHCR |
 | `.github/workflows/codeql.yml` | push et pull request vers `main` ou `develop`, et chaque semaine | l'analyse de code CodeQL des sources C#, lues sans build, et du TypeScript de `src/Web` ; les alertes arrivent dans l'onglet Security du dépôt |
 | `.github/workflows/web.yml` | push et pull request vers `main` ou `develop`, et lancement manuel | dans `src/Web` : installation figée, lint, test, build, et un échec quand le client de l'API diffère du document de l'API ; une image par application |
+| `.github/workflows/docs-site.yml` | pull request vers `main` ou `develop` qui touche une page, et lancement manuel | construit le site de la documentation et contrôle ses liens ; seul le lancement manuel publie |
+
 
 CodeQL lit le C# sans le construire : il ne répète donc pas le build que lance `ci.yml`, et ne voit pas non plus
-ce qu'un build génère. La sortie d'un générateur de source n'est pas analysée ; le client Kiota commité et les
+ce qu'un build génère. La sortie d'un générateur de source n'est pas analysée ; le client Kiota committé et les
 migrations le sont.
 
 Le smoke test de charge se lance chaque semaine et à la demande, jamais sur un changement : les temps d'une
@@ -208,10 +208,10 @@ laisse de côté [ceux qui ne tournent que sous Windows](#les-tests-qui-ne-tourn
 
 ## Release
 
-Pousser une étiquette comme `v1.2.3`. La release relance la vérification du format, le build et les tests sur
+Pousser un tag git comme `v1.2.3`. La release relance la vérification du format, le build et les tests sur
 une restauration neuve, qui relit les avis de sécurité, puis publie vers GHCR une image par service que Compose
 construit, celle de chaque host et de chaque application web, du nom du service, chacune en `1.2.3`, `1.2`, `1`
-et `latest` (une étiquette de préversion ne déplace jamais `latest`), multi-architecture, avec un SBOM et une
+et `latest` (un tag de préversion ne déplace jamais `latest`), multi-architecture, avec un SBOM et une
 attestation de provenance signée, et téléverse les bundles de migration construits depuis le même commit. Elle
 n'a besoin d'aucun secret hormis `GITHUB_TOKEN`. Appliquer les bundles vous revient :
 [le déploiement](deploiement.md#les-migrations-à-la-release).
@@ -244,7 +244,7 @@ le plancher. La chaîne d'outils, l'épinglage et Dependabot sont des lignes de
 | Paquets NuGet | `Directory.Packages.props` |
 | Le SDK, comme plancher | `global.json` |
 | Les outils .NET | `.config/dotnet-tools.json` |
-| Images de conteneur et actions | leur digest ou leur SHA de commit, à côté de l'étiquette |
+| Images de conteneur et actions | leur digest ou leur SHA de commit, à côté du tag |
 | Node, pnpm et les paquets web | `src/Web/.node-version`, `src/Web/package.json`, `src/Web/pnpm-lock.yaml` |
 
 `NodeVersionTests` tient Node.js à une seule version : l'image `node` du Dockerfile de chaque application web

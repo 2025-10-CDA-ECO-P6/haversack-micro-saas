@@ -27,7 +27,7 @@ and code, then the ADRs in `docs/decisions/`, then the pages, then the tables in
 
 | When | Run |
 |---|---|
-| Once, right after generating | `dotnet tool restore`, then `dotnet cleanarch bootstrap`; commit what it writes |
+| Once per clone | `dotnet tool restore`, then `dotnet cleanarch bootstrap`; it leaves nothing to commit |
 | While you work | `dotnet cleanarch check`: format, build and tests of what you touched |
 | Over the whole tree, without Docker | `dotnet cleanarch test --no-integration` |
 | After creating or moving a file | `dotnet cleanarch format` |

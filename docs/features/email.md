@@ -16,7 +16,7 @@ Chaque e-mail passe par un seul port, `IEmailSender`
 
 | `Email:Transport` | Adaptateur | Réglages qu'il lit |
 |---|---|---|
-| `Smtp` (par défaut) | MailKit sur SMTP | `Email:Smtp` : hôte, port, sécurité, identifiants |
+| `Smtp` (par défaut) | MailKit sur SMTP | `Email:Smtp` : hôte, port, sécurité, identifiants de connexion |
 | `Postmark` | l'API HTTP de Postmark | `Email:Postmark` : jeton du serveur, flux |
 | `None` | aucun | rien |
 
