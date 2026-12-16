@@ -35,7 +35,7 @@ Une même personne peut être MJ dans un espace et joueur dans un autre.
 | Gratuit | `FREE` | L'offre d'un compte à sa création. |
 | Pro | `PRO` | L'offre payante, vendue après le MVP. À l'écran, toujours « Pro » (AR-21) : ni « Premium », ni « Payant ». |
 | Migration | — | Copier les espaces du mode local vers le compte, espace par espace ; chaque espace passe en entier ou pas du tout. |
-| Confirmation de migration | — | L'écran qui montre les espaces trouvés dans le navigateur et demande une confirmation avant de les importer. Les maquettes et les cas d'utilisation l'appellent aussi « gate de migration » ou « gate de reconnaissance ». |
+| Confirmation de migration | — | L'écran qui montre les espaces trouvés dans le navigateur et demande une confirmation avant de les importer. Les maquettes et les parcours l'appellent aussi « gate de migration » ou « gate de reconnaissance ». |
 
 Les limites de chaque offre sont dans la [vision](../../conception/vision/vision.md#3-modèle-de-monétisation).
 
@@ -154,5 +154,5 @@ Un identifiant ne change jamais et ne se réutilise pas.
 | AR-NN | Un choix d'interface | [Interface](interface.md) |
 | H1 à H5 | Une hypothèse que le MVP met à l'épreuve | [Vision](../../conception/vision/vision.md#23-ce-que-le-mvp-doit-démontrer) |
 
-Une règle dont la source est « Décision de décembre 2026 » n'a pas d'ancien identifiant : qui l'a choisie, et pourquoi, est
+Une règle dont la source est « Décision de décembre 2026 » n'a pas d'autre source : qui l'a choisie, et pourquoi, est
 dans [les décisions](../../conception/decisions-produit.md).

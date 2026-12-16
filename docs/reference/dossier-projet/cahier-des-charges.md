@@ -26,8 +26,8 @@ sauvegarder et à changer d'appareil. Le MVP couvre les trois besoins d'un coup,
 |---|---|
 | MJ sans compte | Préparer et mener une partie sur son appareil |
 | MJ avec un compte | Tout ce qui précède, en ligne, et partager |
-| Joueur membre | Lire ce qui est partagé et la fiche de son personnage. Il faut un compte |
-| Joueur invité | Lire la même chose, pour une session et les 24 heures qui suivent sa fin |
+| Joueur membre | Lire ce qui est partagé, la fiche de son personnage et l'historique des sessions. Il faut un compte |
+| Joueur invité | Lire ce qui est partagé et la fiche de son personnage, sans l'historique, pour une session et les 24 heures qui suivent sa fin |
 
 Au MVP, les joueurs n'écrivent rien.
 
@@ -120,14 +120,15 @@ flowchart LR
     PREP["Préparation<br/>(espace partagé)"]
     PERSO["Espace personnel<br/>(préparation seule)"]
     VUE["Vue session<br/>(configuration, en direct, consultation)"]
-    JOUEUR["Surface du joueur<br/>(entrée par un lien)"]
+    JOUEUR["Surface du joueur<br/>(entrée par un lien, ou par<br/>le tableau de bord pour un membre)"]
 
     TRANS --> TAB
     TAB --> PREP
     TAB --> PERSO
     TRANS -.->|"noter une idée sans compte"| PERSO
     TAB -->|"reprendre une session"| VUE
-    PREP -->|"lancer la session"| VUE
+    TAB -->|"ouvrir un espace où l'on joue"| JOUEUR
+    PREP -->|"lancer la session, revoir une session passée"| VUE
     VUE -.->|"ce que le MJ partage"| JOUEUR
 ```
 

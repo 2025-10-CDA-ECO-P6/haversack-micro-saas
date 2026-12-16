@@ -166,9 +166,9 @@ est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui 
 | [spaces](../../features/spaces/domaine.md#ports) | Que peut faire cet appelant dans cet espace ? (`ISpaceAccess`) | library, sessions, search, canal en direct |
 | spaces | Quels espaces cet appelant peut-il ouvrir ? | Une feature qui lit sur plusieurs espaces |
 | spaces | Quels joueurs, membres et invités, ont accès à cette session ? | sessions |
-| spaces | Quels espaces existent encore ? | library, pour rattraper un événement perdu |
+| spaces | Quels espaces existent, et de quel type, par petits lots ? | library, pour créer les dossiers manquants et retirer le contenu d'un espace effacé |
 | [library](../../features/library/domaine.md#ports) | Ce document est-il un personnage de cet espace ? | spaces |
-| library | Lire les documents visibles, les dossiers, vérifier un scénario | sessions |
+| library | Lire les documents visibles d'une liste, d'un dossier ou de tout l'espace ; les dossiers ; vérifier un scénario | sessions |
 | library | Créer ou partager un document, avec l'épinglage, en une fois | sessions |
 | library | Quels documents et dossiers existent encore ? | sessions et spaces, pour rattraper un événement perdu |
 | library | Chercher par titre parmi les documents visibles | search |
@@ -208,7 +208,9 @@ flowchart LR
     SES -->|"signal : la vue a changé"| RT
 ```
 
-Seul `UserAccountDeleted` existe dans le code. Un événement sans destinataire n'est pas dessiné. Ce qui se
+Seul `UserAccountDeleted` existe dans le code. Un événement sans destinataire n'est pas dessiné. Le canal reçoit
+les événements de spaces lui-même ou par sessions, selon l'endroit où vivra son code
+([à décider](../../architecture/temps-reel.md#ce-qui-reste-à-décider)). Ce qui se
 passe quand un événement se perd est dans la page de domaine de chaque feature.
 
 ## Déploiement

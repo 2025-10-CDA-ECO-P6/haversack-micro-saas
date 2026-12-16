@@ -36,6 +36,7 @@ vos données.
 | Données | Pourquoi | Base légale (à valider) |
 |---|---|---|
 | Adresse e-mail, mot de passe haché ou lien avec Google | Ouvrir votre compte et vous connecter | Contrat |
+| Adresse e-mail et langue | Vous prévenir si un espace dont vous êtes membre est effacé | À valider |
 | Nom d'affichage | Vous présenter aux personnes de vos espaces | Contrat |
 | Espaces, documents, sessions, fichiers | Vous fournir le service | Contrat |
 | Heure, adresse IP et navigateur lors des connexions et des changements de sécurité | Protéger les comptes | Intérêt légitime |
@@ -74,7 +75,8 @@ lui (à valider). Adressez-vous d'abord à lui, ou à nous si vous ne pouvez pas
 ## Si vous supprimez votre compte
 
 La suppression est immédiate et définitive. Votre compte et vos espaces disparaissent, y compris les espaces
-partagés dont vous êtes propriétaire : les autres membres n'y auront plus accès.
+partagés dont vous êtes propriétaire : les autres membres n'y auront plus accès. Un e-mail vous confirme la
+suppression, et un autre prévient les membres de ces espaces.
 
 ## Qui voit vos données
 

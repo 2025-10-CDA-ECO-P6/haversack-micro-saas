@@ -20,14 +20,14 @@ Une vue change de mode, elle ne se recharge pas. Ce principe sert NFR-PERF-01, N
 
 Un espace est une campagne (`CAMPAIGN`), un one-shot (`ONE_SHOT`) ou l'espace personnel (`PERSONAL`).
 L'espace personnel mène seulement à la préparation : il n'a ni session ni joueurs. Le joueur entre à part,
-par un lien. Le mode local n'est pas un écran : c'est un état de toutes les surfaces du MJ, tant qu'il n'a
-pas de compte.
+par un lien ; devenu membre, il retrouve aussi ses espaces au tableau de bord. Le mode local n'est pas un
+écran : c'est un état de toutes les surfaces du MJ, tant qu'il n'a pas de compte.
 
 | Déterminant | Ce qu'il impose | Source |
 |---|---|---|
 | Le contenu appartient à un espace | L'espace est le passage obligé vers le contenu | UC-01, UC-02 |
 | Le MJ retrouve tous ses espaces au même endroit | Un tableau de bord de plusieurs espaces, espace personnel compris | UC-02 |
-| Le MJ lance depuis sa campagne, le joueur entre par un lien | Deux entrées séparées | UC-06, UC-09 |
+| Le MJ lance depuis sa campagne, le joueur entre par un lien la première fois | Deux entrées séparées | UC-06, UC-09 |
 | Un MJ peut mener plusieurs campagnes à la fois | Le tableau de bord est nécessaire, pas un confort | [Parcours d'Antoine](../../conception/parcours/parcours-05-antoine.md) |
 
 La surface joueur est construite à part. Ce n'est pas la vue du MJ avec des éléments cachés (NFR-CONF-01).
@@ -78,7 +78,7 @@ flowchart TD
 
     subgraph Joueur["Surface joueur"]
         LienSession["Lien de session reçu"]
-        LienCampagne["Lien de campagne reçu"]
+        LienEspace["Lien d'espace reçu"]
         Nom["Accès par lien<br/>saisie du nom"]
         VueJoueur["Vue joueur"]
         RechercheJoueur["Recherche du joueur"]
@@ -87,6 +87,7 @@ flowchart TD
 
     Accueil -->|"Commencer sans compte"| Perso
     Accueil -->|"Reprendre mon travail"| Tableau
+    Accueil -->|"Déjà connecté"| Tableau
     Accueil -->|"Créer un compte"| Inscription
     Accueil -->|"Se connecter"| Connexion
     Inscription <--> Connexion
@@ -104,10 +105,12 @@ flowchart TD
     Gate -->|"Migrer"| Tableau
     Gate -->|"Plus tard"| Tableau
     Tableau -->|"Migration remise à plus tard"| Gate
+    Gate <-->|"Terminer une session locale"| Live
     ChoixNom -->|"Venu d'un accès invité"| VueJoueur
 
     Tableau <--> Profil
     Profil <-->|"Supprimer"| Suppression
+    Suppression -->|"Gérer un espace"| Parametres
     Suppression -->|"Compte supprimé"| Accueil
     Profil -->|"Se déconnecter"| Accueil
 
@@ -115,6 +118,7 @@ flowchart TD
     Creation -->|"Espace créé"| Campagne
     Tableau <-->|"Ouvrir"| Perso
     Tableau <-->|"Ouvrir l'espace"| Campagne
+    Tableau <-->|"Ouvrir un espace où l'on joue"| VueJoueur
     Tableau -->|"Reprendre la session"| Live
     Tableau <-->|"Espaces supprimés"| Corbeille
 
@@ -139,21 +143,27 @@ flowchart TD
     Config -->|"Lancer la session"| Live
     Live -->|"Terminer"| Closed
     Closed --> Campagne
+    Campagne -->|"Sessions passées"| Closed
+    Campagne <-->|"Sessions passées"| Archivee
     Closed -.->|"Archiver"| Archivee
     Live -->|"Créer à la volée"| Rapide
     Closed -->|"Ajouter après coup"| Rapide
 
     Live -.->|"Génère"| LienSession
-    Parametres -.->|"Génère"| LienCampagne
+    Parametres -.->|"Génère"| LienEspace
     LienSession -->|"Sans compte"| Nom
     LienSession -->|"Connecté"| VueJoueur
+    LienSession -->|"Connecté, session complète"| Erreur
     LienSession -->|"Lien inutilisable"| Erreur
-    LienCampagne -->|"Connecté, devient membre"| VueJoueur
-    LienCampagne -->|"Sans compte"| Inscription
-    LienCampagne -->|"Compte non connecté"| Connexion
-    LienCampagne -->|"Lien inutilisable"| Erreur
-    Inscription -->|"Venu d'un lien de campagne"| VueJoueur
-    Connexion -->|"Venu d'un lien de campagne"| VueJoueur
+    LienEspace -->|"Connecté, devient membre"| VueJoueur
+    LienEspace -->|"Sans compte"| Inscription
+    LienEspace -->|"Compte non connecté"| Connexion
+    LienEspace -->|"Connecté, table complète"| Erreur
+    LienEspace -->|"Lien inutilisable"| Erreur
+    Inscription -->|"Venu d'un lien d'espace"| VueJoueur
+    Connexion -->|"Venu d'un lien d'espace"| VueJoueur
+    Inscription -->|"Lien d'espace, table complète"| Erreur
+    Connexion -->|"Lien d'espace, table complète"| Erreur
     Nom -->|"Crée un accès invité personnel"| VueJoueur
     Nom -->|"Session complète"| Erreur
     Live -.->|"Partage en direct"| VueJoueur
@@ -165,7 +175,7 @@ flowchart TD
     classDef joueur fill:#dcfce7,stroke:#22c55e,color:#111
     classDef commun fill:#fef9c3,stroke:#eab308,color:#111
     class Tableau,Creation,Perso,Campagne,Dossiers,EditeurDoc,EditeurScenario,Recherche,Parametres,Membres,Corbeille,Config,Live,Closed,Rapide,Archivee mj
-    class LienSession,LienCampagne,Nom,VueJoueur,RechercheJoueur,Erreur joueur
+    class LienSession,LienEspace,Nom,VueJoueur,RechercheJoueur,Erreur joueur
     class Accueil,Inscription,Code,ChoixNom,Connexion,LienMdp,NouveauMdp,Gate,Profil,Suppression commun
 ```
 
@@ -176,11 +186,11 @@ Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'
 - **Suppression de compte.** On y arrive par le profil, jamais directement du tableau de bord.
 - **Dossiers.** La vue campagne montre déjà les dossiers. L'écran de navigation par dossiers sert à les
   organiser : renommer, réordonner, supprimer, déplacer un document.
-- **Du joueur vers le compte.** La création de compte est la seule sortie de la surface joueur, depuis la
-  saisie du nom comme depuis la vue joueur.
+- **Du joueur vers le compte.** Pour un invité, la création de compte est la seule sortie de la surface joueur, depuis
+  la saisie du nom comme depuis la vue joueur. Un joueur membre revient au tableau de bord, d'où il ouvre son profil.
 - **Liens.** Un lien de session crée un accès propre à chaque joueur, que le MJ peut révoquer sans toucher
-  aux autres. Un lien de campagne fait de la personne un membre : il demande un compte (RB-09-11).
-- **Inscription depuis un lien de campagne.** Le code reçu par e-mail et le choix du nom s'y
+  aux autres. Un lien d'espace fait de la personne un membre : il demande un compte (RB-09-11).
+- **Inscription depuis un lien d'espace.** Le code reçu par e-mail et le choix du nom s'y
   intercalent aussi ; la flèche est abrégée.
 
 Un nouveau compte sans donnée locale arrive sur la création d'une campagne (UC-10) ; s'il s'est inscrit
@@ -193,33 +203,33 @@ Tous visent le grand écran et la tablette (AR-07). Pour les parcourir, ouvrir
 [les maquettes](../../conception/ux/maquettes/README.md) : les liens du tableau mènent au HTML de chacune, que GitHub
 affiche en code et non en image.
 
-| Écran | Pour | Espaces | Cas d'utilisation | Feature |
-|---|---|---|---|---|
-| [Accueil](../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html) | Tous | — | UC-01, UC-10 | local-mode |
-| [Inscription](../../conception/ux/maquettes/sv1-transversaux/inscription/inscription.dc.html) | Tous | — | UC-10, UC-01 | accounts |
-| [Saisie du code](../../conception/ux/maquettes/sv1-transversaux/saisie-code/saisie-code.dc.html) | Tous | — | UC-10 | accounts |
-| [Connexion](../../conception/ux/maquettes/sv1-transversaux/connexion/connexion.dc.html) | Tous | — | UC-10 | accounts |
-| [Nouveau mot de passe](../../conception/ux/maquettes/sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html) | Tous | — | UC-10 | accounts |
-| [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | UC-10 | accounts |
-| [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | UC-10 | accounts |
-| [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | UC-10, UC-01 | local-mode |
-| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ | Tous | UC-02 | spaces |
-| [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | UC-02 | spaces |
-| [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | UC-02 à UC-06, UC-08, UC-11 | spaces |
-| [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | UC-02, UC-06, UC-11 | spaces |
-| [Membres d'un espace](../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html) | MJ | Partagés | UC-11 | spaces |
-| [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | UC-01, UC-04 | spaces |
-| [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | UC-05 | library |
-| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ, avec un compte | Tous | UC-02, UC-04 | spaces, library |
-| [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | UC-04, UC-07 | library |
-| [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | UC-03 | library |
-| [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | UC-14 | search |
-| [Vue session MJ](../../conception/ux/maquettes/sv-session/vue-session-mj/vue-session-mj.dc.html) | MJ | Partagés | UC-06, UC-07, UC-08, UC-14 | sessions |
-| [Création rapide](../../conception/ux/maquettes/sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | MJ | Partagés | UC-07 | sessions |
-| [Accès par lien](../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | Joueur | Partagés | UC-09 | sessions |
-| [Vue joueur](../../conception/ux/maquettes/sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | Joueur | Partagés | UC-12, UC-06 | sessions |
-| [Recherche du joueur](../../conception/ux/maquettes/sv5-joueur/recherche-joueur/recherche-joueur.dc.html) | Joueur | Partagés | UC-14 | search |
-| [Erreur d'accès](../../conception/ux/maquettes/sv5-joueur/erreur-acces/erreur-acces.dc.html) | Joueur | Partagés | UC-09 | sessions |
+| Écran | Pour | Espaces | Feature |
+|---|---|---|---|
+| [Accueil](../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html) | Tous | — | local-mode |
+| [Inscription](../../conception/ux/maquettes/sv1-transversaux/inscription/inscription.dc.html) | Tous | — | accounts |
+| [Saisie du code](../../conception/ux/maquettes/sv1-transversaux/saisie-code/saisie-code.dc.html) | Tous | — | accounts |
+| [Connexion](../../conception/ux/maquettes/sv1-transversaux/connexion/connexion.dc.html) | Tous | — | accounts |
+| [Nouveau mot de passe](../../conception/ux/maquettes/sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html) | Tous | — | accounts |
+| [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | accounts |
+| [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | accounts |
+| [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | local-mode |
+| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ, joueur membre | Tous | spaces |
+| [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | spaces |
+| [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | spaces |
+| [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | spaces |
+| [Membres d'un espace](../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html) | MJ | Partagés | spaces |
+| [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | spaces |
+| [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | library |
+| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ, avec un compte | Tous | spaces, library |
+| [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | library |
+| [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | library |
+| [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | search |
+| [Vue session MJ](../../conception/ux/maquettes/sv-session/vue-session-mj/vue-session-mj.dc.html) | MJ | Partagés | sessions |
+| [Création rapide](../../conception/ux/maquettes/sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | MJ | Partagés | sessions |
+| [Accès par lien](../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | Joueur | Partagés | sessions |
+| [Vue joueur](../../conception/ux/maquettes/sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | Joueur | Partagés | sessions |
+| [Recherche du joueur](../../conception/ux/maquettes/sv5-joueur/recherche-joueur/recherche-joueur.dc.html) | Joueur | Partagés | search |
+| [Erreur d'accès](../../conception/ux/maquettes/sv5-joueur/erreur-acces/erreur-acces.dc.html) | Joueur | Partagés | sessions |
 
 La vue session MJ est l'écran prioritaire : elle porte l'hypothèse H2. Sans maquette à ce jour : le
 choix du nom et la présentation de l'offre Pro.
@@ -256,7 +266,8 @@ Un arbitrage qui touche un seul domaine vit avec lui. Les autres sont ici.
 ### AR-01 — Ossature de navigation
 
 **Décision** : tableau de bord, puis espace, puis préparation ou vue session. L'espace personnel mène
-seulement à la préparation, et figure au tableau de bord hors quota. Le joueur entre par un lien.
+seulement à la préparation, et figure au tableau de bord hors quota. Le joueur entre par un lien ; devenu
+membre, il passe aussi par le tableau de bord.
 
 **Raison** : les quatre déterminants de l'[ossature](#ossature) y mènent tous.
 
@@ -379,7 +390,7 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 
 | Composant | Présent | Règle |
 |---|---|---|
-| Accès au compte | Toute surface du MJ | Ouvre le profil. En mode local, propose de créer un compte. Un MJ qui ne passe pas par le tableau de bord le trouve quand même |
+| Accès au compte | Toute surface du MJ | Ouvre le profil. En mode local, propose de créer un compte. Un MJ qui ne passe pas par le tableau de bord le trouve quand même. Un joueur membre le trouve au tableau de bord |
 | Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
 | Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
@@ -393,7 +404,7 @@ seconds de la durée et de la confidentialité des données de l'appareil.
 ## Termes de région
 
 Une région garde le même nom dans toutes les fiches. Un terme du produit suit le glossaire et n'est pas
-renommé ici. Ajouter la ligne à ce tableau avant d'employer un nouveau nom.
+renommé ici. Ajouter à ce tableau tout nouveau nom employé sur plusieurs écrans.
 
 | Région | Sens |
 |---|---|
@@ -417,12 +428,12 @@ renommé ici. Ajouter la ligne à ce tableau avant d'employer un nouveau nom.
 | Liste des documents | Documents du dossier courant, titre et type |
 | Zone d'accès à la vue session | Lance, configure ou reprend la session, depuis la vue campagne |
 | Zone d'accès aux paramètres | Mène aux paramètres, depuis la vue campagne |
-| Zone d'information du lien | Nom de l'espace ou de la session et du MJ, avant la saisie du nom |
+| Zone d'information du lien | Nom de l'espace ou de la session et du MJ, avant la saisie du nom. Le nom du MJ est [à décider](../features/accounts/regles.md#nom-daffichage) |
 | Formulaire de saisie du nom | Le nom d'un invité sans compte, et son attestation des 16 ans |
 | Zone d'information RGPD | Dit à l'invité qui garde quoi, pourquoi, combien de temps, et comment exercer ses droits |
 | Zone de documents partagés | Documents visibles par le joueur, dans la vue joueur |
 | Zone de fiche de personnage | Fiche du personnage associé par le MJ |
-| Zone de notes personnelles | Notes du joueur, après le MVP |
+| Zone de notes du joueur | Ses notes en privé (joueur), après le MVP |
 | Zone de message d'erreur | Même message pour tout lien inutilisable, sans dire pourquoi |
 
 ## Maquettes

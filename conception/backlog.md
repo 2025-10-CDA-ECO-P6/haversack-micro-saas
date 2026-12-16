@@ -133,14 +133,10 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
   R-LIB-45 pour la taille, R-LIB-47 pour l'ordre des blocs.
 - **Contenu** : [l'éditeur de document](../docs/features/library/ecrans.md#éditeur-de-document), avec paragraphe, titre,
   liste, gras et italique.
-- **À trancher au début**, avec une proposition pour chaque point :
-  - **conflit entre deux onglets** : montrer les deux choix « Garder ma version » et « Prendre la version enregistrée ». Le
-    texte écarté reste affiché jusqu'au choix, pour pouvoir le copier ;
-  - **blocs** : un seul bloc de texte pendant la tranche ;
-  - **enregistrement** : deux secondes après la dernière frappe, et en quittant le document ;
-  - **nœuds** : deux niveaux de titre, listes à puces et numérotées ; leur forme JSON suit l'éditeur choisi ;
-  - **onglet fermé hors ligne** : le navigateur avertit avant de fermer. Garder la saisie sur l'appareil vient avec la
-    question de la déconnexion, posée dans [accounts](../docs/features/accounts/regles.md).
+- **Pendant la tranche** : un document a un seul bloc de texte. La forme JSON des nœuds suit l'éditeur choisi.
+- **Décidé** : l'enregistrement (R-LIB-49), le conflit entre deux onglets (R-LIB-48), l'onglet fermé hors ligne
+  (R-LIB-50). Garder la saisie sur l'appareil attend la question posée dans
+  [accounts](../docs/features/accounts/regles.md).
 - **À vérifier** : 1 Mio avec un vrai long scénario.
 - **Terminé quand** : un contenu inconnu est refusé par le serveur, aucun script ne peut s'exécuter, et deux onglets qui
   modifient le même document ne s'écrasent pas en silence.

@@ -1,25 +1,25 @@
 # Décisions de décembre 2026
 
-Les choix faits en reprenant l'ancien corpus : qui a décidé, quand, et pourquoi. Les règles citées « Décision de
-décembre 2026 » viennent d'ici. L'énoncé exact d'une règle reste dans la page `regles.md` de sa feature ; un choix
-d'architecture coûteux à défaire a sa page dans `docs/decisions/`, à partir de 1000.
+Les choix du produit : qui a décidé, quand, et pourquoi. Les règles citées « Décision de décembre 2026 » viennent
+d'ici. L'énoncé exact d'une règle reste dans la page `regles.md` de sa feature ; un choix d'architecture coûteux à
+défaire a sa page dans `docs/decisions/`, à partir de 1000.
+
+**Cette page ne garde que le choix en vigueur.** Quand un choix change, sa ligne est remplacée, dans le même commit que les
+règles et les pages qu'il touche. L'historique est dans git.
 
 ## Qui a décidé
 
-| Mot | Sens |
-|---|---|
-| **Validé** | Le porteur du projet l'a choisi, ou a accepté cette proposition précise |
-| **Reprise** | La règle vient de l'ancien corpus ; elle n'avait pas été recopiée |
+« Validé » veut dire que le porteur du projet l'a choisi, ou a accepté cette proposition précise.
 
 L'assistant de rédaction a proposé une partie de ces choix pour combler un manque. Le porteur les a acceptés en bloc le
-15 décembre, d'après ce tableau. Une règle peut encore changer avant d'être codée : le changement se note ici.
+15 décembre, d'après ce tableau. Une règle peut encore changer avant d'être codée.
 
 ## Offres et espaces
 
 | Choix | Règles | Pourquoi | État |
 |---|---|---|---|
 | Une offre payante existe. Ses limites ne touchent que les espaces en ligne | RB-02-10 | Le mode local reste libre | Validé le 15 décembre |
-| Gratuit : 3 espaces partagés, 500 Mo. Pro : environ 7 € par mois. Le paiement et le gel attendent | RB-02-10 | Chiffres de l'ancien corpus | Validé le 15 décembre |
+| Gratuit : 3 espaces partagés, 500 Mo. Pro : environ 7 € par mois. Le paiement et le gel attendent | RB-02-10 | Raison non notée ; les offres sont dans [la vision](vision/vision.md#3-modèle-de-monétisation) | Validé le 15 décembre |
 | Gratuit : 6 joueurs par session, au lieu de 4. Le chiffre se revoit quand Pro sera vendu | RB-09-21 | [Thomas](decouverte/personas/persona-01-thomas.md), le persona principal, a six joueurs, et personne ne peut acheter Pro pendant le MVP | Validé le 15 décembre |
 | Les 500 Mo comptent les fichiers déposés, corbeille comprise, pas le texte | R-SPA-42 | Le texte pèse peu, et un compteur qui monte en écrivant inquiète | Validé le 15 décembre |
 | Un espace ne se supprime pas pendant une session `LIVE` | R-SPA-40 | Personne ne doit perdre sa partie en cours | Validé le 15 décembre |
@@ -42,7 +42,7 @@ L'assistant de rédaction a proposé une partie de ces choix pour combler un man
 | Le lien de session ne porte pas de personnage : le MJ l'associe à l'arrivée | R-SPA-43 | Toute la table partage le même lien. Un lien par personnage attend l'après-MVP | Validé le 15 décembre |
 | Seul le propriétaire accepte un invité comme membre | R-SPA-37 | Il répond de sa table | Validé le 15 décembre |
 | Un seul nom d'affichage pour tous les espaces | RB-10-16 | Plus simple à comprendre et à effacer | Validé le 15 décembre |
-| Le lien de réinitialisation dure 15 minutes | RB-10-12 | Valeur de l'ancien corpus | Validé le 15 décembre |
+| Le lien de réinitialisation dure 15 minutes | RB-10-12 | Raison non notée | Validé le 15 décembre |
 | L'attestation des 16 ans est aussi demandée avec Google | R-ACC-15 | Même règle pour tous | Validé le 15 décembre |
 
 ## Sessions
@@ -66,14 +66,13 @@ L'assistant de rédaction a proposé une partie de ces choix pour combler un man
 | Deux titres identiques s'importent | R-LOC-36 | Un doublon de titre n'est pas une erreur | Validé le 15 décembre |
 | La copie locale est effacée après un import confirmé | R-LOC-37 | L'appareil peut être partagé | Validé le 15 décembre |
 | Le serveur garde l'empreinte de chaque import. Si la copie locale a changé depuis, elle n'est pas effacée | R-LOC-39 | Une reprise après coupure effaçait sinon les derniers ajouts | Validé le 15 décembre |
-| Un scénario sans dossier choisi va dans le premier dossier prévu pour les scénarios | R-LIB-41 | Règle de l'ancien UC-03, oubliée à la migration | Reprise |
+| Un scénario sans dossier choisi va dans le premier dossier prévu pour les scénarios | R-LIB-41 | Demandé par UC-03 | Validé le 15 décembre |
 | Effacer un document efface ses images, sauf celles qu'un autre document cite encore | R-LIB-43 | Sinon la place ne se libère jamais | Validé le 15 décembre |
 | Un espace archivé arrive archivé | R-LOC-38 | Ne pas l'ajouter à la limite par surprise | Validé le 15 décembre |
 
-## Relecture du 16 décembre
+## Choix du 16 décembre
 
-Les pages laissaient ces points ouverts ou se contredisaient. L'assistant a proposé une réponse à chacun ; le porteur les
-a acceptées ensemble le 16 décembre 2026.
+L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 
 | Choix | Règles | Pourquoi |
 |---|---|---|
@@ -82,6 +81,10 @@ a acceptées ensemble le 16 décembre 2026.
 | On se déconnecte depuis le profil, et on revient à l'accueil | R-ACC-16 | Un seul endroit pour ce qui touche au compte |
 | Un document naît d'un petit formulaire qui demande son titre, puis l'éditeur s'ouvre | R-LIB-44 | Le titre est le seul champ obligatoire, et l'éditeur se code après |
 | Au départ, l'éditeur propose paragraphe, titre, liste, gras et italique | R-LIB-12 | Assez pour écrire ; la liste s'allonge sans rien casser |
+| Deux niveaux de titre, listes à puces et numérotées | R-LIB-12 | Assez pour structurer une page |
+| Si deux onglets se contredisent, le MJ garde sa version ou prend celle enregistrée ; le texte écarté reste affiché jusqu'au choix | R-LIB-48 | Rien ne se perd en silence, sans écrire une fusion |
+| L'enregistrement part deux secondes après la dernière frappe, et en quittant le document | R-LIB-49 | Peu de requêtes, et peu à perdre |
+| Le navigateur avertit avant de fermer un onglet dont la saisie n'est pas partie | R-LIB-50 | La saisie vit dans l'onglet tant que rien ne la garde sur l'appareil |
 | Un document pèse 1 Mio au plus, images à part | R-LIB-45 | Borner une requête. Le chiffre est une proposition, à vérifier avec un vrai long scénario |
 | Les espaces se trient par dernière modification, et non par dernier accès | R-SPA-46 | La date existe déjà ; noter chaque visite serait une donnée personnelle de plus |
 | À la limite d'espaces, « Nouvelle campagne » reste actif et explique la limite | RB-02-12 | Un bouton éteint n'explique rien |
