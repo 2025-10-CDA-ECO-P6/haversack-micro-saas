@@ -37,6 +37,16 @@ public sealed class FeatureDesignPagesTests
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
         TimeSpan.FromSeconds(1));
 
+    private static readonly Regex _outline = new(
+        @"^[ \t]*Plan du scénario ?:(?<name>[^\r\n]*)(?<steps>(?:\r?\n(?![ \t]*(?:Exemples ?:|Scénario ?:|Plan du scénario ?:|@|```))[^\r\n]*)*)(?:\r?\n[ \t]*Exemples ?:[ \t]*\r?\n[ \t]*(?<header>\|[^\r\n]*))?",
+        RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture | RegexOptions.Multiline,
+        TimeSpan.FromSeconds(5));
+
+    private static readonly Regex _variable = new(
+        @"<(?<name>[^>\r\n]+)>",
+        RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
+        TimeSpan.FromSeconds(1));
+
     private static readonly Regex _citation = new(
         @"\bR-[A-Z]{3}-\d+\b",
         RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
@@ -80,6 +90,54 @@ public sealed class FeatureDesignPagesTests
         Dictionary<string, string> empty = Feature();
         empty["a/acceptation.md"] = empty["a/acceptation.md"].Replace("An architecture test.", "", StringComparison.Ordinal);
         Problems(empty).ShouldBe(["a/regles.md: R-LOC-02 has no scenario, and no row under 'Règles sans scénario'"]);
+    }
+
+    [Fact]
+    public void EveryVariableOfAScenarioOutline_HasItsColumn()
+    {
+        string features = Path.Combine(ProjectReferenceGraph.RepositoryRoot, "docs", "features");
+        (string Page, string Text)[] pages = [.. RepositoryTree.SourceFiles(features, _acceptance)
+            .Select(file => (RepositoryTree.Relative(features, file), File.ReadAllText(file)))];
+
+        pages.ShouldContain(page => _outline.IsMatch(page.Text), "the rule reads the acceptance pages and found no outline.");
+
+        pages.SelectMany(page => OutlineProblems(page.Page, page.Text))
+            .ShouldBeEmpty("In a 'Plan du scénario', <name> takes its values from the column 'name' under 'Exemples'.");
+    }
+
+    [Fact]
+    public void TheOutlineRule_RefusesAVariableWithoutAColumn_AndAColumnWithoutAVariable()
+    {
+        const string outline = "Plan du scénario: A\n  Quand il tente de <action>\n\n  Exemples:\n    | action |\n    | lire |\n";
+
+        OutlineProblems("a", outline).ShouldBeEmpty();
+        OutlineProblems("a", outline.Replace("| action |", "| geste |", StringComparison.Ordinal))
+            .ShouldBe(["a: 'A' has <action> without a column", "a: 'A' has the column 'geste' without a variable"]);
+        OutlineProblems("a", "Plan du scénario: B\n  Quand il tente de <action>\n")
+            .ShouldBe(["a: 'B' has <action> without a column"]);
+    }
+
+    private static IEnumerable<string> OutlineProblems(string page, string text)
+    {
+        foreach (Match outline in _outline.Matches(text))
+        {
+            string name = outline.Groups["name"].Value.Trim();
+            string[] columns = [.. outline.Groups["header"].Value
+                .Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+            string[] variables = [.. _variable.Matches(outline.Groups["steps"].Value)
+                .Select(match => match.Groups["name"].Value)
+                .Distinct(StringComparer.Ordinal)];
+
+            foreach (string variable in variables.Except(columns, StringComparer.Ordinal))
+            {
+                yield return $"{page}: '{name}' has <{variable}> without a column";
+            }
+
+            foreach (string column in columns.Except(variables, StringComparer.Ordinal))
+            {
+                yield return $"{page}: '{name}' has the column '{column}' without a variable";
+            }
+        }
     }
 
     [Fact]

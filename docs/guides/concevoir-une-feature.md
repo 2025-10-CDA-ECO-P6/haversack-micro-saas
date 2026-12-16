@@ -111,6 +111,8 @@ Un ticket commence quand tout est vrai :
 - [ ] Chaque story a un scénario, avec au moins un refus ou une erreur, et chaque refus a son code de
       réponse. Le code se choisit ici, avec la route, pas pendant la conception.
 - [ ] Les cas limites du [gabarit d'acceptation](../_page-templates/conception-acceptation.md) ont été passés en revue.
+- [ ] Dans un `Plan du scénario`, chaque variable `<nom>` a sa colonne sous `Exemples`. Hors d'un plan, aucun `<...>` ne
+      reste du gabarit.
 - [ ] Ses scénarios ne vérifient rien que le ticket ne livre pas ; sinon, le ticket dit lesquels attendent, et quel
       ticket ou sprint les reprend.
 - [ ] Aucune de ses règles n'attend une décision. Un détail peut rester « à trancher au début », s'il est nommé dans le ticket.

@@ -844,7 +844,7 @@ Ces scénarios sont la part de la feature dans
 
 ```gherkin
 @UC-04 @RB-06-09 @CR-UC04-20 @CR-UC04-21 @CR-TRANS-07
-Plan du Scénario: Un joueur demande un document qu'il ne voit pas
+Plan du scénario: Un joueur demande un document qu'il ne voit pas
   Étant donné un document <visibilite> de l'espace
   Quand <appelant> demande ce document par son identifiant
   Alors la réponse est introuvable
@@ -860,7 +860,7 @@ Plan du Scénario: Un joueur demande un document qu'il ne voit pas
     | PUBLIC, en corbeille                         | un joueur membre        |
 
 @UC-04 @RB-12-01
-Plan du Scénario: Un joueur lit la fiche de son personnage
+Plan du scénario: Un joueur lit la fiche de son personnage
   Étant donné la fiche <visibilite> du personnage associé à <appelant>
   Quand il demande cette fiche
   Alors il la lit
@@ -899,7 +899,7 @@ Scénario: Une personne extérieure à l'espace
   Alors la réponse est introuvable
 
 @UC-05 @R-LIB-36
-Plan du Scénario: Un joueur ne voit pas les dossiers
+Plan du scénario: Un joueur ne voit pas les dossiers
   Étant donné un dossier qui contient des documents PUBLIC
   Quand <appelant> demande les dossiers de l'espace, ou ce dossier par son identifiant
   Alors la réponse est introuvable

@@ -20,6 +20,19 @@ Scénario: <Ce qui se passe, en une phrase>
   Alors <un résultat que l'on peut observer>
 ```
 
+Quand seules des valeurs changent, un `Plan du scénario` évite de recopier : `<action>` y est une variable, jouée une fois
+par ligne de la colonne `action` des `Exemples`. Ce n'est pas un texte à compléter.
+
+```gherkin
+Plan du scénario: <Ce qui se passe>
+  Quand il tente de <action>
+  Alors la demande est refusée
+
+  Exemples:
+    | action               |
+    | créer une invitation |
+```
+
 Au moins un scénario par story montre un refus ou une erreur, avec le code de la réponse. Passer en revue, et garder ce qui
 s'applique :
 
