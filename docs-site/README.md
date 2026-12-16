@@ -33,5 +33,5 @@ section, the second answers the folder's address.
 ## Publish
 
 Publishing is done by hand: run the `Documentation site` workflow on `main` from the Actions tab. A pull request
-builds the site and checks its links, and publishes nothing. The pages hold the business note and the privacy
+builds the site and checks its links, and publishes nothing. The pages hold the privacy
 file: read them as a stranger would before the first publication.

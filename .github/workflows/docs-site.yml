@@ -9,7 +9,7 @@ on:
       - "conception/**"
       - "docs-site/**"
       - ".github/workflows/docs-site.yml"
-  # Publishing is a person's decision: the pages hold the business note and the privacy file.
+  # Publishing is a person's decision: the pages hold the privacy file, still waiting for a lawyer.
   workflow_dispatch:
 
 # A newer pull request run replaces the older one; a deployment is never interrupted.
