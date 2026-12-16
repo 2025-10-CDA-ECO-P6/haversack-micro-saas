@@ -2,6 +2,9 @@
 
 What has to be true before a change is done, and where each rule is written.
 
+The project is [source-available](LICENSE), not open source. Issues are welcome; a change from someone else is merged
+only after a written agreement with the author on its rights.
+
 ## The gate
 
 A change is done when `dotnet cleanarch verify`, then `dotnet cleanarch coverage`,

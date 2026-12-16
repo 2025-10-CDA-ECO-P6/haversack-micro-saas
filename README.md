@@ -81,4 +81,5 @@ docker compose down                      # stop the stack
 
 ## Licence
 
-This project ships without a licence. Add a licence file at the root before publishing it.
+The source is available to read, not open source: all rights are reserved. You may read it, and run it on your own
+machine to study or assess it; anything else needs the author's written permission. [LICENSE](LICENSE) holds the terms.
