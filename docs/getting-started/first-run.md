@@ -103,7 +103,8 @@ Development, applies pending migrations at start, and under Compose finds none l
 | Mailpit, where mails land | <http://localhost:8025> |
 | PostgreSQL | `127.0.0.1:5432` |
 | Object store (SeaweedFS, S3 API) | <http://localhost:9000> |
-| Web app | <http://localhost:4200> |
+| Web app, App | <http://localhost:4200> |
+| Public site, Landing | <http://localhost:8082> |
 
 Every port binds to `127.0.0.1`. The API speaks plain HTTP on 8080: TLS terminates upstream, as
 [deployment](../guides/deployment.md#behind-a-proxy) describes.

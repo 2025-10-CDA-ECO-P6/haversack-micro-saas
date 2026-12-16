@@ -26,7 +26,7 @@ features grow beside them, and the documentation grows with them.
 | Files | stored files, an S3-compatible store and the background passes that inspect and reclaim them |
 | Background jobs | timers in the API process, switched per instance |
 | Tools | `dotnet cleanarch`, pinned in `.config/dotnet-tools.json`: the build, the gates, the feature generator and its undo, one more use case, a validated setting, a domain event, and what a newer version of the package changes; `tools/` holds the commands you add or eject |
-| Web | `src/Web`, a pnpm workspace with one app, a generated API client and shared packages |
+| Web | `src/Web`, a pnpm workspace with two apps, App and Landing, a generated API client and shared packages |
 | CI | GitHub Actions workflows under `.github/workflows` |
 
 The generators write from code templates this project can copy and edit, as

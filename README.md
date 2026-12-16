@@ -53,7 +53,8 @@ docker compose up -d --build --wait
 | API | <http://localhost:8080> |
 | Scalar, the OpenAPI UI | <http://localhost:8080/scalar/v1> |
 | Mailpit | <http://localhost:8025> |
-| Web app | <http://localhost:4200> |
+| Web app, App | <http://localhost:4200> |
+| Public site, Landing | <http://localhost:8082> |
 
 [First run](docs/getting-started/first-run.md) continues from there: running on the host, a first call
 to the API, the tests and a first feature.
