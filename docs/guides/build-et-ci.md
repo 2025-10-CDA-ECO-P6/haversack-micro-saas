@@ -128,7 +128,6 @@ l'outil et garde les directives que l'outil écrit.
 | `generated_code` | `.editorconfig` `**/Generated/**.cs` | Kiota écrit le dossier `Generated/` du client .NET, et `openapi` le réécrit en entier. |
 | `CA1707` | `.editorconfig` `tests/**/*.cs` | Le nom d'un test se lit comme ce qu'il affirme, ses parties séparées par des tirets bas. |
 | `S1144`, `S2094` | `.editorconfig` `tests/**/*.cs` | La sonde de réflexion d'un test est un type vide, ou porte des membres que seule la réflexion lit : la règle testée les voit, aucun code ne les appelle. Le code sous `src/` garde les deux règles. |
-<!--#endif-->
 
 Le build tient le style du code : `EnforceCodeStyleInBuild` lance les règles de `.editorconfig` pendant la
 compilation, donc un défaut de format (IDE0055), un champ privé sans son tiret bas (IDE1006) ou un `using`

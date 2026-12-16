@@ -114,7 +114,8 @@ le nomment avant et après le passage, comme le dit
 [les tests qui ne tournent que sous Windows](build-et-ci.md#les-tests-qui-ne-tournent-que-sous-windows).
 
 Chaque projet d'intégration démarre un conteneur PostgreSQL et un host pour toute la suite, et chaque classe
-rejoint une même collection : les tests se lancent donc l'un après l'autre. boîte aux lettres, le log capturé et l'horloge avant chaque test ; `TestDatabase` vide les schémas qu'il liste, et un schéma qu'il ne liste pas
+rejoint une même collection : les tests se lancent donc l'un après l'autre. `IntegrationTestBase` remet à zéro la base, la
+boîte aux lettres, le log capturé et l'horloge avant chaque test ; `TestDatabase` vide les schémas qu'il liste, et un schéma qu'il ne liste pas
 laisse fuir des lignes dans le test suivant. La suite `Storage/` démarre le stockage d'objets que la pile fait
 tourner, sur l'image que `ComposeImages.Of` lit dans `docker-compose.yml`.
 
@@ -184,23 +185,6 @@ route : la préparation lit donc d'abord une page, et arrête le passage si elle
 ```bash
 k6 run -e BASE_URL=http://localhost:8080 -e MAILPIT_URL=http://localhost:8025 tests/Load/smoke.js
 ```
-
-Chaque utilisateur lit les endpoints de santé et, avec le jeton que lui donne `ACCESS_TOKEN`, émis par votre
-fournisseur d'identité, une page de la première feature d'exemple que contient le projet, listes de tâches,
-notes ou fichiers. Un `429` y compte comme une réponse : tous les utilisateurs envoient depuis une seule
-adresse, au-delà de ce que le limiteur de débit lui accorde. Le limiteur répond avant la vérification du jeton
-et de la route : la préparation lit donc d'abord une page, et arrête le passage si elle n'obtient pas un `200`.
-Sans jeton, il ne lit que les endpoints de santé, et le dit dans sa sortie.
-
-```bash
-k6 run -e BASE_URL=http://localhost:8080 -e ACCESS_TOKEN=<token> tests/Load/smoke.js
-```
-
-En CI, `load.yml` donne au smoke test le secret de dépôt `LOAD_ACCESS_TOKEN` comme jeton, et démarre la pile sur
-le fournisseur que nomment les variables de dépôt `EXTERNAL_AUTH_AUTHORITY` et `EXTERNAL_AUTH_AUDIENCE` ; sans
-elles, elle démarre sur un fournisseur fictif qu'aucun jeton ne satisfait. Ce seul jeton sert à chaque passage
-hebdomadaire : le fournisseur doit donc l'émettre pour cet usage et pour assez longtemps, car un jeton expiré
-arrête le passage dès sa préparation.
 
 ## Le smoke test du navigateur
 
