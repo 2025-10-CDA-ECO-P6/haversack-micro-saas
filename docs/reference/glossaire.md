@@ -46,7 +46,7 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Espace | `Space` | Le conteneur de tout contenu. Il a un seul propriétaire, des dossiers et des documents. |
 | Campagne | `CAMPAIGN` | Un espace pour une suite de séances. |
 | One-shot | `ONE_SHOT` | Un espace pour une séance unique. Au MVP, il se comporte comme une campagne. |
-| Espace personnel | `PERSONAL` | L'espace privé d'une personne, créé avec son compte, ou dès le départ en mode local. Il reçoit ce qui est créé hors d'un espace partagé. Il n'a pas d'autre membre que son propriétaire, ni invité, ni session. |
+| Espace personnel | `PERSONAL` | L'espace privé d'une personne. Il existe dès que son compte ouvre ses espaces, ou dès le départ en mode local. Il reçoit ce qui est créé hors d'un espace partagé. Il n'a pas d'autre membre que son propriétaire, ni invité, ni session. |
 | Espace partagé | `CAMPAIGN` ou `ONE_SHOT` | Un espace qui peut accueillir des joueurs, même s'il n'en a pas encore. Le terme à employer dans une règle. |
 | Espace de jeu | — | La même chose, dans un texte courant. Jamais à l'écran (AR-05). |
 | Actif, archivé, gelé | `ACTIVE`, `ARCHIVED`, `FROZEN` | Un espace archivé ou gelé se lit sans se modifier. Le MJ archive et désarchive ; le gel suit un retour à l'offre gratuite, après le MVP (UC-15). Un espace personnel reste toujours actif. |
@@ -75,6 +75,7 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Bloc | `DocumentBlock` | Un morceau du contenu d'un document. |
 | Lien entre documents | `DocumentLink` | Une référence, ordonnée, d'un document vers un autre. |
 | « Référencé par » | — | Les documents qui pointent vers celui-ci. Calculé à la lecture, jamais enregistré. Après le MVP. |
+| Tag | `Tag` | Un mot que le MJ pose librement sur un document. Ce n'est ni un type, ni un dossier. |
 | Dossier | `Folder` | Range les documents d'un espace. Un document est dans un seul dossier. |
 | Dossiers de départ | `isSystem` | Personnages, Joueurs, Scénarios et Notes, créés avec un espace partagé. On peut les renommer et les supprimer. |
 | « Non classés » | `isVirtual` | Le dossier de repli, un par espace. On peut le renommer, pas le supprimer. |
@@ -123,6 +124,7 @@ pendant la session : un document épinglé n'est pas partagé pour autant (AR-12
 | « personnelle joueur » | « privé (joueur) » | Forme incomplète |
 | « membre permanent » | « membre » | L'autre cas s'appelle « invité » |
 | « espace de jeu » à l'écran | « campagne » | AR-05 |
+| « étiquette » d'un document | « tag » | Un mot par chose |
 | `ScenarioLibrary` | « bibliothèque personnelle » | Elle n'existe pas comme objet |
 | `CAMPAIGN` pour la portée d'une invitation | `SPACE` | `CAMPAIGN` est un type d'espace |
 | `isDeleted`, `SoftDelete` | `TRASHED` | La corbeille est un état, pas un drapeau posé sur la ligne |
@@ -146,6 +148,7 @@ Un identifiant ne change jamais et ne se réutilise pas.
 | US-NN-NN, US-UC-NN | Une story ; l'ensemble des stories d'un cas d'utilisation | La feature |
 | UJ-UC-NN | Le parcours pas à pas d'un cas d'utilisation | La feature |
 | RB-NN-NN | Une règle ; le premier nombre est celui de son cas d'utilisation | La feature qui la tient |
+| R-XXX-NN | Une règle qui ne vient pas d'un cas d'utilisation ; XXX est le domaine : ACC, LIB, LOC, SEA, SES ou SPA | Le `regles.md` de la feature |
 | CR-UCNN-NN, CR-TRANS-NN | Un cas de recette | La feature |
 | NFR-XXX-NN | Une exigence de qualité | [Exigences](exigences.md) |
 | AR-NN | Un choix d'interface | [Interface](interface.md) |

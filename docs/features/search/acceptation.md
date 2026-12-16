@@ -142,7 +142,14 @@ Fonctionnalité: Filtrer les résultats par type
     Quand le MJ retire ce filtre
     Alors les résultats de tous les types réapparaissent
 
-  @US-14-02 @RB-14-06 @R-SEA-09
+  @US-14-02 @RB-14-06
+  Scénario: Les types proposés sont ceux de l'espace
+    Étant donné que l'espace ouvert a les huit types fournis
+    Quand le MJ ouvre le filtre de type
+    Alors le filtre propose ces types
+    Et il ne propose aucun type d'un autre espace
+
+  @US-14-02 @R-SEA-09
   Scénario: Un document sans type reste trouvable
     Étant donné que le document "Pacte de Corâr" n'a pas de type
     Quand le MJ saisit "Corâr"
@@ -227,6 +234,13 @@ Fonctionnalité: Refuser une recherche hors de son accès
   Scénario: Désigner la session d'un autre espace
     Étant donné une session qui appartient à un autre espace
     Quand le MJ lance une recherche dans son espace en désignant cette session
+    Alors la réponse est 404
+    Et elle ne dit rien de cette session
+
+  @US-14-03 @R-SEA-08 @CR-TRANS-07
+  Scénario: Un invité désigne une autre session que la sienne
+    Étant donné un invité d'une session, et une autre session du même espace
+    Quand il lance une recherche en désignant cette autre session
     Alors la réponse est 404
     Et elle ne dit rien de cette session
 ```

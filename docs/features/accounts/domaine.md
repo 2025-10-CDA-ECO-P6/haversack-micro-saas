@@ -185,13 +185,14 @@ sequenceDiagram
 | Feature | Supprime | Garde, sous une identité anonyme |
 |---|---|---|
 | profiles | Le nom d'affichage | — |
-| [spaces](../spaces/regles.md) | Les espaces dont le compte est propriétaire, corbeille comprise ; ses appartenances et ses accès invités dans les espaces des autres | — |
-| [library](../library/regles.md) | Le contenu des espaces supprimés, images comprises ; les documents `PLAYER_PRIVATE` dont il est l'auteur, partout | Ses documents `PUBLIC` et `GM_ONLY` dans les espaces des autres ; la fiche de son personnage |
+| [spaces](../spaces/regles.md) | Les espaces dont le compte est propriétaire, corbeille comprise ; ses appartenances et ses accès invités dans les espaces des autres ; le registre de ses imports (`SpaceImports`) | — |
+| [library](../library/regles.md) | Le contenu des espaces supprimés, images comprises ; après le MVP, les documents `PLAYER_PRIVATE` dont il est l'auteur, partout | La fiche de son personnage ; après le MVP, ses documents `PUBLIC` et `GM_ONLY` dans les espaces des autres |
 | [sessions](../sessions/regles.md) | Les sessions des espaces supprimés | Les sessions des espaces des autres |
 | search | Rien : elle ne possède aucune donnée | — |
 | Fichiers, du template | Les fichiers du compte | — |
 | Journal de sécurité, du template | Rien tout de suite | Les événements, par identifiant de compte et sans adresse, jusqu'à leur purge |
 
+- « Après le MVP » : d'ici là, personne n'écrit dans l'espace d'un autre, et il n'y a rien à effacer ni à garder.
 - Les espaces du compte sont effacés sans passer par la corbeille : plus personne ne pourrait les
   restaurer. spaces prévient les autres membres par e-mail (R-SPA-45).
 - library et sessions apprennent la fin d'un espace par spaces, pas par le compte.

@@ -47,7 +47,7 @@ zone rend le focus à la barre. Ordre de lecture : barre, types, résultats.
 **Mode local** : la recherche fonctionne sans compte et sans réseau. Les bandeaux du mode local restent
 affichés.
 
-**Après le MVP** : filtre par étiquette, recherches récentes, texte des documents, types personnalisés.
+**Après le MVP** : filtre par tag, recherches récentes, texte des documents, types personnalisés.
 
 ## Recherche en session
 
@@ -82,7 +82,7 @@ Maquette : [recherche du joueur](../../../conception/ux/maquettes/sv5-joueur/rec
 ## Écarts avec la maquette
 
 - **Résultat trompeur** : la maquette montre « Dame Corâline » pour la saisie « corâr ». Ce titre ne
-  contient pas ce texte, donc il n'apparaît pas (R-SEA-02).
+  contient pas ce texte, même sans accents, donc il n'apparaît pas (R-SEA-02).
 - **Types proposés** : la maquette montre PNJ, Lieu et Note. La liste est celle de l'espace (RB-14-06).
 - **Suite des résultats** : la maquette ne montre pas comment demander la page suivante.
 - **Erreur** : la maquette ne montre pas l'échec de la recherche.

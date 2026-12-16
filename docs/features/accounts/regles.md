@@ -19,6 +19,7 @@ n'existe.
 | R-ACC-15 | Avec Google, la même attestation est demandée sur l'écran du choix du nom : le nom n'est pas enregistré sans elle. Dans les deux cas, aucune autre trace n'est gardée. | Décision de décembre 2026 | à coder |
 | R-ACC-04 | Google est le seul fournisseur proposé. Son ajout est un réglage, sans code serveur. | UC-10 | à régler ([`ExternalIdentity`](../../reference/configuration.md#externalidentity)) |
 | R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant ([arrivées](besoin.md#où-lon-arrive)). | UC-10 | à coder |
+| R-ACC-16 | On se déconnecte depuis le profil, puis on revient à l'accueil. | Décision de décembre 2026 | à coder |
 
 RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature local-mode.
 
@@ -56,6 +57,9 @@ autre écran. Les autres ne la voient donc jamais sans nom.
 À décider : avec Google, le compte existe avant le nom et l'attestation (R-ACC-15). Si la personne s'arrête là, il
 reste sans nom ni attestation, et sans échéance. Proposition : le supprimer après 7 jours.
 
+À décider : une saisie attend le réseau sur l'appareil (NFR-OFF-04, NFR-OFF-05) et la personne se déconnecte (R-ACC-16).
+Faut-il la prévenir et garder la saisie, ou l'effacer ? L'appareil peut être partagé.
+
 ## Suppression du compte
 
 | Règle | Énoncé | Source | État |
@@ -68,5 +72,7 @@ reste sans nom ni attestation, et sans échéance. Proposition : le supprimer ap
 | R-ACC-13 | Chaque feature applique son effacement deux fois : à l'annonce de la suppression, puis par un balayage régulier qui rattrape une annonce perdue. | [ADR 0002](../../decisions/0002-events-after-commit-without-an-outbox.md) | mécanisme tenu par le template, une politique par feature à coder |
 | R-ACC-14 | Aucun journal n'associe un compte à son adresse. | RGPD, article 17 | tenue par le template pour [le journal de sécurité](../accounts.md#the-security-log) ; une règle à suivre pour tout nouveau journal |
 
-Ce que chaque feature efface est dans [le domaine](domaine.md#ce-que-chaque-feature-fait). Les durées de
-conservation seront dans le dossier du projet.
+Au MVP, personne n'écrit dans l'espace d'un autre : R-ACC-12 n'aura d'effet qu'après.
+
+Ce que chaque feature efface est dans [le domaine](domaine.md#ce-que-chaque-feature-fait). Les durées sont dans
+[conservation et effacement](../../reference/dossier-projet/rgpd/conservation-et-effacement.md#durées).

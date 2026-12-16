@@ -38,7 +38,7 @@ espace convient : campagne, one-shot ou espace personnel.
 - **A1, aucun résultat** : l'écran le dit et propose de modifier la recherche, de retirer le filtre ou,
   pour le MJ, de créer un document.
 - **A2, trop de résultats** : un filtre ne garde qu'un type.
-- **A3, filtre par étiquette** : [après le MVP](#après-le-mvp).
+- **A3, filtre par tag** : [après le MVP](#après-le-mvp).
 - **A4, joueur** : la recherche ne rend que ce qui lui est visible. Sa fiche de personnage en fait
   partie (RB-12-01).
 - **A5, pendant une session** : les documents épinglés, les notes de la session et ceux du scénario
@@ -72,7 +72,7 @@ flowchart TD
     I -->|Joueur| K["Documents PUBLIC, sa fiche,<br/>et PLAYER_PRIVATE dont il est l'auteur"]
     J --> L{Résultat ?}
     K --> L
-    L -->|Aucun| M[État vide :<br/>modifier, retirer le filtre, créer]
+    L -->|Aucun| M[État vide :<br/>modifier, retirer le filtre,<br/>créer pour le MJ]
     L -->|Oui, préparation| N[Résultats par type]
     L -->|Oui, session| O[« Dans cette session » en tête,<br/>puis résultats par type]
     N --> P[Le document s'ouvre]
@@ -104,7 +104,7 @@ sequenceDiagram
         S-->>R: rôle ou session, personnages associés
         opt Recherche depuis une session
             R->>C: Documents liés à la session
-            C-->>R: épinglés, notes, scénario (ou 404, session d'un autre espace)
+            C-->>R: épinglés, notes, scénario (ou 404 : session d'un autre espace,<br/>ou autre que celle de l'invité)
         end
         R->>L: Titres visibles, liés en tête, une page
         L-->>R: résultats et total
@@ -176,7 +176,7 @@ La priorité est dans la [matrice](../../../conception/vision/matrice-de-priorit
 
 ## Après le MVP
 
-- Filtrer par étiquette (A3).
+- Filtrer par tag (A3).
 - Proposer les recherches récentes.
 - Chercher dans le texte des documents, et montrer un extrait.
 - Chercher dans plusieurs espaces à la fois.

@@ -84,6 +84,7 @@ La migration, son échec (E5) et sa reprise sont décrits par la feature local-m
   5. Le système envoie un e-mail de confirmation, supprime le compte, puis chaque feature efface ou rend
      anonyme ce qu'elle détient.
   6. Elle est déconnectée et revient à l'accueil.
+- **A5, déconnexion** : elle se déconnecte depuis son profil et revient à l'accueil (R-ACC-16).
 
 ### Exceptions
 
@@ -137,6 +138,7 @@ flowchart TD
     T --> P[Profil]
     P --> P1[Nom ou mot de passe modifié]
     P --> P2[Suppression du compte]
+    P --> P3[Déconnexion,<br/>retour à l'accueil]
 ```
 
 ## Carte d'expérience
@@ -187,7 +189,7 @@ La note de l'étape du code est une estimation, à vérifier en entretien.
 | Story | Titre | Couvre |
 |---|---|---|
 | US-10-01 | S'inscrire avec une adresse et un mot de passe | Inscription, A3, E1 |
-| US-10-02 | Se connecter avec une adresse et un mot de passe | Connexion, E2 |
+| US-10-02 | Se connecter avec une adresse et un mot de passe | Connexion, A5, E2 |
 | US-10-03 | Entrer avec Google | Inscription et connexion Google |
 | US-10-04 | Réinitialiser son mot de passe | A1, E3 |
 | US-10-05 | Mettre à jour son profil | A2 |
@@ -210,7 +212,9 @@ La priorité est dans la [matrice](../../../conception/vision/matrice-de-priorit
 
 ## Après le MVP
 
-- Discord comme second fournisseur.
+- Discord comme second fournisseur. Avant d'en ajouter un, vérifier qu'il prouve l'adresse et qu'il donne la vraie :
+  une adresse de relais, comme Apple en propose, ne retrouve pas un compte existant et en crée un second.
+- Voir ses sessions de connexion, appareil par appareil, et les fermer.
 - Transférer la propriété d'un espace avant de supprimer son compte.
 - Garder ses notes de session en passant d'invité à membre.
 - Offrir à l'écran la double authentification et les clés d'accès, que le serveur sait déjà gérer.

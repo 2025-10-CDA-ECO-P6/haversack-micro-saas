@@ -15,6 +15,8 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-LIB-01 | Le titre est obligatoire, non vide, de 500 caractères au plus. Un titre sans aucun bloc suffit | UC-04 E1 | à coder |
+| R-LIB-44 | Créer un document demande d'abord son titre, dans un petit formulaire ; ensuite, l'éditeur s'ouvre. La note rapide garde son titre généré (R-LIB-07) | Décision de décembre 2026 | à coder |
+| R-LIB-45 | Un document pèse 1 Mio au plus, images à part, à la saisie comme à l'import. Au-delà, l'enregistrement est refusé et le texte reste à l'écran. Chiffre proposé, à vérifier avec un vrai long scénario | Décision de décembre 2026 | à coder |
 | R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | à coder |
 | R-LIB-37 | Ranger un document de l'espace personnel dans une campagne le copie dans la campagne, en `GM_ONLY`, et met l'original à la corbeille, en un seul enregistrement. Les liens qui sortent de l'espace sont abandonnés. En mode local, sans corbeille, l'original est supprimé | RB-01-19 | à coder |
 | R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41) et une note (R-LIB-08) | UC-04, UC-05 A4 | à coder |
@@ -30,7 +32,8 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | R-LIB-08 | Une note rapide ou une note de session va dans le dossier de rôle `NOTES`, ou dans « Non classés » s'il n'existe plus ou n'a jamais existé | US-04-02, UC-06 | à coder |
 
 Un document créé à la volée pendant une session suit les mêmes règles, avec celles de la feature sessions en
-plus.
+plus. Une note d'une session archivée est figée : c'est R-SES-35, dans les
+[règles des sessions](../sessions/regles.md#notes-de-session).
 
 ## Tags
 
@@ -46,9 +49,10 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-LIB-11 | Le contenu d'un bloc est un arbre de nœuds typés, jamais du HTML | Sécurité | à coder |
-| R-LIB-12 | Les types de nœuds forment une liste fermée, la même pour le serveur et le navigateur. Le serveur refuse un bloc qui contient un nœud ou un attribut inconnu ; il ne le corrige pas | Sécurité | à coder |
+| R-LIB-12 | Les types de nœuds forment une [liste fermée](domaine.md#blocs), la même pour le serveur et le navigateur. Le serveur refuse un bloc qui contient un nœud ou un attribut inconnu ; il ne le corrige pas | Sécurité | à coder |
 | R-LIB-13 | L'interface construit ses éléments à partir de l'arbre. Elle n'injecte jamais une chaîne comme du HTML : ni script, ni gestionnaire d'événement ne peut passer | Sécurité | à coder |
 | R-LIB-14 | Un bloc ne porte pas de visibilité. Ce qui est destiné aux joueurs est un document à part | UC-04 | à coder |
+| R-LIB-47 | Deux blocs d'un document n'ont jamais la même position. Le serveur refuse l'écriture sinon | Domaine | à coder |
 
 ## Images
 
@@ -141,7 +145,8 @@ espace archivé.
 
 Les règles d'épinglage (RB-08-08b, RB-08-08c, RB-08-09 à RB-08-11) sont dans la feature sessions. Au MVP,
 personne ne peut choisir `PLAYER_PRIVATE` : cette visibilité attend les notes de joueur. Sa protection est
-codée et testée dès le départ.
+codée et testée dès le départ. Personne n'écrit non plus dans l'espace d'un autre : R-LIB-33 et R-LIB-34
+n'auront d'effet qu'après le MVP, pour la même raison.
 
 ## Corbeille
 
@@ -172,3 +177,9 @@ accounts.
 | R-LIB-38 | Seul le type `SCENARIO` a des propriétés au MVP ([types](domaine.md#types-de-document)). En ajouter aux autres plus tard ne casse rien | Décision de décembre 2026 | à coder |
 | R-LIB-39 | Changer de type retire les propriétés que le nouveau type n'a pas. L'écran les nomme avant, et demande de confirmer | Décision de décembre 2026 | à coder |
 | R-LIB-40 | Un document porte 50 tags au plus. Le besoin ne veut pas de limite, le `TagSet` du template en demande une : celle-ci ne gêne personne | Décision de décembre 2026 | à coder |
+
+## Mesure d'usage
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| R-LIB-46 | On peut constater, sans lire aucun contenu, qu'un MJ prépare vraiment. C'est l'activation « préparation » de la [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp), qui dit ce qui compte | Décision de décembre 2026 | à coder |

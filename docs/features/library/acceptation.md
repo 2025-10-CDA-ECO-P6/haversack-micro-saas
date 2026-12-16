@@ -25,11 +25,12 @@ Scénario: Créer un scénario avec un titre seul
   Alors le scénario est créé
   Et il apparaît dans la liste des scénarios de l'espace
 
-@US-03-01 @RB-03-01 @CR-UC03-02
+@US-03-01 @RB-03-01 @R-LIB-44 @CR-UC03-02
 Scénario: Le titre est le seul champ obligatoire
   Étant donné que le MJ est dans le formulaire de création de scénario
-  Quand il valide sans remplir le résumé, le contexte ni l'objectif narratif
-  Alors le scénario est créé sans erreur
+  Quand il valide avec un titre
+  Alors le scénario est créé sans erreur et l'éditeur s'ouvre
+  Et le résumé, le contexte et l'objectif narratif y sont vides, sans être réclamés
 
 @US-03-01 @RB-03-02 @CR-UC03-03
 Scénario: Un scénario improvisé est utilisable aussitôt
@@ -61,7 +62,7 @@ En tant que MJ, je veux ajouter des scènes à mon scénario et les ordonner, af
 @US-03-02 @RB-03-03 @R-LIB-16 @CR-UC03-04
 Scénario: Ajouter une scène à un scénario existant
   Étant donné que le MJ est dans l'éditeur d'un scénario
-  Quand il ajoute une scène
+  Quand il ajoute une scène en donnant son titre
   Alors une nouvelle scène est créée et liée au scénario
   Et elle apparaît à la place attendue
 
@@ -127,7 +128,7 @@ afin de préparer le contenu partageable depuis l'éditeur de scène.
 @US-03-04 @RB-03-09 @R-LIB-15 @CR-UC03-11
 Scénario: Ajouter une révélation depuis l'éditeur de scène
   Étant donné que le MJ modifie une scène de son scénario
-  Quand il choisit "Ajouter une révélation"
+  Quand il choisit "Ajouter une révélation" et donne son titre
   Alors un document de type REVEAL, lié à la scène et GM_ONLY, est créé
   Et il apparaît dans la section "Révélations joueurs"
   Et le MJ peut y écrire ce qui est destiné aux joueurs
@@ -179,6 +180,8 @@ Scénario: Retirer un lien sans supprimer le document cité
 En tant que MJ, je veux donner un statut à mon scénario (brouillon, prêt, joué, archivé), afin de suivre
 l'état de ma préparation.
 
+L'écran qui porte la liste des scénarios et son filtre est [à décider](besoin.md#à-décider).
+
 ```gherkin
 @US-03-06 @RB-03-10 @CR-UC03-17
 Scénario: Choisir le statut d'un scénario
@@ -229,12 +232,13 @@ En tant que MJ, je veux créer un document dans mon espace, y écrire librement 
 moment, afin de représenter mes éléments sans structure imposée.
 
 ```gherkin
-@US-04-01 @RB-04-01 @RB-04-04 @R-LIB-01 @CR-UC04-03 @CR-TRANS-05
+@US-04-01 @RB-04-01 @RB-04-04 @R-LIB-01 @R-LIB-44 @CR-UC04-03 @CR-TRANS-05
 Scénario: Créer un document avec un titre seul
   Étant donné que le MJ est dans la bibliothèque, un dossier ou un raccourci de création
-  Quand il crée un document en saisissant uniquement un titre
+  Quand il demande un nouveau document et saisit son titre dans le formulaire
   Alors le document est créé, sans type, sans propriété et sans tag
   Et sa visibilité est GM_ONLY
+  Et l'éditeur s'ouvre sur ce document
 
 @US-04-01 @R-LIB-01 @CR-UC04-19
 Scénario: Un document sans titre est refusé
@@ -268,6 +272,35 @@ Scénario: Une propriété inconnue du type est refusée
   Alors l'écriture est refusée
   Et le document n'a pas changé
 
+@US-04-01 @R-LIB-05
+Scénario: Un type fourni ne change pas
+  Étant donné le type fourni PNJ
+  Quand une requête tente de le modifier ou de le supprimer
+  Alors elle est refusée
+  Et le type PNJ n'a pas changé
+
+@US-04-01 @R-LIB-45
+Scénario: Un document trop lourd n'est pas enregistré
+  Étant donné un document ouvert dans l'éditeur
+  Quand le MJ y colle un texte qui porte le document à plus de 1 Mio
+  Alors l'enregistrement est refusé, avec un message qui donne la limite
+  Et tout le texte reste à l'écran
+  Et la version déjà enregistrée n'a pas changé
+
+@US-04-01 @R-LIB-47
+Scénario: Deux blocs à la même position sont refusés
+  Étant donné un document qui contient deux blocs
+  Quand une requête leur donne la même position
+  Alors elle est refusée
+  Et le document n'a pas changé
+
+@US-04-01
+Scénario: Le réseau tombe pendant l'écriture
+  Étant donné que le MJ écrit dans un document en ligne, hors session
+  Quand le réseau tombe, puis qu'il modifie deux blocs
+  Alors son texte reste à l'écran et modifiable, et une notification dit que la synchronisation attend
+  Et au retour du réseau, les deux modifications partent dans l'ordre, sans action de sa part
+
 @US-04-01 @R-LIB-38
 Scénario: Un PNJ n'a pas de propriétés au MVP
   Étant donné un document de type PNJ
@@ -289,6 +322,20 @@ Scénario: Deux documents peuvent avoir le même titre
   Quand le MJ crée un autre document "Le garde" sans type
   Alors les deux documents existent
   Et leurs slugs sont différents
+
+@US-04-01 @RB-01-19 @R-LIB-37
+Scénario: Ranger un document de l'espace personnel dans une campagne
+  Étant donné un MJ avec un compte et un document de son espace personnel, lié à un autre document de cet espace
+  Quand il le range dans une campagne
+  Alors la campagne contient une copie du document, en GM_ONLY, sans ce lien
+  Et l'original est dans la corbeille de l'espace personnel
+
+@US-04-01 @R-LIB-37
+Scénario: Un rangement interrompu ne change rien
+  Étant donné un MJ avec un compte et un document de son espace personnel
+  Quand il le range dans une campagne et que l'enregistrement échoue
+  Alors la campagne n'a pas de copie
+  Et l'original est toujours dans l'espace personnel
 
 @US-04-01 @R-LIB-03
 Scénario: Un document sans dossier choisi va dans Non classés
@@ -313,8 +360,9 @@ Scénario: Supprimer un document
 @US-04-01 @R-LIB-29
 Scénario: Restaurer un document supprimé
   Étant donné un document PUBLIC supprimé depuis 29 jours
-  Quand le MJ le restaure
-  Alors le document revient dans son dossier, avec ses liens
+  Quand le MJ demande à le restaurer
+  Alors l'écran rappelle que les joueurs le verront de nouveau
+  Et s'il confirme, le document revient dans son dossier, avec ses liens
   Et les joueurs le voient de nouveau
 
 @US-04-01 @R-LIB-29 @RB-05-09
@@ -556,7 +604,7 @@ Scénario: Créer un dossier sans nom est refusé
   Et un message d'erreur est affiché
 ```
 
-### US-05-02 — Renommer un dossier (y compris système)
+### US-05-02 — Renommer un dossier, y compris de départ
 
 En tant que MJ, je veux renommer n'importe quel dossier de mon espace, afin d'adapter les noms à mon système
 de jeu.
@@ -585,7 +633,7 @@ Scénario: Renommer Non classés ne change pas son rôle
   Et "À trier" ne propose pas de suppression
 ```
 
-### US-05-03 — Associer un template par défaut à un dossier
+### US-05-03 — Associer un modèle par défaut à un dossier
 
 En tant que MJ, je veux associer un modèle à un dossier, afin que tout nouveau document de ce dossier parte
 d'une structure prête.
@@ -797,6 +845,13 @@ Scénario: Un contenu inconnu est refusé
   Et le document n'a pas changé
   Et un texte qui ressemble à une balise script s'affiche comme du texte
 
+@UC-04 @R-LIB-11
+Scénario: Du HTML n'est pas un contenu
+  Étant donné un document du MJ
+  Quand une requête y enregistre un bloc dont le contenu est du HTML, et non un arbre de nœuds
+  Alors la requête est refusée
+  Et le document n'a pas changé
+
 @UC-04 @R-LIB-33 @R-LIB-34 @R-LIB-35
 Scénario: Supprimer un compte efface ses documents privés
   Étant donné un joueur auteur d'un document PLAYER_PRIVATE dans la campagne d'une autre personne
@@ -809,8 +864,28 @@ Scénario: Supprimer un compte efface ses documents privés
 @UC-04 @R-LIB-32 @R-LIB-43
 Scénario: Effacer un espace efface son contenu
   Étant donné un espace supprimé dont le délai de corbeille est passé
-  Quand l'espace est effacé et que le passage de rattrapage s'est exécuté
-  Alors il ne reste ni document, ni dossier, ni lien, ni fichier image de cet espace
+  Quand l'espace est effacé
+  Alors il ne reste ni document, ni dossier, ni lien de cet espace
+  Et ses fichiers image n'existent plus une fois passé l'effacement des fichiers
 ```
 
-Un document `PLAYER_PRIVATE` ne peut pas naître par l'interface au MVP : ces tests le créent directement.
+Au MVP, un document `PLAYER_PRIVATE` ne peut pas naître par l'interface, et personne n'écrit dans l'espace d'un autre :
+ces tests créent leurs documents directement.
+
+## Mesure d'usage
+
+```gherkin
+@R-LIB-46
+Scénario: Constater qu'un MJ prépare vraiment
+  Étant donné un MJ qui a atteint l'activation "préparation" de la matrice
+  Quand on mesure l'usage de la préparation
+  Alors ce MJ compte comme actif
+  Et un MJ resté sous ce seuil ne compte pas
+  Et la mesure ne contient ni titre, ni texte, ni nom
+```
+
+## Règles sans scénario
+
+| Règle | Comment on la vérifie |
+|---|---|
+| R-LIB-14 | Un test unitaire : un bloc n'a aucune visibilité, seul le document en porte une |

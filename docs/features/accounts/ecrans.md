@@ -132,13 +132,14 @@ Couvre : UC-10 A1, US-10-04. La page suit
 Une personne connectée lit et change ce qui la concerne.
 
 Maquette : [profil](../../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html). Couvre : UC-10 A2,
-US-10-05, NFR-ACC-02.
+US-10-02, US-10-05, NFR-ACC-02.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Informations du compte | Nom, adresse et offre, en lecture seule | Toujours visible | Titulaire |
 | Nom d'affichage | Le lire et le changer | Toujours visible | Titulaire |
 | Mot de passe | Le changer, en donnant l'actuel | Toujours visible | Titulaire |
+| Déconnexion | « Se déconnecter » | Toujours visible | Titulaire |
 | Actions sensibles | Mène à la suppression, à l'écart du reste | Toujours visible, en bas | Titulaire |
 
 **Actions**
@@ -146,6 +147,7 @@ US-10-05, NFR-ACC-02.
 - Enregistrer son nom → confirmation, et nouveau nom partout (RB-10-16).
 - Changer son mot de passe → confirmation ; les autres appareils sont déconnectés.
 - Sans mot de passe, recevoir un lien → premier mot de passe (RB-10-10).
+- Se déconnecter → retour à l'accueil (R-ACC-16).
 - Ouvrir la suppression → écran suivant. Rien n'est supprimé ici.
 
 **États**
@@ -157,7 +159,7 @@ Au MVP, l'API ne dit pas à l'écran si le compte a un mot de passe : l'écran p
 le monde.
 
 **Accessibilité** : chaque confirmation et chaque refus sont annoncés. Ordre de lecture : informations, nom,
-mot de passe, actions sensibles.
+mot de passe, déconnexion, actions sensibles.
 
 ## Suppression de compte
 
@@ -176,14 +178,18 @@ Ce que disent les conséquences :
 
 - vos espaces et tout leur contenu, images comprises, sont supprimés aussitôt et sans corbeille, pour vous et
   pour leurs membres ;
-- dans les campagnes des autres, ce que vous avez écrit et partagé reste, sous « Compte supprimé » ;
-- vos notes privées de joueur sont supprimées, partout ;
 - un e-mail de confirmation part vers votre adresse.
+
+Après le MVP, quand un joueur pourra écrire, elles diront aussi :
+
+- dans les campagnes des autres, ce que vous avez écrit et partagé reste, sous « Compte supprimé » ;
+- vos notes privées de joueur sont supprimées, partout.
 
 **Actions**
 
 - Gérer un espace → ses paramètres, pour retirer les membres ou le supprimer.
-- Exporter un espace → garder une copie avant de partir. L'export part des [paramètres de l'espace](../spaces/ecrans.md).
+- Exporter un espace, espace personnel compris → garder une copie avant de partir. Les
+  [écrans des espaces](../spaces/ecrans.md) disent d'où part l'export.
 - Confirmer → compte supprimé, retour à l'accueil.
 
 **États**
@@ -208,8 +214,11 @@ La page fait foi.
 | Inscription | Le nom demandé dans le formulaire | Le nom vient après le code (R-ACC-07) |
 | Inscription | Aucune étape de code, « Cette adresse est déjà associée à un compte » | Un code, et une réponse uniforme (R-ACC-01, R-ACC-02) |
 | Inscription | Aucune attestation d'âge | Une case à cocher (R-ACC-03) |
+| Inscription, depuis le mode local | Le travail commencé « reste en place et sera synchronisé » | Après le nom vient la confirmation de migration. Rien n'est synchronisé, et la copie locale d'un espace importé est effacée (R-LOC-37) |
 | Inscription, connexion | « Continuer avec un fournisseur » | « Continuer avec Google » (R-ACC-04) |
 | Profil, suppression | Un état « adresse non vérifiée » | Il n'existe pas : un compte a toujours une adresse prouvée (R-ACC-01) |
+| Profil | Aucun moyen de se déconnecter | « Se déconnecter », dans le profil (R-ACC-16) |
+| Suppression | Vos notes privées de joueur sont supprimées | Personne n'en écrit au MVP : l'écran n'en parle pas encore |
 | Suppression | Blocage si un espace a des membres | Un avertissement (RB-10-17) |
 | Suppression | Les campagnes partagées survivent, anonymes | Elles sont supprimées (RB-10-18) |
 | Suppression | Une case à cocher suffit | La preuve d'identité s'ajoute (R-ACC-10) |

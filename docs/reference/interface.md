@@ -34,8 +34,9 @@ La surface joueur est construite à part. Ce n'est pas la vue du MJ avec des él
 
 ## Navigation
 
-Les libellés des flèches sont ceux des maquettes. Les composants du châssis, présents partout, ne sont pas
-dessinés : recherche, accès au compte, retour à l'écran appelant.
+Les libellés des flèches sont ceux des maquettes. L'accès au compte et le retour à l'écran appelant, présents partout,
+ne sont pas dessinés. La recherche est un composant posé sur d'autres écrans : le schéma montre d'où elle s'ouvre, sauf
+dans la vue session, où elle est toujours là.
 
 ```mermaid
 flowchart TD
@@ -44,6 +45,8 @@ flowchart TD
     Code["Code à huit chiffres<br/>reçu par e-mail"]
     ChoixNom["Choix du nom<br/>avec Google : attestation des 16 ans"]
     Connexion["Connexion"]
+    LienMdp["Lien de réinitialisation<br/>reçu par e-mail"]
+    NouveauMdp["Nouveau mot de passe"]
     Gate["Confirmation de migration"]
     Profil["Profil"]
     Suppression["Suppression de compte"]
@@ -52,6 +55,7 @@ flowchart TD
         Tableau["Tableau de bord"]
         Creation["Création d'un espace"]
         Perso["Espace personnel"]
+        Corbeille["Corbeille<br/>espaces et documents"]
 
         subgraph Preparation["Préparation"]
             Campagne["Vue campagne"]
@@ -60,6 +64,7 @@ flowchart TD
             EditeurScenario["Éditeur de scénario"]
             Recherche["Recherche"]
             Parametres["Paramètres de campagne"]
+            Membres["Membres d'un espace"]
         end
 
         subgraph Session["Vue session MJ : un écran, trois modes"]
@@ -76,6 +81,7 @@ flowchart TD
         LienCampagne["Lien de campagne reçu"]
         Nom["Accès par lien<br/>saisie du nom"]
         VueJoueur["Vue joueur"]
+        RechercheJoueur["Recherche du joueur"]
         Erreur["Erreur d'accès"]
     end
 
@@ -84,6 +90,9 @@ flowchart TD
     Accueil -->|"Créer un compte"| Inscription
     Accueil -->|"Se connecter"| Connexion
     Inscription <--> Connexion
+    Connexion -.->|"Mot de passe oublié ?"| LienMdp
+    LienMdp --> NouveauMdp
+    NouveauMdp -->|"Mot de passe changé"| Connexion
 
     Inscription -->|"Adresse et mot de passe"| Code
     Code --> ChoixNom
@@ -94,16 +103,20 @@ flowchart TD
     ChoixNom -->|"Données locales"| Gate
     Gate -->|"Migrer"| Tableau
     Gate -->|"Plus tard"| Tableau
+    Tableau -->|"Migration remise à plus tard"| Gate
+    ChoixNom -->|"Venu d'un accès invité"| VueJoueur
 
     Tableau <--> Profil
     Profil <-->|"Supprimer"| Suppression
     Suppression -->|"Compte supprimé"| Accueil
+    Profil -->|"Se déconnecter"| Accueil
 
     Tableau -->|"+ Nouvelle campagne"| Creation
     Creation -->|"Espace créé"| Campagne
     Tableau <-->|"Ouvrir"| Perso
     Tableau <-->|"Ouvrir l'espace"| Campagne
     Tableau -->|"Reprendre la session"| Live
+    Tableau <-->|"Espaces supprimés"| Corbeille
 
     Perso --> Dossiers
     Perso --> EditeurDoc
@@ -114,9 +127,11 @@ flowchart TD
     Campagne --> EditeurScenario
     Campagne --> Recherche
     Dossiers --> EditeurDoc
+    Dossiers <-->|"Documents supprimés"| Corbeille
     Recherche --> EditeurDoc
     Campagne <-->|"Paramètres"| Parametres
     Campagne -->|"Inviter des joueurs"| Parametres
+    Parametres <--> Membres
 
     Campagne <-->|"Configurer la vue"| Config
     Parametres -->|"Configurer dans la vue session"| Config
@@ -142,15 +157,16 @@ flowchart TD
     Nom -->|"Crée un accès invité personnel"| VueJoueur
     Nom -->|"Session complète"| Erreur
     Live -.->|"Partage en direct"| VueJoueur
+    VueJoueur <--> RechercheJoueur
     Nom -->|"Créer un compte"| Inscription
     VueJoueur -->|"Créer un compte"| Inscription
 
     classDef mj fill:#dbeafe,stroke:#3b82f6,color:#111
     classDef joueur fill:#dcfce7,stroke:#22c55e,color:#111
     classDef commun fill:#fef9c3,stroke:#eab308,color:#111
-    class Tableau,Creation,Perso,Campagne,Dossiers,EditeurDoc,EditeurScenario,Recherche,Parametres,Config,Live,Closed,Rapide,Archivee mj
-    class LienSession,LienCampagne,Nom,VueJoueur,Erreur joueur
-    class Accueil,Inscription,Code,ChoixNom,Connexion,Gate,Profil,Suppression commun
+    class Tableau,Creation,Perso,Campagne,Dossiers,EditeurDoc,EditeurScenario,Recherche,Parametres,Membres,Corbeille,Config,Live,Closed,Rapide,Archivee mj
+    class LienSession,LienCampagne,Nom,VueJoueur,RechercheJoueur,Erreur joueur
+    class Accueil,Inscription,Code,ChoixNom,Connexion,LienMdp,NouveauMdp,Gate,Profil,Suppression commun
 ```
 
 Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'un espace.
@@ -367,7 +383,7 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 | Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
 | Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
-| Recherche | Toute surface du MJ, et en tête de la vue joueur (UC-14 A4) | Dans la feature search |
+| Recherche | Toute surface du MJ dans un espace ouvert, et en tête de la vue joueur (UC-14 A4) | Dans la feature search |
 | Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature local-mode |
 | Statut de session et partage | Vue session | Dans la feature sessions |
 
@@ -402,8 +418,8 @@ renommé ici. Ajouter la ligne à ce tableau avant d'employer un nouveau nom.
 | Zone d'accès à la vue session | Lance, configure ou reprend la session, depuis la vue campagne |
 | Zone d'accès aux paramètres | Mène aux paramètres, depuis la vue campagne |
 | Zone d'information du lien | Nom de l'espace ou de la session et du MJ, avant la saisie du nom |
-| Formulaire de saisie du nom | Seul champ demandé à un invité |
-| Zone d'information RGPD | Dit à l'invité ce qui est conservé, et combien de temps |
+| Formulaire de saisie du nom | Le nom d'un invité sans compte, et son attestation des 16 ans |
+| Zone d'information RGPD | Dit à l'invité qui garde quoi, pourquoi, combien de temps, et comment exercer ses droits |
 | Zone de documents partagés | Documents visibles par le joueur, dans la vue joueur |
 | Zone de fiche de personnage | Fiche du personnage associé par le MJ |
 | Zone de notes personnelles | Notes du joueur, après le MVP |
@@ -412,12 +428,7 @@ renommé ici. Ajouter la ligne à ce tableau avant d'employer un nouveau nom.
 ## Maquettes
 
 Les [maquettes](../../conception/ux/maquettes/README.md) montrent chaque écran en basse fidélité. En cas
-d'écart, le texte fait foi. Leur README liste des écarts connus. Deux autres touchent des règles communes :
-
-- **Accès par lien** : la maquette montre le contenu partagé avant la saisie du nom. Avant cette saisie, seules
-  les informations du lien sont visibles, car l'accès invité n'existe pas encore.
-- **Tableau de bord en mode local** : la maquette affiche un compteur sur trois espaces. La limite ne vaut que
-  pour les espaces en ligne, donc il n'y a pas de compteur en mode local.
+d'écart, le texte fait foi. Les écarts connus sont dans la page `ecrans.md` de chaque feature.
 
 Une nouvelle fiche suit le [gabarit](../../conception/ux/gabarit-ecran.md).
 

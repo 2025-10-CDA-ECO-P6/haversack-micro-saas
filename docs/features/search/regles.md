@@ -15,7 +15,7 @@ identifiant.
 |---|---|---|---|
 | RB-14-01 | La recherche porte sur les documents d'un seul espace, celui qui est ouvert. | UC-14, US-14-01 | à coder |
 | RB-14-04 | Les notes des sessions passées se trouvent comme tout document. | US-14-01 | à coder |
-| R-SEA-01 | Seul le titre est comparé. Le contenu, les propriétés et les étiquettes ne le sont pas. | UC-14 | à coder |
+| R-SEA-01 | Seul le titre est comparé. Le contenu, les propriétés et les tags ne le sont pas. | UC-14 | à coder |
 | R-SEA-02 | Une partie du titre suffit, où qu'elle soit. Majuscules et minuscules se valent, dans toutes les langues, et les accents ne comptent pas : « foret » trouve « Forêt ». | US-14-01, NFR-I18N-03 | à coder |
 | R-SEA-03 | Les caractères spéciaux du texte cherché sont pris tels quels. | NFR-I18N-03 | à coder |
 | R-SEA-04 | Un document en corbeille n'est jamais trouvé. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |

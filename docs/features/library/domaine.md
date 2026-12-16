@@ -19,7 +19,7 @@ documents. Le reste est facultatif.
 | Document sans type | Un titre et des blocs. La forme la plus légère | Un document incomplet |
 | Type | Une catégorie, avec parfois des propriétés à côté des blocs | Une contrainte sur le contenu |
 | Modèle | Un document marqué `isReusable`, dont on part pour en créer un autre | Un lien durable : la copie ne suit pas |
-| Tag | Une étiquette libre posée sur un document | Un dossier, un type, une taxonomie |
+| Tag | Un mot librement posé sur un document | Un dossier, un type, une taxonomie |
 | Note | Un document, souvent sans type ou de type note | Un objet à part |
 | Fiche de PNJ, lieu, faction, objet | Un document, typé ou non | Un objet métier : il n'en faudrait un que pour un comportement propre |
 
@@ -71,6 +71,7 @@ classDiagram
         +Slug Slug
         +TagSet Tags
         +bool IsReusable
+        +DateTimeOffset? TrashedAt
         +UserId? AuthorId
         +Create(space, folder, title, type)$
         +CreateFromTemplate(template, folder, title)$
@@ -83,6 +84,7 @@ classDiagram
         +Unlink(target)
         +Share()
         +Unshare()
+        +SetReusable(reusable)
         +Trash(now)
         +Restore()
         +CanBeReadBy(reader)
@@ -162,7 +164,8 @@ classDiagram
 
 Les objets se citent par identifiant. Une règle qui touche plusieurs agrégats vit dans le use case, qui les
 enregistre en une fois : supprimer un dossier et ranger ses documents, créer une scène et la lier, vider le
-réglage des dossiers quand un modèle est supprimé.
+réglage des dossiers quand un modèle est supprimé, ranger un document de l'espace personnel dans une campagne
+(R-LIB-37). Ce dernier cas touche deux espaces : il demande l'accès aux deux.
 
 - **`Document`** porte la visibilité, la corbeille, les liens, les tags et le contenu. Un scénario et une
   scène n'ont pas de classe à eux.
@@ -183,10 +186,13 @@ propriétés : seule la liste des nœuds permis est fermée.
 
 | `BlockType` | Ce que le MJ ajoute | Contenu |
 |---|---|---|
-| `TEXT` | Texte, description, liste, checklist | Paragraphes, listes et cases, sous forme de nœuds |
-| `TABLE` | Tableau | Lignes et cellules |
+| `TEXT` | Texte, description, liste, puis checklist | Paragraphes, titres, listes, texte gras et italique ; puis cases à cocher |
+| `TABLE` | Tableau, dans un second temps | Lignes et cellules |
 | `IMAGE` | Image | L'identifiant d'un fichier de la feature [files](../files.md), et un texte de remplacement |
 | `DIVIDER` | Séparateur | Rien |
+
+La liste de départ des nœuds est paragraphe, titre, liste, texte gras et texte italique. Les cases à cocher et la
+table viennent ensuite, dans le MVP. Allonger la liste ne casse aucun document déjà écrit (R-LIB-12).
 
 ## Types de document
 
@@ -265,11 +271,17 @@ Les signatures exactes se fixeront avec le code. Chaque port appartient à la fe
 
 | Port | Feature | Usage |
 |---|---|---|
-| `ISpaceAccess` | [espaces](../spaces/domaine.md) | Accès, personnages associés et lecture seule, à chaque use case |
+| `ISpaceAccess` | [espaces](../spaces/domaine.md) | Accès, type d'espace, personnages associés et lecture seule, à chaque use case. Le type sert à refuser un partage dans l'espace personnel (R-LIB-27) |
 | Espaces existants | [espaces](../spaces/domaine.md) | Le passage de rattrapage retrouve les espaces sans dossiers et le contenu d'espaces effacés |
 | Contenu et effacement d'un fichier | [files](../files.md) | Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42), et effacer les images avec leur document (R-LIB-43). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
+| Place occupée par les fichiers d'un compte | [files](../files.md) | Refuser une image de trop (R-SPA-42). À ajouter : aujourd'hui, files compte par catégorie |
+| Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser de la modifier, de la partager, d'en retirer le partage ou de la supprimer (R-SES-35) |
 
 Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'espace est en lecture seule.
+
+La limite de 500 Mo se vérifie au dépôt d'une image, pour le compte propriétaire de l'espace. files additionne les
+tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte, comme le font déjà
+[ses quotas](../files.md#quotas) : deux dépôts simultanés ne peuvent pas passer ensemble.
 
 **Offerts**
 
@@ -300,7 +312,7 @@ existent ceux que quelqu'un écoute.
 | `DocumentVisibilityChanged` | partage, retrait du partage | sessions : signal aux joueurs connectés |
 | `DocumentTrashed` | suppression | sessions : signal aux joueurs, document absent des épinglés |
 | `DocumentRestored` | restauration | sessions : signal aux joueurs |
-| `DocumentsPurged` | effacement définitif | sessions : retire l'épinglage ; spaces : retire l'association à un personnage |
+| `DocumentsPurged` | effacement définitif | sessions : retire ses références (R-SES-29) ; spaces : retire l'association à un personnage |
 | `SharedDocumentChanged` | modification d'un document que des joueurs peuvent lire, fiche associée comprise | sessions : signal aux joueurs concernés |
 | `InitialFoldersCreated` | dossiers de départ d'un espace partagé créés | sessions : crée la configuration de la vue avec ces dossiers (RB-06-07) |
 | `FolderDeleted` | suppression d'un dossier | sessions : retire le dossier de la configuration de la vue |
@@ -355,6 +367,7 @@ sequenceDiagram
     participant A as Port ISpaceAccess
     participant DB as Schéma library
 
+    Note over MJ: Un petit formulaire demande le titre
     MJ->>L: Créer un document (titre, dossier ?, type ?)
     L->>A: Accès du MJ à l'espace ?
     A-->>L: MJ, espace modifiable
@@ -362,10 +375,14 @@ sequenceDiagram
         L->>DB: Lire le modèle
         L->>L: Copier blocs, propriétés et liens
     end
-    L->>DB: Document GM_ONLY, dossier choisi ou Non classés
+    L->>DB: Document GM_ONLY, dossier choisi ou dossier par défaut (R-LIB-03)
     L-->>MJ: Document créé, éditeur ouvert
     MJ->>L: Modifier les blocs, les tags, les liens
-    L->>DB: Enregistrer, si la version lue est toujours la bonne
+    alt Plus de 1 Mio
+        L-->>MJ: Refusé, le texte reste à l'écran
+    else Taille permise
+        L->>DB: Enregistrer, si la version lue est toujours la bonne
+    end
     MJ->>L: Supprimer
     L->>DB: État TRASHED, réglage des dossiers vidé si c'était un modèle
     alt Restauré avant 30 jours
@@ -379,6 +396,9 @@ sequenceDiagram
 Un document modifié dans deux onglets ne s'écrase pas en silence : la seconde écriture est refusée
 ([ETag et If-Match](../../architecture/http-api.md#etag-and-if-match)).
 
+Enregistrer remplace tous les blocs. La route devra donc accepter un peu plus que 1 Mio (R-LIB-45), et non les 64 Kio
+[par défaut](../../architecture/request-pipeline.md#body-size-and-timeouts).
+
 ### Créer un scénario et ses scènes
 
 ```mermaid
@@ -387,9 +407,9 @@ sequenceDiagram
     participant L as Use cases de library
     participant DB as Schéma library
 
-    MJ->>L: Créer un scénario (titre)
+    MJ->>L: Créer un scénario (titre, saisi dans un petit formulaire)
     L->>DB: Document SCENARIO, statut brouillon
-    L-->>MJ: Scénario créé
+    L-->>MJ: Scénario créé, éditeur ouvert
     loop Pour chaque scène
         MJ->>L: Ajouter une scène (titre, place)
         L->>DB: Document SCENE et lien ordonné, en un seul commit
@@ -424,7 +444,7 @@ sequenceDiagram
     participant L as Use case de library
     participant A as Port ISpaceAccess
     participant DB as Schéma library
-    participant S as Réaction de sessions
+    participant S as Feature sessions
     actor J as Joueurs connectés
 
     MJ->>L: Partager le document
@@ -437,8 +457,10 @@ sequenceDiagram
         L-->>MJ: Document partagé
         L--)S: DocumentVisibilityChanged
         S--)J: Signal sans contenu : la vue a changé
-        J->>L: Relire les documents visibles
-        L-->>J: Le document partagé
+        J->>S: Relire la vue joueur
+        S->>L: Documents visibles de ce joueur
+        L-->>S: Le document partagé, entre autres
+        S-->>J: La vue à jour
     end
     Note over L,J: Le partage dure. Un joueur absent le lira plus tard, sans le signal
 ```
@@ -524,7 +546,7 @@ template.
 | `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
-| `DocumentBlocks` : `DocumentId`, `Order` | Lire un document |
+| `DocumentBlocks` : unique sur `DocumentId`, `Order` | Lire un document, et R-LIB-47 |
 | `DocumentLinks` : `TargetId` | Effacer les liens vers un document, puis « Référencé par » |
 | `Folders` : unique sur `SpaceId`, lignes `IsVirtual` | R-LIB-21 : un seul « Non classés », même si la réaction et le rattrapage se croisent |
 | `Folders` : unique sur `SpaceId`, `Role`, lignes qui ont un rôle | R-LIB-23 : un seul dossier de rôle `NOTES` |
@@ -601,14 +623,10 @@ n'ouvre rien, donc un nouveau joueur du même personnage n'hérite d'aucune note
   plus : elle vient de l'adresse de l'application (R-LIB-42), et `img-src 'self'` suffit.
 - **Une image retirée d'un document**, sans effacer le document : quand son fichier part-il ? Il compte dans les
   500 Mo tant qu'il reste.
-- **La taille maximale d'un document**, la même à la saisie et à l'import. Une requête de l'API porte au plus
-  64 Kio ([corps des requêtes](../../architecture/request-pipeline.md#body-size-and-timeouts)), et enregistrer
-  remplace tous les blocs : c'est trop court pour un long scénario.
 - **Un lien vers un document en corbeille.** R-LIB-20 le tait pour tous. Pour un joueur, c'est nécessaire. Le MJ,
   lui, ne voit pas qu'une scène a perdu son PNJ, alors qu'il pourrait le restaurer. Faut-il le lui dire ?
 - **La date d'un partage.** La table `Documents` ne la garde pas : un
   [historique des partages](../../../conception/vision/matrice-de-priorites.md#historique-des-partages-uc-08) ne
   retrouverait pas les partages déjà faits. Ajouter la colonne dès le MVP, ou l'accepter.
-- **La liste exacte des nœuds permis** dans un bloc. Elle se fixe avec l'éditeur.
 - **L'import depuis le mode local** crée un espace avec ses dossiers. Il doit les créer dans la même
   transaction que l'espace, pour que la réaction « espace créé » n'en ajoute pas d'autres.

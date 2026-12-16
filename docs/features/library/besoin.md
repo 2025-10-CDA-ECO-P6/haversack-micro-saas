@@ -40,7 +40,7 @@ peut y écrire.
 
 1. Le MJ ouvre un espace, puis le dossier Scénarios. Un espace personnel n'en a pas au départ : le MJ peut
    le créer.
-2. Il choisit « Créer un scénario » et saisit un titre.
+2. Il choisit « Créer un scénario » et saisit un titre dans un petit formulaire. L'éditeur s'ouvre.
 3. Il complète, s'il le veut, le résumé, le contexte, l'objectif narratif et le statut.
 4. Il ajoute des scènes. Chaque scène est un document lié au scénario, à une place donnée.
 5. Dans une scène, il écrit la description, l'objectif et ses notes privées. Il lie des PNJ, des lieux ou des
@@ -128,8 +128,9 @@ journey
 flowchart TD
     A["Le MJ ouvre son espace"] --> B["Section Scénarios"]
     B --> C["Créer un scénario"]
-    C --> D["Saisit le titre<br/>seul champ obligatoire"]
-    D --> E{"Façon de travailler"}
+    C --> D["Saisit le titre dans un petit formulaire<br/>seul champ obligatoire"]
+    D --> ED["L'éditeur s'ouvre"]
+    ED --> E{"Façon de travailler"}
     E -->|"D'un seul tenant"| F["Rédige dans les blocs"]
     E -->|"Structurée"| G["Ajoute une scène<br/>document SCENE et lien"]
     G --> H["Rédige la scène"]
@@ -155,9 +156,9 @@ flowchart TD
 | L'ordre des scènes est flou | Numéro visible et déplacement explicite, au clavier aussi |
 | Chercher le document à lier est lent | Recherche par titre dans l'espace, documents récents proposés |
 | « Deux documents liés » n'est pas évident | « Ajouter une révélation » crée et lie le document tout seul |
-| Le statut paraît superflu | « Brouillon » par défaut, modifiable depuis la liste |
+| Le statut paraît superflu | « Brouillon » par défaut, modifiable à tout moment |
 | Créer un doublon sans le savoir | Proposer les documents de même titre avant de créer |
-| La liste des scénarios est longue | Tri par date, filtre par statut |
+| La liste des scénarios est longue | Tri par date, filtre par statut ; l'écran est [à décider](#à-décider) |
 
 Le parcours réussit quand le MJ atteint l'éditeur avec un titre enregistré, écrit un premier bloc, puis,
 s'il le veut, ajoute une scène et un premier lien.
@@ -174,16 +175,18 @@ accès.
 
 1. Le MJ ouvre un espace, puis la bibliothèque, un dossier ou la création rapide.
 2. Il choisit « Créer un document » ou « Créer une note rapide ».
-3. Dans l'éditeur, il saisit un titre. Le type, les propriétés du type, les tags et la visibilité sont
-   facultatifs. Le document naît privé ; le partager est un geste de plus.
-4. Il ajoute des blocs : texte, description, liste, checklist, tableau, image, séparateur.
+3. Il saisit un titre dans un petit formulaire, puis l'éditeur s'ouvre. Le type, les propriétés du type, les tags
+   et la visibilité sont facultatifs. Le document naît privé ; le partager est un geste de plus.
+4. Il ajoute des blocs : texte, description, liste, image, séparateur, puis checklist et tableau
+   ([ce qui vient en premier](domaine.md#blocs)).
 5. Il lie le document à d'autres documents de l'espace.
 6. Le document est enregistré. On le retrouve par son dossier, la recherche et ses liens.
 
 **Alternatives**
 
-- **A1, note rapide** : le MJ n'a rien à remplir. L'interface génère un titre, par exemple « Note — 15 mai
-  2026 21:34 » ou le début du texte. La note est un document comme un autre, rangé dans le dossier Notes.
+- **A1, note rapide** : le MJ n'a rien à remplir, pas même un titre. L'interface en génère un, par exemple
+  « Note — 15 mai 2026 21:34 » ou le début du texte. La note est un document comme un autre, rangé dans le dossier
+  Notes.
 - **A2, document typé** : choisir un type affiche ses propriétés, sans bloquer l'écriture libre.
 - **A3, depuis un modèle** : dans un dossier qui a un modèle, le document part d'une copie indépendante.
 - **A4, changer la visibilité** : le MJ partage le document avec les joueurs, ou retire ce partage.
@@ -199,6 +202,8 @@ accès.
 - **E1, titre vide** : la création est refusée. Un titre sans aucun bloc est un brouillon valide.
 - **E2, accès refusé** : un joueur qui demande un document qu'il ne voit pas reçoit la même réponse que pour
   un document qui n'existe pas.
+- **E3, réseau coupé** : comme UC-03 E2.
+- **E4, document trop lourd** : l'enregistrement est refusé, et le texte reste à l'écran (R-LIB-45).
 
 **Résultat** : un document enregistré, dans un seul dossier, avec sa visibilité.
 
@@ -269,11 +274,13 @@ flowchart TD
     A["Le MJ ouvre son espace"] --> B["Bibliothèque ou dossier"]
     B --> C{"Mode de création"}
     C -->|"Note rapide"| D["Titre généré par l'interface"]
-    C -->|"Création complète"| E["Saisit un titre<br/>obligatoire"]
-    C -->|"Dossier avec modèle"| TP["Copie indépendante du modèle"]
+    C -->|"Création complète"| E["Saisit un titre<br/>dans un petit formulaire"]
+    E --> ED["L'éditeur s'ouvre"]
+    ED --> MD{"Dossier avec modèle ?"}
+    MD -->|"Oui"| TP["Copie indépendante du modèle"]
     TP --> F["Rédige les blocs"]
     D --> F
-    E --> G{"Type choisi ?"}
+    MD -->|"Non"| G{"Type choisi ?"}
     G -->|"Oui"| G3["Remplit les propriétés<br/>facultatives"]
     G -->|"Non"| F
     G3 --> F
@@ -332,7 +339,7 @@ productive.
 - **A1** : renommer un dossier, y compris un dossier de départ ou « Non classés ».
 - **A2** : changer l'ordre des dossiers, par leur numéro.
 - **A3** : créer un document depuis un dossier. Il y est rangé et part du modèle du dossier, s'il y en a un.
-- **A4** : un document sans dossier choisi va dans « Non classés ».
+- **A4** : un document sans dossier choisi va dans son dossier par défaut (R-LIB-03).
 - **A5** : sans modèle, le document est créé vide.
 - **A6** : à la création d'une campagne ou d'un one-shot, quatre dossiers de départ existent : Personnages,
   Joueurs, Scénarios et Notes. Un espace personnel n'a que « Non classés ».
@@ -383,7 +390,7 @@ flowchart TD
     M --> L
     C -->|"Réordonner"| N["Change les numéros d'ordre"]
     C -->|"Déplacer"| P["Choisit des documents<br/>et un dossier cible"]
-    F --> R["Crée un document dans ce dossier"]
+    F --> R["Crée un document dans ce dossier<br/>en donnant son titre"]
     R --> S{"Modèle par défaut ?"}
     S -->|"Oui"| T["Copie indépendante du modèle"]
     S -->|"Non"| U["Document vide"]
@@ -624,6 +631,10 @@ versionner un scénario, l'importer ou l'exporter, partager sa bibliothèque.
 
 ## À décider
 
+- **Un document créé depuis un scénario** (US-03-07) : son éditeur s'ouvre-t-il, comme le dit R-LIB-44 ? Proposition :
+  non, le MJ reste dans son scénario, et le document y est lié.
+- **La liste des scénarios**, avec leur statut et un filtre par statut (US-03-06) : quel écran la porte ? Le dossier
+  Scénarios, par exemple, ou aucun avant l'après-MVP.
 - **Après « Marquer comme réutilisable »** : proposer ou non d'archiver l'original resté dans la campagne. À
   poser en entretien.
 - **L'historique des parties** : la question est dans

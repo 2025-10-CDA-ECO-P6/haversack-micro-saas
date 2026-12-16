@@ -127,6 +127,13 @@ Fonctionnalité: Se connecter avec une adresse et un mot de passe
     Alors la connexion est refusée
     Et le message ne dit pas que le compte est verrouillé
 
+  @US-10-02 @R-ACC-16
+  Scénario: Se déconnecter
+    Étant donné que Thomas est connecté et qu'il est sur son profil
+    Quand il choisit "Se déconnecter"
+    Alors il arrive à l'accueil
+    Et revenir à l'un de ses espaces lui demande de se connecter
+
   @US-10-02 @CR-UC10-21
   Scénario: Trop d'essais
     Étant donné que cinq mots de passe faux ont été essayés sur le compte de Thomas
@@ -270,7 +277,7 @@ Fonctionnalité: Mettre à jour son profil
     Étant donné qu'Émilie est membre de deux espaces partagés
     Quand elle change son nom d'affichage
     Alors une confirmation s'affiche
-    Et les membres des deux espaces voient le nouveau nom dès leur lecture suivante
+    Et le MJ de chaque espace voit le nouveau nom dès sa lecture suivante
 
   @US-10-05 @R-ACC-06
   Plan du scénario: Un nom refusé
@@ -311,7 +318,8 @@ l'effacement.
 
 Le template couvre la suppression du compte, la preuve d'identité et le balayage
 (`SweepOrphanedUserDataTests`, `RecentSignInTests`). L'effet sur les espaces et les documents reste à
-tester avec leurs features.
+tester avec leurs features. « Ce qui reste dans l'espace d'un autre » attend l'après-MVP : d'ici là, personne n'écrit
+dans l'espace d'un autre, et un test crée ces documents directement.
 
 ```gherkin
 # language: fr
@@ -370,3 +378,10 @@ Fonctionnalité: Supprimer son compte
     Quand les deux sont passés
     Alors le résultat est celui d'un seul passage
 ```
+
+## Règles sans scénario
+
+| Règle | Comment on la vérifie |
+|---|---|
+| R-ACC-08 | Un test d'architecture : hors de profiles, aucune table ne garde le nom d'affichage d'un compte |
+| R-ACC-14 | Les tests du template pour le journal de sécurité ; une relecture à la main pour tout nouveau journal |

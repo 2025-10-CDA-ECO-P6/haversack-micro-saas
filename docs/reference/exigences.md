@@ -256,8 +256,8 @@ contenu.
 **Pourquoi** : « vos données restent à vous » est le premier différenciant. Une seule transmission cachée
 viderait la promesse.
 
-**Portée** : tout le contenu local, espace personnel compris. D'éventuelles mesures d'usage anonymes seraient
-un sujet à part, sans lien avec ce contenu. Le risque d'un appareil partagé relève de NFR-CONF-04.
+**Portée** : tout le contenu local, espace personnel compris. Des compteurs d'usage, sans contenu, restent sur
+l'appareil et partent avec la migration (R-LOC-31). Le risque d'un appareil partagé relève de NFR-CONF-04.
 
 - Avec une connexion disponible, préparer et jouer n'envoie aucun contenu à un service extérieur.
 - Réseau coupé, rien ne change pour la préparation et la session, et aucun avertissement réseau n'apparaît.
@@ -283,8 +283,8 @@ de traces est une condition de confiance.
   accessibles.
 - Ses espaces sont supprimés avec le compte. L'écran demande de régler d'abord ceux qui ont d'autres membres,
   mais le serveur ne bloque pas.
-- Dans les espaces des autres, ce qu'il a partagé reste sous une identité anonyme, documents
-  `GM_ONLY` compris. Seuls ses documents `PLAYER_PRIVATE` sont supprimés (RB-10-18).
+- Après le MVP, quand un joueur pourra écrire dans l'espace d'un autre : ce qu'il y a partagé reste sous une identité
+  anonyme, documents `GM_ONLY` compris. Seuls ses documents `PLAYER_PRIVATE` sont supprimés (RB-10-18).
 - Une reconnexion avec la même adresse et le même mot de passe échoue, avec un message générique qui ne dit pas si le compte a
   existé.
 
@@ -366,7 +366,7 @@ soleil sont hors portée.
 
 - Documents, notes et résultats de recherche se lisent sans toucher à la luminosité ni se rapprocher.
 - Les messages non bloquants (synchronisation, stockage) se lisent sans les chercher.
-- Les étiquettes, boutons et indicateurs se lisent, y compris en vue condensée.
+- Les libellés, boutons et indicateurs se lisent, y compris en vue condensée.
 - La vue joueur se lit sur l'appareil du joueur, sans réglage préalable.
 - Aucun élément, dans son état par défaut, n'éblouit au point de gêner la lecture du texte voisin.
 

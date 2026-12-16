@@ -26,8 +26,9 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 **Actions**
 
 - Ouvrir un dossier → ses documents s'affichent (UC-05)
-- Créer un document dans le dossier ouvert → l'éditeur s'ouvre ; le document est dans ce dossier, et part de
-  son modèle s'il en a un (UC-05 A3)
+- Créer un document dans le dossier ouvert → un petit formulaire demande son titre, puis l'éditeur s'ouvre ; le
+  document est dans ce dossier, et part de son modèle s'il en a un (R-LIB-44, UC-05 A3)
+- Créer une note rapide → l'éditeur s'ouvre aussitôt, avec un titre généré (R-LIB-07)
 - Ouvrir un document → l'éditeur s'ouvre (UC-04)
 - Créer un dossier, avec un nom → il apparaît en fin de liste (UC-05)
 - Renommer un dossier, quel qu'il soit → le nom change, les documents restent (UC-05 A1, AR-20)
@@ -40,11 +41,15 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
   seront abandonnés, puis le document est copié dans la campagne, privé MJ, et l'original part à la corbeille
   (R-LIB-37)
 - Supprimer un document → il part à la corbeille, d'où on peut le restaurer pendant 30 jours (UC-04 A7)
+- Restaurer un document depuis la corbeille → il retrouve son dossier, ses liens et sa visibilité. S'il était
+  partagé, l'écran rappelle d'abord que les joueurs le verront de nouveau, et demande de confirmer (R-LIB-29)
 
 **États**
 
 - Vide : le dossier n'a pas de document ; une invite propose d'en créer un, avec un titre seul.
 - Chargé : la liste montre le titre et le type de chaque document.
+- Espace archivé : tout se lit, rien ne se modifie. La corbeille reste visible, mais rien ne s'y restaure
+  (R-LIB-31).
 - Erreur : sans réseau, une notification non bloquante le signale. Les dossiers et les documents déjà
   chargés restent lisibles ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
 
@@ -61,6 +66,10 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 - Elle dessine des poignées de déplacement sur les dossiers. Au MVP, l'ordre se règle par un numéro.
 - Elle n'a pas de corbeille : une [maquette à part](../../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html)
   la montre. Elle n'a pas non plus de réglage du type et du modèle d'un dossier.
+- Elle ne montre pas le petit formulaire qui demande le titre d'un nouveau document (R-LIB-44).
+- En mode local, elle annonce « Connexion au cloud perdue » et une synchronisation au retour. Le mode local n'a
+  rien à synchroniser : couper le réseau n'y affiche rien.
+- Elle cite NFR-OFF-04, l'exigence de la session. En préparation, c'est NFR-OFF-05.
 
 ## Éditeur de document
 
@@ -81,12 +90,13 @@ Rester sans type est un choix normal, pas un document incomplet.
 
 **Actions**
 
-- Saisir un titre → le document existe, en brouillon et privé (UC-04 E1)
+- Corriger le titre → il est enregistré ; un titre vide est refusé (UC-04 E1)
 - Choisir un type → ses propriétés apparaissent ; les blocs ne changent pas (UC-04 A2)
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
-- Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, description, liste, checklist,
-  tableau, image et séparateur (UC-04)
+- Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, description, liste, image et
+  séparateur ; checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
+  blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible
 - Monter, descendre ou supprimer un bloc, à la souris ou au clavier → l'ordre change, et le changement est
   annoncé (NFR-ACC-01, NFR-ACC-02)
 - Ajouter ou retirer un tag → le document le porte ou non (UC-04)
@@ -98,7 +108,7 @@ Rester sans type est un choix normal, pas un document incomplet.
 
 **États**
 
-- Vide : le titre seul, et une invite à ajouter un bloc. Le document est déjà enregistré.
+- Vide : le titre seul, et une invite à ajouter un bloc. Le document est déjà enregistré, privé MJ.
 - Chargé : tout ce qui a été enregistré, avec la mention « Enregistré ».
 - Depuis un modèle : une mention dit que le document part d'une copie.
 - Espace archivé : tout se lit, rien ne se modifie, et une mention dit pourquoi. Désarchiver se fait dans les
@@ -106,6 +116,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Erreur : sans réseau, une notification non bloquante le signale. Le MJ continue d'écrire ; tout part au
   retour, dans l'ordre de saisie
   ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
+- Document trop lourd : l'enregistrement est refusé, un message donne la limite, et le texte reste à l'écran
+  (R-LIB-45).
 - Conflit : le document a changé ailleurs. Le MJ garde son texte et choisit quoi enregistrer.
 
 **Accessibilité** : l'ajout, le retrait et le déplacement d'un bloc, et le changement de visibilité, sont
@@ -133,6 +145,9 @@ US-04-06) ; les types personnalisés.
   joueurs.
 - Elle donne à un PNJ les propriétés rôle, faction et attitude. Au MVP, un PNJ n'en a pas : ces informations
   vont dans les blocs.
+- Elle montre toujours la poignée de chaque bloc, et aucun « + » entre deux blocs. Les deux apparaissent au survol ou
+  au focus.
+- Elle cite NFR-OFF-04, l'exigence de la session. En préparation, c'est NFR-OFF-05.
 
 ## Éditeur de scénario
 
@@ -155,14 +170,15 @@ ramène au scénario.
 **Actions**
 
 - Saisir les informations générales → elles sont enregistrées avec le scénario (UC-03)
-- Choisir un statut → il apparaît dans la liste des scénarios, où l'on peut filtrer (US-03-06)
-- Ajouter une scène → une nouvelle scène est créée, liée et ouverte (UC-03)
+- Choisir un statut → il est enregistré avec le scénario (US-03-06). L'écran qui liste les scénarios et les filtre
+  par statut est [à décider](besoin.md#à-décider)
+- Ajouter une scène, en donnant son titre → elle est créée, liée et ouverte (UC-03)
 - Monter ou descendre une scène → son numéro change (RB-03-03)
 - Retirer une scène → elle quitte le scénario mais reste dans l'espace ; le message le dit (RB-03-04)
 - Lier un document au scénario ou à la scène, y compris une scène existante (UC-03 A2)
-- Créer un document depuis le scénario ou la scène → il est lié aussitôt (UC-03 A3)
-- Ajouter une révélation → un document privé est créé et lié. Le MJ n'a pas à savoir que c'est un document à
-  part (US-03-04)
+- Créer un document depuis le scénario ou la scène, en donnant son titre → il est lié aussitôt (UC-03 A3)
+- Ajouter une révélation, en donnant son titre → un document privé est créé et lié. Le MJ n'a pas à savoir que
+  c'est un document à part (US-03-04)
 - Partager une révélation, d'ici ou de la vue session → les joueurs la voient ; la scène reste privée (UC-08)
 
 **États**
