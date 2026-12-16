@@ -20,7 +20,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
-| Indicateur de statut de session | Dit le mode en cours : aucune session, en cours, terminée | Toujours visible | MJ |
+| Indicateur de statut de session | Dit le mode en cours : aucune session, en cours, terminée, archivée | Toujours visible | MJ |
 | Indicateur de partage | Liste ce que les joueurs voient en ce moment | Toujours visible | MJ |
 | Zone de notes | Saisie des notes de session, privées MJ au départ | Toujours visible | MJ |
 | Barre de recherche | Recherche par titre | Toujours visible | MJ |
@@ -45,22 +45,23 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
   l'éditeur » mène à la préparation.
 - Partager → le document devient visible ; en `LIVE`, un document durable s'épingle aussi (UC-08 A3).
 - Retirer le partage → il quitte la vue joueur en direct et reste épinglé (AR-06).
-- Épingler ou retirer → seul le panneau des épinglés change (AR-12).
+- Épingler ou retirer → seul le panneau des épinglés change (AR-12). L'action est absente sur une note de session
+  (RB-06-17).
 - Créer à la volée → la [création rapide](#création-rapide) s'ouvre (UC-07).
 - Rechercher → les résultats s'ouvrent dans le panneau latéral, sans interrompre la vue (UC-14, NFR-PERF-04).
 - Créer un lien de session → il est copié en un geste (UC-09, AR-10).
 - Révoquer un accès invité → il est coupé aussitôt, et l'écran propose de révoquer aussi le lien (R-SPA-38).
 - Terminer → une confirmation simple, puis le mode `CLOSED` (RB-06-21).
 - Corriger le titre → enregistré aussitôt (R-SES-33).
-- Revenir après une fin automatique → un message dit que la session s'est terminée d'elle-même après 24 heures sans
-  action (R-SES-32).
+- Ouvrir une session terminée d'elle-même → un message dit qu'elle s'est terminée après 24 heures sans action. Il
+  reste affiché tant que la session est en `CLOSED` (R-SES-32).
 - Archiver → un avertissement dit que c'est définitif, et que les notes ne changeront plus (UC-06 A7, R-SES-35).
 
 **Modes**
 
 | Mode | Déclenché par | Actif | Désactivé | Absent |
 |---|---|---|---|---|
-| Configuration | Aucune session en cours | Panneaux, recherche | Indicateur de partage, partage, notes : jusqu'au lancement | Terminer, lien, résumé |
+| Configuration | Aucune session en cours | Panneaux, recherche | Indicateur de partage, partage, notes : jusqu'au lancement | Création rapide, épinglés, zone des joueurs, terminer, lien, résumé |
 | `LIVE` | Le lancement | Tout | — | Résumé |
 | `CLOSED` | « Terminer », ou l'ouverture d'une session passée | Panneaux, recherche, notes, résumé, épinglés, création rapide, partage sans épinglage, zone des joueurs, correction du titre, archivage | Indicateur de partage, qui ne suit que le direct | Lancer, lien |
 
@@ -155,9 +156,12 @@ R-SPA-50 ; AR-03. Espaces : partagés, sans que leur type soit montré.
 - Se connecter, depuis un lien de session → la connexion s'ouvre, puis le joueur revient à la session. Son accès est
   relié à son compte ; s'il est déjà membre, il entre avec sa place (RB-09-03, R-SPA-50).
 - Se connecter, depuis un lien d'espace → la connexion s'ouvre, puis le joueur devient membre (UC-09 B).
-- Créer un compte → l'inscription s'ouvre, sans perdre le lien (UC-09 A2).
+- Créer un compte, depuis un lien de session → l'inscription s'ouvre, puis le joueur entre dans la session. Son accès
+  est relié à son compte, sans demande au MJ (R-SPA-53).
+- Créer un compte, depuis un lien d'espace → l'inscription s'ouvre, puis le joueur devient membre (UC-09 B).
 
-Une personne déjà connectée ne voit pas cet écran : elle entre directement (RB-09-03).
+Une personne déjà connectée, ou dont l'accès est encore valide, ne voit pas cet écran : elle entre directement, même
+si le lien a expiré (RB-09-03).
 
 **États**
 
@@ -167,8 +171,11 @@ Une personne déjà connectée ne voit pas cet écran : elle entre directement (
 - Erreur : lien inutilisable, ou table déjà complète une fois le nom saisi. Dans les deux cas,
   l'[écran d'erreur](#erreur-daccès) prend la place.
 
-**Texte d'information.** Le nom d'affichage est gardé pendant la session et 24 heures de plus. Il cesse alors
-d'être affiché, et il est effacé au plus tard 90 jours après la fin de l'accès. Le texte nomme aussi le responsable,
+**Texte d'information.** Il dit ce qui est gardé : le nom d'affichage, la partie rejointe, le personnage que le MJ
+associe, et des traces techniques, l'adresse IP et les heures. Le nom est gardé pendant la session et 24 heures de
+plus. Il cesse alors d'être affiché, et il est effacé, avec la partie et le personnage, au plus tard 90 jours après la
+fin de l'accès. Les traces techniques le sont au plus tard 30 jours après cette fin (R-SPA-34). Ce texte est à valider
+par le juriste. Il nomme aussi le responsable,
 le but, la base légale (l'intérêt légitime), la façon d'exercer ses droits et une adresse de contact. Un lien mène à
 la politique de confidentialité (R-SPA-32).
 
@@ -194,7 +201,10 @@ leur type soit montré.
 
 - Ouvrir un document → il se lit, sans se modifier (R-SES-25).
 - Choisir un autre personnage → sa fiche s'affiche ; rien d'autre ne change (RB-12-07, RB-12-09).
-- Créer un compte, pour un invité → son accès suit le compte (UC-09 A2).
+- Créer un compte, pour un invité sans compte → son accès suit le compte, et une demande part au MJ pour qu'il
+  devienne membre (UC-09 A2, R-SPA-53). L'écran le dit avant l'inscription. Si la campagne est archivée entre-temps,
+  il dit : « Votre accès est gardé avec votre compte. Cette campagne est archivée : aucune demande n'a été envoyée
+  au MJ. » (R-SPA-10).
 
 **États**
 
@@ -227,9 +237,10 @@ Couvre : UC-09 A3, E1, E2 ; US-09-02 ; RB-09-08, RB-09-09, RB-09-21 ; AR-03. Esp
 |---|---|---|---|
 | Zone de message d'erreur | « Ce lien n'est pas utilisable », et l'invitation à contacter le MJ | Toujours visible | Joueur |
 
-Aucune action. L'écran n'a qu'un état, le même pour un lien expiré, révoqué, inventé, celui d'un espace
-archivé ou en corbeille, ou une table complète. C'est cette égalité qui protège l'espace : la différence entre
-deux messages serait déjà une information.
+Aucune action. L'écran n'a qu'un état, le même pour un lien expiré, épuisé, révoqué, inventé, celui d'un espace
+archivé ou en corbeille, ou une table complète. C'est cette égalité qui protège l'espace : la différence entre deux
+messages serait déjà une information. Pour une table complète, l'écran du lien a déjà montré le nom de l'espace et
+celui du MJ ; ce refus n'y ajoute rien (RB-09-08).
 
 ## Arbitrages
 
@@ -250,7 +261,8 @@ réponse vaudra pour le MJ : au MVP, sa zone des joueurs se met à jour quand un
 
 ### AR-12 — Partager n'est pas épingler
 
-**Décision** : deux gestes distincts sur chaque document. En `LIVE`, partager un document durable l'épingle ;
+**Décision** : deux gestes distincts sur chaque document, sauf une note de session, qui se partage mais ne s'épingle
+jamais (RB-06-17). En `LIVE`, partager un document durable l'épingle ;
 épingler ne partage jamais. Un indicateur permanent dit ce que les joueurs voient, à part du panneau des
 épinglés.
 

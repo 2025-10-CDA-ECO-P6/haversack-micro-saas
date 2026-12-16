@@ -68,12 +68,27 @@ Fonctionnalité: S'inscrire avec une adresse et un mot de passe
       | de 11 caractères                           | refusé   |
       | de 12 lettres minuscules, sans autre signe | accepté  |
 
-  @US-10-01 @CR-UC10-04
+  @US-10-01 @R-SPA-53 @CR-UC10-04
   Scénario: Un invité crée son compte
     Étant donné que Lucas suit une session comme invité
     Quand il crée un compte depuis la vue joueur
     Alors il revient dans la même session, avec les mêmes droits
+    Et une demande attend le MJ
     Et il n'est membre de l'espace qu'une fois accepté par le MJ
+
+  @US-10-03 @R-ACC-05 @R-SPA-53
+  Scénario: « Créer un compte » retrouve un compte existant
+    Étant donné que Lucas suit une session comme invité, et a déjà un compte à son adresse Google
+    Quand il choisit « Créer un compte » dans la vue joueur, puis « Continuer avec Google »
+    Alors il revient dans la même session, connecté à ce compte
+    Et une demande attend le MJ, comme pour un compte neuf
+
+  @US-10-01 @R-ACC-05 @R-SPA-53
+  Scénario: S'inscrire depuis l'écran d'un lien de session
+    Étant donné que Lucas a ouvert un lien de session valide, sans donner de nom
+    Quand il crée son compte depuis cet écran
+    Alors il arrive dans la session, avec un accès relié à son compte
+    Et aucune demande n'attend le MJ
 
   @US-10-01 @R-ACC-05
   Scénario: S'inscrire depuis un lien d'espace
@@ -406,6 +421,7 @@ Fonctionnalité: Supprimer son compte
   Scénario: Supprimer son compte
     Étant donné qu'Émilie a un espace personnel et une campagne sans autre membre
     Et que l'écran lui a montré ce qui sera effacé
+    Et qu'il lui a dit qu'une copie peut rester 30 jours dans les sauvegardes, avec un lien vers la politique
     Quand elle prouve son identité et confirme
     Alors un e-mail de confirmation part vers son adresse
     Et son compte, ses sessions, son nom et ses espaces n'existent plus

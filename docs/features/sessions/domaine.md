@@ -77,10 +77,14 @@ identifiant.
 | `Close` | `LIVE` | La termine (RB-06-18), à la demande du MJ ou 24 heures après sa dernière action (R-SES-32) |
 | `Rename` | `LIVE`, `CLOSED` | Corrige le titre (R-SES-33) |
 | `Archive` | `CLOSED` | La fige (RB-06-20) |
-| `PinDocument`, `UnpinDocument` | `LIVE`, `CLOSED` | Change les épinglés (R-SES-12) |
+| `PinDocument`, `UnpinDocument` | `LIVE`, `CLOSED` | Change les épinglés (R-SES-12). Épingler une note de la session est refusé (RB-06-17) |
 | `AttachNote` | `LIVE`, `CLOSED` | Rattache une note de session (R-SES-16) |
 | `UpdateSummary` | `CLOSED` | Écrit le résumé (R-SES-04) |
+| `RecordGameMasterAction` | `LIVE` | Note la date d'une action du MJ faite par la bibliothèque : une note de la session écrite ou modifiée, un partage ou son retrait (R-SES-32) |
 | `ForgetDocument` | tous | Retire les références d'un document effacé (R-SES-29). Le système l'appelle, jamais le MJ |
+
+`LastGameMasterActionAt` est posée par `Start`, puis par `Rename`, `PinDocument`, `UnpinDocument`, `AttachNote` et
+`RecordGameMasterAction`. `ForgetDocument` ne la change pas : ce n'est pas un geste du MJ.
 
 **`SessionViewConfig`** est l'agrégat de la vue : une liste ordonnée de dossiers, une par espace partagé.
 Colonnes, onglets ou accordéon sont l'affaire de l'écran.
@@ -90,7 +94,7 @@ case et garantie par un index unique, pour deux lancements simultanés. « Le do
 (R-SES-08) demande la feature bibliothèque.
 
 **La note de session** n'est pas un objet d'ici. C'est un document de type `LIVE_NOTE`, que la feature
-library possède ; la session garde son identifiant et, si elle vient du mode local, sa date locale
+bibliothèque possède ; la session garde son identifiant et, si elle vient du mode local, sa date locale
 (R-LOC-40).
 
 ## Les états d'une session
@@ -117,10 +121,11 @@ stateDiagram-v2
     end note
 ```
 
-La fin automatique est un passage régulier, sous un [bail](../taches-de-fond.md#baux). Il lit les sessions
-`LIVE` par la date de la dernière action du MJ (`LastGameMasterActionAt`), appelle `Close`, et les mêmes événements
-partent. Le délai est un réglage. En mode local, l'app fait de même à son ouverture, et note comme date de fin la
-dernière action plus 24 heures (R-SES-32).
+La fin automatique est un passage régulier, sous un [bail](../taches-de-fond.md#baux). Il lit les sessions `LIVE`
+par la date de la dernière action du MJ (`LastGameMasterActionAt`), appelle `Close`, et les mêmes événements
+partent. Le délai est un réglage. `ClosedAutomatically` garde que la fin n'est pas du MJ : la vue le dit tant que la
+session est `CLOSED`, sans rien retenir de plus. En mode local, l'app fait de même à son ouverture, et note comme
+date de fin la dernière action plus 24 heures (R-SES-32).
 
 Aucun retour n'est possible. « Rouvrir » une session terminée veut dire la compléter, pas la relancer.
 
@@ -133,8 +138,8 @@ donnée ([features et ports](../../architecture/modules-et-frontieres.md#les-fea
 
 | À la feature | Pour |
 |---|---|
-| spaces | Savoir ce que l'appelant peut faire dans l'espace, par `ISpaceAccess` ; connaître le nom des joueurs qui ont accès à la session |
-| library | Lire les documents visibles d'un dossier, d'une liste ou de tout l'espace, fiches associées comprises ; vérifier un dossier, un scénario ou un document ; créer un document ; le partager |
+| espaces | Savoir ce que l'appelant peut faire dans l'espace, par `ISpaceAccess` ; connaître le nom des joueurs qui ont accès à la session |
+| bibliothèque | Lire les documents visibles d'un dossier, d'une liste ou de tout l'espace, fiches associées comprises ; vérifier un dossier, un scénario ou un document ; créer un document ; le partager |
 
 La création à la volée et le partage passent par un
 [port d'écriture](../../guides/appeler-une-autre-feature.md#un-port-décriture) : le document et son épinglage sont
@@ -144,27 +149,27 @@ enregistrés ensemble, ou pas du tout. Un document créé ne peut donc pas manqu
 
 | Réponse | À qui | Pour |
 |---|---|---|
-| Cet espace a-t-il une session `LIVE` ? | spaces | Refuser l'archivage et la suppression de l'espace (R-SES-06, R-SPA-40) |
-| Parmi ces espaces, lesquels ont une session `LIVE`, et laquelle ? | spaces | Montrer la session en cours et la reprendre, au tableau de bord et dans la vue campagne |
-| Quelles sont les sessions terminées ou archivées de cet espace, avec titre, dates et état ? | spaces | Montrer au MJ les sessions passées dans la vue campagne |
-| Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | spaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
-| Quels documents sont liés à la session ? | search | Les classer en premier pour le MJ, jamais pour un joueur (RB-14-08) |
-| Cette note est-elle figée ? | library | Refuser de modifier, de partager, de rendre privée ou de mettre en corbeille la note d'une session `ARCHIVED`. La restaurer depuis la corbeille reste permis (R-SES-35) |
-| Lire toutes les sessions d'un espace et la configuration de sa vue | spaces | Exporter l'espace |
-| Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | spaces | Le même commit que l'espace et ses documents ([migration](../mode-local/domaine.md#import-dun-espace)) |
-| Effacer le contenu d'un espace, par le port commun à toutes les features | spaces | Vider la corbeille dans une seule transaction (R-SES-28) |
+| Cet espace a-t-il une session `LIVE` ? | espaces | Refuser l'archivage et la suppression de l'espace (R-SES-06, R-SPA-40) |
+| Parmi ces espaces, lesquels ont une session `LIVE`, et laquelle ? | espaces | Montrer la session en cours et la reprendre, au tableau de bord et dans la vue campagne |
+| Quelles sont les sessions terminées ou archivées de cet espace, avec titre, dates et état ? | espaces | Montrer au MJ les sessions passées dans la vue campagne |
+| Cette session existe-t-elle dans cet espace, dans quel état, et terminée quand ? | espaces | Créer un lien de session, et rattraper une échéance (R-SES-26) |
+| Quels documents sont liés à la session ? | recherche | Les classer en premier pour le MJ, jamais pour un joueur (RB-14-08) |
+| Cette note est-elle figée ? | bibliothèque | Refuser de changer le titre, le texte, le type, les tags, les liens ou le partage d'une note d'une session `ARCHIVED`, ou de la mettre en corbeille. La changer de dossier reste permis. La restaurer depuis la corbeille reste permis (R-SES-35) |
+| Lire toutes les sessions d'un espace et la configuration de sa vue | espaces | Exporter l'espace |
+| Importer les sessions terminées d'un espace local, avec leurs notes et leurs épinglés | espaces | Le même commit que l'espace et ses documents ([migration](../mode-local/domaine.md#import-dun-espace)) |
+| Effacer le contenu d'un espace, par le port commun à toutes les features | espaces | Vider la corbeille dans une seule transaction (R-SES-28) |
 
 ### Le canal en direct
 
 Le canal fait partie de cette feature ([temps réel](../../architecture/temps-reel.md#où-vit-le-code)). Il n'écoute
-aucune autre feature : les événements de spaces et de library arrivent à sessions, qui le prévient.
+aucune autre feature : les événements d'espaces et de bibliothèque arrivent à sessions, qui le prévient.
 
 ### Événements émis
 
 | Événement | Levé par | Qui réagit |
 |---|---|---|
-| `SessionStarted` | `Start` | Personne au MVP |
-| `SessionClosed` | `Close` | spaces fixe l'échéance des accès invités ; le canal temps réel prévient les joueurs et se ferme |
+| `SessionStarted` | `Start` | Personne au MVP : le canal n'existe pas hors d'une session `LIVE`. Un membre qui regarde la vue joueur voit la session à sa relecture suivante |
+| `SessionClosed` | `Close` | espaces fixe l'échéance des accès invités ; le canal temps réel prévient les joueurs et se ferme |
 | `SessionArchived` | `Archive` | Personne |
 | `DocumentPinned`, `DocumentUnpinned` | `PinDocument`, `UnpinDocument` | Personne : les joueurs ne savent pas ce qui est épinglé (R-SES-21) |
 
@@ -177,16 +182,17 @@ Un événement sans consommateur figure dans
 
 | Fait, et feature | Réaction |
 |---|---|
-| Dossiers de départ créés, library | Créer la configuration de la vue |
-| Dossier supprimé, library | Retirer son panneau (R-SES-11) |
-| Visibilité d'un document changée, library | Prévenir les joueurs connectés, si l'espace a une session `LIVE` |
-| Document mis en corbeille ou restauré, library | Prévenir les joueurs connectés. Aucune référence ne change (R-SES-15) |
-| Document effacé, library | Retirer ses références (R-SES-29) |
-| Document partagé modifié, library | Prévenir les joueurs qui le lisent |
-| Personnage associé ou dissocié, spaces | Prévenir le joueur concerné |
-| Nouvel invité, spaces | Prévenir le MJ, dont la vue montre les joueurs |
-| Accès invité révoqué ou expiré, membre retiré, spaces | Fermer ses connexions |
-| Espace mis en corbeille, spaces | Fermer toutes ses connexions |
+| Dossiers de départ créés, bibliothèque | Créer la configuration de la vue |
+| Dossier supprimé, bibliothèque | Retirer son panneau (R-SES-11) |
+| Visibilité d'un document changée, bibliothèque | Si l'espace a une session `LIVE` : prévenir les joueurs connectés, et compter une action du MJ (R-SES-32) |
+| Note de session écrite ou modifiée (`LiveNoteChanged`), bibliothèque | Si sa session est `LIVE`, compter une action du MJ (R-SES-32) |
+| Document mis en corbeille ou restauré, bibliothèque | Prévenir les joueurs connectés. Aucune référence ne change (R-SES-15) |
+| Document effacé, bibliothèque | Retirer ses références (R-SES-29) |
+| Document partagé modifié, fiche associée comprise, bibliothèque | Prévenir les joueurs qui le lisent |
+| Personnage associé ou dissocié, espaces | Prévenir le joueur concerné |
+| Nouvel invité, espaces | Prévenir le MJ, dont la vue montre les joueurs |
+| Accès invité révoqué ou expiré, membre retiré, espaces | Fermer ses connexions |
+| Espace mis en corbeille, espaces | Fermer toutes ses connexions |
 
 L'archivage et le désarchivage d'un espace n'entraînent rien ici (R-SES-05).
 
@@ -199,8 +205,9 @@ a donc son rattrapage :
 | Perte | Rattrapage |
 |---|---|
 | Configuration jamais créée | Elle l'est à la première ouverture de la vue (RB-06-07) |
-| Dossier ou document disparu | Library ne le rend plus, donc l'écran l'ignore ; un passage régulier demande à library lesquels existent encore et retire les autres |
-| Échéance des accès invités | Un passage régulier de spaces relit la date de fin de la session |
+| Dossier ou document disparu | La bibliothèque ne le rend plus, donc l'écran l'ignore ; un passage régulier lui demande lesquels existent encore et retire les autres |
+| Échéance des accès invités | Un passage régulier d'espaces relit la date de fin de la session |
+| Action du MJ faite par la bibliothèque | Aucun : la perte ne se voit que si le MJ ne fait rien d'autre pendant 24 heures. La session se termine alors plus tôt, sans rien perdre |
 | Signal aux joueurs ou au MJ | Leur application relit la vue ([temps réel](../../architecture/temps-reel.md#les-messages-perdus)) |
 
 ## Les flux
@@ -212,8 +219,8 @@ Les refus communs, `401`, `404` et `403`, suivent
 
 ```mermaid
 sequenceDiagram
-    participant SP as spaces
-    participant LI as library
+    participant SP as espaces
+    participant LI as bibliothèque
     participant SE as sessions
     actor MJ
 
@@ -242,7 +249,7 @@ La configuration vient après les dossiers, car elle les référence.
 sequenceDiagram
     actor MJ
     participant SE as sessions
-    participant LI as library
+    participant LI as bibliothèque
 
     MJ->>SE: Ajouter un dossier
     SE->>LI: Ce dossier est-il dans l'espace ?
@@ -263,7 +270,7 @@ sequenceDiagram
 sequenceDiagram
     actor MJ
     participant SE as sessions
-    participant LI as library
+    participant LI as bibliothèque
 
     MJ->>SE: Lancer (titre, scénario facultatif)
     break Une session LIVE existe déjà
@@ -287,11 +294,14 @@ sequenceDiagram
 sequenceDiagram
     actor MJ
     participant SE as sessions
-    participant LI as library
+    participant LI as bibliothèque
 
     MJ->>SE: Épingler un document
-    SE->>LI: Ce document est-il lisible dans l'espace ?
-    LI-->>SE: Oui
+    SE->>LI: Ce document est-il lisible dans l'espace, et de quel type ?
+    LI-->>SE: Oui, et son type
+    break Note de session
+        SE-->>MJ: Refus, une note de session ne s'épingle pas
+    end
     SE->>SE: PinDocument, puis enregistrer
     SE-->>MJ: Document dans les épinglés
     Note over SE,LI: La visibilité ne change pas
@@ -303,7 +313,7 @@ sequenceDiagram
 sequenceDiagram
     actor MJ
     participant SE as sessions
-    participant LI as library
+    participant LI as bibliothèque
     participant C as Canal temps réel
     actor J as Joueurs
 
@@ -329,15 +339,16 @@ Le partage dure, l'épinglage ne vaut que pour cette session.
 
 ### Créer à la volée
 
-Ce flux couvre aussi la note écrite dans la zone de notes.
+Ce flux couvre aussi la note écrite dans la zone de notes. L'application lui donne alors un titre tiré de la date
+(R-LIB-07) : le serveur ne reçoit jamais de titre vide.
 
 ```mermaid
 sequenceDiagram
     actor MJ
     participant SE as sessions
-    participant LI as library
+    participant LI as bibliothèque
 
-    MJ->>SE: Créer (titre, type ou note de session)
+    MJ->>SE: Créer (titre, type ou note de session, texte facultatif)
     break Session ARCHIVED, ou titre vide
         SE-->>MJ: Refus
     end
@@ -366,7 +377,7 @@ sequenceDiagram
 sequenceDiagram
     actor MJ
     participant SE as sessions
-    participant SP as spaces
+    participant SP as espaces
     participant C as Canal temps réel
 
     MJ->>SE: Terminer
@@ -385,22 +396,25 @@ Les accès convertis en compte gardent la même échéance.
 ```mermaid
 sequenceDiagram
     actor J as Joueur
-    participant SP as spaces
+    participant SP as espaces
     participant SE as sessions
-    participant LI as library
+    participant LI as bibliothèque
 
     J->>SP: Ouvrir un lien de session
-    break Lien inutilisable
+    break Lien mal formé, ou espace en corbeille
         SP-->>J: Ce lien n'est pas utilisable
     end
-    alt Membre de l'espace
-        SP->>SP: Garder sa place de membre
-    else Personne sans appartenance
+    alt Accès encore valide, membre ou invité
+        SP->>SP: Garder cet accès, quel que soit l'état du lien
+    else Aucun accès
+        break Lien expiré, épuisé ou révoqué, ou autre cause de refus
+            SP-->>J: Ce lien n'est pas utilisable
+        end
         opt Sans compte connecté
             SP-->>J: Nom de l'espace, nom du MJ, information RGPD
             alt Il donne son nom
                 J->>SP: Nom d'affichage et attestation des 16 ans
-            else Il se connecte
+            else Il se connecte, ou crée un compte
                 J->>SP: Retour au lien, avec son compte
             end
         end
@@ -418,7 +432,8 @@ sequenceDiagram
     SE-->>J: Vue joueur
 ```
 
-Après une connexion, l'entrée reprend au début (R-SPA-50) : la personne est peut-être déjà membre.
+Après une connexion ou une inscription, l'entrée reprend au début (R-SPA-50) : la personne est peut-être déjà membre.
+Aucune demande ne part au MJ (R-SPA-53).
 L'entrée appartient à la feature espaces ; son détail est dans [son domaine](../espaces/domaine.md).
 
 ## Les données
@@ -476,7 +491,7 @@ erDiagram
 |---|---|
 | `Sessions` | Titre de 300 caractères au plus. `ScenarioId`, `Summary` et `ClosedAt` peuvent être vides. `SpaceId` est unique parmi les lignes `LIVE` (R-SES-02). `LastGameMasterActionAt` est la date de la dernière action du MJ, d'où part la fin automatique. `ClosedAutomatically` permet de dire au MJ que la session s'est terminée d'elle-même (R-SES-32) |
 | `SessionPinnedDocuments` | Un document y figure une fois par session (R-SES-13). Index sur `DocumentId`, pour oublier un document effacé |
-| `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans library. `LocalCreatedAt` est la date d'une note venue du mode local ; elle ne sert qu'à l'ordre des notes (R-LOC-40). Sans elle, la date de création du document donne l'ordre |
+| `SessionLiveNotes` | Même forme. Le contenu et la visibilité de la note sont dans bibliothèque. `LocalCreatedAt` est la date d'une note venue du mode local ; elle ne sert qu'à l'ordre des notes (R-LOC-40). Sans elle, la date de création du document donne l'ordre |
 | `SessionViewConfigs` | Une ligne par espace partagé (R-SES-07) |
 | `SessionViewFolders` | `Order` donne l'ordre des panneaux |
 

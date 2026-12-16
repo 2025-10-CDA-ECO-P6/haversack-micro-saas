@@ -324,7 +324,8 @@ Ces points viennent de la [fiche persona](../decouverte/personas/persona-05-anto
 
 4. **Associer un modèle à un dossier, sans attendre UC-13** : un dossier peut avoir un modèle par défaut dès le MVP, choisi parmi les documents du même espace marqués comme modèles (RB-05-06, R-LIB-25). Antoine doit donc refaire son modèle dans chaque campagne. C'est un élément « important », que la matrice coupe en premier si le temps manque.
 
-5. **Limite de 6 joueurs par session (FREE)** : Antoine a potentiellement plus de 6 joueurs dans un groupe. La limite FREE est atteinte pour ses groupes les plus larges — déclencheur naturel de l'offre Pro, mais celle-ci n'est vendue qu'après le MVP.
+5. **Limite de 6 joueurs par session (FREE)** : la fiche persona ne dit pas la taille des groupes d'Antoine. Si l'un
+   d'eux dépasse 6 joueurs, le septième est refusé (RB-09-21).
 
 6. **Réutilisation cross-campagne via l'espace personnel, sans instanciation dans le MVP** : la fiche persona demande
    explicitement un espace personnel où stocker ses contenus réutilisables — templates de PNJ, factions génériques,

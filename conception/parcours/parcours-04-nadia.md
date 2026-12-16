@@ -31,10 +31,10 @@ Ouvrir l'application, ne pas remplir de formulaire d'inscription, créer une cam
 
 ### Comportements observables
 
-- L'écran d'accueil présente deux options équivalentes sans hiérarchie culpabilisante : "Commencer sans compte" et "Créer un compte / Se connecter".
-- Nadia choisit "Commencer sans compte". Un message court — non bloquant — explique que les données seront stockées
-  dans ce navigateur. Elle atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode
-  local (UC-01), sans qu'aucune campagne n'existe encore.
+- L'écran d'accueil présente deux options équivalentes sans hiérarchie culpabilisante : "Commencer sans compte" et
+  "Créer un compte / Se connecter". Un message court y dit que, sans compte, les données restent dans ce navigateur.
+- Nadia choisit "Commencer sans compte". Elle atterrit dans son **espace personnel** — le conteneur par défaut
+  disponible dès le mode local (UC-01), sans qu'aucune campagne n'existe encore.
 - Elle décide de créer un espace de jeu pour sa session, un acte distinct et optionnel (UC-02) : elle saisit un nom,
   la campagne est créée. Les quatre dossiers de départ sont présents (`Personnages`, `Joueurs`, `Scénarios`, `Notes`)
   — point de départ neutre, aucun contenu à remplir pour que la campagne soit créée.

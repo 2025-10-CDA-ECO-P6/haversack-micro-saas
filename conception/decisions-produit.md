@@ -38,7 +38,7 @@ L'assistant de rédaction a proposé une partie de ces choix pour combler un man
 | Choix | Règles | Pourquoi | État |
 |---|---|---|---|
 | Le lien est une invitation. Ouvert sans compte, il crée un accès personnel, révocable seul | R-SPA-28, R-SPA-36 | Retirer une personne sans toucher aux autres | Validé le 15 décembre |
-| Un invité qui devient membre garde son personnage | R-SPA-41 | Ne pas perdre le travail de la table | Validé le 15 décembre. |
+| Un invité qui devient membre garde son personnage | R-SPA-41 | Ne pas perdre le travail de la table | Validé le 15 décembre |
 | Le lien de session ne porte pas de personnage : le MJ l'associe à l'arrivée | R-SPA-43 | Toute la table partage le même lien. Un lien par personnage attend l'après-MVP | Validé le 15 décembre |
 | Seul le propriétaire accepte un invité comme membre | R-SPA-37 | Il répond de sa table | Validé le 15 décembre |
 | Un seul nom d'affichage pour tous les espaces | RB-10-16 | Plus simple à comprendre et à effacer | Validé le 15 décembre |
@@ -76,7 +76,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 
 | Choix | Règles | Pourquoi |
 |---|---|---|
-| Les notes d'une session archivée sont figées : ni leur texte, ni leur partage, ni leur suppression | R-SES-35 | Archiver promet une trace qui ne bouge plus. On accepte de ne plus corriger une faute de frappe |
+| Les notes d'une session archivée sont figées : ni titre, ni texte, ni type, ni tags, ni liens, ni partage, ni corbeille ne changent. Seul leur dossier peut changer | R-SES-35 | Archiver promet une trace qui ne bouge plus. Sans cette exception, on ne pourrait plus supprimer le dossier |
 | Le mode local et le passage au compte viennent avant la session. L'export d'un espace est dans le même sprint que le mode local | [Backlog](backlog.md) | Une partie se prépare avant de se mener. On accepte de tester la vue session plus tard |
 | On se déconnecte depuis le profil, et on revient à l'accueil | R-ACC-16 | Un seul endroit pour ce qui touche au compte |
 | Un document naît d'un petit formulaire qui demande son titre, puis l'éditeur s'ouvre | R-LIB-44 | Le titre est le seul champ obligatoire, et l'éditeur se code après |
@@ -96,19 +96,22 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | L'invite à créer un compte a un seul texte, et dit « votre compte », jamais « cloud » | [AR-13](../docs/features/mode-local/ecrans.md#ar-13--invite-à-créer-un-compte) | Un texte, un endroit ; un mot que tout le monde comprend |
 | Un compte Google resté sans nom ni attestation est supprimé après 7 jours | R-ACC-17 | Ne pas garder de données inutiles |
 | Se déconnecter avec une saisie non envoyée : rester, ou partir et la perdre | R-ACC-18 | L'appareil peut être partagé |
-| Une connexion dure 30 jours au plus, et finit après 14 jours sans usage | R-ACC-19 | Borner l'usage d'un jeton volé, sans déconnecter un MJ qui joue chaque semaine |
+| Une connexion dure 30 jours au plus, et finit après 14 jours sans usage | R-ACC-19 | 14 jours sans usage laissent jouer chaque semaine. 30 jours bornent l'usage d'un jeton volé, au prix d'une connexion par mois |
 | Mot de passe de 12 caractères, sans règle de composition, haché par PBKDF2 | R-ACC-20, R-ACC-21 | Le NIST déconseille ces règles ; aucune dépendance de plus |
 | Un compte inactif est prévenu après 24 mois, puis effacé 30 jours plus tard | R-ACC-22 | Ne pas garder de données sans fin. Durée à valider par le juriste |
-| Le propriétaire modifie le nom et la description d'un espace partagé | R-SPA-48 | Une faute de frappe ne doit pas rester |
+| Le propriétaire modifie le nom, la description et le système de jeu d'un espace partagé, dans ses paramètres | R-SPA-48 | Une faute de frappe ne doit pas rester |
 | Dans un espace archivé, le propriétaire peut encore retirer un accès | R-SPA-10 | Fermer un accès doit toujours être possible |
+| Si l'espace est archivé quand un invité crée son compte, l'accès est relié au compte, sans demande, et la personne est prévenue | R-SPA-10 | Rien ne s'ajoute à une archive |
 | Un ancien invité retrouve sa session au tableau de bord | RB-09-15 | Il n'a pas à garder le lien |
 | Retirer un membre coupe aussi son accès d'invité ; refuser un invité, non | RB-11-12, R-SPA-51 | Retirer veut dire retirer. Refuser n'est pas exclure |
 | Un invité qui a déjà un compte se connecte depuis l'écran du lien | R-SPA-50 | Éviter deux identités |
 | Un espace n'a pas de nom court | — | Les adresses portent son identifiant |
-| Dans un espace partagé, la liste des documents montre « privé MJ » ou « visible » | R-LIB-51 | Éviter de révéler un secret par erreur |
+| Dans un espace partagé, la liste des documents et l'éditeur montrent « privé MJ », « visible » ou, pour la fiche privée d'un personnage joué, « lu par son joueur » | R-LIB-51 | Éviter de révéler un secret par erreur. « Privé MJ » serait faux pour une fiche que son joueur lit |
 | Un document créé depuis un scénario laisse le MJ dans son scénario | R-LIB-44 | Il ne perd pas le fil |
-| Les scénarios et leur statut se voient dans le dossier Scénarios | R-LIB-52 | Pas d'écran de plus |
-| Une image passe par l'API ; un fichier que rien ne cite est effacé après 24 heures ; sa version réduite est hors quota | R-LIB-53 à R-LIB-55 | Contrôler avant de garder, laisser le temps d'annuler, ne compter que ce que le MJ dépose |
+| Les scénarios et leur statut se voient dans tout dossier dont le type par défaut est scénario | R-LIB-52 | Pas d'écran de plus, et un nom de dossier peut changer |
+| Une image passe par l'API, qui la contrôle pendant l'envoi : refusée, rien n'est gardé ; acceptée, elle s'affiche aussitôt. Les autres fichiers gardent l'inspection différée | R-LIB-53 | Pas d'état d'attente à l'écran |
+| Un fichier que rien ne cite est effacé après 24 heures | R-LIB-54 | Laisser le temps d'annuler |
+| La version réduite d'une image est faite sur le serveur, et hors quota. La façon de la faire se choisit avec son ticket | R-LIB-55 | Ne compter que ce que le MJ dépose |
 | Le MJ voit un lien vers un document en corbeille et peut le restaurer ; le joueur ne voit rien | R-LIB-20 | Une scène ne perd pas son PNJ en silence |
 | La date d'un partage n'est pas gardée | — | Une seule date ne fait pas un historique |
 | Le joueur ne sait pas ce qui est épinglé, ni par l'écran, ni par l'ordre d'une recherche | R-SES-21, RB-14-08 | L'épinglage est un outil du MJ |
@@ -120,6 +123,35 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | Les compteurs d'usage auront leur propre feature | [Backlog](backlog.md#à-savoir-avant-les-sprints-2-et-3) | Ce sujet n'appartient à aucune autre |
 | L'ouverture se fait d'abord en France ; le juriste est saisi pendant J2 | [Points ouverts](../docs/reference/dossier-projet/points-ouverts.md) | Une langue et un seul cadre à valider |
 | On dit « tag », jamais « étiquette » | [Glossaire](../docs/reference/glossaire.md) | Un mot par chose |
+| Une note créée depuis un scénario va dans le dossier qui a le rôle `NOTES`, comme en session ; sans lui, dans « Non classés » | R-LIB-57 | Une note se range au même endroit, d'où qu'elle vienne |
+| Le modèle d'un dossier ne sert qu'à un document créé depuis ce dossier, qui en prend aussi le type. Il ne sert jamais à une scène, une révélation, un document créé depuis un scénario, ni une note | R-LIB-56 | Sinon une scène recevrait le modèle d'un scénario |
+| Une note rapide a la date pour titre, posée à l'ouverture et jamais changée seule, et le type note. Une note écrite dans la zone de notes d'une session tire aussi son titre de la date. « Création rapide » ne désigne que le panneau d'UC-07 | R-LIB-07 | Le geste reste immédiat, et chaque geste a un seul nom |
+| Une liste de documents montre le plus récemment modifié d'abord. Le filtre par type n'existe que dans la recherche, pour le MJ seulement au MVP | R-LIB-58 | Le MJ retrouve d'abord ce qu'il vient d'écrire ; un seul endroit pour filtrer |
+| Il n'y a pas de bloc « description » | R-LIB-12 | Rien ne le distingue d'un texte |
+| « Non classés » se voit dans tout espace qui n'a pas d'autre dossier | [Écrans de la bibliothèque](../docs/features/bibliotheque/ecrans.md) | Sans lui, l'espace paraîtrait n'avoir aucun dossier |
+| Une table complète donne le même refus qu'un lien inutilisable. L'écran du lien a déjà montré le nom de l'espace et celui du MJ | RB-09-08 | Le refus n'apprend rien de plus |
+| « Créer un compte », depuis la vue joueur, envoie une demande au MJ, que le compte soit neuf ou retrouvé. Se connecter ou s'inscrire depuis l'écran du lien n'en envoie pas | R-SPA-53 | Le geste compte, pas l'âge du compte. Le client fait donc deux demandes distinctes au serveur |
+| Quand une personne a deux accès à une session, le personnage de l'accès révoqué passe à l'accès gardé, s'il n'en a pas déjà un ; sinon, il est libéré | R-SPA-52 | Ne pas perdre le travail de la table |
+| D'un espace, un joueur ou un invité reçoit le nom et le type, jamais la description ni le système de jeu | R-SPA-54 | Le MJ peut les croire privés |
+| La gestion des membres liste tous les liens actifs, chacun avec « Copier » et « Révoquer ». Les paramètres y renvoient et montrent le plus récent | R-SPA-55 | Un lien qu'on ne voit pas ne se révoque pas |
+| Un lien expiré, épuisé, révoqué ou d'un espace archivé laisse entrer une personne dont l'accès est encore valide. Un lien mal formé, ou d'un espace en corbeille, refuse toujours | RB-11-06, RB-09-03 | C'est l'accès qui donne le droit, et il se vérifie avant l'état du lien |
+| Un nom d'espace fait 100 caractères au plus, un système de jeu 100, une description 1 000 | R-SPA-56 | Le socle demande une limite |
+| Une adresse ouvre au plus 60 liens par minute, valeur réglable | R-SPA-20 | Freiner les essais en série, sans bloquer une table qui partage la même adresse |
+| Écrire ou modifier une note de session, et retirer un partage, comptent comme actions du MJ. Le message de fin automatique reste affiché tant que la session est `CLOSED` | R-SES-32 | Un MJ qui prend des notes mène encore sa partie. La bibliothèque prévient sessions par un événement |
+| Une note de session ne s'épingle jamais, même à la main : le serveur refuse, et l'écran ne le propose pas | RB-06-17 | Elle est déjà dans la zone de notes de la session |
+| La vue se relit toutes les 2 minutes, jamais dans un onglet caché, et une fois au retour. Le mode de secours, toutes les 10 secondes, n'est pas soumis aux 60 requêtes par heure | [Réglages](../docs/architecture/temps-reel.md#les-réglages), [NFR-ECO-04](../docs/reference/exigences.md#écoconception) | Une relecture par minute atteindrait déjà 60 requêtes par heure |
+| En mode local, le message sur le stockage ne se montre que sur l'accueil. Deux bandeaux le rappellent ensuite | [Écrans du mode local](../docs/features/mode-local/ecrans.md) | Le dire avant le choix, sans le répéter à chaque étape |
+| Le témoin de connexion se retire aussi quand le serveur refuse de renouveler la connexion, et après la suppression du compte. Il reste si l'échec vient du réseau | R-LOC-03 | Une panne de réseau ne déconnecte personne |
+| La limite d'espaces, à la migration, ne touche que les espaces actifs. Un espace archivé reste coché et affiche « archivé » | R-LOC-38, RB-02-13 | Un espace archivé ne compte pas dans la limite |
+| Les testeurs du sprint 3 n'ont que des données d'essai. Le porteur crée et supprime leurs comptes, et remet un mot de passe, par l'API | [Backlog](backlog.md#à-savoir-avant-les-sprints-2-et-3) | Aucun e-mail n'est nécessaire |
+| La cohorte de 20 MJ attend l'avis du juriste, les sauvegardes et le chiffrement du disque | [Plan de recrutement](decouverte/plan-de-recrutement.md#la-cohorte-pilote) | Elle joue de vraies parties |
+| Avant J3, H5 ne mesure que le besoin de sauvegarde en ligne ; le reste se mesure après. La cohorte est suivie jusqu'à 90 jours | [H5](vision/vision.md#23-ce-que-le-mvp-doit-démontrer) | Le partage avec un membre n'existe qu'en J3, et H5 se lit à 90 jours |
+| L'activation « préparation » demande trois documents, espace personnel compris | R-LIB-46 | Un dossier vide ne prouve rien |
+| Le dépôt ne contient ni citation ni pseudonyme des personnes interrogées | [Entretiens](decouverte/entretiens/README.md) | Le dépôt sera public |
+| La demande d'un invité sur ses données est confirmée par le MJ, jamais par le navigateur | [Procédure](../docs/reference/dossier-projet/rgpd/procedure-droits-invites.md#vérifier-lidentité) | L'application n'a pas d'envoi de demande. À valider par le juriste |
+| À la suppression du compte, l'écran dit qu'une copie peut rester 30 jours dans les sauvegardes, et renvoie à la politique | [NFR-CONF-03](../docs/reference/exigences.md#confidentialité) | Ne pas promettre plus que ce qui est fait. À valider par le juriste |
+| L'essai de charge mesure ce que la machine tient, sans chiffre fixé d'avance | [Déploiement](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) | Aucune mesure ne fonde encore un chiffre |
+| Attendent l'après-MVP : le raccourci clavier de la recherche, les documents récents proposés, la proposition des documents de même titre, et la barre vide qui propose les documents de la session | — | Aucun n'est nécessaire pour mener une partie |
 
 ## Choix techniques
 

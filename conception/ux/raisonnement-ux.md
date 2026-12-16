@@ -71,7 +71,9 @@ Cette formulation est compatible avec les deux usages sans en privilégier un. E
 
 ### L'espace personnel ne s'explique pas — il se découvre
 
-L'espace personnel ne se présente pas par un texte d'explication. Son modèle est celui du capture-first (AR-15) : l'utilisateur y arrive avec une zone de saisie au premier plan. Il comprend l'espace par l'usage, pas par la lecture d'un paragraphe d'accueil.
+L'espace personnel ne se présente pas par un texte d'explication. Son modèle est celui du capture-first (AR-15) :
+l'utilisateur y arrive avec l'action de capture au premier plan, et un titre suffit pour commencer (R-LIB-44). Il
+comprend l'espace par l'usage, pas par la lecture d'un paragraphe d'accueil.
 
 ---
 
@@ -167,7 +169,9 @@ sont au [guide d'entretien](../decouverte/guide-d-entretien.md#annexe--questions
 
 **Nadia (MJ occasionnelle)** — pleinement servie. Le mode local et l'espace personnel capture-first répondent exactement à son besoin de premier contact sans friction. L'invite contextuelle (AR-13) lui propose le passage au compte au bon moment, sans l'y forcer.
 
-**Lucas (joueur)** — servi sur le périmètre MVP. La surface joueur est étanche (AR-03), accessible par lien direct, sans friction d'inscription. Le périmètre de sa vue est la fraction Must de UC-09/UC-12 (AR-10). L'enrichissement de sa vue au niveau campagne est différé post-MVP, assumé.
+**Lucas (joueur)** — servi sur le périmètre MVP. La surface joueur est étanche (AR-03), accessible par lien direct,
+sans friction d'inscription. La vue de l'invité (UC-09) et celle du membre, avec l'historique des sessions (UC-12,
+Should Have), sont toutes deux au MVP. Seules les notes du joueur viennent après.
 
 **Thomas (MJ organisé)** — servi en complément d'Obsidian. Thomas valorise l'organisation et la portabilité. La structure de dossiers libres (§7) répond à son besoin d'organisation. L'export d'espace est au MVP, en version minimale (§7), pour ce persona : Thomas ne confie pas son travail à un outil dont il ne peut pas extraire les données.
 
@@ -198,7 +202,8 @@ Aucun écran n'est surchargé pour un persona donné. La séparation des surface
    existe toujours, pour qu'aucun document ne reste sans dossier ; il se renomme mais ne se supprime pas.
    C'est la réponse à la première question d'Antoine.
 3. **Export d'espace au MVP**, en version minimale : tout l'espace, y compris une session en
-   cours et la configuration de la vue session (R-LOC-14), dans un format JSON ouvert et versionné. Voir la
+   cours et la configuration de la vue session (R-LOC-14), dans un format JSON ouvert et versionné. En ligne,
+   c'est un ZIP : le même JSON et les images. Voir la
    [matrice](../vision/matrice-de-priorites.md#export-despace-must-have--version-minimale).
 4. **Aperçu de la vue joueur par le MJ : après le MVP.** L'indicateur de partage suffit pour savoir ce que
    les joueurs voient.
@@ -222,8 +227,8 @@ Aucun écran n'est surchargé pour un persona donné. La séparation des surface
 |---|---|
 | Émilie | Confirmations bloquantes en session, formulaires trop chargés, bouton "Créer" non accessible en un clic |
 | Thomas | Absence d'indicateur d'état de visibilité, panneau membres peu synthétique, configuration de vue session peu visible |
-| Nadia | Découvrabilité des fonctionnalités (création en CLOSED, search de notes passées), reprise après longue absence |
-| Sonia | Création d'une campagne obligatoire pour lancer un one-shot, catalogue vide au premier lancement, confusion source/instance |
+| Nadia | Découvrabilité des fonctionnalités (création en CLOSED, recherche de notes passées), reprise après longue absence |
+| Sonia | Création d'un espace à chaque partie, catalogue vide au premier lancement, confusion source/instance |
 | Antoine | Document dans "Non classés" si dossier non résolu, types personnalisés absents du panneau de création rapide |
 | Lucas | Toute demande de compte ou d'email, expiration silencieuse de l'accès invité, friction de migration en fin de soirée |
 

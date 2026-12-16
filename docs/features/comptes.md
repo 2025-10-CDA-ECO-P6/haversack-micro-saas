@@ -102,7 +102,7 @@ compte répond aussi `204`, et envoie à cette adresse un avis au lieu d'un lien
 
 La confirmation du changement envoie un avis à l'adresse précédente : l'adresse du compte a changé, à quelle heure, en
 UTC, et un détenteur qui n'a pas fait ce changement doit contacter le support du service, puisqu'une réinitialisation
-de mot de passe part désormais à la nouvelle adresse. Un avis dont l'envoi échoue est journalisé, et le changement
+de mot de passe part ensuite à la nouvelle adresse. Un avis dont l'envoi échoue est journalisé, et le changement
 demeure. `ConfirmEmailChangeTests` le vérifie.
 
 ## Les pages qu'ouvrent les liens des e-mails
@@ -175,15 +175,16 @@ partagent, et l'heure de sa dernière modification aussi.
 
 Le module des comptes ne supprime rien d'autre que le compte : le reste vit dans des features qu'il ne connaît pas,
 dans des transactions qu'il ne partage pas. `UserAccountDeleted` est déclaré dans le cœur de l'application, donc une
-feature le consomme sans nommer le module qui a supprimé le compte. Le consommateur demande à `IUserAccountDirectory`
-si le compte a vraiment disparu, à quoi le module répond lui-même avec `AccountUserAccountDirectory`, et valide dans
-une transaction à lui ; le balayage demande à chaque feature quels identifiants de propriétaire détiennent encore des
-données, une page à la fois, demande à l'annuaire une fois par page lesquels ont disparu, et applique la même
-politique à chaque propriétaire disparu dans un scope à lui. Un fait qui n'a jamais atteint un consommateur coûte donc
-un intervalle, pas le sort des données, et un propriétaire dont la politique échoue n'en retient aucun autre. Une
-feature ajoutée plus tard s'y joint avec un consommateur et une requête de balayage. `SweepOrphanedUserDataTests`
-vérifie le balayage, et le consommateur de chaque feature a son propre test. Une feature générée énonce son choix avec
-`add feature --deletion delete|anonymise` ([Ajouter une feature](../guides/ajouter-une-feature.md)).
+feature le consomme sans nommer le module qui a supprimé le compte. Le consommateur demande à
+`IUserAccountDirectory` si le compte a vraiment disparu, à quoi le module répond lui-même avec
+`AccountUserAccountDirectory`, et fait le commit dans une transaction à lui ; le balayage demande à chaque feature
+quels identifiants de propriétaire détiennent encore des données, une page à la fois, demande à l'annuaire une fois
+par page lesquels ont disparu, et applique la même politique à chaque propriétaire disparu dans un scope à lui. Un
+fait qui n'a jamais atteint un consommateur coûte donc un intervalle, pas le sort des données, et un propriétaire
+dont la politique échoue n'en retient aucun autre. Une feature ajoutée plus tard s'y joint avec un consommateur et
+une requête de balayage. `SweepOrphanedUserDataTests` vérifie le balayage, et le consommateur de chaque feature a
+son propre test. Une feature générée énonce son choix avec `add feature --deletion delete|anonymise` ([Ajouter une
+feature](../guides/ajouter-une-feature.md)).
 
 ## Le journal de sécurité
 

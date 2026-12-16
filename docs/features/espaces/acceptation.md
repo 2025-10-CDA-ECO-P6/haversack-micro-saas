@@ -59,9 +59,9 @@ Fonctionnalité: Espace personnel par défaut
     Alors la demande est refusée
 
     Exemples:
-      | action                            |
-      | créer une invitation              |
-      | démarrer une session              |
+      | action               |
+      | créer une invitation |
+      | démarrer une session |
 
   @US-02-00 @R-SPA-06 @R-LIB-51
   Scénario: Aucun repère de visibilité dans l'espace personnel
@@ -132,6 +132,20 @@ Fonctionnalité: Création d'une campagne
     Alors un message dit que le nom est obligatoire
     Et aucun espace n'est créé
 
+  @US-02-01 @R-SPA-56
+  Plan du scénario: Refuser un texte trop long
+    Étant donné un MJ dans le formulaire de création
+    Quand il donne <champ> de <longueur> caractères et valide
+    Alors aucun espace n'est créé
+    Et le message sous ce champ donne la limite de <limite> caractères
+    Et sa saisie est toujours là
+
+    Exemples:
+      | champ             | longueur | limite |
+      | un nom            | 101      | 100    |
+      | un système de jeu | 101      | 100    |
+      | une description   | 1001     | 1000   |
+
   @US-02-01 @RB-02-04 @CR-UC02-07
   Scénario: Créer sans système de jeu
     Étant donné un MJ dans le formulaire de création
@@ -169,10 +183,11 @@ Ces scénarios viennent de la règle ; aucune story ne les porte.
 Fonctionnalité: Nom et description d'un espace
 
   @R-SPA-48
-  Scénario: Changer le nom et la description
-    Étant donné le propriétaire de la campagne "Les Brumes"
-    Quand il change son nom et sa description dans les paramètres
-    Alors la campagne porte le nouveau nom et la nouvelle description
+  Scénario: Changer le nom, la description et le système de jeu
+    Étant donné une campagne "Les Brumes", sans système de jeu
+    Quand son propriétaire la renomme "Les Brumes d'Ivoire", change sa description et donne un système de jeu
+    Alors ses paramètres montrent les trois nouvelles valeurs
+    Et le tableau de bord et les écrans d'invitation montrent le nouveau nom
 
   @R-SPA-48 @RB-02-01
   Scénario: Refuser un nom vide
@@ -335,6 +350,14 @@ Fonctionnalité: Archivage d'un espace
       | créer une invitation               |
       | associer un personnage à ce membre |
 
+  @R-SPA-10 @R-SPA-53
+  Scénario: Créer un compte depuis une session dont l'espace vient d'être archivé
+    Étant donné une invitée dont l'accès est encore valide, dans un espace que le MJ vient d'archiver
+    Quand elle crée son compte depuis la vue joueur
+    Alors son accès est relié à son compte, avec la même échéance
+    Et aucune appartenance PENDING n'est créée
+    Et l'écran lui dit qu'aucune demande n'est partie
+
   @R-SPA-10 @R-SPA-37
   Scénario: Refuser une demande dans un espace archivé, sans pouvoir l'accepter
     Étant donné un espace archivé qui a une demande PENDING
@@ -353,9 +376,16 @@ Fonctionnalité: Archivage d'un espace
   @RB-11-09 @RB-09-08
   Scénario: Le lien d'un espace archivé ne sert plus
     Étant donné une invitation ACTIVE d'un espace archivé
-    Quand un joueur ouvre le lien
-    Alors il voit « Ce lien n'est pas utilisable »
+    Quand une personne sans accès à cet espace ouvre le lien
+    Alors elle voit « Ce lien n'est pas utilisable »
     Et rien n'est dit de l'espace
+
+  @RB-11-06 @RB-11-09
+  Scénario: Le lien d'un espace archivé laisse entrer un membre
+    Étant donné une invitation ACTIVE d'un espace archivé
+    Quand un joueur membre, connecté, ouvre le lien
+    Alors l'espace s'ouvre en lecture seule
+    Et aucune utilisation du lien n'est comptée
 
   @R-SPA-12 @RB-11-09 @RB-09-08
   Scénario: Le lien d'un espace en corbeille ne sert plus
@@ -411,7 +441,7 @@ Fonctionnalité: Corbeille des espaces
   Scénario: Effacer après 30 jours
     Étant donné une campagne supprimée il y a plus de 30 jours
     Quand l'effacement régulier est passé
-    Alors rien ne reste d'elle, ni dans spaces, ni dans library, ni dans sessions, ni parmi les fichiers
+    Alors rien ne reste d'elle, ni dans espaces, ni dans bibliothèque, ni dans sessions, ni parmi les fichiers
     Et elle ne peut plus être restaurée
 
   @R-SPA-15
@@ -520,6 +550,29 @@ Fonctionnalité: Création d'un lien d'invitation
     Et le lien ne compte pas d'utilisation de plus
     Et le MJ voit dans la liste qu'il est déjà membre
 
+  @US-11-01 @RB-11-06
+  Plan du scénario: Un membre ouvre un lien qui ne fait plus entrer personne
+    Étant donné un joueur membre ACTIVE, connecté, et un lien de son espace <état>
+    Quand il ouvre ce lien
+    Alors il voit <résultat>
+    Et le lien ne compte pas d'utilisation de plus
+
+    Exemples:
+      | état                           | résultat                         |
+      | expiré                         | son espace                       |
+      | épuisé                         | son espace                       |
+      | révoqué                        | son espace                       |
+      | dont l'espace est en corbeille | « Ce lien n'est pas utilisable » |
+
+  @US-11-01 @R-SPA-55
+  Scénario: Retrouver tous les liens actifs
+    Étant donné un espace avec trois liens d'espace actifs, un lien de session actif et un lien révoqué
+    Quand le MJ ouvre la gestion des membres
+    Alors les quatre liens actifs y sont, chacun avec « Copier » et « Révoquer »
+    Et le lien révoqué n'a ni « Copier », ni « Révoquer »
+    Quand il ouvre les paramètres de l'espace
+    Alors seul le plus récent des liens d'espace actifs y est, avec un renvoi à la liste complète
+
   @US-11-01 @RB-11-05 @RB-11-10 @CR-UC11-04
   Scénario: Une invitation expirée ne se réactive pas
     Étant donné une invitation dont la date est passée
@@ -548,12 +601,12 @@ Fonctionnalité: Révocation d'une invitation
     Étant donné que Thomas a créé un lien dont le statut est ACTIVE
     Quand il choisit « Révoquer »
     Alors l'invitation passe à REVOKED
-    Et le lien ne sert plus, dès cet instant
+    Et le lien ne donne plus de nouvel accès, dès cet instant
 
   @US-11-02 @RB-11-09 @RB-09-08 @RB-09-09 @CR-UC11-06 @CR-TRANS-10 @CR-TRANS-15
   Scénario: Ouvrir un lien révoqué
     Étant donné une invitation REVOKED
-    Quand un joueur ouvre le lien
+    Quand un joueur sans accès à l'espace ouvre le lien
     Alors il voit « Ce lien n'est pas utilisable », avec l'invitation à contacter le MJ
     Et la réponse est la même que pour un lien qui n'a jamais existé
 
@@ -566,11 +619,17 @@ Fonctionnalité: Révocation d'une invitation
     Et le jeton n'y figure pas
 
     Exemples:
-      | cause                                    | identifiant                    |
-      | sa date est passée                       | l'identifiant de l'invitation  |
-      | le MJ l'a révoqué                        | l'identifiant de l'invitation  |
-      | le joueur a été retiré après sa création | l'identifiant de l'invitation  |
-      | il est mal formé                         | aucun identifiant d'invitation |
+      | cause                                            | identifiant                    |
+      | sa date est passée                               | l'identifiant de l'invitation  |
+      | toutes ses utilisations ont servi                | l'identifiant de l'invitation  |
+      | le MJ l'a révoqué                                | l'identifiant de l'invitation  |
+      | sa session est terminée depuis plus de 24 heures | l'identifiant de l'invitation  |
+      | l'espace est archivé                             | l'identifiant de l'invitation  |
+      | l'espace est en corbeille                        | l'identifiant de l'invitation  |
+      | la table est complète                            | l'identifiant de l'invitation  |
+      | le joueur a été retiré après sa création         | l'identifiant de l'invitation  |
+      | l'accès de ce compte à la session a été révoqué  | l'identifiant de l'invitation  |
+      | il est mal formé                                 | aucun identifiant d'invitation |
 
   @US-11-02 @RB-11-10 @CR-UC11-07
   Scénario: Une invitation révoquée ne se réactive pas
@@ -724,6 +783,35 @@ Fonctionnalité: Accès invité
     Et elle n'atteint que cette session
     Et elle ne devient pas membre
 
+  @RB-09-03 @R-SPA-39
+  Plan du scénario: Revenir par un lien de session qui ne fait plus entrer personne
+    Étant donné une personne <compte> dont l'accès à la session est encore valide
+    Et le lien de cette session, <état>
+    Quand elle rouvre ce lien dans le même navigateur
+    Alors elle voit <résultat>
+    Et aucun autre accès n'est créé
+
+    Exemples:
+      | compte      | état                           | résultat                         |
+      | sans compte | expiré                         | la session                       |
+      | sans compte | épuisé                         | la session                       |
+      | sans compte | révoqué                        | la session                       |
+      | avec compte | épuisé                         | la session                       |
+      | sans compte | dont l'espace est en corbeille | « Ce lien n'est pas utilisable » |
+
+  @R-SPA-54
+  Plan du scénario: Ce qu'un joueur reçoit de l'espace
+    Étant donné une campagne avec une description et un système de jeu
+    Quand <personne> la lit
+    Alors la réponse du serveur donne son nom et son type
+    Et elle ne contient ni la description, ni le système de jeu
+
+    Exemples:
+      | personne                 |
+      | un membre PLAYER         |
+      | un invité avec un compte |
+      | un invité sans compte    |
+
   @R-SPA-28 @RB-09-06
   Scénario: Révoquer un invité sans toucher aux autres
     Étant donné deux invités entrés par le même lien de session
@@ -769,9 +857,11 @@ Fonctionnalité: Accès invité
 
   @R-SPA-20
   Scénario: Trop de liens essayés
-    Étant donné une adresse qui a épuisé son débit d'ouverture de liens
-    Quand elle ouvre un autre lien
+    Étant donné la valeur de départ de 60 ouvertures par minute, et une adresse qui a ouvert 60 liens en une minute
+    Quand elle en ouvre un autre dans la même minute
     Alors la demande est refusée, que le lien existe ou non
+    Quand la minute est passée
+    Alors elle peut de nouveau ouvrir un lien
 
   @R-SPA-31 @RB-09-01
   Scénario: Un accès converti garde son échéance
@@ -794,6 +884,7 @@ Fonctionnalité: Accès invité
     Étant donné une personne sans compte qui ouvre un lien de session valide
     Quand l'écran d'entrée s'affiche
     Alors elle lit qui garde ses données, pourquoi, combien de temps et comment exercer ses droits
+    Et elle lit ce qui est gardé : son nom, la partie rejointe, son personnage, et des traces techniques
     Et rien n'est enregistré sur elle avant qu'elle valide
 
   @RB-09-16 @R-SPA-37
@@ -825,6 +916,30 @@ Fonctionnalité: Accès invité
     Quand l'échéance est passée
     Alors la carte n'y est plus
 
+  @R-SPA-53 @RB-09-15
+  Plan du scénario: Créer un compte depuis la vue joueur
+    Étant donné un invité sans compte, entré dans la session sous un nom
+    Quand il choisit « Créer un compte » dans la vue joueur et arrive à un compte <compte>
+    Alors son accès passe à CONVERTED, avec la même échéance
+    Et une demande PENDING attend le MJ
+
+    Exemples:
+      | compte                     |
+      | neuf                       |
+      | retrouvé, qu'il avait déjà |
+
+  @R-SPA-53 @R-SPA-50
+  Plan du scénario: Passer par son compte depuis l'écran du lien n'envoie pas de demande
+    Étant donné une personne qui ouvre un lien de session valide, sans être membre de l'espace
+    Quand elle choisit <geste> sur l'écran du lien
+    Alors elle entre avec un accès ACTIVE relié à son compte
+    Et aucune appartenance PENDING n'est créée
+
+    Exemples:
+      | geste               |
+      | « Se connecter »    |
+      | « Créer un compte » |
+
   @R-SPA-50 @RB-09-03
   Scénario: Se connecter depuis le lien de session
     Étant donné une personne qui a un compte, sans être connectée ni membre de l'espace
@@ -853,6 +968,19 @@ Fonctionnalité: Accès invité
     Et l'accès du navigateur passe à REVOKED
     Et elle compte une fois dans la limite de 6 joueurs
 
+  @R-SPA-52 @R-SPA-27
+  Plan du scénario: Le personnage de l'accès révoqué
+    Étant donné une personne entrée sous un nom, à qui le MJ a associé "Veran"
+    Et dont le compte a déjà accès à cette session, <personnage du compte>
+    Quand elle rouvre le lien et se connecte
+    Alors l'accès de son compte porte <personnage gardé>
+    Et "Veran" est <état de Veran>
+
+    Exemples:
+      | personnage du compte | personnage gardé | état de Veran            |
+      | sans personnage      | "Veran"          | associé à cette personne |
+      | avec "Aelindra"      | "Aelindra"       | libre, sans joueur       |
+
   @R-SPA-50
   Scénario: La connexion échoue depuis le lien de session
     Étant donné une personne qui a choisi « Se connecter » sur un lien de session
@@ -879,7 +1007,8 @@ Fonctionnalité: Accès invité
   Scénario: Membres et invités comptent ensemble
     Étant donné une session d'un compte gratuit avec 4 membres et 2 invités
     Quand une septième personne ouvre le lien de session
-    Alors elle voit « Ce lien n'est pas utilisable », sans rien apprendre de l'espace
+    Alors elle voit « Ce lien n'est pas utilisable »
+    Et ce refus n'ajoute rien à ce que l'écran du lien montrait déjà : le nom de l'espace et celui du MJ
     Et le MJ voit que la limite de 6 joueurs est atteinte
 
   @RB-09-18 @R-SPA-34 @R-SPA-35 @CR-TRANS-17

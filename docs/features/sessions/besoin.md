@@ -62,12 +62,13 @@ Cette vue est celle d'UC-12, avec la mise à jour en direct en plus.
 
 - **A1 — Sans scénario.** Le MJ laisse le champ vide et improvise. Rien n'est mis en avant.
 - **A2 — Créer un élément.** Le MJ ouvre la création rapide (UC-07).
-- **A3 — Chercher un élément.** Le MJ cherche par titre (UC-14) et peut épingler le résultat.
+- **A3 — Chercher un élément.** Le MJ cherche par titre (UC-14) et peut épingler le résultat, sauf une
+  note de session (RB-06-17).
 - **A4 — Partager en direct.** Le document devient visible des joueurs et s'épingle (UC-08).
 - **A5 — Reprendre.** Après une coupure, la session est toujours `LIVE`, dans la limite des 24 heures sans
   action de R-SES-32. Le MJ la rouvre avec ses notes, ses épinglés et ses panneaux.
 - **A6 — Épingler ou retirer.** Le document entre dans les épinglés ou les quitte. Il ne change pas dans
-  l'espace.
+  l'espace. Une note de session ne s'épingle pas.
 - **A7 — Archiver.** Le MJ archive une session terminée. L'application prévient que c'est définitif, puis
   tout passe en lecture seule, y compris ses notes (R-SES-35). Tant que l'accès d'un invité dure, le MJ peut
   encore le révoquer (R-SES-37). Rien d'autre n'archive une session : ni un
@@ -318,19 +319,25 @@ joueurs.
 - **A1 — Joueur déjà connecté.** Un lien de session ne lui demande pas de nom. S'il est membre, il entre avec
   sa place et son historique. Sinon, il reçoit un accès invité relié à son compte, qui finit comme les
   autres 24 heures après la session. S'il a un compte sans être connecté, il choisit « Se connecter » sur
-  l'écran du lien, puis revient à la session de la même façon (R-SPA-50).
-- **A2 — L'invité crée un compte.** Il part de sa vue, et l'écran lui rappelle pourquoi : garder son accès.
-  L'accès en cours suit le compte et garde la même échéance. Pour devenir membre, il lui faut l'accord du MJ,
-  ou un lien d'espace.
-- **A3 — Lien inutilisable.** Expiré, révoqué, mal formé, ou celui d'un espace archivé ou en corbeille :
+  l'écran du lien, puis revient à la session de la même façon (R-SPA-50). S'inscrire depuis cet écran fait de
+  même. Dans les deux cas, aucune demande ne part au MJ.
+- **A2 — L'invité crée un compte depuis la vue joueur.** L'écran lui rappelle pourquoi : garder son accès.
+  L'accès en cours suit le compte et garde la même échéance. Une demande part au MJ, que le compte soit neuf ou
+  retrouvé (R-SPA-53). Pour devenir membre, il lui faut l'accord du MJ, ou un lien d'espace. Si l'espace est
+  archivé entre-temps, l'accès suit le compte sans demande, et l'écran le dit (R-SPA-10).
+- **A3 — Lien inutilisable.** Expiré, épuisé, révoqué, mal formé, ou celui d'un espace archivé ou en corbeille :
   l'écran dit « Ce lien n'est pas utilisable » et propose de contacter le MJ. Il ne dit pas pourquoi.
+- **A4 — Accès encore valide.** Une personne déjà entrée, membre ou invitée, entre de nouveau même si le lien
+  est expiré, épuisé, révoqué ou d'un espace archivé (RB-09-03, RB-11-06). Un lien mal formé ou d'un espace en
+  corbeille refuse toujours.
 
 ### Exceptions de l'entrée par un lien
 
 - **E1 — Lien invalide.** Même écran, même message.
-- **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte six joueurs, membres et
-  invités confondus. Le septième voit le même message, une fois son nom saisi s'il n'a pas de compte. Cela vaut
-  aussi pour un lien d'espace. Le MJ est prévenu, et l'offre Pro lui est présentée.
+- **E2 — Table pleine.** Avec l'offre gratuite du MJ, une session accepte six joueurs, membres et invités confondus.
+  Le septième voit le même message, une fois son nom saisi s'il n'a pas de compte. Ce refus n'ajoute rien à ce que
+  l'écran du lien montrait déjà. Cela vaut aussi pour un lien d'espace. Le MJ est prévenu, et l'offre Pro lui est
+  présentée.
 
 **Résultat** : sans compte, un accès à une session et un nom visible du MJ. Avec un lien d'espace, une place
 de membre qui dure.
@@ -340,14 +347,17 @@ de membre qui dure.
 ```mermaid
 flowchart TD
     MJ["Le MJ crée un lien, de session ou d'espace,<br/>et l'envoie"] --> A["Le joueur ouvre le lien"]
-    A --> B{Lien utilisable ?}
+    A --> Z{"Accès encore valide, lien bien formé,<br/>espace hors corbeille ?"}
+    Z -->|"Oui, à la session"| K
+    Z -->|"Oui, membre par un lien d'espace"| M
+    Z -->|Non| B{Lien utilisable ?}
     B -->|Non| E["Ce lien n'est pas utilisable<br/>Contacter le MJ"]
     B -->|Lien de session| G{Déjà connecté ?}
     B -->|Lien d'espace| L{Connecté à un compte ?}
     G -->|Non| S["Voit l'espace et le MJ"]
     S -->|Sans compte| H["Saisit un nom d'affichage<br/>et atteste ses 16 ans"]
-    S -->|Se connecter| G
-    G -->|Oui, sans être membre| I["Entrée sans saisie de nom<br/>accès relié au compte"]
+    S -->|Se connecter ou créer un compte| G
+    G -->|Oui, sans être membre| I["Entrée sans saisie de nom<br/>accès relié au compte, sans demande"]
     G -->|Oui, membre| X["Entre avec sa place de membre"]
     X --> K
     H --> T4{"Déjà six joueurs,<br/>offre gratuite ?"}
@@ -360,8 +370,8 @@ flowchart TD
     T5 -->|Non| E2
     L -->|Non| N["Voit l'espace et le MJ, puis<br/>se connecte ou crée un compte<br/>UC-10"]
     N --> T5
-    K --> O{L'invité crée un compte ?}
-    O -->|Oui| P["L'accès suit le compte<br/>US-09-04"]
+    K --> O{L'invité crée un compte<br/>depuis la vue joueur ?}
+    O -->|Oui| P["L'accès suit le compte<br/>une demande part au MJ<br/>US-09-04"]
     P --> V{"Accord du MJ,<br/>et place libre ?"}
     V -->|Oui| M
     V -->|Pas encore| W["Garde son accès à la session<br/>même échéance"]
@@ -742,7 +752,7 @@ Le déroulement est dessiné avec [les stories de la consultation](#stories-de-l
 
 | Qui | Frein | Réponse |
 |---|---|---|
-| Lucas | Pas de fiche, et pas d'explication | « Le MJ ne t'a pas encore associé de personnage » |
+| Lucas | Pas de fiche, et pas d'explication | « Le MJ ne vous a pas encore associé de personnage. » |
 | Lucas | Il ne comprend pas l'absence d'historique | Un libellé dit que son accès vaut pour cette session, et comment l'étendre |
 | Thomas | Le choix du personnage le retarde | Un choix en un geste, modifiable ensuite |
 | Thomas | Le MJ ne sait pas qui il joue | Après le MVP, si les entretiens le demandent |

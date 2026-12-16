@@ -69,12 +69,16 @@ Un outil pensé pour les problèmes du MJ.
 > rapidement aux informations importantes pendant une session — sans friction
 > d'onboarding, sans compte obligatoire pour commencer.
 
-Le MVP valide deux hypothèses en parallèle :
+Le MVP met deux paris à l'épreuve en parallèle :
 
-1. **Hypothèse produit** : un MJ paiera pour un outil qui réduit la friction de préparation
-   et de pilotage, même sans fonctionnalités avancées (IA, table virtuelle, gestion de règles).
-2. **Hypothèse de monétisation** : le modèle local-gratuit-Pro permet une adoption sans résistance
-   initiale et une conversion naturelle vers le compte lorsque le besoin de partage apparaît.
+1. **La valeur d'usage** : un outil qui réduit la friction de préparation et de pilotage sert vraiment
+   un MJ et sa table, même sans fonctionnalités avancées (IA, table virtuelle, gestion de règles).
+   C'est l'objet de H1 à H4.
+2. **Le passage au compte** : on commence en local sans résistance, puis on crée un compte quand le
+   besoin de partage ou de sauvegarde en ligne apparaît. C'est l'objet de H5.
+
+Le MVP ne teste pas si un MJ paiera : l'offre Pro n'y est pas vendue (section 3). Les cinq hypothèses sont
+[plus bas](#23-ce-que-le-mvp-doit-démontrer).
 
 ### 2.2 Choix produit assumés
 
@@ -162,24 +166,28 @@ Pour valider le concept et justifier une suite, le MVP doit démontrer cinq hypo
 
 | # | Hypothèse | Seuil chiffré | Délai | Instrument de constat |
 |---|---|---|---|---|
-| **H1** | Un MJ peut créer un espace structuré et y retrouver ses informations sans friction d'onboarding (pas de compte obligatoire au démarrage). | ≥ 60 % des MJ de la cohorte pilote qui ouvrent l'application atteignent **activation préparation** (espace actif — campagne ou espace personnel — avec premiers documents créés). Un contenu créé dans l'espace personnel, sans campagne, ne compte que s'il traduit un **geste structurant** : un dossier créé, ou un document déplacé hors de « Non classés ». Seuil de documents : trois. Détail dans la [matrice](matrice-de-priorites.md#instrumentation-de-validation-du-mvp). | 14 jours après le premier usage. | Activation préparation (mesure d'usage). |
+| **H1** | Un MJ peut créer un espace structuré et y retrouver ses informations sans friction d'onboarding (pas de compte obligatoire au démarrage). | ≥ 60 % des MJ de la cohorte pilote qui ouvrent l'application atteignent **activation préparation** (au moins **trois documents** créés, dans une campagne, un one-shot ou l'espace personnel). Détail dans la [matrice](matrice-de-priorites.md#instrumentation-de-validation-du-mvp). | 14 jours après le premier usage. | Activation préparation (mesure d'usage). |
 | **H2** | La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche, accès au contenu préparé, création à la volée. | ≥ 50 % des MJ ayant atteint activation préparation atteignent **activation vue session** (session ouverte ET réellement utilisée en partie). Signal de valeur confirmé : ≥ 50 % d'entre eux l'utilisent sur 2 sessions ou plus. | 30 jours pour la première activation vue session. 60 jours pour le signal de répétabilité (2 sessions+). | Activation vue session (mesure d'usage) + entretiens pour raison de non-adoption. |
 | **H3** | Le partage d'informations aux joueurs est plus fluide que les solutions actuelles (Discord, Google Docs, papier). | ≥ 40 % des MJ ayant animé une session avec joueurs atteignent **activation partage** (document partagé + au moins un joueur l'a consulté). La perception « plus fluide » est confirmée en entretien : ≥ 3 MJ sur 5 interrogés rapportent une fluidité supérieure aux solutions actuelles. | 60 jours pour activation partage. Entretiens parallèles ou récapitulatifs. | Activation partage (mesure d'usage). Entretiens utilisateurs (guide existant). |
 | **H4** | L'accès joueur sans compte n'est pas un frein à l'adoption du groupe entier. | Sur les sessions où un partage a eu lieu, ≥ 70 % comptent au moins un joueur ayant effectivement consulté le contenu partagé. Les abandons à l'entrée (joueurs ne consultant pas) se vérifient en entretien — moins de 2 joueurs sur 10 rapportent avoir renoncé à l'étape d'entrée. | 60 jours. | Activation partage (mesure d'usage : taux de consultation côté joueur). Entretiens pour identifier les motifs d'abandon. |
-| **H5** | La conversion du mode local vers un compte se produit naturellement quand le besoin de partage ou de sauvegarde apparaît. | ≥ 10 % des MJ actifs en mode local (activation préparation atteinte) créent un compte. Le déclencheur est constaté : intention de partager ou sauvegarde en ligne (pas migration forcée). | 90 jours. | Mesure d'usage (passage du mode local au compte, constaté à la création du compte). Entretiens pour identifier le déclencheur explicite. |
+| **H5** | La conversion du mode local vers un compte se produit naturellement quand le besoin de partage ou de sauvegarde apparaît. | ≥ 10 % des MJ actifs en mode local (activation préparation atteinte) créent un compte. Le déclencheur est constaté : intention de partager ou sauvegarde en ligne (pas migration forcée). Avant J3, seul le besoin de sauvegarde en ligne se mesure ; celui de partage se mesure après J3. | 90 jours. | Mesure d'usage (passage du mode local au compte, constaté quand une migration est confirmée). Entretiens pour identifier le déclencheur explicite. |
 
 **Calibrage des seuils** : ces seuils reflètent les attentes pour une cohorte d'early adopters recrutés. Chaque seuil peut être ajusté avant le lancement de l'observation (jamais pendant) en fonction du profil réel de la cohorte ou de changements de périmètre produit.
 
 > **Limite structurelle de l'instrument — à rappeler à toute lecture des résultats**
 >
-> Les compteurs d'usage sont écrits dans le store local et **ne quittent le navigateur qu'à la création d'un compte**
-> (`matrice-de-priorites.md § Instrumentation de validation du MVP`). Ce choix préserve la garantie observable « aucune donnée envoyée
-> au serveur en mode local », mais il a une conséquence qu'aucune lecture des résultats ne doit ignorer :
+> Les compteurs d'usage sont écrits dans le store local et **ne quittent le navigateur qu'avec une migration
+> confirmée** (R-LOC-31, `matrice-de-priorites.md § Instrumentation de validation du MVP`). Ce choix préserve la
+> garantie observable « aucune donnée envoyée au serveur en mode local », mais il a une conséquence qu'aucune lecture
+> des résultats ne doit ignorer :
 >
 > **les MJ qui ne créent jamais de compte ne transmettent jamais leurs compteurs.** Or H1 porte précisément sur un usage
 > **sans compte obligatoire**. Elle n'est donc observée que chez ceux qui convertissent — un biais en faveur des
 > convertis. H5, qui mesure la conversion, en devient partiellement circulaire : son dénominateur ne contient que des
 > convertis.
+>
+> **Un compte créé sans confirmer la migration n'envoie rien non plus** : le MJ l'a remise à plus tard (R-LOC-15), ou
+> ne l'a jamais confirmée. H5 ne voit pas cette conversion, et sous-estime donc le passage au compte.
 >
 > Les entretiens utilisateurs, déjà nommés comme instrument de H3 et H4, sont le seul contrepoids disponible pour H1 et
 > H5. Un seuil atteint ou manqué doit être lu avec ce biais nommé, jamais comme une mesure de la population entière.
@@ -281,7 +289,7 @@ Le joueur ne produit que ses propres notes de session (fonctionnalité hors MVP 
 ```
 Mode local (sans compte)
   ├── Espace personnel (par défaut, capture-first) → Documents, scénarios, notes
-  │                                                  └── (optionnel) Promotion vers un espace de jeu
+  │                                                  └── (optionnel) Rangement dans une campagne (R-LIB-37)
   ├── Campagne → Préparation (scénarios, notes, dossiers) → Vue session
   │                                                        └── Création à la volée
   └── One-shot → Sélection scénario (bibliothèque) → Vue session directe

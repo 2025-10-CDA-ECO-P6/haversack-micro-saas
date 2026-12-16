@@ -31,7 +31,7 @@ R-SEA-02 demande donc [un titre simplifié](domaine.md#ce-que-la-base-doit-offri
 | RB-14-02 | Le MJ trouve les documents `GM_ONLY` et `PUBLIC` de l'espace. | US-14-01 | à coder |
 | RB-14-03 | Un joueur trouve les documents `PUBLIC` et la fiche d'un personnage qui lui est associé. Un autre document `GM_ONLY` ne lui est jamais rendu. | US-14-01, UC-14 A4, RB-12-01 | à coder |
 | RB-14-09 | Les mêmes règles valent depuis la vue session. Épingler un document ne le rend pas visible. | US-14-03 | à coder |
-| R-SEA-06 | Un document `PLAYER_PRIVATE` n'est rendu qu'à son auteur, MJ compris. | RB-06-25 | à coder |
+| R-SEA-06 | Un document `PLAYER_PRIVATE` n'est rendu qu'à son auteur. Le MJ ne fait pas exception : il ne reçoit pas celui d'un joueur. | RB-06-25 | à coder |
 | R-SEA-07 | Les totaux, les groupes et les filtres ne comptent que ce que l'appelant peut voir. | UC-14 E1 | à coder |
 | R-SEA-08 | Sans accès à l'espace, la réponse est celle d'un espace absent, pas une liste vide. | [Les listes](../../architecture/acces-aux-espaces.md#les-listes) | à coder |
 
@@ -43,6 +43,8 @@ R-SEA-02 demande donc [un titre simplifié](domaine.md#ce-que-la-base-doit-offri
 | RB-14-06 | Les types proposés sont ceux de l'espace ouvert. | US-14-02 | à coder |
 | RB-14-10 | Les résultats arrivent par pages : les premiers d'abord, la suite à la demande. | US-14-03 | à coder |
 | R-SEA-09 | Les résultats sont regroupés par type. Un document sans type est dans « Sans type ». | UC-14 | à coder |
+
+Au MVP, seul le MJ a ce filtre (R-LIB-58).
 
 Une page compte 20 résultats.
 

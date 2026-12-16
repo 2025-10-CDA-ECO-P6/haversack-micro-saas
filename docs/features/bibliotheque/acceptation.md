@@ -180,7 +180,8 @@ Scénario: Retirer un lien sans supprimer le document cité
 En tant que MJ, je veux donner un statut à mon scénario (brouillon, prêt, joué, archivé), afin de suivre
 l'état de ma préparation.
 
-La liste des scénarios et son filtre sont dans le [dossier Scénarios](ecrans.md#navigation-par-dossiers).
+La liste des scénarios et son filtre sont dans la [navigation par dossiers](ecrans.md#navigation-par-dossiers), pour
+tout dossier dont le type par défaut est scénario.
 
 ```gherkin
 @US-03-06 @RB-03-10 @CR-UC03-17
@@ -202,15 +203,22 @@ Scénario: Filtrer les scénarios par statut
   Alors seuls les scénarios prêts sont affichés
 
 @US-03-06 @R-LIB-52
-Scénario: Le dossier Scénarios montre les statuts
-  Étant donné un scénario "prêt" et un scénario "brouillon" dans le dossier Scénarios
+Scénario: Un dossier de scénarios montre les statuts
+  Étant donné le dossier "Actes", dont le type par défaut est scénario
+  Et un scénario "prêt" et un scénario "brouillon" dans ce dossier
   Quand le MJ ouvre ce dossier
   Alors chaque ligne montre le statut du scénario
   Et un filtre par statut est proposé
 
 @US-03-06 @R-LIB-52
+Scénario: Le nom du dossier ne suffit pas
+  Étant donné un dossier nommé "Scénarios", sans type par défaut
+  Quand le MJ l'ouvre
+  Alors aucun statut ni filtre par statut n'est affiché
+
+@US-03-06 @R-LIB-52
 Scénario: Aucun scénario n'a le statut choisi
-  Étant donné que tous les scénarios du dossier Scénarios sont en "brouillon"
+  Étant donné un dossier dont le type par défaut est scénario, et dont tous les scénarios sont en "brouillon"
   Quand le MJ filtre sur le statut "joué"
   Alors la liste dit qu'aucun scénario n'a ce statut
   Et elle propose de retirer le filtre
@@ -237,6 +245,18 @@ Scénario: Créer un document dont aucun dossier ne porte le type
   Et qu'aucun dossier n'a le type par défaut lieu
   Quand le MJ crée un lieu depuis l'éditeur du scénario
   Alors le lieu se trouve dans le dossier Scénarios
+
+@US-03-07 @R-LIB-57 @RB-03-12
+Plan du scénario: Créer une note depuis l'éditeur
+  Étant donné un scénario rangé dans le dossier Scénarios, dans un espace <espace>
+  Quand le MJ crée une note depuis l'éditeur du scénario
+  Alors la note est liée au scénario
+  Et elle se trouve dans <dossier>
+
+  Exemples:
+    | espace                                           | dossier        |
+    | dont le dossier Notes a été renommé "Rumeurs"    | "Rumeurs"      |
+    | dont le dossier Notes a été supprimé             | "Non classés"  |
 ```
 
 ## UC-04 — Gérer les documents d'un espace
@@ -445,19 +465,21 @@ Scénario: Une image encore citée par une copie n'est pas effacée
 Scénario: Ajouter une image à un document
   Étant donné un MJ avec un compte et un document ouvert dans l'éditeur
   Quand il ajoute une image d'un format et d'une taille permis
-  Alors l'image passe par l'API et apparaît dans le document
+  Alors l'image passe par l'API
+  Et elle s'affiche dans le document dès la réponse, sans état d'attente
 
 @US-04-01 @R-LIB-53
 Plan du scénario: Une image refusée n'est pas gardée
   Étant donné un document avec du texte
   Quand <envoi>
-  Alors l'envoi est refusé
-  Et aucun fichier n'est gardé, et le document n'a pas changé
+  Alors la réponse à l'envoi est un refus
+  Et aucun fichier n'est gardé, la place du compte n'a pas changé, et le document non plus
 
   Exemples:
     | envoi                                                        |
     | le MJ envoie un fichier trop lourd                           |
     | le MJ envoie un fichier d'un format non permis               |
+    | le MJ envoie un texte renommé en ".png"                      |
     | un joueur qui lit ce document envoie une image               |
 
 @US-04-01 @R-LIB-54
@@ -489,10 +511,16 @@ le jeu.
 ```gherkin
 @US-04-02 @R-LIB-07 @CR-UC04-06 @CR-UC04-07
 Scénario: Créer une note sans rien remplir
-  Étant donné que le MJ ouvre la création rapide d'une note
-  Quand il valide sans titre
-  Alors la note est créée
-  Et l'interface lui a donné un titre non vide, tiré de la date ou du début du texte
+  Étant donné que le MJ est dans la bibliothèque, le 15 mai 2026 à 21:34
+  Quand il choisit "Note rapide"
+  Alors l'éditeur s'ouvre aussitôt sur une note de type NOTE
+  Et son titre est "Note — 15 mai 2026 21:34"
+
+@US-04-02 @R-LIB-07
+Scénario: Le titre d'une note rapide ne change pas seul
+  Étant donné une note rapide titrée "Note — 15 mai 2026 21:34"
+  Quand le MJ y écrit du texte, puis la rouvre le lendemain
+  Alors son titre est toujours "Note — 15 mai 2026 21:34"
 
 @US-04-02 @R-LIB-08 @R-LIB-23 @CR-UC04-08
 Scénario: La note rapide va dans le dossier Notes
@@ -517,7 +545,7 @@ Scénario: La note rapide est un document comme un autre
 Scénario: La note rapide se crée depuis la bibliothèque
   Étant donné que le MJ veut capturer une note hors séance
   Quand il la saisit depuis la bibliothèque
-  Alors la note est créée avec un titre tiré de la date ou du début du texte
+  Alors la note est créée avec un titre tiré de la date
   Et elle n'est rattachée à aucune session
 ```
 
@@ -562,6 +590,18 @@ Scénario: La liste dit qui voit chaque document
   Étant donné un dossier de campagne avec un document GM_ONLY et un document PUBLIC
   Quand le MJ ouvre ce dossier
   Alors la première ligne montre "privé MJ" et la seconde "visible"
+
+@US-04-03 @R-LIB-51 @RB-12-01
+Plan du scénario: Une fiche que son joueur lit n'est pas dite privée
+  Étant donné une fiche de personnage GM_ONLY <association>
+  Quand le MJ ouvre son dossier, puis la fiche
+  Alors la ligne et l'éditeur montrent "<repère>"
+
+  Exemples:
+    | association                  | repère              |
+    | associée à un joueur membre  | lu par son joueur   |
+    | associée à un invité         | lu par son joueur   |
+    | associée à personne          | privé MJ            |
 
 @US-04-03 @R-LIB-27
 Scénario: Rien ne se partage dans l'espace personnel
@@ -675,6 +715,12 @@ Scénario: Non classés s'efface quand un autre dossier existe
   Quand son propriétaire crée le dossier "Idées"
   Alors "Non classés" n'est plus affiché
   Et il réapparaît dès qu'un document y est placé
+
+@R-LIB-22
+Scénario: Une campagne dont tous les dossiers sont supprimés
+  Étant donné une campagne dont "Non classés" est vide
+  Quand le MJ supprime tous les autres dossiers
+  Alors "Non classés" est affiché, même vide
 ```
 
 ### US-05-01 — Créer un dossier dans un espace
@@ -750,7 +796,7 @@ Scénario: Associer un modèle à un dossier
 Scénario: Créer un document dans un dossier qui a un modèle
   Étant donné un dossier "Factions" dont le modèle est "Fiche Faction"
   Quand le MJ crée un document dans ce dossier
-  Alors le document contient une copie des blocs, des propriétés et des liens du modèle
+  Alors le document a le type du modèle, et une copie de ses blocs, de ses propriétés et de ses liens
   Et modifier l'un ne change pas l'autre
   Et le document est GM_ONLY et n'est pas un modèle
 
@@ -759,6 +805,26 @@ Scénario: Créer un document dans un dossier sans modèle
   Étant donné un dossier sans modèle
   Quand le MJ crée un document dans ce dossier
   Alors le document est vide
+
+@US-05-03 @R-LIB-56
+Scénario: Le type du modèle passe avant celui du dossier
+  Étant donné un dossier dont le type par défaut est lieu et dont le modèle est de type PNJ
+  Quand le MJ crée un document depuis ce dossier
+  Alors le document est de type PNJ
+
+@US-05-03 @R-LIB-56
+Plan du scénario: Le modèle d'un dossier ne sert pas ailleurs
+  Étant donné un dossier Scénarios qui a un modèle de type scénario, et un scénario rangé dedans
+  Et un dossier Notes qui a aussi un modèle
+  Quand le MJ crée <document>
+  Alors le document n'a ni le contenu, ni le type, ni les propriétés d'un modèle
+
+  Exemples:
+    | document                                  |
+    | une scène de ce scénario                  |
+    | une révélation dans une scène             |
+    | un lieu depuis l'éditeur de ce scénario   |
+    | une note rapide                           |
 
 @US-05-03 @RB-05-07
 Scénario: Changer de modèle laisse les documents en l'état
@@ -834,6 +900,22 @@ Scénario: Réordonner les dossiers
   Alors le nouvel ordre est enregistré
   Et la navigation le suit à la prochaine ouverture
   Et "Non classés" n'apparaît pas parmi les dossiers à ordonner
+```
+
+### L'ordre des documents
+
+```gherkin
+@UC-05 @R-LIB-58
+Scénario: Le document modifié en dernier vient en tête
+  Étant donné un dossier qui contient "Auberge", puis "Forge", modifiée plus récemment
+  Quand le MJ modifie "Auberge" et revient au dossier
+  Alors "Auberge" vient avant "Forge"
+
+@UC-05 @R-LIB-58
+Scénario: La liste d'un dossier ne se filtre pas par type
+  Étant donné un dossier qui contient un PNJ et un lieu, sans type par défaut
+  Quand le MJ l'ouvre
+  Alors la liste montre les deux documents et ne propose aucun filtre
 ```
 
 ## Accès, isolation et contenu sûr

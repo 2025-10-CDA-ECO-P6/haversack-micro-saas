@@ -56,7 +56,7 @@ peut y écrire.
 - **A2, lier l'existant** : le MJ lie au scénario ou à une scène un document déjà présent dans l'espace. Lier
   une scène existante la partage entre plusieurs scénarios.
 - **A3, créer depuis le scénario** : le document créé est lié aussitôt au scénario ou à la scène en cours, et le MJ
-  reste dans son scénario (R-LIB-44).
+  reste dans son scénario (R-LIB-44). Une note va dans le dossier de rôle `NOTES` (R-LIB-57).
 - **A4, improviser** : un titre et quelques blocs suffisent, juste avant ou pendant une séance.
 
 **Exceptions**
@@ -155,11 +155,10 @@ flowchart TD
 | Un formulaire trop long au départ | Un titre suffit, tout le reste vient après |
 | Les scènes semblent obligatoires | Rédaction libre par défaut, scènes en option |
 | L'ordre des scènes est flou | Numéro visible et déplacement explicite, au clavier aussi |
-| Chercher le document à lier est lent | Recherche par titre dans l'espace, documents récents proposés |
+| Chercher le document à lier est lent | Recherche par titre dans l'espace |
 | « Deux documents liés » n'est pas évident | « Ajouter une révélation » crée et lie le document tout seul |
 | Le statut paraît superflu | « Brouillon » par défaut, modifiable à tout moment |
-| Créer un doublon sans le savoir | Proposer les documents de même titre avant de créer |
-| La liste des scénarios est longue | Tri par date, filtre par statut, dans le dossier Scénarios (R-LIB-52) |
+| La liste des scénarios est longue | Le plus récemment modifié d'abord (R-LIB-58), et un filtre par statut dans un dossier prévu pour les scénarios (R-LIB-52) |
 
 Le parcours réussit quand le MJ atteint l'éditeur avec un titre enregistré, écrit un premier bloc, puis,
 s'il le veut, ajoute une scène et un premier lien.
@@ -174,22 +173,23 @@ accès.
 
 **Scénario nominal**
 
-1. Le MJ ouvre un espace, puis la bibliothèque, un dossier ou la création rapide.
-2. Il choisit « Créer un document » ou « Créer une note rapide ».
+1. Le MJ ouvre un espace, puis la bibliothèque ou un dossier.
+2. Il choisit « Nouveau document » ou « Note rapide ».
 3. Il saisit un titre dans un petit formulaire, puis l'éditeur s'ouvre. Le type, les propriétés du type, les tags
    et la visibilité sont facultatifs. Le document naît privé ; le partager est un geste de plus.
-4. Il ajoute des blocs : texte, description, liste, image, séparateur, puis checklist et tableau
+4. Il ajoute des blocs : texte, liste, image, séparateur, puis checklist et tableau
    ([ce qui vient en premier](domaine.md#blocs)).
 5. Il lie le document à d'autres documents de l'espace.
 6. Le document est enregistré. On le retrouve par son dossier, la recherche et ses liens.
 
 **Alternatives**
 
-- **A1, note rapide** : le MJ n'a rien à remplir, pas même un titre. L'interface en génère un, par exemple
-  « Note — 15 mai 2026 21:34 » ou le début du texte. La note est un document comme un autre, rangé dans le dossier
-  Notes.
+- **A1, note rapide** : le MJ n'a rien à remplir, pas même un titre. L'interface pose la date comme titre, par
+  exemple « Note — 15 mai 2026 21:34 », et le type note (R-LIB-07). La note est un document comme un autre, rangé dans
+  le dossier Notes (R-LIB-08).
 - **A2, document typé** : choisir un type affiche ses propriétés, sans bloquer l'écriture libre.
-- **A3, depuis un modèle** : dans un dossier qui a un modèle, le document part d'une copie indépendante.
+- **A3, depuis un modèle** : un document créé depuis un dossier qui a un modèle part d'une copie indépendante, et en
+  prend le type (R-LIB-56).
 - **A4, changer la visibilité** : le MJ partage le document avec les joueurs, ou retire ce partage.
 - **A5, pendant une session** : un document se consulte et s'épingle dans la vue session. C'est l'affaire de
   la feature sessions.
@@ -205,7 +205,8 @@ accès.
   un document qui n'existe pas.
 - **E3, réseau coupé** : comme UC-03 E2.
 - **E4, document trop lourd** : l'enregistrement est refusé, et le texte reste à l'écran (R-LIB-45).
-- **E5, image refusée** : trop lourde, d'un format non permis ou sans place, elle n'est pas gardée (R-LIB-53).
+- **E5, image refusée** : trop lourde, d'un format non permis ou sans place, elle est refusée aussitôt et
+  n'est pas gardée (R-LIB-53).
 
 **Résultat** : un document enregistré, dans un seul dossier, avec sa visibilité.
 
@@ -275,7 +276,7 @@ journey
 flowchart TD
     A["Le MJ ouvre son espace"] --> B["Bibliothèque ou dossier"]
     B --> C{"Mode de création"}
-    C -->|"Note rapide"| D["Titre généré par l'interface"]
+    C -->|"Note rapide"| D["Titre : la date<br/>type note"]
     C -->|"Création complète"| E["Saisit un titre<br/>dans un petit formulaire"]
     E --> ED["L'éditeur s'ouvre"]
     ED --> MD{"Dossier avec modèle ?"}
@@ -310,7 +311,7 @@ flowchart TD
 | Propriétés et contenu se confondent | Propriétés repliées à côté, contenu toujours au centre |
 | Le MJ oublie qu'un document est privé | La visibilité se lit d'un coup d'œil sur le document, et sur chaque ligne de la liste d'un espace partagé (R-LIB-51) |
 | La crainte de perdre son travail | Enregistrement automatique, état affiché |
-| Retrouver un document après une longue absence | Tri par date de modification, filtre par type, recherche par titre |
+| Retrouver un document après une longue absence | Le plus récemment modifié d'abord (R-LIB-58). La recherche par titre, avec son filtre par type |
 
 ## UC-05 — Organiser par dossiers
 
@@ -329,7 +330,8 @@ productive.
 
 1. Le MJ ouvre les réglages du dossier.
 2. Il choisit, change ou retire le modèle, parmi les documents de l'espace marqués comme modèles.
-3. Tout nouveau document du dossier part d'une copie du modèle. Les documents déjà présents ne changent pas.
+3. Tout document créé ensuite depuis ce dossier part d'une copie du modèle (R-LIB-56). Les documents déjà présents ne
+   changent pas.
 
 **Déplacer des documents**
 
@@ -440,12 +442,12 @@ Les mêmes actions, selon le profil du MJ :
 
 | Friction | Réponse |
 |---|---|
-| Renommer est introuvable | Renommage sur place, au clic sur le nom |
+| Renommer est introuvable | « Renommer » est dans le menu du dossier |
 | Aucun modèle à choisir | Un message qui explique comment marquer un document comme modèle |
 | Le modèle s'applique sans qu'on le sache | Le signaler à l'ouverture de l'éditeur |
 | Déplacer un par un est long | Sélection de plusieurs documents |
 | La peur de perdre des documents | Un dialogue qui donne leur nombre et leur destination |
-| « Non classés » surgit sans prévenir | Il n'apparaît que s'il contient quelque chose |
+| « Non classés » surgit sans prévenir | Il n'apparaît que s'il contient quelque chose, ou s'il est le seul dossier (R-LIB-22) |
 
 ## Après le MVP
 
@@ -464,6 +466,8 @@ Le rang de chaque élément est dans la [matrice](../../../conception/vision/mat
 | Notes écrites par un joueur | [Could](../../../conception/vision/matrice-de-priorites.md#notes-personnelles-joueur) |
 | Sous-dossiers, glisser-déposer des dossiers | Un niveau et un numéro d'ordre suffisent |
 | Dupliquer un scénario | Besoin non exprimé dans UC-03 |
+| Proposer les documents récents au moment de lier | La recherche par titre existe déjà pour lier |
+| Proposer les documents de même titre avant de créer | Deux titres identiques sont permis (R-LIB-06) |
 
 ### UC-13 — Utiliser un scénario réutilisable
 

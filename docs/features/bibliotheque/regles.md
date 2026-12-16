@@ -19,7 +19,7 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | R-LIB-45 | Un document pèse 1 Mio au plus, images à part, à la saisie comme à l'import. Au-delà, l'enregistrement est refusé et le texte reste à l'écran. À vérifier avec un vrai long scénario | Décision de décembre 2026 | à coder |
 | R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | à coder |
 | R-LIB-37 | Ranger un document de l'espace personnel dans une campagne le copie dans la campagne, en `GM_ONLY`, et met l'original à la corbeille, en un seul enregistrement. Les liens qui sortent de l'espace sont abandonnés. En mode local, sans corbeille, l'original est supprimé | RB-01-19 | à coder |
-| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41), une note (R-LIB-08), un document créé depuis l'éditeur de scénario (RB-03-13) et un document créé en session (R-SES-19) | UC-04, UC-05 A4 | à coder |
+| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41), une note rapide ou de session (R-LIB-08), un document créé depuis l'éditeur de scénario (RB-03-13, R-LIB-57) et un document créé en session (R-SES-19) | UC-04, UC-05 A4 | à coder |
 | R-LIB-41 | Un scénario créé sans choisir de dossier va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est scénario, ou dans « Non classés » s'il n'y en a pas | UC-03 | à coder |
 | RB-04-01 | Un document est créé privé, `GM_ONLY` | US-04-01 | à coder |
 | RB-04-03 | Un document peut être déplacé dans n'importe quel dossier de son espace, seul ou avec d'autres | US-04-01 | à coder |
@@ -28,8 +28,11 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | R-LIB-04 | Les propriétés n'existent qu'avec un type, et suivent son schéma. Une propriété inconnue ou une valeur hors schéma est refusée | Domaine | à coder |
 | R-LIB-05 | Les types fournis ne se modifient pas et ne se suppriment pas | Domaine | à coder |
 | R-LIB-06 | Le slug d'un document est unique pour son espace et son type, sans type compris et corbeille comprise. Deux titres identiques sont permis : le second slug reçoit un suffixe | Domaine | à coder |
-| R-LIB-07 | Une note rapide reçoit son titre de l'interface. Le serveur ne voit donc jamais un titre vide | US-04-02 | à coder |
+| R-LIB-07 | Une note rapide a pour titre la date, posée à l'ouverture et jamais changée seule, et le type note. Une note écrite dans la zone de notes de la vue session reçoit de même un titre tiré de la date. L'interface le pose : le serveur ne voit donc jamais un titre vide | US-04-02, décision de décembre 2026 | à coder |
 | R-LIB-08 | Une note rapide ou une note de session va dans le dossier de rôle `NOTES`, ou dans « Non classés » s'il n'existe plus ou n'a jamais existé | US-04-02, UC-06 | à coder |
+
+« Note rapide » est le geste de la bibliothèque, sans formulaire. Le panneau de la vue session, qui demande un titre,
+s'appelle « création rapide » : c'est UC-07, dans la feature sessions.
 
 Un document créé à la volée pendant une session suit les mêmes règles, avec celles de la feature sessions en
 plus. Une note d'une session archivée est figée : c'est R-SES-35, dans les
@@ -63,9 +66,9 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 |---|---|---|---|
 | R-LIB-42 | L'image d'un document se lit en passant par ce document. À chaque demande, le serveur vérifie que l'appelant peut lire le document, puis envoie l'image depuis l'adresse de l'application. Retirer le partage coupe donc aussi l'accès à l'image | Décision de décembre 2026 | à coder |
 | R-LIB-43 | Effacer définitivement un document, un espace ou un compte efface aussi ses fichiers image, sauf ceux qu'un autre document cite encore : un fichier part avec le dernier document qui le cite. Leur place dans les 500 Mo (R-SPA-42) est alors libérée. En corbeille, une image compte encore | Décision de décembre 2026 | à coder |
-| R-LIB-53 | Une image s'envoie par l'API. Le serveur vérifie le droit d'écrire dans l'espace, la taille et le format ; s'il refuse, rien n'est gardé | Décision de décembre 2026 | à coder |
+| R-LIB-53 | Une image s'envoie par l'API. Pendant l'envoi, le serveur vérifie le droit d'écrire dans l'espace, la taille et le format, lu dans les premiers octets. S'il refuse, la réponse est immédiate et rien n'est gardé. S'il accepte, l'image s'affiche aussitôt, sans état d'attente | Décision de décembre 2026 | à coder |
 | R-LIB-54 | Un fichier image que plus aucun document ne cite depuis 24 heures est effacé par un passage régulier. Sa place est alors libérée. Un document en corbeille cite encore ses images | Décision de décembre 2026 | à coder |
-| R-LIB-55 | La version réduite d'une image ne compte pas dans les 500 Mo. Elle s'efface avec l'image | Décision de décembre 2026 | à coder |
+| R-LIB-55 | Le serveur fait une version réduite de chaque image. Elle ne compte pas dans les 500 Mo, et s'efface avec l'image | Décision de décembre 2026 | à coder |
 
 ## Scénarios et scènes
 
@@ -83,9 +86,10 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 | R-LIB-15 | Une révélation est créée `GM_ONLY` et ne devient `PUBLIC` que par un partage explicite | US-03-04 | à coder |
 | RB-03-10 | Un scénario a un statut : brouillon, prêt, joué ou archivé. C'est une propriété du type `SCENARIO` | US-03-06 | à coder |
 | RB-03-11 | Le statut de départ est « brouillon » | US-03-06 | à coder |
-| R-LIB-52 | Le dossier Scénarios montre le statut de chaque scénario, et sa liste se filtre par statut | Décision de décembre 2026 | à coder |
+| R-LIB-52 | Un dossier dont le type par défaut est scénario montre le statut de chaque scénario, et sa liste se filtre par statut. Son nom ne compte pas | Décision de décembre 2026 | à coder |
 | RB-03-12 | Un document créé depuis l'éditeur est lié aussitôt au scénario ou à la scène en cours | US-03-07 | à coder |
-| RB-03-13 | Ce document va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est le sien. Sans dossier de ce type, il va dans celui du document d'où on l'a créé | US-03-07 | à coder |
+| RB-03-13 | Ce document va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est le sien. Sans dossier de ce type, il va dans celui du document d'où on l'a créé. Exception : une note (R-LIB-57) | US-03-07 | à coder |
+| R-LIB-57 | Une note créée depuis un scénario ou une scène va dans le dossier de rôle `NOTES`, comme en session (R-SES-19). Sans lui, elle va dans « Non classés » | Décision de décembre 2026 | à coder |
 | R-LIB-16 | « Ajouter une scène » crée toujours une nouvelle scène. Une scène n'est partagée entre plusieurs scénarios que par « lier un document existant » | US-03-02, US-03-05 | à coder |
 
 Le statut « archivé » d'un scénario est un repère du MJ. Il n'empêche aucune écriture, à la différence d'un
@@ -112,11 +116,11 @@ espace archivé.
 | RB-05-04 | Tous les dossiers se renomment, y compris ceux de départ. Leurs documents ne changent pas | US-05-02 | à coder |
 | RB-05-05 | « Non classés » se renomme aussi. Il garde son rôle de repli et reste non supprimable | US-05-02, AR-20 | à coder |
 | RB-05-13 | Renommer demande un nom non vide | US-05-02 | à coder |
-| RB-05-09 | Supprimer un dossier non vide demande de choisir où vont ses documents : un autre dossier, ou « Non classés ». Ceux de la corbeille suivent le même chemin. Aucun document n'est supprimé avec son dossier | US-05-04 | à coder |
+| RB-05-09 | Supprimer un dossier non vide demande de choisir où vont ses documents : un autre dossier, ou « Non classés ». Ceux de la corbeille et les notes figées (R-SES-35) suivent le même chemin. Aucun document n'est supprimé avec son dossier | US-05-04 | à coder |
 | RB-05-10 | Un dossier de départ se supprime comme un autre | US-05-04 | à coder |
 | RB-05-11 | « Non classés » ne se supprime pas | US-05-04 | à coder |
 | R-LIB-21 | Chaque espace a exactement un « Non classés » | Domaine | à coder |
-| R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace personnel sans autre dossier, il est toujours affiché | UC-05 A4, AR-16 | à coder |
+| R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace qui n'a pas d'autre dossier, il est toujours affiché | UC-05 A4, AR-16, décision de décembre 2026 | à coder |
 | R-LIB-23 | Le dossier Notes porte le rôle `NOTES`, fixé à sa création. Le renommer n'y change rien. Supprimé, il n'est pas recréé | UC-05, AR-20 | à coder |
 | RB-05-12 | L'ordre des dossiers est enregistré par espace. Un nouveau dossier se place à la fin. « Non classés » ne fait pas partie de cet ordre | US-05-05 | à coder |
 | R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | à coder |
@@ -128,9 +132,12 @@ espace archivé.
 | R-LIB-24 | Un dossier peut avoir un type par défaut : il est proposé au MJ, qui reste libre. Au départ : Personnages, PNJ ; Joueurs, personnage joueur ; Scénarios, scénario ; Notes, aucun | UC-05 A6 | à coder |
 | RB-05-06 | Un dossier a zéro ou un modèle par défaut | US-05-03 | à coder |
 | R-LIB-25 | Seul un document du même espace, marqué comme modèle, peut servir de modèle | UC-05, domaine | à coder |
-| R-LIB-26 | Un document créé dans un dossier qui a un modèle en copie les blocs, les propriétés et les liens. La copie est privée, n'est pas un modèle, et ne suit plus l'original | US-05-03 | à coder |
+| R-LIB-26 | Un document créé depuis un dossier qui a un modèle en copie les blocs, le type, les propriétés et les liens. La copie est privée, n'est pas un modèle, et ne suit plus l'original | US-05-03 | à coder |
+| R-LIB-56 | Le modèle d'un dossier ne sert qu'à un document créé depuis ce dossier, qui en prend aussi le type, même si le dossier propose un autre type. Il ne sert jamais à une scène, à une révélation, à un document créé depuis un scénario, ni à une note rapide ou de session | Décision de décembre 2026 | à coder |
 | RB-05-07 | Changer ou retirer le modèle d'un dossier ne touche pas aux documents déjà présents | US-05-03 | à coder |
 | RB-05-08 | Supprimer un modèle, même vers la corbeille, vide le réglage des dossiers qui l'utilisent. Les copies ne changent pas, et le restaurer ne remet pas le réglage | US-05-03 | à coder |
+
+Pourquoi R-LIB-56 : sinon, une scène rangée avec son scénario recevrait le modèle d'un scénario.
 
 ## Visibilité et partage
 
@@ -148,8 +155,11 @@ espace archivé.
 | RB-08-06 | Seul le MJ retire un partage | US-08-02 | à coder |
 | RB-08-07 | Retirer un partage remet le document en `GM_ONLY`. Les joueurs ne le lisent plus dès cet instant | US-08-02 | à coder |
 | RB-08-08 | Retirer le partage d'un document déjà `GM_ONLY` ne change rien | US-08-02 | à coder |
-| R-LIB-51 | Dans un espace partagé, chaque ligne de la liste des documents montre « privé MJ » ou « visible ». Dans l'espace personnel, rien ne se partage (R-LIB-27) : la liste ne montre aucun repère | Décision de décembre 2026 | à coder |
+| R-LIB-51 | Dans un espace partagé, chaque ligne de la liste des documents et l'éditeur montrent qui lit le document : « privé MJ », « visible », ou « lu par son joueur » pour une fiche `GM_ONLY` associée à un joueur, membre ou invité (RB-12-01). Dans l'espace personnel, rien ne se partage (R-LIB-27) : aucun repère n'est montré | Décision de décembre 2026 | à coder |
 | R-LIB-27 | Un document de l'espace personnel reste `GM_ONLY` : il n'y a personne avec qui le partager, donc le partage y est refusé | Domaine | à coder |
+
+Pourquoi « lu par son joueur » dans R-LIB-51 : « privé MJ » serait faux, et pousserait à écrire un secret que le
+joueur lirait.
 
 Les règles d'épinglage (RB-08-08b, RB-08-08c, RB-08-09 à RB-08-11) sont dans la feature sessions. Au MVP,
 personne ne peut choisir `PLAYER_PRIVATE` : cette visibilité attend les notes de joueur. Sa protection est
@@ -176,7 +186,16 @@ n'auront d'effet qu'après le MVP, pour la même raison.
 | R-LIB-35 | Un document `PLAYER_PRIVATE` n'est jamais rendu anonyme avant d'être effacé : il resterait en base sans que personne puisse le lire ni le supprimer | Domaine | à coder |
 
 Les espaces du compte supprimé partent avec lui : c'est R-LIB-32. L'ordre complet est dans la feature
-accounts.
+comptes.
+
+## Listes
+
+| Règle | Énoncé | Source | État |
+|---|---|---|---|
+| R-LIB-58 | Une liste de documents montre le plus récemment modifié d'abord. Au MVP, le filtre par type n'existe que dans la recherche, et pour le MJ seulement | Décision de décembre 2026 | à coder |
+
+Deux listes ont leur propre ordre : les documents liés, celui de leurs liens (R-LIB-18), et les résultats de la
+[recherche](../recherche/domaine.md#ordre-et-pages).
 
 ## Propriétés et tags au MVP
 

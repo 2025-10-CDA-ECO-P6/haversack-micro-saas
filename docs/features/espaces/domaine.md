@@ -245,18 +245,25 @@ stateDiagram-v2
     [*] --> ACTIVE : ouvrir un lien de session
     ACTIVE --> EXPIRED : 24 heures après la clôture
     ACTIVE --> REVOKED : révoquer
-    ACTIVE --> CONVERTED : créer un compte
+    ACTIVE --> CONVERTED : créer un compte depuis la vue joueur
     CONVERTED --> EXPIRED : 24 heures après la clôture
     CONVERTED --> REVOKED : révoquer, ou retirer le membre
     EXPIRED --> [*] : effacé 90 jours après
     REVOKED --> [*] : effacé 90 jours après
 ```
 
-Un accès `CONVERTED` garde les mêmes droits et la même échéance (R-SPA-31). Une personne qui avait déjà un
-compte en ouvrant le lien, ou qui s'y connecte depuis cet écran (R-SPA-50), reçoit un accès `ACTIVE` relié à ce
-compte : elle n'a rien à convertir. Si son navigateur portait déjà un accès à cette session, `LinkAccount()` relie
-celui-là au lieu d'en créer un autre, et il reste `ACTIVE` ; si le compte a déjà accès à la session, l'accès du
-navigateur est révoqué (R-SPA-52). Retirer un membre révoque aussi son accès relié, dans la même transaction
+Un accès `CONVERTED` garde les mêmes droits et la même échéance (R-SPA-31). Le geste choisit l'opération, pas l'âge du
+compte (R-SPA-53) :
+
+| Geste | Opération | Résultat |
+|---|---|---|
+| « Créer un compte », depuis la vue joueur | `Convert()` | Accès `CONVERTED`, et une appartenance `PENDING` |
+| Le même, dans un espace archivé entre-temps | `LinkAccount()` | Accès `ACTIVE` relié au compte, sans demande (R-SPA-10) |
+| Ouvrir le lien avec son compte, ou s'y connecter ou s'y inscrire depuis l'écran du lien | `Grant()`, ou `LinkAccount()` si le navigateur porte déjà un accès à cette session | Accès `ACTIVE` relié au compte, sans demande |
+
+Se connecter ailleurs dans l'application ne relie rien : c'est l'ouverture du lien qui le fait. Si le compte a déjà
+accès à la session, l'accès du navigateur est révoqué, et son personnage passe à l'accès gardé s'il n'en a pas déjà un
+(R-SPA-52). Retirer un membre révoque aussi son accès relié, dans la même transaction
 (RB-11-12).
 
 L'expiration se vérifie à chaque lecture avec `expiresAt`. Elle ne dépend donc pas du passage qui met l'état à
@@ -272,18 +279,18 @@ l'effet est obtenu si l'événement se perd.
 
 | Événement | Quand | Qui réagit | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | Un espace est créé | library crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL`. Pour un espace importé, aucun dossier ne s'ajoute | Un passage régulier de library crée les dossiers ; la configuration naît à la première ouverture de la vue |
+| `SpaceCreated` | Un espace est créé | bibliothèque crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL`. Pour un espace importé, aucun dossier ne s'ajoute | Un passage régulier de bibliothèque crée les dossiers ; la configuration naît à la première ouverture de la vue |
 | `MemberJoined` | Un membre est ajouté, en attente ou actif | Personne au MVP | Sans effet |
 | `MemberActivated` | Un membre devient actif | Personne au MVP | L'accès est lu en base |
 | `MemberRemoved` | Un membre est retiré | sessions, qui fait fermer sa connexion par le canal en direct | Le contrôle à chaque envoi la ferme |
 | `CharacterAssociated`, `CharacterDissociated` | Une association change | sessions, qui fait signaler au joueur de relire sa vue | La vue se relit à intervalle régulier |
 | `InvitationCreated`, `InvitationRevoked` | Un lien change | Personne au MVP | Sans effet |
-| `SpaceArchived`, `SpaceUnarchived` | L'espace change d'état | Personne : library et sessions lisent l'état par `ISpaceAccess` | Sans effet |
+| `SpaceArchived`, `SpaceUnarchived` | L'espace change d'état | Personne : bibliothèque et sessions lisent l'état par `ISpaceAccess` | Sans effet |
 | `SpaceTrashed` | L'espace passe en corbeille | sessions, qui fait fermer ses connexions | Le contrôle à chaque envoi les ferme |
 | `SpaceRestored` | L'espace revient | Personne au MVP | Sans effet |
 | `GuestAccessCreated` | Un invité entre | sessions, qui fait signaler au MJ de relire sa vue | Elle se relit à intervalle régulier |
 | `GuestAccessExpired`, `GuestAccessRevoked` | Un accès prend fin | sessions, qui fait fermer la connexion | Le contrôle à chaque envoi la ferme |
-| `GuestAccessConverted` | Un invité crée son compte | Personne au MVP | Sans effet |
+| `GuestAccessConverted` | Un invité crée son compte depuis la vue joueur | Personne au MVP | Sans effet |
 
 Le canal en direct n'écoute pas ces événements lui-même : sessions les reçoit et le prévient
 ([temps réel](../../architecture/temps-reel.md)).
@@ -297,7 +304,7 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Fait | Source | Réaction | Rattrapage |
 |---|---|---|---|
 | `UserAccountCreated` | [Comptes](../comptes/domaine.md) | Créer son espace personnel (R-SPA-05) | S'il manque, il est créé à la première ouverture des espaces |
-| `DocumentsPurged` | [bibliothèque](../bibliotheque/domaine.md) | Retirer les associations à un personnage effacé | Un passage régulier demande à library lesquels existent encore |
+| `DocumentsPurged` | [bibliothèque](../bibliotheque/domaine.md) | Retirer les associations à un personnage effacé | Un passage régulier demande à bibliothèque lesquels existent encore |
 | `UserAccountDeleted` | [Comptes](../comptes.md#supprimer-un-compte) | Effacer ses espaces, ses appartenances, ses accès invités et le registre de ses imports, puis prévenir les membres de ses espaces (R-SPA-45) | Le passage du template sur les données orphelines |
 | Une session est close | La feature sessions | Fixer la fin des accès invités à 24 heures plus tard | Un passage régulier relit les sessions closes |
 
@@ -307,9 +314,10 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 
 | Port | Pour | Réponse |
 |---|---|---|
-| `ISpaceAccess` | library, sessions avec son canal en direct, et search | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
+| `ISpaceAccess` | bibliothèque, sessions avec son canal en direct, et recherche | Ce que l'appelant peut faire dans un espace, ou rien ([description](../../architecture/acces-aux-espaces.md#le-port-ispaceaccess)) |
 | Espaces accessibles | Une feature qui lit sur plusieurs espaces | Les identifiants des espaces de l'appelant |
-| Espaces existants | library, pour son passage de rattrapage | Les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, ceux qui existent encore |
+| Espaces existants | bibliothèque, pour son passage de rattrapage | Les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, ceux qui existent encore |
+| Fiches associées | bibliothèque, pour le repère « lu par son joueur » (R-LIB-51) | Parmi ces fiches d'un espace, celles qu'un membre actif ou un invité en cours lit comme son personnage, sans dire qui |
 | Joueurs d'une session | sessions, pour la vue du MJ | Les membres et les invités qui y ont accès, avec nom, état et personnages, et si la limite de joueurs est atteinte (RB-09-21) |
 
 ### Demandés
@@ -321,13 +329,13 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Quelles sessions de cet espace sont terminées : titre, dates, état ? | sessions | Les lister dans la vue campagne |
 | Cette session existe-t-elle dans cet espace ? | sessions | Créer un lien de session (R-SPA-21) |
 | Quelle session est close, et depuis quand ? | sessions | Fixer la fin des accès |
-| Ce document est-il un personnage de cet espace ? | library | Associer un personnage (R-SPA-26) |
+| Ce document est-il un personnage de cet espace ? | bibliothèque | Associer un personnage (R-SPA-26) |
 | Quel nom affiche ce compte ? | profiles | Lister les membres, et nommer le MJ sur l'écran d'un lien (R-SPA-49) |
-| Quels comptes existent encore ? | Accounts, par `IUserAccountDirectory` | Effacer les données orphelines |
-| Quelles sont l'adresse et la langue de ce compte ? | Accounts, par `IUserAccountDirectory` | Prévenir les membres d'un espace effacé avec un compte (R-SPA-45) |
+| Quels comptes existent encore ? | comptes, par `IUserAccountDirectory` | Effacer les données orphelines |
+| Quelles sont l'adresse et la langue de ce compte ? | comptes, par `IUserAccountDirectory` | Prévenir les membres d'un espace effacé avec un compte (R-SPA-45) |
 | Envoyer un e-mail | [Email](../email.md), du template | Le même envoi |
-| Lire tout le contenu d'un espace | library, sessions | Exporter l'espace, pour son propriétaire. Le fichier est un ZIP, images jointes (R-LOC-14) |
-| Importer le contenu d'un espace local | library, sessions | Écrire dans la même transaction que l'espace, dossiers compris ([migration](../mode-local/domaine.md#import-dun-espace)) |
+| Lire tout le contenu d'un espace | bibliothèque, sessions | Exporter l'espace, pour son propriétaire. Le fichier est un ZIP, images jointes (R-LOC-14) |
+| Importer le contenu d'un espace local | bibliothèque, sessions | Écrire dans la même transaction que l'espace, dossiers compris ([migration](../mode-local/domaine.md#import-dun-espace)) |
 | Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille, fichiers image compris (R-SPA-14) |
 
 Pour l'effacement, plusieurs features répondent à la même demande. Le port est donc déclaré une seule fois, dans
@@ -343,7 +351,7 @@ sequenceDiagram
     actor MJ
     participant A as Comptes
     participant S as Feature spaces
-    participant L as Feature library
+    participant L as Feature bibliothèque
     participant V as Feature sessions
 
     alt Campagne ou one-shot
@@ -372,8 +380,8 @@ sequenceDiagram
     Note over S,V: Les réactions suivent l'enregistrement.<br/>Ce qui manque est rattrapé.
 ```
 
-Un passage régulier de library crée les dossiers manquants. La configuration manquante naît à la première ouverture de
-la vue session.
+Un passage régulier de bibliothèque crée les dossiers manquants. La configuration manquante naît à la première
+ouverture de la vue session.
 
 Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
 d'afficher une erreur.
@@ -407,8 +415,12 @@ sequenceDiagram
     participant A as Comptes
 
     J->>S: Ouvrir le lien
-    S->>S: Vérifier l'invitation et l'espace
-    alt Expirée, révoquée, inconnue, ou espace archivé ou en corbeille
+    S->>S: Vérifier l'espace et l'accès existant, puis l'invitation
+    alt Invitation inconnue, ou espace en corbeille
+        S-->>J: Ce lien n'est pas utilisable
+    else Connecté et déjà membre, quel que soit l'état du lien
+        S-->>J: Ouvrir l'espace, sans rien compter
+    else Expirée, épuisée, révoquée, ou espace archivé
         S-->>J: Ce lien n'est pas utilisable
     else Utilisable
         opt Pas encore connecté
@@ -439,20 +451,28 @@ sequenceDiagram
     participant A as Comptes
 
     J->>S: Ouvrir le lien
-    S->>S: Vérifier l'invitation, l'espace et la session
-    alt Inutilisable, compte déjà révoqué de cette session, ou membre retiré après la création du lien
+    S->>S: Vérifier l'espace et l'accès existant, puis l'invitation et la session
+    alt Invitation inconnue, ou espace en corbeille
         S-->>J: Ce lien n'est pas utilisable
-    else Membre de l'espace, ou compte qui a déjà un accès à cette session
-        S->>S: Révoquer l'accès que porterait aussi le navigateur
+    else Membre connecté, ou compte qui a déjà un accès valide à cette session
+        opt Le navigateur porte un autre accès
+            S->>S: Le révoquer, son personnage passe à l'accès gardé s'il n'en a pas
+        end
         S-->>J: Ouvrir la session avec cet accès, sans rien compter
-    else Connecté, et le navigateur porte un accès à cette session
-        S->>S: Relier cet accès au compte, puis enregistrer
+    else Compte déjà révoqué de cette session, ou membre retiré après la création du lien
+        S-->>J: Ce lien n'est pas utilisable
+    else Le navigateur porte un accès valide à cette session
+        opt Connecté
+            S->>S: Relier cet accès au compte, puis enregistrer
+        end
         S-->>J: Ouvrir la session, sans rien compter
+    else Lien expiré, épuisé ou révoqué, session close depuis 24 heures, ou espace archivé
+        S-->>J: Ce lien n'est pas utilisable
     else Aucun accès à cette session
         opt Pas connecté
-            S-->>J: Nom de l'espace et du MJ, information RGPD, Se connecter
-            break La personne choisit « Se connecter »
-                J->>A: Connexion
+            S-->>J: Nom de l'espace et du MJ, information RGPD, Se connecter, Créer un compte
+            break La personne choisit « Se connecter » ou « Créer un compte »
+                J->>A: Connexion, ou inscription
                 J->>S: Reprendre avec le même lien, depuis le début
             end
             J->>S: Nom d'affichage et attestation d'âge
@@ -469,7 +489,8 @@ sequenceDiagram
 
 ### Conversion d'un invité
 
-Un invité sans compte en crée un. Son accès continue ; devenir membre demande l'accord du MJ.
+Un invité sans compte choisit « Créer un compte » dans la vue joueur. Son accès continue ; devenir membre demande
+l'accord du MJ. Le déroulement est le même si le compte existait déjà, par exemple avec Google (R-SPA-53).
 
 ```mermaid
 sequenceDiagram
@@ -478,12 +499,16 @@ sequenceDiagram
     participant S as Feature spaces
     actor MJ
 
-    J->>A: S'inscrire depuis la page invité
+    J->>A: S'inscrire depuis la vue joueur
     A-->>J: Code envoyé par e-mail
     J->>A: Saisir le code
     A-->>J: Compte ouvert et connecté
-    J->>S: Relier mon accès invité à ce compte
+    J->>S: Convertir mon accès invité avec ce compte
     S->>S: Vérifier que l'accès est bien celui de l'appelant
+    break Espace archivé entre-temps
+        S->>S: Relier l'accès au compte, sans demande
+        S-->>J: Même session, et pas de demande envoyée
+    end
     S->>S: Accès CONVERTED et appartenance PENDING, avec son personnage, enregistrés ensemble
     S-->>J: Même session, mêmes droits, même échéance
     MJ->>S: Voir la demande dans la liste des membres
@@ -496,9 +521,13 @@ sequenceDiagram
     end
 ```
 
-La feature espaces ne crée pas de compte, et Accounts ne connaît pas les invités : c'est l'application cliente
-qui enchaîne les deux demandes. La seconde doit prouver l'accès invité **et** le compte. Si elle échoue, le
-compte existe, l'accès invité aussi, et elle peut être refaite.
+La feature espaces ne crée pas de compte, et la feature comptes ne connaît pas les invités : c'est l'application
+cliente qui enchaîne les deux demandes. La seconde doit prouver l'accès invité **et** le compte. Si elle échoue, le
+compte existe, l'accès invité aussi, et elle peut être refaite. « Convertir » et « relier », depuis l'écran du lien,
+sont deux demandes distinctes : le serveur n'a pas à deviner le geste.
+
+Si le compte retrouvé a déjà accès à la session, R-SPA-52 dit quel accès reste. S'il est membre, il n'y a pas de
+demande ; si sa demande attend déjà, il n'y en a pas de deuxième.
 
 Le personnage de l'invité passe à l'appartenance `PENDING` (R-SPA-41) : sinon, un autre joueur pourrait le
 prendre entre-temps. Jusqu'à l'accord du MJ, l'invité le lit par son accès invité.
@@ -509,7 +538,7 @@ prendre entre-temps. Jusqu'à l'accord du MJ, l'invité le lit par son accès in
 sequenceDiagram
     actor MJ
     participant S as Feature spaces
-    participant L as Port de library
+    participant L as Port de bibliothèque
 
     MJ->>S: Associer (membre, personnage)
     S->>L: Ce document est-il un personnage de cet espace ?
@@ -530,7 +559,7 @@ sequenceDiagram
     actor P as Propriétaire
     participant S as Feature spaces
     participant T as Passage régulier
-    participant L as Feature library
+    participant L as Feature bibliothèque
     participant V as Feature sessions
     participant A as Comptes
     participant E as E-mail
@@ -587,9 +616,9 @@ erDiagram
     Spaces {
         uuid Id PK
         uuid OwnerId "compte, sans clé étrangère"
-        varchar Name "200"
-        text Description "facultatif"
-        text GameSystem "facultatif"
+        varchar Name "100"
+        varchar Description "1000, facultatif"
+        varchar GameSystem "100, facultatif"
         varchar Type "CAMPAIGN, ONE_SHOT, PERSONAL"
         varchar Status "ACTIVE, ARCHIVED, FROZEN, TRASHED"
         timestamptz TrashedAt "facultatif"

@@ -18,7 +18,7 @@ n'existe.
 | R-ACC-03 | L'écran d'inscription demande d'attester avoir 16 ans ou plus. Sans cela, rien n'est envoyé. | [Choix de prudence](../../reference/dossier-projet/rgpd/conservation-et-effacement.md#âge) | à coder |
 | R-ACC-15 | Avec Google, la même attestation est demandée sur l'écran du choix du nom : le nom n'est pas enregistré sans elle. Dans les deux cas, aucune autre trace n'est gardée. | Décision de décembre 2026 | à coder |
 | R-ACC-04 | Google est le seul fournisseur proposé. Son ajout est un réglage, sans code serveur. | UC-10 | à régler ([`ExternalIdentity`](../../reference/configuration.md#externalidentity)) |
-| R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant. Venue d'un lien de session, elle revient à cette session ([arrivées](besoin.md#où-lon-arrive)). | UC-10, décision de décembre 2026 | à coder |
+| R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant. Venue d'un lien de session ou de la vue joueur, elle revient à cette session ; seul « Créer un compte » depuis la vue joueur envoie une demande au MJ (R-SPA-53, [arrivées](besoin.md#où-lon-arrive)). | UC-10, décision de décembre 2026 | à coder |
 | R-ACC-16 | On se déconnecte depuis le profil, puis on revient à l'accueil. | Décision de décembre 2026 | à coder |
 | R-ACC-18 | Si une saisie n'est pas encore envoyée, l'écran prévient avant de déconnecter. La personne reste, ou part et perd cette saisie. Après son départ, rien de cette saisie ne reste sur l'appareil. | Décision de décembre 2026 | à coder |
 | R-ACC-19 | Une connexion dure 30 jours au plus, même utilisée. Inutilisée, elle finit après 14 jours. Ensuite, la personne se connecte de nouveau. | Décision de décembre 2026 | à régler : le template sait borner une connexion, mais ne fixe aucune borne, et ferme une connexion inutilisée après 7 jours |
@@ -79,8 +79,9 @@ supprime.
 | R-ACC-14 | Aucun journal n'associe un compte à son adresse. | RGPD, article 17 | tenue par le template pour [le journal de sécurité](../comptes.md#le-journal-de-sécurité) ; une règle à suivre pour tout nouveau journal |
 | R-ACC-22 | Après 24 mois sans connexion, un compte reçoit un e-mail qui annonce sa suppression. Il est supprimé 30 jours plus tard, sauf si la personne se connecte avant. | Décision de décembre 2026 | à coder |
 
-Le juriste doit valider les durées de R-ACC-22. Une suppression de R-ACC-17 ou de R-ACC-22 efface la même chose qu'une
-suppression demandée (RB-10-18).
+L'écran de suppression dit aussi qu'une copie peut rester 30 jours dans les sauvegardes
+([écran](ecrans.md#suppression-de-compte)). Le juriste doit valider ce texte, et les durées de R-ACC-22. Une
+suppression de R-ACC-17 ou de R-ACC-22 efface la même chose qu'une suppression demandée (RB-10-18).
 
 Au MVP, personne n'écrit dans l'espace d'un autre : R-ACC-12 n'aura d'effet qu'après.
 

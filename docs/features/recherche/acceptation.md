@@ -6,7 +6,7 @@ description: Les scénarios qui prouvent que la recherche fait ce qui est demand
 
 # Recherche : acceptation
 
-Aucun de ces scénarios n'a encore de test. Les étiquettes relient chaque scénario à sa story, à ses
+Aucun de ces scénarios n'a encore de test. Les repères `@` relient chaque scénario à sa story, à ses
 [règles](regles.md) et à son cas de recette.
 
 ## US-14-01 — Rechercher un document par titre
@@ -55,6 +55,13 @@ Fonctionnalité: Rechercher un document par titre
     Quand le MJ saisit "Dragon rouge"
     Alors un état vide s'affiche
     Et il propose de modifier la recherche ou de créer un document
+
+  @US-14-01 @R-LIB-31
+  Scénario: Aucun titre ne correspond dans un espace archivé
+    Étant donné un espace archivé dont aucun titre ne contient "Dragon rouge"
+    Quand le MJ saisit "Dragon rouge"
+    Alors l'état vide propose de modifier la recherche
+    Et il ne propose pas de créer un document
 
   @US-14-01 @RB-14-03 @R-SEA-07 @CR-UC14-04 @CR-TRANS-07
   Scénario: Un joueur ne trouve pas un document caché
@@ -148,6 +155,13 @@ Fonctionnalité: Filtrer les résultats par type
     Quand le MJ ouvre le filtre de type
     Alors le filtre propose ces types
     Et il ne propose aucun type d'un autre espace
+
+  @US-14-02 @R-LIB-58
+  Scénario: Un joueur n'a pas de filtre par type
+    Étant donné que la recherche "Varek" rend à un joueur un PNJ et une scène, tous deux PUBLIC
+    Quand il lit ses résultats
+    Alors ils sont regroupés par type
+    Et aucun filtre n'est proposé
 
   @US-14-02 @R-SEA-09
   Scénario: Un document sans type reste trouvable
@@ -257,4 +271,10 @@ Fonctionnalité: Refuser une recherche hors de son accès
     Quand il lance une recherche en désignant cette autre session
     Alors la réponse est 404
     Et elle ne dit rien de cette session
+
+  @US-14-03 @RB-14-08
+  Scénario: Un joueur membre désigne une session
+    Étant donné un joueur membre, et une session où un document PUBLIC est épinglé
+    Quand il lance une recherche en désignant cette session
+    Alors il reçoit la même réponse que sans la désigner
 ```

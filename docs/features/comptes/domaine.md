@@ -31,7 +31,7 @@ sequenceDiagram
     participant A as Authentification
     participant M as E-mail
     participant N as profiles
-    participant S as spaces
+    participant S as espaces
 
     P->>E: Adresse, mot de passe, 16 ans ou plus
     E->>A: Inscription
@@ -59,9 +59,9 @@ sequenceDiagram
 Le détail des limites (durée du code, essais, renvois) est dans
 [Comptes](../comptes.md#inscription-et-confirmation-de-ladresse-e-mail).
 
-La naissance d'un compte, par e-mail ou avec Google, s'annonce par un événement, `UserAccountCreated`. spaces crée alors
-l'espace personnel. Si l'annonce se perd, il est créé à la première ouverture (R-SPA-05). Le template n'a pas cet
-événement : il s'ajoute à côté de `UserAccountDeleted`.
+La naissance d'un compte, par e-mail ou avec Google, s'annonce par un événement, `UserAccountCreated`. La feature
+espaces crée alors l'espace personnel. Si l'annonce se perd, il est créé à la première ouverture (R-SPA-05). Le
+template n'a pas cet événement : il s'ajoute à côté de `UserAccountDeleted`.
 
 ## Se connecter et rester connecté
 
@@ -100,7 +100,7 @@ sequenceDiagram
     participant E as Écran
     participant G as Google
     participant A as Authentification
-    participant S as spaces
+    participant S as espaces
 
     P->>E: « Continuer avec Google »
     E->>G: Demande d'identité
@@ -154,7 +154,7 @@ sequenceDiagram
 sequenceDiagram
     actor P as Personne
     participant E as Écran
-    participant S as spaces
+    participant S as espaces
     participant A as Authentification
     participant M as E-mail
     participant F as Chaque feature
@@ -209,17 +209,16 @@ efface cette dernière.
 | [espaces](../espaces/regles.md) | Les espaces dont le compte est propriétaire, corbeille comprise ; ses appartenances et ses accès invités dans les espaces des autres ; le registre de ses imports (`SpaceImports`) | — |
 | [bibliothèque](../bibliotheque/regles.md) | Le contenu des espaces supprimés, images comprises ; après le MVP, les documents `PLAYER_PRIVATE` dont il est l'auteur, partout | La fiche de son personnage ; après le MVP, ses documents `PUBLIC` et `GM_ONLY` dans les espaces des autres |
 | [sessions](../sessions/regles.md) | Les sessions des espaces supprimés | Les sessions des espaces des autres |
-| search | Rien : elle ne possède aucune donnée | — |
+| recherche | Rien : elle ne possède aucune donnée | — |
 | Fichiers, du template | Les fichiers du compte | — |
 | Journal de sécurité, du template | Rien tout de suite | Les événements, par identifiant de compte et sans adresse, jusqu'à leur purge |
 
 - « Après le MVP » : d'ici là, personne n'écrit dans l'espace d'un autre, et il n'y a rien à effacer ni à garder.
 - Les espaces du compte sont effacés sans passer par la corbeille : plus personne ne pourrait les
-  restaurer. spaces prévient les autres membres actifs par e-mail (R-SPA-45).
-- library et sessions apprennent la fin d'un espace par spaces, pas par le compte.
-- Le template efface l'auteur des lignes partagées (`CreatedBy`, `LastModifiedBy`). library ne peut donc
-  pas s'y fier pour retrouver les documents privés d'un compte : elle garde l'auteur dans une donnée à
-  elle.
+  restaurer. La feature espaces prévient les autres membres actifs par e-mail (R-SPA-45).
+- Les features bibliothèque et sessions apprennent la fin d'un espace par la feature espaces, pas par le compte.
+- Le template efface l'auteur des lignes partagées (`CreatedBy`, `LastModifiedBy`). La feature bibliothèque ne peut
+  donc pas s'y fier pour retrouver les documents privés d'un compte : elle garde l'auteur dans une donnée à elle.
 - Une ligne sans auteur s'affiche « Compte supprimé » (R-ACC-12).
 
 ## La feature profiles
@@ -232,7 +231,7 @@ Un profil est un nom relié à un compte. Il n'a pas d'état à protéger au-del
 | Lire son profil | Le titulaire | Son nom, ou rien s'il n'en a pas encore |
 | Enregistrer son nom | Le titulaire | Crée ou remplace le nom |
 
-**Port offert** : donner le nom de plusieurs comptes à partir de leurs identifiants. spaces s'en sert pour
+**Port offert** : donner le nom de plusieurs comptes à partir de leurs identifiants. La feature espaces s'en sert pour
 la liste des membres, et pour le nom du MJ sur l'écran d'un lien utilisable. Un compte sans profil est rendu sans nom.
 L'appelant du port a déjà vérifié l'accès à l'espace, ou que le lien est utilisable (R-ACC-09).
 

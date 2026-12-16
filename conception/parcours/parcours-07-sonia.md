@@ -27,7 +27,7 @@ one-shots et courts métrages. Alien RPG, Call of Cthulhu, Ironsworn. Elle dispo
 de scénarios dans son catalogue, qu'elle rejoue et adapte selon le groupe et l'occasion. Pas de
 continuité narrative, pas de groupe stable, pas d'historique commun.
 
-Sa logique de travail est celle d'une script : des indices, des atmosphères, des PNJ qui
+Sa logique de travail est celle d'un script : des indices, des atmosphères, des PNJ qui
 n'apparaissent qu'une seule fois. Ce qui lui importe dans un outil : retrouver ses scénarios,
 les adapter rapidement, partager des documents avec des joueurs qu'elle ne reverra peut-être
 jamais.

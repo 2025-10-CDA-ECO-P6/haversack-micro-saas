@@ -131,8 +131,9 @@ erDiagram
 - Un magasin à part, `app_state`, garde ce qui n'appartient à aucun espace : compteurs d'usage et migration en
   attente.
 - Deux témoins vivent hors de cette base. « Déjà venu » se pose à l'entrée en mode local et se retire après une
-  migration complète (R-LOC-06). « Un compte s'est connecté ici » se pose à la connexion et se
-  retire à la déconnexion (R-LOC-03).
+  migration complète (R-LOC-06). « Un compte s'est connecté ici » se pose à la connexion. Il se retire à la
+  déconnexion, après la suppression du compte et quand le serveur refuse de renouveler la connexion, jamais sur un
+  échec du réseau (R-LOC-03).
 - `last_game_master_action_at` et `closed_automatically` servent à la fin automatique d'une session (R-SES-32).
 - Les contraintes du schéma sont logiques : IndexedDB n'en vérifie aucune. Supprimer un document retire aussi, dans
   la même transaction IndexedDB, ce qui dépend de lui ou le cite. Sinon l'espace serait refusé à la migration
@@ -201,7 +202,8 @@ migration n'emploie jamais le ZIP, car le mode local n'a pas d'image (R-LOC-33).
       "folders": [],
       "documents": [],
       "documentLinks": [],
-      "sessions": []
+      "sessions": [],
+      "sessionViewConfig": { "folders": [] }
     }
   ]
 }
@@ -211,7 +213,7 @@ migration n'emploie jamais le ZIP, car le mode local n'a pas d'image (R-LOC-33).
   décident de rien.
 - Un document porte ses blocs et ses tags. Une session porte ses épinglés et ses notes rattachées,
   chaque note avec sa date locale de création.
-- À la migration, `spaces` contient un seul espace par requête.
+- À la migration, `spaces` contient un seul espace par requête, et `sessionViewConfig` n'y est pas.
 - Le fichier ne contient jamais un compte, un membre, un rôle, une date de suppression ni un jeton.
 
 | Champ | À l'import |
@@ -256,8 +258,8 @@ global serait plus lourd, dépasserait la taille permise et lierait le sort de t
 
 | Feature | Son rôle dans l'import |
 |---|---|
-| spaces | Vérifie la confirmation et la limite du compte, crée l'espace ou prend l'espace personnel existant, tient le registre des imports, committe |
-| library | Offre un port d'écriture pour les dossiers, les documents et leurs liens |
+| espaces | Vérifie la confirmation et la limite du compte, crée l'espace ou prend l'espace personnel existant, tient le registre des imports, fait le commit |
+| bibliothèque | Offre un port d'écriture pour les dossiers, les documents et leurs liens |
 | sessions | Offre un port d'écriture pour les sessions terminées, leurs notes et leurs épinglés |
 
 Les trois features partagent la même base et le même contexte : un seul commit écrit tout
@@ -268,8 +270,8 @@ sequenceDiagram
     actor MJ
     participant App as App Angular
     participant API
-    participant I as Import (spaces)
-    participant L as Port de library
+    participant I as Import (espaces)
+    participant L as Port de bibliothèque
     participant S as Port de sessions
 
     Note over App: le compte vient d'être créé
@@ -320,7 +322,7 @@ Deux protections se complètent :
 - L'en-tête [`Idempotency-Key`](../../architecture/api-http.md#idempotency-key) du template, une valeur par espace,
   par contenu et par choix du MJ. Une requête renvoyée à l'identique reçoit la première réponse, pendant 24 heures par
   défaut.
-- Un registre des imports dans spaces : le compte, l'identifiant local de l'espace, l'espace créé et
+- Un registre des imports dans la feature espaces : le compte, l'identifiant local de l'espace, l'espace créé et
   l'empreinte du contenu importé. Il est unique par compte et par identifiant local, et s'écrit dans le même
   commit que l'espace. Il couvre ce que l'en-tête ne couvre pas : un arrêt du serveur entre le commit et la
   réponse, ou une reprise des jours plus tard.

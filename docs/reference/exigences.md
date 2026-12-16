@@ -110,8 +110,9 @@ joueur (UC-14 A4). La recherche dans le texte des documents et entre espaces est
 
 - Les résultats suivent la frappe, sans validation.
 - En session, ils s'ouvrent dans un panneau latéral et la vue session reste active.
-- Les éléments liés à la session (épinglés, notes, scénario) viennent en tête, sans délai de plus.
-- Un filtre par type s'applique aussitôt aux résultats affichés.
+- Pour le MJ, les éléments liés à la session (épinglés, notes, scénario et documents qu'il relie) viennent en tête,
+  sans délai de plus. Pour un joueur, rien ne vient en tête : l'ordre révélerait ce qui est épinglé (RB-14-08).
+- Pour le MJ, un filtre par type s'applique aussitôt aux résultats affichés.
 - Un espace très rempli répond aussi vite qu'un espace presque vide.
 - L'absence de résultat s'affiche aussi vite que des résultats.
 
@@ -279,10 +280,11 @@ il en reçoit la confirmation. Il ne peut pas revenir en arrière : un nouveau c
 de traces est une condition de confiance.
 
 **Portée** : les comptes, gratuits ou Pro. Les données d'un invité sans compte suivent la fin de son accès
-(RB-09-18, RB-09-19, RB-09-20). Le détail par catégorie de données est dans les features concernées.
+(RB-09-18, RB-09-20). Le détail par catégorie de données est dans les features concernées.
 
 - La demande aboutit à une confirmation visible. Nom d'affichage, adresse et moyens de connexion ne sont plus
   accessibles.
+- L'écran dit qu'une copie peut rester 30 jours dans les sauvegardes, et renvoie à la politique de confidentialité.
 - Ses espaces sont supprimés avec le compte. L'écran demande de régler d'abord ceux qui ont d'autres membres,
   mais le serveur ne bloque pas.
 - Après le MVP, quand un joueur pourra écrire dans l'espace d'un autre : ce qu'il y a partagé reste sous une identité
@@ -463,7 +465,7 @@ Seuils de départ, acceptés le 15 décembre 2026 et à revoir avec les premiers
 | NFR-ECO-01 Poids | Les limites O3a et O3b du [budget](dossier-projet/ecoconception.md#budget-environnemental) | Navigateur automatisé, en CI | Premier chargement contrôlé. App : sous la limite. Landing : au-dessus, exception notée |
 | NFR-ECO-02 Compression | Toute réponse HTML, CSS, JavaScript ou JSON de plus de 1 ko est compressée, sauf exception de sécurité écrite | Test HTTP sur chaque app et sur l'API | App : oui pour son JavaScript. Landing : non. API : non vérifié |
 | NFR-ECO-03 Seconde visite | Sans nouvelle version, 30 ko au plus et aucun JavaScript retéléchargé | Deux visites de suite | À mesurer |
-| NFR-ECO-04 Session calme | Sans partage, la vue du joueur fait au plus 60 requêtes par heure, et aucune quand l'onglet est caché | Horloge simulée | À coder |
+| NFR-ECO-04 Session calme | Sans partage, la vue du joueur fait au plus 60 requêtes par heure, et aucune quand l'onglet est caché. Le mode de secours, quand le canal est fermé, n'y est pas soumis ([réglages](../architecture/temps-reel.md#les-réglages)) | Horloge simulée | À coder |
 | NFR-ECO-05 Images | Au plus 300 ko et deux fois la largeur affichée ; l'original seulement à la demande | Test avec une image de 10 MiB | À coder |
 | NFR-ECO-06 Matériel | Les parcours indispensables marchent avec un processeur de dix ans, un navigateur de deux ans, et à 512 kbit/s | Essai à la main, matériel noté ; débit simulé | À essayer |
 | NFR-ECO-07 Tiers et polices | Aucune requête vers un autre domaine, sauf la connexion Google choisie. Un fichier s'envoie par l'API (R-LIB-53). Au plus deux fichiers de police, 100 ko en tout | Navigateur automatisé | Vrai sur la page d'exemple |

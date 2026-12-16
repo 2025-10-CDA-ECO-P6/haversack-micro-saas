@@ -98,7 +98,7 @@ campagne narrative longue (Antoine). Configuration opérationnelle en moins de d
 
 L'espace personnel (`PERSONAL`) est créé automatiquement à l'initialisation du compte — il
 n'est pas décompté du quota d'espaces `CAMPAIGN`/`ONE_SHOT` (voir « Quota FREE » ci-dessous).
-UC-02 couvre la création d'espaces partagés ; l'espace personnel est provisonné par le système.
+UC-02 couvre la création d'espaces partagés ; l'espace personnel est provisionné par le système.
 
 **Critère de sortie** : un MJ crée un espace nommé (type `CAMPAIGN` ou `ONE_SHOT`) et accède à
 son espace de travail. Fonctionne en mode local.
@@ -268,7 +268,7 @@ du tier FREE (voir ci-dessous). Tout document créé sans espace explicite y att
   sur UC-13 et reste hors première livraison.
 
 **Critère de sortie** : un MJ en mode local peut créer et retrouver un document sans avoir
-créé d'espace `CAMPAIGN` ou `ONE_SHOT`. L'espace personnel est provisonné automatiquement.
+créé d'espace `CAMPAIGN` ou `ONE_SHOT`. L'espace personnel est provisionné automatiquement.
 
 **Risque si absent** : le contenu pré-campagne est orphelin. Le modèle reste campagne-centré
 et résiste au besoin de capture spontanée identifié comme central.
@@ -317,11 +317,10 @@ reste une déclaration sans preuve.
 
 **Critère de sortie** : l'application permet de constater, sans capter le contenu narratif :
 
-1. **Activation préparation** : le MJ a créé un espace ET y a créé **au moins trois documents** ;
-   ou, en l'absence de campagne, a produit dans son espace personnel un **geste structurant** —
-   **un dossier créé, ou un document déplacé hors de « Non classés »**. Ce constat mesure si
-   le pilier 1 (organisation et préparation) a engagé l'utilisateur au-delà de la création d'un
-   conteneur. Les deux signaux sont observables par le seul modèle, sans lire aucun contenu.
+1. **Activation préparation** : le MJ a créé **au moins trois documents**, dans une campagne, un one-shot ou son
+   espace personnel. Ce constat mesure si le pilier 1 (organisation et préparation) a engagé l'utilisateur
+   au-delà de la création d'un conteneur : un dossier vide ne prouve rien. Il s'observe par le seul modèle,
+   sans lire aucun contenu.
    *Trois plutôt qu'un : un document est un essai, trois sont un usage — un seuil qui ne distingue
    pas prive H1 de la possibilité d'être invalidée, que `vision.md §2.3` exige.*
 
@@ -338,9 +337,9 @@ reste une déclaration sans preuve.
 **Mesure dès le mode local, sans contenu** : la capture fonctionne sans compte utilisateur, ne porte aucun contenu narratif ni donnée nominative (aucune lecture de titre, notes ou propriété structurée), et respecte les obligations de protection des données personnelles — elle se limite à l'existence d'une action et à sa date.
 
 **Comment cette mesure sort du navigateur**. Les compteurs sont **écrits dans le store local et ne quittent le
-navigateur qu'à la création d'un compte**, avec la migration. Aucun appel sortant n'a lieu en mode local : la
-directive `connect-src 'self'` reste stricte, et avec elle la garantie observable « aucune donnée envoyée au serveur
-en mode local ».
+navigateur qu'avec une migration confirmée** (R-LOC-31). Aucun appel sortant n'a lieu en mode local. La directive
+`connect-src 'self'` bloque les autres sites, mais pas l'API, servie par la même origine : l'absence d'appel à l'API
+est tenue par R-LOC-03 et son test ([mode local](../../docs/features/mode-local/regles.md)).
 
 **Sans passer par le mode local.** Un compte créé directement est compté à part : il ne dit rien de la conversion (H5).
 
@@ -350,7 +349,11 @@ en mode local ».
 ([sessions](../../docs/features/sessions/regles.md)). Les compteurs auront leur propre feature, `usage`, conçue avec
 ce ticket.
 
-**Limite de l'instrument, à ne pas taire.** Ce choix implique que les MJ qui ne créent jamais de compte ne transmettent jamais leurs compteurs. L'activation préparation, qui porte précisément sur un usage **sans compte**, n'est donc observée que chez ceux qui convertissent — un biais en faveur des convertis, qui affecte H1 et rend H5 partiellement circulaire. Cette limite est portée par `vision.md §2.3` et doit être rappelée à toute lecture des résultats.
+**Limite de l'instrument, à ne pas taire.** Ce choix implique que les MJ qui ne créent jamais de compte ne
+transmettent jamais leurs compteurs, ni ceux qui créent un compte sans confirmer la migration. L'activation
+préparation, qui porte précisément sur un usage **sans compte**, n'est donc observée que chez ceux qui convertissent —
+un biais en faveur des convertis, qui affecte H1 et rend H5 partiellement circulaire. Cette limite est portée par
+`vision.md §2.3` et doit être rappelée à toute lecture des résultats.
 
 **Aucune adresse de contact en mode local** (décembre 2026) : elle ne serait partie qu'avec un compte, qui a déjà une adresse vérifiée, et n'aurait donc touché aucune personne de plus. Les personnes à interroger se trouvent par le [plan de recrutement](../decouverte/plan-de-recrutement.md).
 
@@ -430,7 +433,7 @@ pour un nouveau groupe, l'instance est indépendante du source.
 
 **Hors première livraison** : UC-13 est explicitement hors de la première
 livraison. La validation du cœur du produit (préparation, vue session, partage) passe par le contexte
-campagne, qui porte les personas principaux et l'hypothèse de monétisation ; le one-shot complet dépend
+campagne, qui porte les personas principaux et le passage au compte (H5) ; le one-shot complet dépend
 du catalogue de scénarios réutilisables, une capacité entière qui ne conditionne pas cette validation.
 Sonia (one-shots exclusivement, 15 scénarios en catalogue) n'est servie qu'en partie par la
 première livraison. La condition de retour le surveille : si les entretiens ou

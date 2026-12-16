@@ -50,9 +50,9 @@ Trois sujets voisins vivent ailleurs :
 
 | Sujet | Feature |
 |---|---|
-| Documents, visibilité, partage | library, dans [ses règles](bibliotheque/regles.md) |
-| Liens, accès invités, membres, limite de joueurs | spaces, dans [ses règles](espaces/regles.md) |
-| Recherche par titre | search |
+| Documents, visibilité, partage | bibliothèque, dans [ses règles](bibliotheque/regles.md) |
+| Liens, accès invités, membres, limite de joueurs | espaces, dans [ses règles](espaces/regles.md) |
+| Recherche par titre | recherche |
 
 ## Utilisation
 
@@ -67,7 +67,7 @@ partage, ni lien, ni vue joueur.
 À prévoir : le délai de la fin automatique, 24 heures sans action du MJ par défaut ([R-SES-32](sessions/regles.md)),
 et [les réglages du canal en direct](../architecture/temps-reel.md#les-réglages). Les durées et les limites qui
 touchent les joueurs, comme les 24 heures de grâce ou les six joueurs de l'offre gratuite, sont tenues par la feature
-spaces.
+espaces.
 
 ## Tests
 
@@ -77,8 +77,11 @@ canal sont dans [le temps réel](../architecture/temps-reel.md#les-cas-à-tester
 ## Décisions
 
 Les choix d'écran AR-06, AR-12 et AR-18 sont dans [les écrans](sessions/ecrans.md). La feature s'appuie sur
-trois décisions du projet :
+ces décisions du projet :
 
 - [le domaine séparé des lignes](../decisions/0001-le-domaine-n-est-pas-mappe-par-ef.md) ;
 - [les événements après le commit](../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md) ;
-- [l'appartenance dans la requête](../decisions/0004-la-propriete-est-dans-la-requete.md).
+- [l'appartenance dans la requête](../decisions/0004-la-propriete-est-dans-la-requete.md) ;
+- [l'accès par l'espace](../decisions/1004-l-acces-passe-par-l-espace.md) ;
+- [le temps réel, un simple signal](../decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md) ;
+- [l'invité, qui n'est pas un compte](../decisions/1006-un-invite-n-est-pas-un-compte.md).

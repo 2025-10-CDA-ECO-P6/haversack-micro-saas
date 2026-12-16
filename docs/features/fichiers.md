@@ -39,7 +39,7 @@ déclare deux :
 
 `Private` ne laisse que le propriétaire lire le contenu. `Authenticated` laisse tout appelant connecté lire le contenu
 d'un fichier disponible par son identifiant, la forme d'un avatar : l'identifiant agit alors comme un droit d'accès,
-donc garder les fichiers confidentiels hors d'une telle catégorie. Les métadonnées, les étiquettes et la suppression
+donc garder les fichiers confidentiels hors d'une telle catégorie. Les métadonnées, les tags et la suppression
 restent au propriétaire dans les deux cas. Un fichier dont la catégorie a été retirée de la configuration reste
 lisible par son propriétaire et est traité comme `Private`.
 
@@ -70,8 +70,8 @@ isolés et les noms de périphérique réservés sont refusés, et de même un n
 par une espace ou un point. La clé d'objet est générée à part. Les noms, les clés et les types de média sont refusés
 sur le caractère, jamais nettoyés : une valeur nettoyée reste une valeur que l'appelant a choisie, réécrite par une
 règle qu'il peut étudier. Ces règles gardent ce qui entre, pas ce qui est stocké : un fichier enregistré avant le
-durcissement d'une règle se charge toujours sous son nom et avec ses étiquettes, même au-delà du plafond actuel de
-`StoredFile.MaxTags`, qu'un changement de ses étiquettes applique toujours.
+durcissement d'une règle se charge toujours sous son nom et avec ses tags, même au-delà du plafond actuel de
+`StoredFile.MaxTags`, qu'un changement de ses tags applique toujours.
 
 ## Télécharger
 
@@ -179,14 +179,33 @@ verrou est un verrou consultatif PostgreSQL tenu par la transaction de l'enregis
 toutes les instances. `Indicative` ne prend aucun verrou, et N enregistrements simultanés peuvent dépasser de N − 1
 fichiers.
 
+## Ce que Haversack doit y ajouter
+
+Les images des documents suivent des règles que cette feature n'applique pas encore. Le reste de la page décrit ce qui
+tourne aujourd'hui. La [bibliothèque](bibliotheque/regles.md#images) porte les règles ; voici ce qu'elles demandent
+ici.
+
+| Règle | Aujourd'hui | À ajouter |
+|---|---|---|
+| R-LIB-53 | L'image envoyée par l'API reste `deposited` jusqu'au passage d'inspection | Contrôler une image pendant l'envoi : le droit d'écrire dans l'espace, la taille, le format lu dans les premiers octets. Un refus répond aussitôt et ne garde rien. Une image acceptée est `available` dès la réponse |
+| R-LIB-42 | La catégorie `image` est `Authenticated` : tout compte connecté la lit avec son identifiant | Lire l'image d'un document par ce document seulement, avec le droit de le lire. L'adresse par identifiant de fichier ne la sert pas |
+| R-LIB-55 | Une image est servie telle quelle | Faire la version réduite sur le serveur. Elle n'entre pas dans la place occupée |
+| R-SPA-42 | Les quotas comptent par catégorie | Additionner les fichiers d'un compte, toutes catégories réunies, sous un verrou par compte |
+| R-LIB-43, R-LIB-54 | Un fichier part quand son propriétaire le supprime, ou avec son compte | Énumérer les images, et effacer celles qu'aucun document ne cite plus |
+
+L'inspection différée reste la règle des autres fichiers. L'analyse `clamd` tourne dans ce passage différé : l'allumer
+pour les images demanderait de la faire pendant l'envoi. La façon de faire la version réduite se choisit avec son
+ticket.
+
 ## Passages de fond
+
 
 Trois passages tournent dans le processus des tâches ([Tâches de fond](taches-de-fond.md)), chacun sous le bail de
 leader, chacun avec son propre intervalle et son interrupteur sous `Jobs:Files` :
 
 | Passage | Fait | En cas d'échec |
 |---|---|---|
-| Inspection | passe les fichiers `deposited` à `available` ou `quarantined` | valide chaque fichier seul ; un fichier sans verdict, parce que le store ou l'analyseur est injoignable, attend une minute, doublée jusqu'à une heure (`RetryBackoff`), derrière ceux qui ont attendu plus longtemps ; un fichier dont les octets ont disparu est mis en quarantaine aussitôt |
+| Inspection | passe les fichiers `deposited` à `available` ou `quarantined` | fait le commit de chaque fichier à part ; un fichier sans verdict, parce que le store ou l'analyseur est injoignable, attend une minute, doublée jusqu'à une heure (`RetryBackoff`), derrière ceux qui ont attendu plus longtemps ; un fichier dont les octets ont disparu est mis en quarantaine aussitôt |
 | Enregistrements abandonnés | retire les lignes `pending` dont les octets ne sont jamais arrivés | idempotent : le passage suivant sélectionne les mêmes lignes |
 | Contenu orphelin | supprime les objets qu'aucune ligne ne référence, en parcourant jusqu'à 250 000 clés par passage depuis un point de reprise enregistré | chaque objet présent au début d'un parcours est visité en un nombre borné de passages, malgré les redémarrages |
 
@@ -203,7 +222,7 @@ balayage des orphelins. Éteindre l'inspection arrête la feature : plus rien ne
 |---|---|
 | [`Files`](../reference/configuration.md#files) | les catégories et le plafond d'envoi par l'API |
 | [`Files:Storage`](../reference/configuration.md#filesstorage) | le fournisseur |
-| [`Files:Storage:S3`](../reference/configuration.md#filesstorages3) | le bucket, les endpoints, les identifiants, la durée de vie des autorisations |
+| [`Files:Storage:S3`](../reference/configuration.md#filesstorages3) | le bucket, les endpoints, les identifiants de connexion, la durée de vie des autorisations |
 | [`Files:Storage:FileSystem`](../reference/configuration.md#filesstoragefilesystem) | le répertoire racine |
 | [`Files:Scanning`](../reference/configuration.md#filesscanning) | le démon `clamd` |
 | [`Jobs:Files`](../reference/configuration.md#jobsfiles) | les trois passages |

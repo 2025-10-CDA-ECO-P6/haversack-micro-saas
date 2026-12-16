@@ -36,7 +36,8 @@ Couvre : UC-14, US-14-01, US-14-02, NFR-PERF-04, NFR-ACC-01, NFR-ACC-02, AR-07, 
 
 - Vide, rien de saisi : la barre seule.
 - Chargé : nombre total, groupes par type, « Sans type » à la fin.
-- Aucun résultat : le dire, proposer de modifier la saisie ou de créer un document de ce titre.
+- Aucun résultat : le dire, proposer de modifier la saisie ou de créer un document de ce titre. Dans un espace
+  archivé, seulement de modifier la saisie : rien ne s'y crée (R-LIB-31).
 - Aucun résultat avec un filtre : proposer d'abord de retirer le filtre.
 - Erreur : un message, et l'accès aux dossiers (UC-14 E2).
 
@@ -74,7 +75,7 @@ Maquette : [recherche du joueur](../../../conception/ux/maquettes/sv5-joueur/rec
 
 - Le champ est en tête de la vue joueur. Les résultats remplacent la liste des documents ; effacer le texte la
   ramène.
-
+- Il n'y a pas de filtre par type au MVP (R-LIB-58).
 - La zone de résultats ne montre ni visibilité, ni proposition de créer un document.
 - L'état vide dit seulement qu'aucun titre ne correspond. Il ne laisse pas penser qu'un document est
   caché.

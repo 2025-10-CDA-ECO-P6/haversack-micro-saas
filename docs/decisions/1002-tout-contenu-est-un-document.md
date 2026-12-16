@@ -18,6 +18,7 @@ contenus.
 ## Décision
 
 - Tout contenu écrit par le MJ est un **`Document`** : un titre, des blocs, des liens ordonnés vers d'autres documents.
+  Seule exception : le résumé d'une session, qui est un champ de celle-ci.
 - Le type est facultatif. Il peut ajouter des propriétés, jamais limiter les blocs.
 - Il y a un seul identifiant, `DocumentId`. Ni `ScenarioId`, ni `CharacterId`.
 - Les propriétés ne s'écrivent qu'à travers un objet qui les valide contre le type.

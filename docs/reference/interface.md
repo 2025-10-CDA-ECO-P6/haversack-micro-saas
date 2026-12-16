@@ -107,7 +107,7 @@ flowchart TD
     Tableau -->|"Migration remise à plus tard"| Gate
     Profil -->|"Migration remise à plus tard"| Gate
     Gate <-->|"Terminer une session locale"| Live
-    ChoixNom -->|"Venu d'un accès invité"| VueJoueur
+    ChoixNom -->|"Venu d'un accès invité<br/>ou d'un lien de session"| VueJoueur
 
     Tableau <--> Profil
     Profil <-->|"Supprimer"| Suppression
@@ -162,7 +162,7 @@ flowchart TD
     LienEspace -->|"Lien inutilisable"| Erreur
     Inscription -->|"Venu d'un lien d'espace"| VueJoueur
     Connexion -->|"Venu d'un lien d'espace ou de session"| VueJoueur
-    Inscription -->|"Lien d'espace, table complète"| Erreur
+    Inscription -->|"Venu d'un lien, table complète"| Erreur
     Connexion -->|"Venu d'un lien, table complète"| Erreur
     Nom -->|"Lien de session, nom saisi"| VueJoueur
     Nom -->|"Session complète"| Erreur
@@ -194,6 +194,10 @@ Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'
   aux autres. Un lien d'espace fait de la personne un membre : il demande un compte (RB-09-11).
 - **Inscription depuis un lien d'espace.** Le code reçu par e-mail et le choix du nom s'y
   intercalent aussi ; la flèche est abrégée.
+- **Accès déjà ouvert.** Une personne dont l'accès est encore valide, membre ou invitée, entre même si le lien est
+  expiré, épuisé, révoqué ou d'un espace archivé : son accès se vérifie avant l'état du lien (RB-11-06, RB-09-03).
+- **« Créer un compte ».** Depuis la vue joueur, ce geste envoie aussi une demande au MJ pour devenir membre. Depuis
+  l'écran du lien, il n'en envoie pas (R-SPA-53).
 
 Un nouveau compte sans donnée locale arrive sur la création d'une campagne (UC-10) ; s'il s'est inscrit
 depuis un lien d'espace, il arrive dans cet espace. La capture immédiate d'AR-15 vaut pour l'entrée sans
@@ -207,31 +211,31 @@ affiche en code et non en image.
 
 | Écran | Pour | Espaces | Feature |
 |---|---|---|---|
-| [Accueil](../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html) | Tous | — | local-mode |
-| [Inscription](../../conception/ux/maquettes/sv1-transversaux/inscription/inscription.dc.html) | Tous | — | accounts |
-| [Saisie du code](../../conception/ux/maquettes/sv1-transversaux/saisie-code/saisie-code.dc.html) | Tous | — | accounts |
-| [Connexion](../../conception/ux/maquettes/sv1-transversaux/connexion/connexion.dc.html) | Tous | — | accounts |
-| [Nouveau mot de passe](../../conception/ux/maquettes/sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html) | Tous | — | accounts |
-| [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | accounts |
-| [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | accounts |
-| [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | local-mode |
-| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ, joueur membre, ancien invité avec un compte | Tous | spaces |
-| [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | spaces |
-| [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | spaces |
-| [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | spaces |
-| [Membres d'un espace](../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html) | MJ | Partagés | spaces |
-| [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | spaces |
-| [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | library |
-| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ, avec un compte | Tous | spaces, library |
-| [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | library |
-| [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | library |
-| [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | search |
-| [Vue session MJ](../../conception/ux/maquettes/sv-session/vue-session-mj/vue-session-mj.dc.html) | MJ | Partagés | sessions |
-| [Création rapide](../../conception/ux/maquettes/sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | MJ | Partagés | sessions |
-| [Accès par lien](../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | Joueur | Partagés | sessions |
-| [Vue joueur](../../conception/ux/maquettes/sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | Joueur | Partagés | sessions |
-| [Recherche du joueur](../../conception/ux/maquettes/sv5-joueur/recherche-joueur/recherche-joueur.dc.html) | Joueur | Partagés | search |
-| [Erreur d'accès](../../conception/ux/maquettes/sv5-joueur/erreur-acces/erreur-acces.dc.html) | Joueur | Partagés | sessions |
+| [Accueil](../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html) | Tous | — | [mode local](../features/mode-local/ecrans.md) |
+| [Inscription](../../conception/ux/maquettes/sv1-transversaux/inscription/inscription.dc.html) | Tous | — | [comptes](../features/comptes/ecrans.md) |
+| [Saisie du code](../../conception/ux/maquettes/sv1-transversaux/saisie-code/saisie-code.dc.html) | Tous | — | [comptes](../features/comptes/ecrans.md) |
+| [Connexion](../../conception/ux/maquettes/sv1-transversaux/connexion/connexion.dc.html) | Tous | — | [comptes](../features/comptes/ecrans.md) |
+| [Nouveau mot de passe](../../conception/ux/maquettes/sv1-transversaux/nouveau-mot-de-passe/nouveau-mot-de-passe.dc.html) | Tous | — | [comptes](../features/comptes/ecrans.md) |
+| [Profil](../../conception/ux/maquettes/sv1-transversaux/profil/profil.dc.html) | Tous | — | [comptes](../features/comptes/ecrans.md) |
+| [Suppression de compte](../../conception/ux/maquettes/sv1-transversaux/suppression-compte-rgpd/suppression-compte-rgpd.dc.html) | Tous | — | [comptes](../features/comptes/ecrans.md) |
+| [Confirmation de migration](../../conception/ux/maquettes/sv1-transversaux/gate-migration/gate-migration.dc.html) | MJ | Tous | [mode local](../features/mode-local/ecrans.md) |
+| [Tableau de bord](../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html) | MJ, joueur membre, ancien invité avec un compte | Tous | [espaces](../features/espaces/ecrans.md) |
+| [Création d'un espace](../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html) | MJ | Partagés | [espaces](../features/espaces/ecrans.md) |
+| [Vue campagne](../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html) | MJ | Partagés | [espaces](../features/espaces/ecrans.md) |
+| [Paramètres de campagne](../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html) | MJ | Partagés | [espaces](../features/espaces/ecrans.md) |
+| [Membres d'un espace](../../conception/ux/maquettes/sv3-preparation/membres/membres.dc.html) | MJ | Partagés | [espaces](../features/espaces/ecrans.md) |
+| [Espace personnel](../../conception/ux/maquettes/sv4-espace-personnel/vue-espace-personnel/vue-espace-personnel.dc.html) | MJ | `PERSONAL` | [espaces](../features/espaces/ecrans.md) |
+| [Navigation par dossiers](../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html) | MJ | Tous | [bibliothèque](../features/bibliotheque/ecrans.md) |
+| [Corbeille](../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html) | MJ, avec un compte | Tous | [espaces](../features/espaces/ecrans.md), [bibliothèque](../features/bibliotheque/ecrans.md) |
+| [Éditeur de document](../../conception/ux/maquettes/sv3-preparation/editeur-document/editeur-document.dc.html) | MJ | Tous | [bibliothèque](../features/bibliotheque/ecrans.md) |
+| [Éditeur de scénario](../../conception/ux/maquettes/sv3-preparation/editeur-scenario/editeur-scenario.dc.html) | MJ | Tous | [bibliothèque](../features/bibliotheque/ecrans.md) |
+| [Recherche en préparation](../../conception/ux/maquettes/sv3-preparation/recherche-preparation/recherche-preparation.dc.html) | MJ | Tous | [recherche](../features/recherche/ecrans.md) |
+| [Vue session MJ](../../conception/ux/maquettes/sv-session/vue-session-mj/vue-session-mj.dc.html) | MJ | Partagés | [sessions](../features/sessions/ecrans.md) |
+| [Création rapide](../../conception/ux/maquettes/sv-session/panneau-creation-rapide/panneau-creation-rapide.dc.html) | MJ | Partagés | [sessions](../features/sessions/ecrans.md) |
+| [Accès par lien](../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html) | Joueur | Partagés | [sessions](../features/sessions/ecrans.md) |
+| [Vue joueur](../../conception/ux/maquettes/sv5-joueur/vue-joueur-base/vue-joueur-base.dc.html) | Joueur | Partagés | [sessions](../features/sessions/ecrans.md) |
+| [Recherche du joueur](../../conception/ux/maquettes/sv5-joueur/recherche-joueur/recherche-joueur.dc.html) | Joueur | Partagés | [recherche](../features/recherche/ecrans.md) |
+| [Erreur d'accès](../../conception/ux/maquettes/sv5-joueur/erreur-acces/erreur-acces.dc.html) | Joueur | Partagés | [sessions](../features/sessions/ecrans.md) |
 
 La vue session MJ est l'écran prioritaire : elle porte l'hypothèse H2. Sans maquette à ce jour : le
 choix du nom et la présentation de l'offre Pro.
@@ -418,7 +422,7 @@ renommé ici. Ajouter à ce tableau tout nouveau nom employé sur plusieurs écr
 | Zone de notes | Saisie des notes de session, toujours visible (AR-04) |
 | Barre de recherche | Saisie de la recherche |
 | Rail de bascule | Change de panneau quand l'écran est étroit (AR-07) |
-| Formulaire de création rapide | Saisie minimale en session : seul le titre est obligatoire |
+| Formulaire de création rapide | Saisie minimale en session (UC-07) : seul le titre est obligatoire. À ne pas confondre avec la note rapide de la bibliothèque (R-LIB-07) |
 | Indicateur de statut de session | Montre le mode de la vue session (AR-09) |
 | Indicateur de partage | Montre ce que les joueurs voient en ce moment (AR-12) |
 | Bandeau de durabilité | Prévient que les données de l'appareil peuvent disparaître |
@@ -427,7 +431,7 @@ renommé ici. Ajouter à ce tableau tout nouveau nom employé sur plusieurs écr
 | Confirmation de migration | Écran qui demande confirmation avant d'envoyer les espaces locaux vers le compte |
 | Zone d'accès via fournisseur externe | Connexion en un geste, avec Google au MVP |
 | Zone de navigation par dossiers | Arborescence d'un espace |
-| Liste des documents | Documents du dossier courant : titre, type et visibilité (R-LIB-51) |
+| Liste des documents | Documents du dossier courant, le plus récemment modifié d'abord (R-LIB-58) : titre, type et visibilité, dont le repère « lu par son joueur » (R-LIB-51) |
 | Zone d'accès à la vue session | Lance, configure ou reprend la session, depuis la vue campagne |
 | Zone d'accès aux paramètres | Mène aux paramètres, depuis la vue campagne |
 | Zone d'information du lien | Nom de l'espace et du MJ, avant la saisie du nom. La même pour un lien de session et un lien d'espace (R-ACC-09) |

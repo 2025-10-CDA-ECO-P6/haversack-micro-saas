@@ -49,7 +49,7 @@ compte » et « Créer un compte / Se connecter ». Il choisit la première.
 ### Ce que Rémi obtient (comportements observables)
 
 - Aucun formulaire d'inscription, aucun email demandé.
-- Un message court lui explique que les données seront stockées dans le navigateur. Non bloquant.
+- Dès l'accueil, un message court lui dit que, sans compte, les données restent dans le navigateur.
 - Un bandeau de confidentialité apparaît toujours, et un bandeau de durabilité si le navigateur ne
   garantit pas la conservation. Aucun ne bloque (RB-01-14).
 - Les fonctionnalités de partage (UC-08) et d'accès joueur (UC-09) sont visibles mais

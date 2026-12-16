@@ -6,7 +6,8 @@ description: Ce que montrent et permettent le tableau de bord, la création d'un
 
 # Espaces : écrans
 
-Six écrans, tous du côté du MJ, pour grand écran et tablette. Ce que tous les écrans partagent est dans
+Six écrans, presque tous du côté du MJ, pour grand écran et tablette ; le tableau de bord sert aussi le joueur
+qui a un compte. Ce que tous les écrans partagent est dans
 [l'interface](../../reference/interface.md#châssis-commun). Quand une maquette et cette page divergent, cette
 page fait foi.
 
@@ -72,6 +73,8 @@ Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 - Valider avec un nom → l'espace est créé et s'ouvre sur sa vue campagne (UC-02)
 - Valider sans nom → sous le champ : « Donnez un nom à votre campagne pour continuer. » ; rien n'est perdu (E1)
+- Valider un texte trop long → sous le champ : « 100 caractères au plus. », ou « 1 000 caractères au plus. » pour la
+  description ; rien n'est perdu (R-SPA-56)
 
 **États**
 
@@ -99,7 +102,7 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Zone de navigation par dossiers | Parcourir l'espace | Toujours visible | MJ |
-| Liste des documents | Documents du dossier courant : titre, type, et « privé MJ » ou « visible » (R-LIB-51) ; le plus récemment modifié d'abord | Toujours visible | MJ |
+| Liste des documents | Documents du dossier courant : titre, type, et un repère « privé MJ », « visible » ou « lu par son joueur » (R-LIB-51) ; le plus récemment modifié d'abord (R-LIB-58) | Toujours visible | MJ |
 | Zone d'accès à la vue session | Lancer, configurer ou reprendre la session | Toujours visible | MJ |
 | Sessions passées | Les sessions terminées : titre, dates et état, la plus récente d'abord | S'il y en a au moins une | MJ |
 | Zone d'accès aux paramètres | Archiver, inviter, exporter | Secondaire | MJ |
@@ -140,9 +143,9 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
-| Nom et description | Les modifier (R-SPA-48) | Toujours visible | `OWNER` |
+| Nom, description et système de jeu | Les modifier (R-SPA-48) | Toujours visible | `OWNER` |
 | Vue session | Aperçu des dossiers mis en avant, et renvoi vers leur réglage | Toujours visible | MJ |
-| Lien d'invitation | Créer et copier un lien d'espace, avec expiration et nombre d'utilisations | Toujours visible | `OWNER` |
+| Lien d'invitation | Créer et copier un lien d'espace, avec expiration et nombre d'utilisations. Montre le plus récent des liens d'espace actifs, et renvoie aux autres (R-SPA-55) | Toujours visible | `OWNER` |
 | Membres | Ouvre la [gestion des membres](#gestion-des-membres) | Toujours visible | `OWNER` |
 | Archivage | Archiver ou désarchiver | Repliée | `OWNER` |
 | Suppression | Mettre l'espace en corbeille | Repliée | `OWNER` |
@@ -150,9 +153,10 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 
 **Actions**
 
-- Modifier le nom ou la description, puis valider → l'espace les porte aussitôt ; sans nom, le message de la
-  [création](#création-dun-espace) s'affiche sous le champ, et la saisie reste
+- Modifier le nom, la description ou le système de jeu, puis valider → l'espace les porte aussitôt ; sans nom, ou avec
+  un texte trop long, le message de la [création](#création-dun-espace) s'affiche sous le champ, et la saisie reste
 - Créer un lien → il s'affiche et se copie en un clic, avec un retour discret (UC-11)
+- Voir tous les liens actifs → la [gestion des membres](#gestion-des-membres) s'ouvre sur les invitations (R-SPA-55)
 - Archiver → l'écran dit les conséquences, puis demande confirmation, sans case à cocher, car archiver se défait
   (RB-02-22) : l'espace passe en lecture seule, ses documents et ses notes restent consultables, et il se désarchive.
   « Les liens d'invitation ne marchent plus tant que l'espace est archivé. »
@@ -168,7 +172,7 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 | | Espace actif | Espace archivé |
 |---|---|---|
 | Bandeau | Aucun | « Espace archivé, lecture seule », avec « Désarchiver » |
-| Nom et description | Modifiables | Affichés, non modifiables |
+| Nom, description et système de jeu | Modifiables | Affichés, non modifiables |
 | Vue session | Renvoi vers la configuration | Consultable, non modifiable |
 | Lien d'invitation | Actif | Inutilisable, et aucun ne se crée ; désarchiver le réactive |
 | Membres | Tous les gestes | Retirer un membre, refuser une demande ou révoquer un lien, rien d'autre (R-SPA-10) |
@@ -181,7 +185,8 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 **États**
 
 - Vide : aucun lien ; le formulaire indique « illimité » pour les utilisations.
-- Chargé : le lien actif, avec son échéance et ses utilisations restantes.
+- Chargé : le lien d'espace actif le plus récent, avec son échéance et ses utilisations restantes, et l'accès à
+  tous les liens actifs.
 - Erreur : un message non bloquant, et la saisie est gardée. Pour un lien : « Le lien n'a pas été créé. Vos réglages
   sont gardés : vous pouvez réessayer. »
 
@@ -200,7 +205,8 @@ titulaire d'un compte. Il doit montrer :
 
 - les membres, avec leur nom, leur état et leurs personnages ; un membre peut en avoir plusieurs ;
 - les demandes `PENDING`, à accepter ou refuser ;
-- les invitations, avec leur état et leurs utilisations restantes ;
+- les invitations, d'espace et de session, avec leur état et leurs utilisations restantes ; chaque lien actif a
+  « Copier » et « Révoquer » (R-SPA-55), ou « Révoquer » seul dans un espace archivé ;
 - les membres retirés, à réinviter.
 
 Retirer un membre affiche : « Le personnage de ce joueur reste dans l'espace. Seul l'accès est retiré. » Si un
@@ -225,7 +231,7 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 |---|---|---|---|
 | Phrase d'intention | « Vos notes et contenus, hors campagne » | Toujours visible | Propriétaire |
 | Zone de navigation par dossiers | « Non classés » au départ, puis les dossiers de la personne | Toujours visible | Propriétaire |
-| Liste des documents | Documents du dossier courant, titre et type. Aucun repère de visibilité : rien ne se partage ici | Toujours visible | Propriétaire |
+| Liste des documents | Documents du dossier courant, titre et type, le plus récemment modifié d'abord (R-LIB-58). Aucun repère de visibilité : rien ne se partage ici | Toujours visible | Propriétaire |
 | Export | Télécharger l'espace dans un format ouvert (RB-01-16) | Secondaire | Propriétaire |
 
 **Actions**
@@ -257,16 +263,17 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 **Décision** : un lien se crée là où l'acte a lieu. Le lien de session est dans la vue session : on l'envoie en
 jouant. Le lien d'espace est dans les paramètres de campagne : on l'envoie en préparant. Il demande un compte et
 crée un membre ; seul le lien de session fait entrer un invité. L'écran des membres s'ouvre
-depuis les paramètres. La vue joueur enrichie est dessinée plus tard.
+depuis les paramètres ; il copie et révoque les liens, sans en créer. La vue de l'invité et celle du membre sont au
+MVP ; seules les notes du joueur viennent après.
 
 **Raison** : partager avec des joueurs (UC-08, UC-09) demande au moins un lien et une vue joueur de base. Révoquer
 et associer un personnage demandent l'écran des membres. Un seul endroit par lien évite deux écrans qui se
 contredisent.
 
 **Écarté** : tout dessiner d'emblée, sans avoir validé l'essentiel ; ne rien dessiner, car le partage ne
-marcherait pas ; proposer le même lien à plusieurs endroits.
+marcherait pas ; créer le même lien à plusieurs endroits.
 
-**Condition de retour** : quand la vue joueur enrichie (UC-12) entre en réalisation.
+**Condition de retour** : quand les notes du joueur entrent en réalisation.
 
 ### AR-14 — Surface réduite de l'espace personnel
 

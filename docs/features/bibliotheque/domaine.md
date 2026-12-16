@@ -20,7 +20,7 @@ documents. Le reste est facultatif.
 | Type | Une catégorie, avec parfois des propriétés à côté des blocs | Une contrainte sur le contenu |
 | Modèle | Un document marqué `isReusable`, dont on part pour en créer un autre | Un lien durable : la copie ne suit pas |
 | Tag | Un mot librement posé sur un document | Un dossier, un type, une taxonomie |
-| Note | Un document, souvent sans type ou de type note | Un objet à part |
+| Note | Un document. La note rapide a le type note, une note de session a le type `LIVE_NOTE` | Un objet à part |
 | Fiche de PNJ, lieu, faction, objet | Un document, typé ou non | Un objet métier : il n'en faudrait un que pour un comportement propre |
 
 Type et modèle sont indépendants. Un document peut avoir l'un, l'autre, les deux ou aucun.
@@ -30,7 +30,7 @@ Quatre façons d'employer le même modèle :
 ```text
 Scénario avec scènes
   SCENARIO « La Crypte Maudite »        blocs : introduction
-    1. SCENE « Entrée de la crypte »    blocs : description
+    1. SCENE « Entrée de la crypte »    blocs : texte
          1. NPC « Le gardien zombie »
          2. LOCATION « Carte de l'entrée »
     2. SCENE « La salle du trône »
@@ -186,7 +186,7 @@ propriétés : seule la liste des nœuds permis est fermée.
 
 | `BlockType` | Ce que le MJ ajoute | Contenu |
 |---|---|---|
-| `TEXT` | Texte, description, liste, puis checklist | Paragraphes, titres, listes, texte gras et italique ; puis cases à cocher |
+| `TEXT` | Texte, liste, puis checklist | Paragraphes, titres, listes, texte gras et italique ; puis cases à cocher |
 | `TABLE` | Tableau, dans un second temps | Lignes et cellules |
 | `IMAGE` | Image | L'identifiant d'un fichier de la feature [fichiers](../fichiers.md), et un texte de remplacement |
 | `DIVIDER` | Séparateur | Rien |
@@ -274,15 +274,19 @@ Les signatures exactes se fixeront avec le code. Chaque port appartient à la fe
 |---|---|---|
 | `ISpaceAccess` | [espaces](../espaces/domaine.md) | Accès, type d'espace, personnages associés et lecture seule, à chaque use case. Le type sert à refuser un partage dans l'espace personnel (R-LIB-27) |
 | Espaces existants | [espaces](../espaces/domaine.md) | Énumérer les espaces et leur type, par petits lots, pour créer les dossiers manquants. Parmi une liste d'identifiants, dire ceux qui existent encore, pour effacer le contenu d'espaces disparus |
-| Contenu et effacement d'un fichier | [fichiers](../fichiers.md) | Recevoir une image par l'API, après contrôle du droit, de la taille et du format (R-LIB-53). Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42). Énumérer les images et effacer celles qui ne servent plus, avec leur version réduite (R-LIB-43, R-LIB-54, R-LIB-55). À ajouter : aujourd'hui, un fichier s'ouvre à son propriétaire ou à tout compte connecté |
-| Place occupée par les fichiers d'un compte | [fichiers](../fichiers.md) | Refuser une image de trop, sans compter les versions réduites (R-SPA-42, R-LIB-55). À ajouter : aujourd'hui, files compte par catégorie |
-| Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser de la modifier, de la partager, d'en retirer le partage ou de la supprimer. Une note déjà en corbeille à l'archivage se restaure encore pendant 30 jours (R-SES-35) |
+| Contenu et effacement d'un fichier | [fichiers](../fichiers.md) | Recevoir une image par l'API, contrôlée pendant l'envoi (R-LIB-53). En faire la version réduite (R-LIB-55). Envoyer l'image d'un document que l'appelant peut lire (R-LIB-42). Énumérer les images et effacer celles qui ne servent plus, avec leur version réduite (R-LIB-43, R-LIB-54). [Ce que la feature fichiers doit apprendre](../fichiers.md#ce-que-haversack-doit-y-ajouter) |
+| Place occupée par les fichiers d'un compte | [fichiers](../fichiers.md) | Refuser une image de trop, sans compter les versions réduites (R-SPA-42, R-LIB-55). À ajouter aussi : la feature fichiers compte par catégorie |
+| Note d'une session archivée | [sessions](../sessions/domaine.md) | Cette note est-elle rattachée à une session `ARCHIVED` ? Si oui, refuser d'en changer le titre, le texte, le type, les tags, les liens ou le partage, et de la supprimer. Seul son dossier peut changer, pour qu'un dossier reste supprimable. Une note déjà en corbeille à l'archivage se restaure encore pendant 30 jours (R-SES-35) |
+| Fiches associées | [espaces](../espaces/domaine.md) | Parmi une liste de fiches, celles qui sont associées à un joueur, membre ou invité. Le MJ les voit marquées « lu par son joueur » (R-LIB-51) |
 
 Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'espace est en lecture seule.
 
-La limite de 500 Mo se vérifie au dépôt d'une image, pour le compte propriétaire de l'espace. files additionne les
-tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte, comme le font déjà
+La limite de 500 Mo se vérifie au dépôt d'une image, pour le compte propriétaire de l'espace. La feature fichiers
+additionne les tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte, comme le font déjà
 [ses quotas](../fichiers.md#quotas) : deux dépôts simultanés ne peuvent pas passer ensemble.
+
+L'image acceptée est lisible dès la réponse : l'éditeur l'affiche sans attendre (R-LIB-53). La façon de faire la
+version réduite se choisit avec son ticket.
 
 Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'` reste tel quel
 (`src/Web/apps/App/nginx.conf`). La lire ne demande rien de plus : elle vient de l'adresse de l'application
@@ -293,13 +297,13 @@ Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'`
 | Besoin | Pour | Réponse |
 |---|---|---|
 | Vérifier une fiche de personnage | espaces, pour associer un personnage à un joueur | Ce document est-il un `PLAYER_CHARACTER` de cet espace, hors corbeille ? |
-| Lire les documents visibles parmi une liste | sessions, pour les épinglés | Ceux que ce lecteur voit, sans dire combien manquent |
+| Lire les documents visibles parmi une liste | sessions, pour les épinglés | Ceux que ce lecteur voit, avec leur type, sans dire combien manquent. Le type permet de refuser d'épingler une note de session (RB-06-17) |
 | Lire tous les documents de l'espace que ce lecteur voit, et ses fiches associées | sessions, pour la vue joueur | Ces documents, sans dire combien manquent |
 | Créer ou partager un document | sessions, pour UC-07 et UC-08 | Le document, préparé dans la même transaction que l'épinglage |
 | Lister et vérifier les dossiers | sessions, pour la vue du MJ | Les dossiers de l'espace, et les documents de l'un d'eux. Réservé au MJ |
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
 | Documents et dossiers existants | sessions et espaces, pour leur passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, corbeille comprise |
-| Chercher par titre | search | Les documents que ce lecteur voit |
+| Chercher par titre | recherche | Les documents que ce lecteur voit |
 | Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../mode-local/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
 | Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers, liens et fichiers image sont effacés |
@@ -315,11 +319,12 @@ existent ceux que quelqu'un écoute.
 
 | Événement | Quand | Qui réagit |
 |---|---|---|
-| `DocumentVisibilityChanged` | partage, retrait du partage | sessions : signal aux joueurs connectés |
+| `DocumentVisibilityChanged` | partage, retrait du partage | sessions : signal aux joueurs connectés ; un retrait compte comme action du MJ (R-SES-32) |
 | `DocumentTrashed` | suppression | sessions : signal aux joueurs, document absent des épinglés |
 | `DocumentRestored` | restauration | sessions : signal aux joueurs |
-| `DocumentsPurged` | effacement définitif | sessions : retire ses références (R-SES-29) ; spaces : retire l'association à un personnage |
+| `DocumentsPurged` | effacement définitif | sessions : retire ses références (R-SES-29) ; espaces : retire l'association à un personnage |
 | `SharedDocumentChanged` | modification d'un document que des joueurs peuvent lire, fiche associée comprise | sessions : signal aux joueurs concernés |
+| `LiveNoteChanged` | écriture ou modification d'une note de type `LIVE_NOTE` | sessions : compte comme action du MJ, si la note est celle d'une session `LIVE` (R-SES-32) |
 | `InitialFoldersCreated` | dossiers de départ d'un espace partagé créés | sessions : crée la configuration de la vue avec ces dossiers (RB-06-07) |
 | `FolderDeleted` | suppression d'un dossier | sessions : retire le dossier de la configuration de la vue |
 
@@ -382,9 +387,9 @@ sequenceDiagram
     MJ->>L: Créer un document (titre, dossier ?, type ?)
     L->>A: Accès du MJ à l'espace ?
     A-->>L: MJ, espace modifiable
-    opt Le dossier a un modèle
+    opt Créé depuis un dossier qui a un modèle (R-LIB-56)
         L->>DB: Lire le modèle
-        L->>L: Copier blocs, propriétés et liens
+        L->>L: Copier blocs, type, propriétés et liens
     end
     L->>DB: Document GM_ONLY, dossier choisi ou dossier par défaut (R-LIB-03)
     L-->>MJ: Document créé, éditeur ouvert
@@ -564,7 +569,7 @@ template.
 | Index | Sert à |
 |---|---|
 | `Documents` : unique sur `SpaceId`, `TypeId`, `Slug`, valeurs nulles comparées entre elles (`NULLS NOT DISTINCT`) | R-LIB-06, documents sans type compris |
-| `Documents` : `FolderId`, lignes `ACTIVE` | Ouvrir un dossier |
+| `Documents` : `FolderId`, date de modification, lignes `ACTIVE` | Ouvrir un dossier, le plus récemment modifié d'abord (R-LIB-58) |
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
 | `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |

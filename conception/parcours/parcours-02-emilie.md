@@ -42,8 +42,8 @@ Ouvrir l'outil, commencer immédiatement, sans remplir de formulaire. Elle a une
 
 ### Comportements observables
 
-- L'application propose deux options équivalentes. Émilie choisit « Commencer sans compte ».
-- Un message court indique que les données sont stockées dans ce navigateur — non bloquant.
+- L'accueil propose deux options équivalentes, et un message court y dit que, sans compte, les données restent dans ce
+  navigateur. Émilie choisit « Commencer sans compte ».
 - Elle atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode local (UC-01), sans
   qu'aucune campagne n'existe encore. Elle pourrait y capturer du contenu directement.
 - Elle décide de créer un espace de jeu pour sa session du soir, un acte distinct et optionnel (UC-02) : elle saisit
@@ -300,9 +300,9 @@ Même pratique que l'étape 3-4, mais maintenant avec ses joueurs connectés. El
 
 Ces points viennent de la [fiche persona](../decouverte/personas/persona-02-emilie.md), de UJ-UC-06 et de UJ-UC-07.
 
-1. **Zone de saisie des notes de session non visible** : si les panneaux de dossiers occupent tout l'espace visible,
-   la zone de saisie des notes de session est masquée. Émilie n'utilise pas les panneaux — elle cherche directement la
-   zone de notes.
+1. **Zone de saisie des notes de session non visible** : Émilie n'utilise pas les panneaux de dossiers — elle cherche
+   directement la zone de notes. Des panneaux qui occuperaient tout l'écran la masqueraient. C'est la raison d'AR-04 :
+   la zone de notes est [toujours visible](../../docs/reference/interface.md#ar-04--vue-session-épurée-par-défaut).
 
 2. **Formulaire de création trop chargé** : si le panneau de création rapide (UC-07) demande plusieurs champs, Émilie
    l'abandonne. Le titre est le seul obligatoire ; le choix du type est à côté.

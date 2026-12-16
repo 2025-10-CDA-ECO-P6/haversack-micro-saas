@@ -21,7 +21,7 @@ faut dire où ces règles s'exécutent quand il n'y a pas de serveur.
   n'appelle jamais le serveur, qui ne sert qu'à la partie en ligne.
 - Les données vivent dans IndexedDB. Le navigateur ne porte pas une copie du domaine.
 - Ses contrôles sont simples, comme un titre rempli ou une structure de blocs lisible. Il n'en invente aucun que le
-  serveur n'a pas.
+  serveur n'a pas. Seule exception, annoncée à l'écran : pas d'image sans compte (R-LOC-33).
 - Le domaine C# reste la seule autorité. Tout ce qui vient du navigateur est revalidé à l'import
   ([1001](1001-passer-au-compte-est-un-import.md)).
 
@@ -46,7 +46,8 @@ les tests d'import qui refusent un contenu invalide. Le détail est dans
 - Le mode local est plus permissif que le serveur. Un espace accepté dans le navigateur peut être refusé à l'import : le
   MJ reçoit alors les raisons, et garde sa copie.
 - L'interface se construit sans attendre le serveur, sur une doublure des services d'accès.
-- Un contrôle du navigateur qui refuse ce que le serveur accepte est un défaut : on le retire du navigateur.
+- Un contrôle du navigateur qui refuse ce que le serveur accepte est un défaut, sauf pour l'image : on le retire du
+  navigateur.
 - Le navigateur peut effacer ses données. L'export est la seule sauvegarde.
 
 ## À revoir quand

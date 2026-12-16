@@ -49,7 +49,7 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Espace personnel | `PERSONAL` | L'espace privé d'une personne. Il naît avec le compte, ou dès le départ en mode local. Il reçoit ce qui est créé hors d'un espace partagé. Il n'a pas d'autre membre que son propriétaire, ni invité, ni session. |
 | Espace partagé | `CAMPAIGN` ou `ONE_SHOT` | Un espace qui peut accueillir des joueurs, même s'il n'en a pas encore. Le terme à employer dans une règle. |
 | Espace de jeu | — | La même chose, dans un texte courant. Jamais à l'écran (AR-05). |
-| Actif, archivé, gelé | `ACTIVE`, `ARCHIVED`, `FROZEN` | Un espace archivé ou gelé se lit sans se modifier. Le MJ archive et désarchive ; le gel suit un retour à l'offre gratuite, après le MVP (UC-15). Un espace personnel reste toujours actif. |
+| Actif, archivé, gelé | `ACTIVE`, `ARCHIVED`, `FROZEN` | Un espace archivé ou gelé se lit sans se modifier. Le propriétaire archive et désarchive ; le gel suit un retour à l'offre gratuite, après le MVP (UC-15). Un espace personnel reste toujours actif. |
 | Corbeille | `TRASHED` | L'état d'un espace ou d'un document supprimé, restaurable pendant 30 jours. Il est effacé ensuite. Elle n'existe qu'en ligne : en mode local, supprimer efface aussitôt. |
 | Export d'espace | — | Tout un espace dans un format ouvert : un fichier JSON en mode local, un ZIP avec les images pour un espace en ligne. |
 
@@ -63,7 +63,7 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Accès invité | `GuestAccess` | L'accès d'une seule personne non membre à une session, créé quand elle ouvre un lien de session. Sans compte, elle donne d'abord son nom. Il prend fin 24 heures après la session. Le MJ peut le révoquer sans toucher aux autres. États : `ACTIVE`, `EXPIRED`, `REVOKED`, `CONVERTED`. |
 | Lien de session | `SESSION` | Une invitation à une séance. À qui n'est pas membre, il donne un accès invité. |
 | Lien d'espace | `SPACE` | Une invitation à devenir membre, dans la durée. Il demande un compte. |
-| Accès converti | `CONVERTED` | L'accès d'un invité qui a créé son compte. Il garde ses droits d'invité tant que le MJ ne l'a pas accepté comme membre. |
+| Accès converti | `CONVERTED` | L'accès d'un invité qui a choisi « Créer un compte » depuis sa vue : une demande pour devenir membre part au MJ (R-SPA-53). Il garde ses droits d'invité tant que le propriétaire ne l'a pas accepté comme membre. |
 
 ## Contenu
 
@@ -78,12 +78,14 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | Tag | `Tag` | Un mot que le MJ pose librement sur un document. Ce n'est ni un type, ni un dossier. |
 | Dossier | `Folder` | Range les documents d'un espace. Un document est dans un seul dossier. |
 | Dossiers de départ | `isSystem` | Personnages, Joueurs, Scénarios et Notes, créés avec un espace partagé. On peut les renommer et les supprimer. |
-| « Non classés » | `isVirtual` | Le dossier de repli, un par espace. On peut le renommer, pas le supprimer. |
-| Note de session | `LIVE_NOTE` | Un document écrit pendant une session, ou juste après. |
+| « Non classés » | `isVirtual` | Le dossier de repli, un par espace. On peut le renommer, pas le supprimer. Vide, il se cache, sauf dans un espace qui n'a pas d'autre dossier. |
+| Note de session | `LIVE_NOTE` | Un document rattaché à une session, écrit pendant celle-ci ou juste après. Elle ne s'épingle pas. |
+| Note rapide | `NOTE` | Une note ouverte en un geste dans la bibliothèque, avec la date pour titre (R-LIB-07). |
+| Création rapide | — | Le panneau de la vue session qui crée un document à la volée (UC-07). Son titre est obligatoire. |
 | Révélation | `REVEAL` | Un document préparé pour être dévoilé aux joueurs. Il reste privé jusqu'au partage. |
 | Personnage joueur | `PLAYER_CHARACTER` | La fiche d'un personnage : un document comme un autre, que le MJ associe à un joueur. |
 | Personnage actif | — | Parmi les personnages d'un joueur, celui que sa vue met en avant. Un choix d'affichage, sans effet sur les droits. |
-| Modèle | `isReusable` | Un document dont on peut créer des copies. Au MVP, il sert de modèle à un dossier du même espace. |
+| Modèle | `isReusable` | Un document dont on peut créer des copies. Au MVP, il sert de modèle à un dossier du même espace, pour les documents créés depuis ce dossier (R-LIB-56). |
 | Scénario réutilisable | `isReusable` | Un scénario modèle, dont on lance des copies dans d'autres espaces. Après le MVP (UC-13). |
 | Instance | `sourceDocumentId` | Une copie d'un scénario réutilisable. Elle ne suit plus l'original. |
 | Bibliothèque personnelle | — | Les scénarios réutilisables de l'espace personnel : une vue, pas un conteneur. |
@@ -96,7 +98,7 @@ Les types fournis sont `SCENARIO`, `SCENE`, `NPC`, `LOCATION`, `NOTE`, `PLAYER_C
 | À l'écran | Nom dans le code | Qui lit le document |
 |---|---|---|
 | Visible par les joueurs | `PUBLIC` | Les membres de l'espace et les invités |
-| Privé MJ | `GM_ONLY` | Le MJ. Seule exception : la fiche d'un personnage, que lit le joueur à qui elle est associée (RB-12-01). C'est la valeur de départ. |
+| Privé MJ | `GM_ONLY` | Le MJ. Seule exception : la fiche d'un personnage, que lit le joueur à qui elle est associée (RB-12-01) ; elle porte alors le repère « lu par son joueur » (R-LIB-51). C'est la valeur de départ. |
 | Privé (joueur) | `PLAYER_PRIVATE` | Son auteur seul. Le MJ ne voit ni le document, ni son existence. |
 
 **Partager** un document, c'est le rendre visible par les joueurs. **Épingler**, c'est le garder sous la main

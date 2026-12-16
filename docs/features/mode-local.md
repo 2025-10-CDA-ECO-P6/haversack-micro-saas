@@ -38,7 +38,7 @@ flowchart LR
     Base --> Projection["Projection"]
     Projection -->|"export"| Fichier["Fichier JSON"]
     Projection -->|"migration, après confirmation"| Import["Import d'un espace<br/>feature espaces"]
-    Import --> Domaine["Domaine du serveur<br/>spaces, library, sessions"]
+    Import --> Domaine["Domaine du serveur<br/>espaces, bibliothèque, sessions"]
 ```
 
 Chaque espace est importé en entier ou pas du tout, dans une seule transaction. C'est un passage unique :
@@ -52,7 +52,7 @@ feature qui tient la limite du nombre d'espaces. Elle écrit les documents et le
 
 ## Utilisation
 
-Aucune route n'existe encore. La route d'import sera décrite avec spaces, et apparaîtra dans la
+Aucune route n'existe encore. La route d'import sera décrite avec la feature espaces, et apparaîtra dans la
 [référence de l'API](../reference/api.md) quand elle sera codée.
 
 Ce que l'app générée par le template apporte déjà, et ce qui manque
@@ -63,7 +63,7 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 | Bloquer un script injecté | La Content-Security-Policy de `src/Web/apps/App/nginx.conf` refuse tout script en ligne ou venu d'ailleurs | Rien |
 | N'envoyer aucune donnée à un tiers | `connect-src 'self'` refuse toute autre origine | Rien |
 | Ne rien envoyer à l'API de Haversack | L'API est relayée sur la même origine : la politique ne la bloque pas | Un test qui échoue au premier appel à `/api/` (R-LOC-03) |
-| Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si un compte est resté connecté ici (R-LOC-03) |
+| Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si le témoin de connexion est là (R-LOC-03) |
 | S'ouvrir sans réseau | Rien : l'app se charge depuis le serveur | Un service worker (R-LOC-04) |
 | Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Rien : [pas d'image en mode local](mode-local/domaine.md#limites-du-mode-local-au-mvp), et en ligne l'image viendra de l'adresse de l'application |
 | Interface en français, prête pour une autre langue | Aucun outil de traduction installé | Un choix commun à toute l'app (NFR-I18N-02) |

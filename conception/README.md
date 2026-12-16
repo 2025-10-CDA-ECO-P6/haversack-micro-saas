@@ -26,14 +26,14 @@ Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
 Ces pages citent les cas d'utilisation (UC), leurs stories (US), leurs parcours (UJ) et leurs règles (RB)
 par leur identifiant. Chacun se trouve dans le dossier de sa feature.
 
-| Feature, dans `docs/features/` | Cas d'utilisation |
-|---|---|
-| `local-mode` | UC-01 mode local |
-| `spaces` | UC-02 espace de jeu, UC-11 membres, UC-15 gel des espaces |
-| `library` | UC-03 scénario, UC-04 documents, UC-05 dossiers, UC-13 scénario réutilisable |
-| `sessions` | UC-06 vue session, UC-07 création à la volée, UC-08 partage, UC-09 accès joueur, UC-12 vue joueur |
-| `accounts` | UC-10 compte |
-| `search` | UC-14 recherche |
+| Feature | Nom dans le code | Cas d'utilisation |
+|---|---|---|
+| [Mode local](../docs/features/mode-local.md) | `local-mode` | UC-01 mode local |
+| [Espaces](../docs/features/espaces.md) | `spaces` | UC-02 espace de jeu, UC-11 membres, UC-15 gel des espaces |
+| [Bibliothèque](../docs/features/bibliotheque.md) | `library` | UC-03 scénario, UC-04 documents, UC-05 dossiers, UC-13 scénario réutilisable |
+| [Sessions](../docs/features/sessions.md) | `sessions` | UC-06 vue session, UC-07 création à la volée, UC-08 partage, UC-09 accès joueur, UC-12 vue joueur |
+| [Comptes](../docs/features/comptes.md) | `accounts` | UC-10 compte |
+| [Recherche](../docs/features/recherche.md) | `search` | UC-14 recherche |
 
 Une règle (RB) est dans la feature qui modifie la donnée, qui n'est pas toujours celle de son UC. Les
 arbitrages d'interface (AR) sont dans `docs/reference/interface.md`, les exigences (NFR) dans

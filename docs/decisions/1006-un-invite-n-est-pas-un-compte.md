@@ -17,13 +17,15 @@ autres, et effacer ses données peu après la partie.
 
 ## Décision
 
-- Le lien est une invitation. Chaque personne qui l'ouvre reçoit **son propre accès**, limité à une session.
+- Le lien est une invitation. Chaque personne non membre qui ouvre un lien de session reçoit **son propre accès**,
+  limité à cette session.
 - Sans compte, cet accès est reconnu par un **cookie `HttpOnly` réservé aux invités**.
 - Le cookie porte un **jeton aléatoire**, dont le serveur ne garde que l'empreinte. Il y en a un par accès. Ses
   attributs sont dans [l'accès aux espaces](../architecture/acces-aux-espaces.md#le-cookie-dinvité).
 - L'accès est relu à chaque requête : le MJ le retire, et il ne vaut plus rien.
 - Le cookie n'ouvre que les routes prévues pour les invités. Ailleurs, la personne n'est pas connectée : `401`.
-- Si la personne crée un compte, l'accès est relié à ce compte. Elle ne devient membre qu'avec l'accord du MJ.
+- Si la personne crée un compte ou se connecte, l'accès est relié à ce compte. Elle ne devient membre qu'avec l'accord
+  du propriétaire, et la demande ne part que si elle choisit « Créer un compte » depuis sa vue de joueur (R-SPA-53).
 - Dans le code, l'invité est porté par une abstraction à part de `ICurrentUser`, qui ne connaît que les comptes.
 
 Rien n'est codé. Des tests d'intégration vérifieront la révocation immédiate et le refus hors des routes d'invité. Les

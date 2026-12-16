@@ -54,10 +54,10 @@ préparer.
 - Lucas clique sur le lien. L'application affiche le nom de l'espace, celui du MJ et l'information sur ses données,
   jamais le nom de la session ; aucun document avant la saisie du nom — pas une page de marketing, pas un formulaire
   d'inscription.
-- Avant ou à l'entrée en session, Lucas reçoit une information simple sur les données conservées : son `displayName`,
-  ses notes éventuelles, la durée de conservation (durée de l'accès + 24 heures de grâce), la suppression de ses notes
-  à la fin de l'accès et l'effacement de son nom au plus tard 90 jours après (RB-09-18). Cette information est donnée
-  au moment de la saisie du nom (RB-09-20).
+- Au moment de saisir son nom, Lucas lit ce qui est conservé (RB-09-20) : son nom, la partie rejointe, son personnage,
+  et des traces techniques (adresse IP et heures). Son accès dure jusqu'à 24 heures après la session. Son nom est
+  effacé au plus tard 90 jours après la fin de l'accès (RB-09-18), les traces au plus tard 30 jours après (R-SPA-34).
+  Après le MVP, l'écran dira aussi que ses notes partent avec l'accès.
 - Lucas saisit uniquement un `displayName` — pas d'email, pas de mot de passe — et atteste avoir 16 ans ou plus (R-SPA-33). Ce sont les seuls prérequis à l'accès (RB-09-02, US-09-01).
 - Un `GuestAccess` de portée `SESSION` est créé : `status = ACTIVE`. Lucas accède à la vue session joueur.
 - Son `displayName` est visible par le MJ dans la vue session.
@@ -184,9 +184,10 @@ Lucas ne fait rien d'actif. Son accès expire. La fenêtre de 24 heures après l
 ### Information donnée à Lucas
 
 Lucas a été informé de ces règles au moment de saisir son `displayName` (étape 1, RB-09-20) : ce qui est conservé (son
-nom d'affichage, ses notes éventuelles), pour combien de temps (durée de l'accès + 24 heures de grâce), et ce qui lui
-arrivera à la fin (ses notes sont supprimées s'il n'a pas créé de compte, son nom d'affichage cesse d'être utilisé,
-puis s'efface au plus tard 90 jours après).
+nom d'affichage, la partie rejointe, son personnage, des traces techniques, et ses notes après le MVP), pour combien
+de temps (durée de l'accès + 24 heures de grâce), et ce qui lui arrivera à la fin (ses notes sont supprimées s'il n'a
+pas créé de compte, son nom d'affichage cesse d'être utilisé, puis s'efface au plus tard 90 jours après ; les traces
+techniques, 30 jours après).
 
 ### État laissé par l'étape 4
 
@@ -223,7 +224,9 @@ La vue joueur (UC-12) présuppose que Lucas dispose d'un `SpaceMembership` actif
 ### Comportements observables
 
 - Depuis la vue invité, Lucas clique sur "Créer un compte" (US-09-04).
-- Il crée son compte via UC-10. Son `GuestAccess` existant est rattaché au nouveau compte — l'historique d'accès est préservé.
+- Il crée son compte via UC-10. Son `GuestAccess` existant est rattaché au compte — l'historique d'accès est préservé.
+- C'est ce geste, depuis la vue joueur, qui envoie une demande au MJ, que le compte soit neuf ou retrouvé (R-SPA-53).
+  S'il s'était inscrit ou connecté depuis l'écran du lien, son accès serait relié au compte, sans demande.
 - Ses notes `PLAYER_PRIVATE` prises en mode invité seront migrées vers son compte (RB-09-14, US-09-04). Aucune note
   n'est perdue.
 - La migration est irréversible — Lucas ne peut pas repasser en mode sans compte sur ce compte (RB-09-17).
@@ -259,7 +262,7 @@ UJ-UC-12.
 
 **1. La première page est le test d'adoption**
 La persona est explicite : si la page demande de créer un compte, Lucas ferme l'onglet. UC-09 y répond : la saisie du
-`displayName` seul, sans email ni mot de passe, est la seule étape.
+`displayName`, sans email ni mot de passe, et la case des 16 ans (R-SPA-33) sont les seules étapes.
 
 **2. Lucas ne sait pas que son accès expire dans 24 heures**
 Si le MJ termine la session tard dans la nuit, Lucas peut perdre l'accès avant d'avoir relu ce qui l'intéresse. Il est

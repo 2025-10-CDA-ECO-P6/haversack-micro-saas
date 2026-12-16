@@ -22,16 +22,17 @@ Fonctionnalité: Démarrage sans compte
   Scénario: Le MJ choisit de commencer sans compte
     Étant donné que le MJ ouvre l'application pour la première fois
     Et que l'accueil propose les deux chemins sans en mettre un en avant
+    Et qu'un message court y dit que les données restent dans ce navigateur, avec un lien vers la FAQ
     Quand il choisit « Commencer sans compte »
-    Alors un message court dit que les données restent dans ce navigateur
-    Et un lien vers la FAQ est disponible
-    Et le MJ arrive dans son espace personnel
+    Alors il arrive dans son espace personnel
+    Et le message n'y est plus, mais le bandeau de confidentialité est affiché
 
   @US-01-01 @CR-UC01-02
   Scénario: Le message de démarrage ne bloque pas
-    Étant donné que le MJ vient de choisir « Commencer sans compte » pour la première fois
-    Quand le message sur le stockage s'affiche
-    Alors il peut créer du contenu sans y répondre
+    Étant donné que le MJ ouvre l'accueil pour la première fois et n'a pas réagi au message sur le stockage
+    Quand il choisit « Commencer sans compte »
+    Alors rien ne lui demande de confirmer qu'il l'a lu
+    Et il peut créer du contenu aussitôt
 
   @US-01-01 @RB-01-01 @R-LOC-01 @R-LOC-03 @CR-UC01-03 @CR-TRANS-02
   Scénario: Le MJ crée une campagne en mode local
@@ -214,8 +215,9 @@ Fonctionnalité: Migration des données locales vers un compte
     Quand le MJ migre trois campagnes et l'espace personnel
     Alors les quatre espaces sont acceptés
     Et la quatrième campagne reste sur l'appareil
-    Quand il tente de la migrer aussi
-    Alors le serveur la refuse et indique la limite du compte
+    Quand il ouvre de nouveau la liste des espaces trouvés
+    Alors la case de cette campagne est désactivée, avec la limite du compte pour raison
+    Et un import demandé directement à l'API est refusé, avec la même raison
 
   @US-01-05 @RB-01-11 @R-LOC-17 @R-LOC-23 @R-LOC-24 @R-LOC-25 @R-LOC-27 @R-LOC-29 @CR-UC01-11 @CR-TRANS-03
   Plan du scénario: Un espace est refusé
@@ -286,6 +288,19 @@ Fonctionnalité: Migration des données locales vers un compte
     Quand elle rouvre l'application et commence sans compte
     Alors aucune requête n'est envoyée à l'API
 
+  @US-01-05 @R-LOC-03
+  Plan du scénario: Le témoin de connexion suit l'état de la connexion
+    Étant donné qu'un compte s'est connecté sur cet appareil
+    Et que <événement>
+    Quand la personne rouvre l'application
+    Alors l'application <appel> l'API
+
+    Exemples:
+      | événement                                              | appel           |
+      | le serveur a refusé de renouveler la connexion         | n'appelle pas   |
+      | la personne a supprimé son compte                      | n'appelle pas   |
+      | le renouvellement a échoué faute de réseau             | appelle         |
+
   @US-01-05 @R-LOC-36
   Scénario: Deux documents de même titre sont importés
     Étant donné un espace local avec deux documents de même type, tous deux intitulés « Taverne »
@@ -296,15 +311,18 @@ Fonctionnalité: Migration des données locales vers un compte
   @US-01-05 @R-LOC-35
   Scénario: Un espace trop lourd reste sur l'appareil
     Étant donné un espace local de plus de 10 Mio
-    Quand le MJ tente de le migrer
-    Alors l'espace est refusé et le rapport donne la limite de 10 Mio
-    Et il est intact sur l'appareil et s'exporte toujours
+    Quand la liste des espaces trouvés s'affiche
+    Alors la case de cet espace est désactivée, avec la limite de 10 Mio pour raison
+    Et un import demandé directement à l'API est refusé
+    Et l'espace est intact sur l'appareil et s'exporte toujours
 
   @US-01-05 @R-LOC-38 @RB-02-13
   Scénario: Un espace archivé arrive archivé
     Étant donné un compte gratuit qui a 3 espaces partagés actifs
     Et une campagne archivée sur l'appareil
-    Quand le MJ migre cette campagne
+    Quand la liste des espaces trouvés s'affiche
+    Alors cette campagne est cochée et porte « archivé »
+    Quand le MJ confirme la migration
     Alors elle est en ligne, archivée
     Et les 3 espaces actifs ne changent pas
 

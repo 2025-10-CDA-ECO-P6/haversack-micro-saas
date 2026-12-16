@@ -52,8 +52,8 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
-| Espaces trouvés | Liste à cocher : titre, type, sessions terminées, notes, épinglés, résumés, volume, date | Toujours visible | MJ |
-| Places disponibles | Dit combien de campagnes et one-shots le compte peut encore recevoir | Si le choix est limité | MJ |
+| Espaces trouvés | Liste à cocher : titre, type, « archivé » s'il l'est, sessions terminées, notes, épinglés, résumés, volume, date | Toujours visible | MJ |
+| Places disponibles | Dit combien de campagnes et one-shots actifs le compte peut encore recevoir | Si le choix est limité | MJ |
 | Avertissement | La configuration de la vue session n'est pas reprise et sera à refaire. La copie sur l'appareil est effacée dès que l'espace est en ligne (R-LOC-37) | Toujours visible, non bloquant | MJ |
 | Confirmation | Rappelle le nombre d'espaces choisis et lance la migration | Toujours visible | MJ |
 | Rapport | Le résultat de chaque espace, avec la raison d'un refus | Après la migration | MJ |
@@ -78,8 +78,9 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 
 - Tout est possible : chaque espace est coché au départ.
 - Session en cours : l'espace est désactivé, avec le motif « Session à terminer ». Les autres peuvent partir.
-- Plus d'espaces que de places : les campagnes et les one-shots sont décochés au départ, et le MJ choisit.
-  L'espace personnel reste coché. Au-delà de la limite, les cases restantes sont désactivées, avec la raison.
+- Plus d'espaces actifs que de places : les campagnes et les one-shots actifs sont décochés au départ, et le MJ
+  choisit. L'espace personnel et les espaces archivés restent cochés : ils ne prennent pas de place (R-LOC-38).
+  Au-delà de la limite, les cases restantes sont désactivées, avec la raison.
 - Espace trop lourd : au-delà de 10 Mio, il est désactivé, avec la raison. Il reste sur l'appareil et s'exporte (R-LOC-35).
 - Rien à envoyer : la confirmation est inactive tant qu'aucun espace n'est coché.
 - Migration en cours : quitter l'écran n'annule rien ; le tableau de bord rappelle ce qui reste.
@@ -108,6 +109,7 @@ deux risques différents.
 - Ils ne bloquent rien et ne couvrent ni la zone de notes ni la recherche, en vue session comprise (AR-04).
 - Le bandeau de durabilité est annoncé quand il apparaît (NFR-ACC-02).
 - Un stockage plein n'est pas un bandeau : c'est un message d'échec, au moment de l'enregistrement (UC-01 E1).
+- Le message sur le stockage n'est que sur l'[accueil](#accueil) ; ensuite, ces deux bandeaux le rappellent.
 - L'état de synchronisation n'existe qu'avec un compte et ne les remplace pas.
 
 Après une première lecture, le bandeau de confidentialité se réduit à une ligne. Il ne disparaît pas

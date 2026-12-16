@@ -28,7 +28,7 @@ La limite du nombre d'espaces (RB-02-10) et l'espace personnel hors quota (RB-02
 |---|---|---|---|
 | RB-01-01 | En mode local, aucune donnée n'est envoyée au serveur. C'est une promesse faite à la personne, pas un détail technique | UC-01, NFR-CONF-02 | À coder, App |
 | RB-01-15 | Le navigateur ne garde aucun jeton, secret ni identifiant de connexion | UC-01 | À coder, App |
-| R-LOC-03 | L'app n'appelle jamais `/api/` en mode local, pas même pour chercher une session au démarrage. Elle ne le fait que si un témoin sans secret dit qu'un compte s'est connecté ici. Ce témoin se retire à la déconnexion | RB-01-01, décision de décembre 2026 | À coder, App |
+| R-LOC-03 | L'app n'appelle jamais `/api/` en mode local, pas même pour chercher une session au démarrage. Elle ne le fait que si un témoin sans secret dit qu'un compte s'est connecté ici. Ce témoin se retire à la déconnexion, après la suppression du compte, et quand le serveur refuse de renouveler la connexion. Il reste si l'échec vient du réseau | RB-01-01, décision de décembre 2026 | À coder, App |
 | R-LOC-04 | Après une première visite, l'app s'ouvre et fonctionne sans réseau | NFR-OFF-01 | À coder, App : il faut un service worker |
 | R-LOC-31 | Les compteurs d'usage ne contiennent aucun contenu et ne partent qu'avec une migration confirmée | NFR-CONF-02 | À coder, App |
 
@@ -97,7 +97,7 @@ caractéristiques de l'appareil serait la même pour toute personne qui l'utilis
 | RB-10-09 | Un compte créé avec Google suit exactement la même confirmation | UC-10 | À coder, App |
 | R-LOC-15 | La migration se lance à la création du compte, ou plus tard depuis le tableau de bord ou le profil. Jamais toute seule | UC-10, décision de décembre 2026 | À coder, App |
 | R-LOC-16 | Une seule confirmation vaut pour tous les espaces choisis. Chacun se décoche. Un espace dont une session est `LIVE` ne peut pas être choisi tant qu'elle n'est pas terminée | UC-10 | À coder, App |
-| R-LOC-19 | Le serveur applique les limites du compte : 3 espaces partagés actifs. Un espace de trop est refusé et reste sur l'appareil. L'espace personnel ne compte pas dans les trois | UC-10, RB-02-10, RB-02-19 | À coder, serveur |
+| R-LOC-19 | Le serveur applique les limites du compte : 3 espaces partagés actifs. Un espace actif de trop est refusé et reste sur l'appareil. L'espace personnel et les espaces archivés ne comptent pas dans les trois | UC-10, RB-02-10, RB-02-19 | À coder, serveur |
 
 **Ce que la confirmation protège.** Sur un poste partagé, une personne pourrait importer sans y penser le
 travail d'une autre. Voir les titres et les dates l'évite. Ce n'est pas une preuve d'appartenance : des
@@ -153,7 +153,7 @@ Raisons de refus d'un espace :
 | R-LOC-35 | Un espace importé pèse 10 Mio au plus. Un espace plus lourd est refusé et reste sur l'appareil ; il s'exporte toujours | Décision de décembre 2026 | À coder, serveur |
 | R-LOC-36 | Le serveur calcule le nom technique d'un document à l'import et numérote les doublons. Deux titres identiques ne bloquent donc rien | Décision de décembre 2026 | À coder, serveur |
 | R-LOC-37 | Dès que le serveur confirme un espace, sa copie locale est effacée : toute personne qui utilise l'appareil pourrait la lire. L'écran l'annonce avant la confirmation et propose d'exporter. Seule exception : R-LOC-39 | Décision de décembre 2026 | À coder, App |
-| R-LOC-38 | Un espace archivé sur l'appareil arrive archivé et ne compte pas dans la limite (RB-02-13) | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-38 | Un espace archivé sur l'appareil arrive archivé et ne compte pas dans la limite (RB-02-13). Dans la liste des espaces trouvés, il porte « archivé » et reste coché, même sans place libre | Décision de décembre 2026 | À coder, App et serveur |
 | R-LOC-39 | Le registre des imports note l'empreinte du contenu importé. Si le contenu local a changé depuis, ou si l'espace importé n'existe plus en ligne, relancer la migration n'est pas un succès : l'app garde la copie locale et le dit au MJ, qui peut l'exporter ou l'importer comme un nouvel espace. Un espace en corbeille en ligne est traité comme absent. Pour l'espace personnel modifié, voir R-LOC-41 | Décision de décembre 2026 | À coder, App et serveur |
 | R-LOC-40 | À l'import, la date locale d'une note de session est gardée sur le lien entre la session et sa note. Elle ne sert qu'à ranger les notes dans l'ordre : la date de création du document reste celle du serveur | Décision de décembre 2026 | À coder, serveur |
 | R-LOC-41 | Un espace personnel modifié après son import se verse dans un nouveau dossier de l'espace personnel du compte, nommé `Import du <date>`. Rien de ce qui est déjà en ligne n'est écrasé | Décision de décembre 2026 | À coder, App et serveur |

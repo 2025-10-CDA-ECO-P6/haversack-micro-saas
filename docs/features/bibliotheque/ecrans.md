@@ -20,16 +20,17 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
-| Zone de navigation par dossiers | Les dossiers de l'espace, dans l'ordre choisi. « Non classés » y est un dossier comme un autre, placé à la fin | toujours visible ; « Non classés » masqué s'il est vide, sauf s'il est le seul dossier d'un espace personnel | MJ |
-| Liste des documents | Titre et type des documents du dossier choisi, avec « privé MJ » ou « visible » sur chaque ligne dans un espace partagé (R-LIB-51). Dans le dossier Scénarios, aussi le statut, et un filtre par statut (R-LIB-52) | toujours visible | MJ |
+| Zone de navigation par dossiers | Les dossiers de l'espace, dans l'ordre choisi. « Non classés » y est un dossier comme un autre, placé à la fin | toujours visible ; « Non classés » masqué s'il est vide, sauf s'il est le seul dossier de l'espace (R-LIB-22) | MJ |
+| Liste des documents | Titre et type des documents du dossier choisi, le plus récemment modifié d'abord (R-LIB-58). Dans un espace partagé, chaque ligne montre « privé MJ », « visible » ou « lu par son joueur » (R-LIB-51). Dans un dossier dont le type par défaut est scénario, elle montre aussi le statut, avec un filtre par statut (R-LIB-52) | toujours visible | MJ |
 | Corbeille | Documents supprimés, avec le temps qu'il leur reste | à la demande | MJ |
 
 **Actions**
 
 - Ouvrir un dossier → ses documents s'affichent (UC-05)
 - Créer un document dans le dossier ouvert → un petit formulaire demande son titre, puis l'éditeur s'ouvre ; le
-  document est dans ce dossier, et part de son modèle s'il en a un (R-LIB-44, UC-05 A3)
-- Créer une note rapide → l'éditeur s'ouvre aussitôt, avec un titre généré (R-LIB-07)
+  document est dans ce dossier. S'il a un modèle, le document en part et en prend le type (R-LIB-44, R-LIB-56)
+- Créer une note rapide → l'éditeur s'ouvre aussitôt, avec la date pour titre et le type note
+  (R-LIB-07)
 - Ouvrir un document → l'éditeur s'ouvre (UC-04)
 - Filtrer les scénarios par statut → seuls ceux de ce statut restent dans la liste (R-LIB-52, US-03-06)
 - Créer un dossier, avec un nom et, si le MJ le veut, un type et un modèle par défaut → il apparaît en fin de liste
@@ -39,10 +40,11 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 - Régler le type et le modèle par défaut d'un dossier → les prochains documents en tiennent compte (UC-05)
 - Supprimer un dossier vide → il disparaît. S'il contient des documents, une surface de confirmation donne
   leur nombre et demande leur destination, sans choix fait d'avance (UC-05 E2, E3)
-- Déplacer un document par sa ligne, ou plusieurs en cochant leurs lignes → ils quittent le dossier pour le dossier choisi (UC-05, AR-11)
-- Ranger un document de l'espace personnel dans une campagne → l'écran dit que les liens vers d'autres documents
-  seront abandonnés, puis le document est copié dans la campagne, privé MJ, et l'original part à la corbeille
-  (R-LIB-37)
+- Déplacer un document par sa ligne, ou plusieurs en cochant leurs lignes → ils quittent le dossier pour le dossier
+  choisi (UC-05, AR-11)
+- Ranger un document de l'espace personnel dans une campagne → le MJ choisit la campagne ; l'écran dit que les liens
+  vers d'autres documents seront abandonnés, puis le document est copié dans la campagne, privé MJ, et l'original part
+  à la corbeille (R-LIB-37)
 - Supprimer un document → il part à la corbeille, d'où on peut le restaurer pendant 30 jours (UC-04 A7)
 - Restaurer un document depuis la corbeille → il retrouve son dossier, ses liens et sa visibilité. S'il était
   partagé, l'écran rappelle d'abord que les joueurs le verront de nouveau, et demande de confirmer (R-LIB-29)
@@ -77,7 +79,7 @@ Couvre : UC-04, UC-07, AR-11, AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`, `PERSONAL
 | En-tête du document | Titre, seul champ obligatoire, et type, « Aucun type » au départ | toujours visible | MJ |
 | Contenu libre | Les blocs, les uns sous les autres | toujours visible, jamais repliée (AR-19) | MJ |
 | Propriétés | Champs du type choisi | seulement si le type en a ; repliée par défaut. Au MVP, seul le scénario en a, et elles sont dans [son éditeur](#éditeur-de-scénario) | MJ |
-| Visibilité et métadonnées | Privé MJ ou visible par les joueurs, dossier, tags, « Utiliser comme modèle » | configurable | MJ |
+| Visibilité et métadonnées | Privé MJ ou visible par les joueurs, avec « lu par son joueur » sur une fiche privée associée à un joueur (R-LIB-51) ; dossier, tags, « Utiliser comme modèle » | configurable | MJ |
 | Documents liés | Titres des documents cités, cliquables, et champ « + lier un document ». Un document en corbeille y est marqué, avec « Restaurer » (R-LIB-20) | repliée par défaut | MJ |
 
 Rester sans type est un choix normal, pas un document incomplet.
@@ -89,9 +91,10 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
 - Écrire → le document s'enregistre deux secondes après la dernière frappe, et quand on le quitte (R-LIB-49)
-- Mettre en forme un texte, par la barre du bloc survolé ou actif → deux niveaux de titre, listes à puces et numérotées, gras et italique
-- Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, description, liste, image et
-  séparateur ; checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
+- Mettre en forme un texte, par la barre du bloc survolé ou actif → deux niveaux de titre, listes à puces et
+  numérotées, gras et italique
+- Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, liste, image et séparateur ;
+  checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
   blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible
 - Monter, descendre ou supprimer un bloc, à la souris ou au clavier → l'ordre change, et le changement est
   annoncé (NFR-ACC-01, NFR-ACC-02)
@@ -99,7 +102,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Lier un document, en cherchant son titre → il apparaît dans les documents liés (UC-04)
 - Restaurer un document lié qui est en corbeille → il redevient un lien ordinaire, avec le même rappel que dans la
   [navigation par dossiers](#navigation-par-dossiers) s'il était partagé (R-LIB-20, R-LIB-29)
-- Ajouter une image → elle part par l'API ; pendant l'envoi, l'éditeur reste utilisable (R-LIB-53)
+- Ajouter une image → elle part par l'API, contrôlée pendant l'envoi ; l'éditeur reste utilisable. Acceptée, elle
+  s'affiche aussitôt (R-LIB-53)
 - Changer de dossier → le document quitte l'ancien (UC-05). Depuis l'espace personnel, le ranger dans une campagne
   suit la [navigation par dossiers](#navigation-par-dossiers) (R-LIB-37)
 - Utiliser comme modèle → le document devient proposé dans les réglages des dossiers (UC-05)
@@ -110,6 +114,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Vide : le titre seul, et une invite à ajouter un bloc. Le document est déjà enregistré, privé MJ.
 - Chargé : tout ce qui a été enregistré, avec la mention « Enregistré ».
 - Depuis un modèle : une mention dit que le document part d'une copie.
+- Note d'une session archivée : elle se lit, et une mention dit pourquoi rien ne s'y modifie. Seul son dossier peut
+  changer (R-SES-35).
 - Espace archivé : tout se lit, rien ne se modifie, et une mention dit pourquoi. Désarchiver se fait dans les
   paramètres de l'espace, par son propriétaire.
 - Erreur : sans réseau, une notification non bloquante le signale. Le MJ continue d'écrire ; tout part au
@@ -117,8 +123,8 @@ Rester sans type est un choix normal, pas un document incomplet.
   ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
 - Document trop lourd : l'enregistrement est refusé, un message donne la limite, et le texte reste à l'écran
   (R-LIB-45).
-- Image refusée, trop lourde, d'un format non permis ou sans place : un message dit pourquoi, et le document ne change
-  pas (R-LIB-53, R-SPA-42).
+- Image refusée, trop lourde, d'un format non permis ou sans place : un message dit aussitôt pourquoi, et le document
+  ne change pas (R-LIB-53, R-SPA-42).
 - Onglet fermé hors ligne avec une saisie non envoyée : le navigateur avertit avant de fermer (R-LIB-50).
 - Conflit : le document a changé ailleurs. Le MJ choisit « Garder ma version » ou « Prendre la version enregistrée ».
   Le texte écarté reste affiché jusqu'au choix, pour être copié (R-LIB-48).
@@ -163,13 +169,14 @@ ramène au scénario.
 
 - Saisir les informations générales → elles sont enregistrées avec le scénario (UC-03)
 - Choisir un statut → il est enregistré avec le scénario (US-03-06). La liste qui le montre et le filtre est
-  dans le [dossier Scénarios](#navigation-par-dossiers)
-- Ajouter une scène par « + scène », sous les informations générales, en donnant son titre → elle est créée, liée et ouverte (UC-03)
+  dans la [navigation par dossiers](#navigation-par-dossiers) (R-LIB-52)
+- Ajouter une scène par « + scène », sous les informations générales, en donnant son titre → elle est créée, liée et
+  ouverte (UC-03)
 - Monter ou descendre une scène → son numéro change (RB-03-03)
 - Retirer une scène → elle quitte le scénario mais reste dans l'espace ; le message le dit (RB-03-04)
 - Lier un document au scénario ou à la scène, y compris une scène existante (UC-03 A2)
 - Créer un document depuis le scénario ou la scène, en donnant son titre → il est lié aussitôt, et le MJ reste dans
-  le scénario (R-LIB-44, UC-03 A3)
+  le scénario (R-LIB-44, UC-03 A3). Une note va dans le dossier de rôle `NOTES` (R-LIB-57)
 - Ajouter une révélation, en donnant son titre → un document privé est créé et lié. Le MJ n'a pas à savoir que
   c'est un document à part (US-03-04)
 - Partager une révélation, d'ici ou de la vue session → les joueurs la voient ; la scène reste privée (UC-08)
@@ -205,12 +212,12 @@ bibliothèque dès le MVP.
 
 ### AR-16 — Dossiers de l'espace personnel
 
-**Décision** : un espace personnel naît avec « Non classés » seul. Le propriétaire crée ses dossiers. Tant
-qu'il n'en a pas d'autre, « Non classés » est affiché même vide. Ensuite, il suit la règle commune : masqué
-s'il est vide, affiché sinon.
+**Décision** : un espace personnel naît avec « Non classés » seul. Le propriétaire crée ses dossiers. « Non
+classés » suit la même règle que dans tout espace : affiché même vide tant qu'il est le seul dossier, puis masqué s'il
+est vide (R-LIB-22).
 
 **Raison** : « Personnages » et « Joueurs » supposent une table de jeu. Et sans aucun dossier affiché, un espace
-personnel neuf n'aurait aucun repère.
+n'aurait aucun repère.
 
 **Écarté** : les quatre dossiers de départ, sans objet pour une personne seule ; aucun dossier, car un document
 doit toujours en avoir un.

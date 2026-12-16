@@ -2,22 +2,30 @@
 
 Les questions sont dans [le guide](../guide-d-entretien.md), le compte rendu suit [le modèle](modele-de-compte-rendu.md).
 
-Cette page centralise les résultats de la campagne de validation des hypothèses pré-MVP. À remplir à mesure que les entretiens sont menés.
+Cette page réunit ce que les entretiens apprennent sur les hypothèses. À remplir à mesure qu'ils sont menés.
+
+**Le dépôt sera public.** Cette page ne contient donc ni nom, ni pseudonyme, ni citation, même courte : on y résume ce
+que plusieurs personnes ont fait, sans reprendre leurs mots.
+
+Un entretien éclaire une hypothèse, il ne la valide pas : les seuils se mesurent ensuite sur la cohorte
+([vision](../../vision/vision.md#23-ce-que-le-mvp-doit-démontrer)).
 
 **État en décembre 2026** : aucun entretien terrain n'a eu lieu. Aucun compte rendu n'existe, et les hypothèses H1 à
-H5 restent non validées par le terrain.
+H5 restent à éclairer par le terrain.
 
 ## Suivi des entretiens réalisés
 
 *(à remplir en terrain)*
 
-| Date | Profil | Pseudonyme | Fichier de compte-rendu | Notes rapides |
-|---|---|---|---|---|
-| [YYYY-MM-DD] | [MJ débutant / MJ expérimenté / MJ convention / Joueur régulier / Joueur occasionnel] | [Pseudonyme] | `comptes-rendus/AAAA-MM-JJ-<profil>.md` | [Remarque d'orientation initiale, si pertinent] |
-| | | | | |
-| | | | | |
+| Profil | Entretiens menés | Objectif |
+|---|---|---|
+| MJ débutant | | 3 |
+| MJ expérimenté | | 4 |
+| MJ convention | | 3 |
+| Joueur régulier | | 3 |
+| Joueur occasionnel | | 2 |
 
-**Objectif de quota** : 15 entretiens cibles (3 MJ débutant + 4 MJ expérimenté + 3 MJ convention + 3 joueur régulier + 2 joueur occasionnel).
+Le total visé est de 15. Les dates et les comptes rendus restent hors du dépôt.
 
 ---
 
@@ -29,15 +37,12 @@ H5 restent non validées par le terrain.
 
 ### H1 — Préparation sans friction
 
-**Énoncé** : Un MJ peut créer une campagne structurée et y retrouver ses informations sans friction d'onboarding — pas de compte obligatoire au démarrage.
+**Énoncé** : Un MJ peut créer un espace structuré et y retrouver ses informations sans friction d'onboarding (pas de
+compte obligatoire au démarrage).
 
-**Statut** : Validée / Invalidée / Non tranchée
+**Statut** : Appuyée / Contredite / Non tranchée
 
-**Justification croisée** : [Synthèse des patterns observés + nombre de MJ validant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
+**Justification croisée** : [Synthèse des patterns observés + nombre de MJ concernés]
 
 **Actions** : [Décisions de conception à reconsidérer]
 
@@ -47,13 +52,9 @@ H5 restent non validées par le terrain.
 
 **Énoncé** : La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche, accès au contenu préparé, création à la volée.
 
-**Statut** : Validée / Invalidée / Non tranchée
+**Statut** : Appuyée / Contredite / Non tranchée
 
-**Justification croisée** : [Synthèse des patterns observés + nombre de MJ validant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
+**Justification croisée** : [Synthèse des patterns observés + nombre de MJ concernés]
 
 **Actions** : [Décisions de conception à reconsidérer]
 
@@ -63,13 +64,9 @@ H5 restent non validées par le terrain.
 
 **Énoncé** : Le partage d'informations aux joueurs est plus fluide que les solutions actuelles (Discord, Google Docs, papier).
 
-**Statut** : Validée / Invalidée / Non tranchée
+**Statut** : Appuyée / Contredite / Non tranchée
 
-**Justification croisée** : [Synthèse des patterns observés + nombre de MJ/joueurs validant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
+**Justification croisée** : [Synthèse des patterns observés + nombre de MJ et de joueurs concernés]
 
 **Actions** : [Décisions de conception à reconsidérer]
 
@@ -79,13 +76,9 @@ H5 restent non validées par le terrain.
 
 **Énoncé** : L'accès joueur sans compte n'est pas un frein à l'adoption du groupe entier.
 
-**Statut** : Validée / Invalidée / Non tranchée
+**Statut** : Appuyée / Contredite / Non tranchée
 
-**Justification croisée** : [Synthèse des patterns observés + nombre de joueurs acceptant]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
+**Justification croisée** : [Synthèse des patterns observés + nombre de joueurs concernés]
 
 **Actions** : [Décisions de conception à reconsidérer]
 
@@ -96,13 +89,9 @@ H5 restent non validées par le terrain.
 **Énoncé** : La conversion du mode local vers un compte se produit naturellement quand le besoin de partage ou de
 sauvegarde apparaît.
 
-**Statut** : Validée / Invalidée / Non tranchée
+**Statut** : Appuyée / Contredite / Non tranchée
 
 **Justification croisée** : [Synthèse des patterns observés + déclencheurs identifiés]
-
-**Verbatims clés** :
-
-> "[Citations des interviewés]"
 
 **Actions** : [Décisions de conception à reconsidérer]
 
@@ -129,7 +118,7 @@ Besoins ou comportements non anticipés dans les use cases ou la vision, mais qu
 Sur la base des entretiens, indiquer les points de la conception actuellement documentée (vision, use cases) qui
 demandent un réajustement.
 
-| Élément à reconsidérer | Raison (issue de quel entretien) | Recommandation |
+| Élément à reconsidérer | Raison (profils et nombre d'entretiens) | Recommandation |
 |---|---|---|
 | [Exemple : "L'obligation de choisir Campagne vs One-shot au démarrage"] | [Profil affecté, pattern observé] | [Option A / Option B / Garder tel quel avec ajustement UX] |
 | | | |
@@ -143,11 +132,11 @@ demandent un réajustement.
 
 **Date de clôture** : [YYYY-MM-DD]
 
-**Synthèse générale** : [2-4 phrases récapitulant les principaux apprentissages et le signal go/no-go pour le MVP.]
+**Synthèse générale** : [2 à 4 phrases sur les principaux apprentissages.]
 
 **Signaux pour la priorisation MVP** :
-- Hypothèses validées : [liste]
-- Hypothèses à affiner : [liste]
-- Hypothèses invalides ou en tension : [liste]
+- Hypothèses appuyées : [liste]
+- Hypothèses non tranchées : [liste]
+- Hypothèses contredites : [liste]
 
 **Recommandations pour l'équipe de développement** : [Points clés de priorisation, de design ou d'architecture découlant directement des entretiens.]

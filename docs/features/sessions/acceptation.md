@@ -135,7 +135,7 @@ trace de la partie.
 Scénario : Le MJ crée une note en privé MJ
   Étant donné qu'une session est en LIVE
   Quand le MJ saisit une note "Ragnar ment sur son passé"
-  Alors la note est créée en GM_ONLY et rattachée à la session, avec un titre tiré de la date ou du début du texte
+  Alors la note est créée en GM_ONLY et rattachée à la session, avec un titre tiré de la date
   Et elle n'est pas visible dans la vue joueur
 
 @US-06-04 @RB-06-12 @RB-06-13 @CR-UC06-10
@@ -163,6 +163,12 @@ Scénario : La zone de notes ne crée que des notes de session
   Quand le MJ écrit dans la zone de notes, puis crée un document libre à la volée
   Alors le premier texte est une note rattachée à la session, sans épinglage
   Et le second est un document durable, épinglé et sans rattachement
+
+@US-06-04 @R-SES-34 @R-LIB-07
+Scénario : Le titre d'une note ne suit pas son texte
+  Étant donné une note écrite dans la zone de notes le 15 mai 2026 à 21:34
+  Quand le MJ en change le texte
+  Alors son titre est toujours tiré du 15 mai 2026 à 21:34
 ```
 
 ### US-06-05 — Épingler un document
@@ -209,6 +215,18 @@ Scénario : Le MJ épingle après la partie
   Quand le MJ l'épingle
   Alors il apparaît dans les documents épinglés de cette session
 
+@US-06-05 @RB-06-17 @R-SES-12
+Plan du scénario : Une note de session ne s'épingle pas à la main
+  Étant donné une session en <état> et une de ses notes
+  Quand le MJ ouvre la note dans la vue session
+  Alors l'action d'épingler n'y figure pas
+  Et l'API refuse une demande directe, et les épinglés n'ont pas changé
+
+  Exemples :
+    | état   |
+    | LIVE   |
+    | CLOSED |
+
 @R-SES-29
 Scénario : Un document effacé quitte les sessions
   Étant donné une session en CLOSED, avec un document épinglé et une note rattachée
@@ -237,6 +255,30 @@ Scénario : Une session oubliée se termine d'elle-même
   Alors elle est en CLOSED
   Et l'accès de l'invité prend fin 24 heures plus tard
   Et le MJ, à son retour, lit qu'elle s'est terminée d'elle-même
+
+@US-06-06 @R-SES-32
+Scénario : Le message de fin automatique reste jusqu'à l'archivage
+  Étant donné une session en CLOSED, qui s'est terminée d'elle-même
+  Quand le MJ l'ouvre une deuxième fois
+  Alors le message de fin automatique est encore affiché
+  Quand il archive la session
+  Alors le message n'est plus affiché
+
+@US-06-06 @R-SES-32
+Plan du scénario : Ce qui compte comme une action du MJ
+  Étant donné une session en LIVE, lancée il y a 30 heures
+  Et que le seul geste du MJ depuis est, il y a 12 heures : <geste>
+  Quand le passage régulier a eu lieu
+  Alors la session est en <état>
+
+  Exemples :
+    | geste                                             | état   |
+    | écrire une note de la session                     | LIVE   |
+    | modifier une de ses notes, depuis la bibliothèque | LIVE   |
+    | partager un document                              | LIVE   |
+    | retirer un partage, depuis la bibliothèque        | LIVE   |
+    | corriger le titre de la session                   | LIVE   |
+    | ouvrir la vue session, sans rien changer          | CLOSED |
 
 @US-06-06 @R-SES-32
 Scénario : Une partie étalée sur un week-end continue
@@ -273,11 +315,28 @@ Scénario : Le MJ archive la session
   Et toute modification est refusée
 
 @US-06-06 @R-SES-35
-Scénario : Les notes d'une session archivée sont figées
+Plan du scénario : Les notes d'une session archivée sont figées
   Étant donné une note rattachée à une session en ARCHIVED
-  Quand le MJ tente, depuis la bibliothèque, de changer son texte ou son partage, ou de la mettre en corbeille
-  Alors chaque demande est refusée
-  Et la note se lit toujours
+  Quand le MJ tente, depuis la bibliothèque, de <geste>
+  Alors la demande est refusée
+  Et la note se lit toujours, sans changement
+
+  Exemples :
+    | geste                    |
+    | changer son titre        |
+    | changer son texte        |
+    | changer son type         |
+    | changer ses tags         |
+    | changer ses liens        |
+    | changer son partage      |
+    | la mettre en corbeille   |
+
+@US-06-06 @R-SES-35
+Scénario : Une note figée peut changer de dossier
+  Étant donné une note d'une session en ARCHIVED, rangée dans le dossier "Notes"
+  Quand le MJ supprime ce dossier et choisit "Non classés" pour ses documents
+  Alors le dossier est supprimé, et la note est dans "Non classés"
+  Et la note est toujours figée
 
 @US-06-06 @R-SES-35 @R-SES-29
 Plan du scénario : Une note déjà en corbeille suit la corbeille
@@ -667,7 +726,7 @@ Scénario : Le septième joueur est refusé
   Étant donné un MJ avec l'offre gratuite et une session à six joueurs
   Quand un septième, qui n'est pas membre, ouvre le lien et saisit son nom
   Alors aucun accès n'est créé
-  Et il voit "Ce lien n'est pas utilisable", sans rien apprendre sur l'espace
+  Et il voit "Ce lien n'est pas utilisable", sans rien de plus que ce que l'écran du lien montrait déjà
   Et le MJ apprend que la limite est atteinte, et l'offre Pro lui est présentée
 
 @US-09-01 @RB-09-20 @R-SPA-49 @CR-UC09-05
@@ -675,7 +734,8 @@ Scénario : Le joueur sait ce que deviennent ses données
   Étant donné que Lucas ouvre un lien de session utilisable
   Quand l'écran de saisie du nom s'affiche
   Alors il lit le nom de l'espace et celui du MJ, mais pas celui de la session
-  Et il lit que son nom est gardé, combien de temps, et quand il est effacé
+  Et il lit que son nom, la partie rejointe, son personnage et des traces techniques sont gardés
+  Et il lit combien de temps, et quand ils sont effacés
   Et aucun document de l'espace n'est encore affiché
 
 @US-09-01 @RB-09-18 @CR-UC09-17 @CR-TRANS-17
@@ -699,7 +759,7 @@ En tant que joueur, je veux un message clair quand mon lien ne marche pas, afin 
 ```gherkin
 @US-09-02 @RB-09-07 @RB-09-08 @RB-09-09 @CR-UC09-06 @CR-TRANS-10
 Scénario : Le lien a expiré
-  Étant donné qu'une session est terminée depuis plus de 24 heures
+  Étant donné qu'une session est terminée depuis plus de 24 heures, et avec elle l'accès de Lucas
   Quand Lucas ouvre son ancien lien
   Alors il voit "Ce lien n'est pas utilisable" et l'invitation à contacter le MJ
   Et rien ne lui est dit de l'espace
@@ -710,6 +770,13 @@ Scénario : L'accès a été révoqué
   Quand Lucas revient à la session avec cet accès
   Alors il voit le même écran que pour un lien expiré
   Et les accès des autres joueurs marchent toujours
+
+@US-09-02 @RB-09-03
+Scénario : Un invité revient par un lien révoqué
+  Étant donné que Lucas est entré dans une session encore en LIVE, puis que le MJ a révoqué le lien
+  Quand Lucas rouvre ce lien dans le même navigateur
+  Alors il retrouve la vue joueur
+  Et une autre personne qui ouvre ce lien voit "Ce lien n'est pas utilisable"
 
 @US-09-02 @RB-09-06 @R-SPA-38
 Scénario : Un compte révoqué ne rentre pas par le même lien
@@ -726,8 +793,8 @@ Scénario : Le lien est mal formé ou inventé
 @US-09-02 @RB-09-08
 Scénario : L'espace est archivé
   Étant donné un lien d'un espace archivé
-  Quand un joueur l'ouvre
-  Alors il voit le même écran que pour un lien expiré
+  Quand une personne sans accès valide l'ouvre
+  Alors elle voit le même écran que pour un lien expiré
 
 @US-09-02 @RB-09-06 @CR-UC09-14 @CR-TRANS-09
 Scénario : Un invité est révoqué pendant la session
@@ -794,11 +861,11 @@ Scénario : L'accès invité suit le compte
   Quand il crée un compte depuis la vue joueur
   Alors son accès est relié à ce compte et il lit toujours la session
   Et son accès garde la même échéance, 24 heures après la fin de la session
-  Et il n'est pas encore membre de l'espace
+  Et une demande PENDING attend le MJ : il n'est pas encore membre de l'espace
 
 @US-09-04 @RB-09-16 @CR-UC09-13
 Scénario : Le MJ accepte l'ancien invité comme membre
-  Étant donné qu'un invité vient de créer un compte
+  Étant donné qu'un invité vient de créer un compte depuis la vue joueur
   Quand le MJ l'accepte depuis la liste des membres
   Alors il devient membre de l'espace
 ```
@@ -824,7 +891,7 @@ Scénario : Le joueur n'a pas de personnage
   Étant donné que Lucas est entré, sans personnage associé
   Quand la vue joueur s'affiche
   Alors il voit les documents PUBLIC
-  Et un message lui dit qu'aucun personnage ne lui est encore associé
+  Et il lit "Le MJ ne vous a pas encore associé de personnage."
 
 @US-12-01 @RB-12-04 @R-SES-21 @CR-UC12-03
 Scénario : L'invité n'a pas l'historique

@@ -6,7 +6,7 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 
 # Accès aux espaces
 
-**Rien de ce que décrit cette page n'est codé.** Les features espaces, library et sessions, le port
+**Rien de ce que décrit cette page n'est codé.** Les features espaces, bibliothèque et sessions, le port
 `ISpaceAccess` et les types cités avec lui restent à écrire. La page fixe la règle que leur code
 devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
 
@@ -76,8 +76,8 @@ Un document se lit si les deux couches disent oui.
 
 Une feature en atteint une autre par ses ports ou ses événements, jamais par ses tables
 ([features et ports](modules-et-frontieres.md#les-features-se-rencontrent-par-des-ports-et-des-événements)). La feature
-spaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
-persistance l'implémente. Les features bibliothèque, sessions et search le prennent dans leurs handlers, et le
+espaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
+persistance l'implémente. Les features bibliothèque, sessions et recherche le prennent dans leurs handlers, et le
 canal en direct, dans sessions, s'en sert aussi, comme le montre
 [le guide](../guides/appeler-une-autre-feature.md#un-port-de-lecture).
 
@@ -140,9 +140,9 @@ Les trois questions qui mènent à `404` tiennent dans le port et dans la requê
 sequenceDiagram
     actor U as Appelant
     participant API
-    participant L as Use case (library)
-    participant S as Port ISpaceAccess (spaces)
-    participant Q as Requête de library
+    participant L as Use case (bibliothèque)
+    participant S as Port ISpaceAccess (espaces)
+    participant Q as Requête de bibliothèque
 
     U->>API: Lire un document d'un espace
     API->>API: Identifier l'appelant, sinon 401
@@ -174,7 +174,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 
 | Ressource | Joueur membre | Invité |
 |---|---|---|
-| Espace | nom et informations publiques | non |
+| Espace | nom et type, jamais la description ni le système de jeu (R-SPA-54) | nom et type, de même |
 | Document `PUBLIC` | lecture | lecture |
 | Fiche du personnage associé | lecture | lecture |
 | Autre document `GM_ONLY` | non | non |
@@ -205,7 +205,7 @@ la ressource est invisible, et `403` si seule l'action est refusée.
 | Démarrer et conduire une session, épingler | MJ |
 | Inviter, révoquer une invitation, retirer un membre, associer un personnage | `OWNER` seul (RB-11-01, RB-11-07, RB-11-11, RB-11-16) |
 | Révoquer un accès invité, accepter un invité comme membre | `OWNER` seul (R-SPA-36, R-SPA-37) |
-| Modifier le nom ou la description, archiver, désarchiver, supprimer, restaurer ou exporter l'espace | `OWNER` seul (R-SPA-48, et RB-01-16 pour l'export) |
+| Modifier le nom, la description ou le système de jeu, archiver, désarchiver, supprimer, restaurer ou exporter l'espace | `OWNER` seul (R-SPA-48, et RB-01-16 pour l'export) |
 
 Au MVP, un joueur et un invité lisent sans rien écrire. Après le MVP, un invité pourra écrire ses
 propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
@@ -220,7 +220,7 @@ propres notes de session `PLAYER_PRIVATE`, et rien d'autre. La
 | En corbeille | Introuvable pour tous. Seul le propriétaire le retrouve, dans la restauration, pendant 30 jours |
 | Personnel | Un seul membre, son propriétaire. Ni invité, ni invitation, ni session |
 
-Restaurer un espace est un use case à part, dans spaces : il ne passe pas par `ISpaceAccess`, qui
+Restaurer un espace est un use case à part, dans espaces : il ne passe pas par `ISpaceAccess`, qui
 ignore la corbeille. Un document en corbeille est introuvable de la même façon, sauf pour le MJ qui le
 restaure ; là, `ISpaceAccess` s'applique, et un espace archivé refuse la restauration.
 
@@ -241,7 +241,8 @@ Le handler vérifie donc la visibilité avant l'action. Un joueur qui veut modif
 `GM_ONLY` reçoit `404`, pas `403`.
 
 Un lien d'invitation qui ne sert pas donne toujours la même réponse, quelle que soit la cause, sans nommer
-l'espace (RB-09-08, RB-11-09).
+l'espace (RB-09-08, RB-11-09). L'accès existant se vérifie avant l'état du lien : une personne dont l'accès est encore
+valide entre par un lien expiré, épuisé, révoqué ou d'un espace archivé (RB-11-06, RB-09-03).
 
 ## Les listes
 
@@ -254,7 +255,7 @@ ses compteurs ignorent aussi les éléments cachés.
 - **Sans espace unique**, comme « mes espaces » ou le tableau de bord : la requête part des
   appartenances de l'appelant, dans la feature espaces ; le tableau de bord y ajoute ses accès invités en cours,
   reliés à son compte (RB-09-15). Une autre feature qui en a besoin demande les
-  espaces accessibles à un port de spaces. Ces use cases forment une courte liste fermée.
+  espaces accessibles à un port de la feature espaces. Ces use cases forment une courte liste fermée.
 
 Un test d'architecture, à écrire avec le code, vérifiera que tout autre use case portant sur un espace
 appelle le port.
@@ -269,7 +270,8 @@ d'un identifiant absent.
 | Non-membre, ressource d'un autre espace | `404` |
 | Membre de deux espaces, document de l'un demandé par la route de l'autre | `404` |
 | Membre retiré, ou invité révoqué ou expiré | `404` |
-| Invité, autre session, dossier ou fiche de l'espace | `404` |
+| Invité, autre session ou dossier de l'espace | `404` |
+| Joueur membre ou invité, lecture de l'espace | `200`, avec le nom et le type, sans la description ni le système de jeu |
 | Invité converti sans appartenance active, hors de sa session | `404` |
 | Ancien invité devenu membre puis retiré, sa session encore dans ses 24 heures | `404` |
 | Invité refusé comme membre, sa session avant l'échéance | `200` |

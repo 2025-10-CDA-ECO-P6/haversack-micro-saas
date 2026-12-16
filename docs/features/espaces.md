@@ -42,9 +42,10 @@ Aucune route n'existe encore. Elles seront listées ici avec le code, au format 
 
 ## Réglages
 
-Aucun réglage n'existe encore. Les règles en demandent sept, à créer avec le code : le nombre d'espaces, le
+Aucun réglage n'existe encore. Les règles en demandent huit, à créer avec le code : le nombre d'espaces, le
 nombre de joueurs et le volume de fichiers de l'offre gratuite, la durée de la corbeille, la durée de grâce d'un
-invité, le délai d'effacement de son nom et celui de ses journaux. Leurs valeurs sont dans [les règles](espaces/regles.md).
+invité, le délai d'effacement de son nom et celui de ses journaux, et le débit d'ouverture des liens. Leurs valeurs
+sont dans [les règles](espaces/regles.md).
 
 ## Tests
 
@@ -58,3 +59,6 @@ cas d'accès direct par identifiant dans
 - [0002](../decisions/0002-les-evenements-apres-le-commit-sans-outbox.md) : un événement peut se perdre, un
   passage régulier rattrape ses effets.
 - [0004](../decisions/0004-la-propriete-est-dans-la-requete.md) : ce que l'appelant ne peut pas voir répond `404`.
+- [1004](../decisions/1004-l-acces-passe-par-l-espace.md) : l'accès à un contenu passe par son espace ; elle
+  étend 0004.
+- [1006](../decisions/1006-un-invite-n-est-pas-un-compte.md) : un invité est reconnu par un cookie à lui, sans compte.

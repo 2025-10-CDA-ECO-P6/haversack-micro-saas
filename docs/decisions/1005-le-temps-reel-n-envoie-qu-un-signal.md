@@ -25,7 +25,8 @@ connexion habituel à un flux.
   tout jeton dans l'adresse.
 - L'accès est vérifié à l'ouverture et à chaque envoi.
 - Son code est dans la feature sessions. Elle reçoit les événements des autres features, puis prévient le canal.
-- Les clients relisent aussi la vue à intervalle régulier. Le canal accélère, il ne garantit pas.
+- Les clients relisent aussi la vue à intervalle régulier, sauf dans un onglet caché, et au retour sur l'onglet. Le
+  canal accélère, il ne garantit pas.
 - Un réglage ferme le canal, et la relecture prend alors le relais.
 
 Rien n'est codé. Les valeurs de départ sont dans [les réglages](../architecture/temps-reel.md#les-réglages), et les

@@ -3,7 +3,7 @@
 Copier ce modèle pour chaque entretien, dans `comptes-rendus/AAAA-MM-JJ-<profil>.md`.
 
 **Ce dossier n'est ni dans Git, ni sur le site** : le dépôt est public, et un compte rendu contient les paroles d'une
-personne. Un pseudonyme suffit. Seule la [synthèse](README.md), sans nom, est partagée.
+personne. Un pseudonyme suffit. Seule la [synthèse](README.md) est partagée, sans nom, ni pseudonyme, ni citation.
 
 ```markdown
 # Interview — [Prénom ou pseudonyme] — [Date]
@@ -32,11 +32,11 @@ personne. Un pseudonyme suffit. Seule la [synthèse](README.md), sans nom, est p
 
 > "[Citation exacte]" — contexte : [ce qui a été demandé]
 
-## Hypothèses validées
+## Hypothèses éclairées
 
 | Hypothèse | Statut | Justification |
 |---|---|---|
-| [Hypothèse issue du top 10] | Validée / Invalidée / Non tranchée | [Ce que l'interviewé a dit] |
+| [Hypothèse issue du top 10] | Appuyée / Contredite / Non tranchée | [Ce que l'interviewé a dit] |
 
 ## Angles morts révélés
 

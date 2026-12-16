@@ -19,15 +19,15 @@ dans les pages du dossier.
 
 ## Ce que cela apporte
 
-Une personne qui a accès à un espace y retrouve un document en tapant une partie de son titre. Elle
-peut garder un seul type. Le MJ cherche dans tout l'espace, sauf les documents privés des joueurs ; un
-joueur cherche dans ce qui lui est visible. Pendant une session, les documents liés à la séance
-viennent en tête pour le MJ.
+Une personne qui a accès à un espace y retrouve un document en tapant une partie de son titre. Le MJ
+cherche dans tout l'espace, sauf les documents privés des joueurs, et peut garder un seul type ; un joueur
+cherche dans ce qui lui est visible. Pendant une session, les documents liés à la séance viennent en tête pour
+le MJ.
 
 ## Fonctionnement
 
-La recherche ne possède aucune donnée. Son service demande à spaces ce que l'appelant peut faire dans
-l'espace, à sessions les documents liés à la séance, puis à library les titres qui correspondent et
+La recherche ne possède aucune donnée. Son service demande à la feature espaces ce que l'appelant peut faire dans
+l'espace, à sessions les documents liés à la séance, puis à bibliothèque les titres qui correspondent et
 que l'appelant peut voir. C'est une lecture sans état à protéger, donc la forme simple
 ([formes](../architecture/formes-d-une-feature.md)). Les refus suivent
 [l'accès aux espaces](../architecture/acces-aux-espaces.md).

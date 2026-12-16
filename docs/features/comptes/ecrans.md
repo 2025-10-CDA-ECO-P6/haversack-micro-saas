@@ -184,7 +184,11 @@ Ce que disent les conséquences :
 
 - vos espaces et tout leur contenu, images comprises, sont supprimés aussitôt et sans corbeille, pour vous et
   pour leurs membres ;
+- une copie peut rester 30 jours au plus dans nos sauvegardes, puis disparaît ; un lien mène à la
+  [politique de confidentialité](../../reference/dossier-projet/rgpd/public/politique-confidentialite.md) ;
 - un e-mail de confirmation part vers votre adresse.
+
+Le texte sur les sauvegardes est à valider par le juriste.
 
 Après le MVP, quand un joueur pourra écrire, elles diront aussi :
 

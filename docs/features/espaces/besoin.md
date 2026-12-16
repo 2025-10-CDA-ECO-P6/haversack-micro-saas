@@ -48,7 +48,8 @@ propriétaire ou membre, et il passe de l'un à l'autre.
 
 ### Modifier, archiver, supprimer, restaurer
 
-- **Modifier** le nom et la description se fait dans les paramètres de l'espace, par son propriétaire (R-SPA-48).
+- **Modifier** le nom, la description et le système de jeu se fait dans les paramètres de l'espace, par son
+  propriétaire (R-SPA-48).
 - **Archiver** met un espace de côté. Il se lit encore, ne se modifie plus, et ne compte plus dans la limite.
   Il faut d'abord clore la session en cours. Le propriétaire peut encore y retirer un accès (R-SPA-10), et
   désarchiver à tout moment, si la limite le permet.
@@ -187,12 +188,14 @@ membres, qui s'ouvre depuis les paramètres.
 
 **Exceptions**
 
-- **E1 — Joueur déjà membre** : le lien ouvre simplement l'espace, sans doublon.
-- **E2 — Invitation expirée** : elle ne se réactive pas. Le MJ en crée une autre.
-- **E3 — Espace archivé** : ses liens ne servent plus tant qu'il est archivé. Ses membres le lisent encore, et le
-  MJ peut encore en retirer un ou révoquer un lien. Les liens d'un espace en corbeille ne servent plus non plus, et
-  personne ne le lit.
-- **E4 — Limite de 6 joueurs atteinte** : le lien n'ouvre rien, et une demande ne peut pas être acceptée (RB-09-21).
+- **E1 — Joueur déjà membre** : le lien ouvre simplement l'espace, sans doublon, même expiré, épuisé, révoqué ou d'un espace archivé
+  (RB-11-06).
+- **E2 — Invitation expirée** : elle ne donne plus aucun nouvel accès, et ne se réactive pas. Le MJ en crée une autre.
+- **E3 — Espace archivé** : ses liens ne font entrer aucune nouvelle personne tant qu'il est archivé. Ses membres le lisent
+  encore, et le MJ peut encore en retirer un ou révoquer un lien. Les liens d'un espace en corbeille ne servent plus
+  non plus, et personne ne le lit.
+- **E4 — Limite de 6 joueurs atteinte** : le lien n'ouvre rien à un nouveau joueur, et une demande ne peut pas être
+  acceptée (RB-09-21).
 - **E5 — Membre retiré** : un lien créé avant son retrait ne le fait pas revenir. Il lui en faut un
   nouveau (R-SPA-25).
 - **E6 — Ancien invité refusé** : il ne devient pas membre, mais garde sa session jusqu'à l'échéance (R-SPA-51).
@@ -249,7 +252,7 @@ flowchart TD
     Ouvre -->|Sans compte| Compte[Création du compte, UC-10]
     Compte --> Place
     Ouvre -->|Déjà membre| E1[L'espace s'ouvre<br/>aucun doublon]
-    Ouvre -->|Lien refusé| Mort[Ce lien n'est pas utilisable<br/>E2, E3 et E5]
+    Ouvre -->|Lien refusé, sans être membre| Mort[Ce lien n'est pas utilisable<br/>E2, E3 et E5]
 
     Membres -->|Révoquer| Rev[Confirmation<br/>US-11-02]
     Rev --> Revoquee[Invitation REVOKED]

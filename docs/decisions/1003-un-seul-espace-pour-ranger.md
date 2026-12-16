@@ -20,7 +20,8 @@ disparaît-il ?
 - Tout contenu appartient à **un espace**, et un seul.
 - Un espace est `PERSONAL`, `CAMPAIGN` ou `ONE_SHOT`. C'est le même objet, avec des règles selon son type.
 - Chaque compte a un seul espace personnel. Il n'a ni joueur, ni invitation, ni session.
-- L'espace a un propriétaire. Le document n'en a pas : il a un auteur, et suit le sort de son espace.
+- L'espace a un propriétaire. Le document n'en a pas : il a un auteur, et suit le sort de son espace. Seule
+  exception, après le MVP : un document `PLAYER_PRIVATE`, qui suit son auteur (R-SPA-03).
 
 Rien n'est codé. Les tests du domaine de spaces tiendront ces règles, écrites dans
 [la feature espaces](../features/espaces/regles.md).
@@ -34,7 +35,7 @@ Rien n'est codé. Les tests du domaine de spaces tiendront ces règles, écrites
 
 ## Conséquences
 
-- Les droits, la corbeille, l'import et l'effacement n'ont qu'une règle : celle de l'espace.
+- Les droits, la corbeille, l'import et l'effacement n'ont qu'une règle, celle de l'espace, hors cette exception.
 - Plusieurs gestes doivent vérifier le type de l'espace, comme inviter ou lancer une session.
 - Passer un document d'un espace à un autre n'est pas un simple rangement : ses lecteurs changent.
 

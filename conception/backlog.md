@@ -12,8 +12,8 @@ mesurer de nouveau**. On mesure avant d'améliorer : après, la comparaison n'es
 |---|---|---|---|
 | 1. Un document en ligne | Se connecter, créer et ouvrir une campagne, y écrire un document, le retrouver et le modifier | P1 compresser ; P4 un budget par écran ; P5 matériel ancien | Oui |
 | 2. Des images | Ajouter une image à un document, et la relire | P2 taille utile ; P3 ne pas retélécharger | Oui |
-| 3. En production | Mettre ces deux tranches en ligne sur le serveur à domicile, pour quelques testeurs, et choisir la taille de la machine d'OVH par un essai de charge | P6 une seule machine, sur mesure | Oui |
-| 4. Sans compte | Préparer dans le navigateur, exporter un espace, puis passer au compte | Le budget s'applique aux nouveaux écrans | Si le temps le permet |
+| 3. En production | Mettre ces deux tranches en ligne sur le serveur à domicile, pour quelques testeurs avec des données d'essai, et choisir la taille de la machine d'OVH par un essai de charge | P6 une seule machine, sur mesure | Oui |
+| 4. Sans compte | Préparer dans le navigateur, exporter un espace, passer au compte, et pouvoir supprimer ce compte | Le budget s'applique aux nouveaux écrans | Si le temps le permet |
 | 5. La partie | Mener une session, avec sa vue et ses notes, en ligne et sans compte | Le budget de la vue session | Non |
 | 6. Les joueurs | Après la [décision marché](../docs/reference/dossier-projet/note-de-cadrage.md#points-de-décision) : partager, inviter, mettre à jour en direct | Une session calme (NFR-ECO-04) | Non |
 
@@ -35,20 +35,24 @@ Comment passer d'une idée à un ticket prêt est dans
 
 ### À savoir avant les sprints 2 et 3
 
-- **Sprint 2** : une image s'envoie par l'API (R-LIB-53), et sa version réduite ne compte pas dans les 500 Mo (R-LIB-55).
-  La façon de la réduire se choisit avec le ticket.
+- **Sprint 2** : une image s'envoie par l'API, qui la contrôle pendant l'envoi et l'affiche aussitôt (R-LIB-53). La
+  feature [fichiers](../docs/features/fichiers.md) doit encore apprendre ce contrôle immédiat. La version réduite est
+  faite sur le serveur et ne compte pas dans les 500 Mo (R-LIB-55). La façon de la faire se choisit avec le ticket.
 - **Sprint 3** : faire d'abord le ticket de la [mesure d'usage](vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp),
   avant les premiers testeurs. Il porte la préparation (R-LIB-46) ; la vue session (R-SES-31) et le partage (R-SES-36)
   viennent avec leur sprint. Les compteurs ont leur propre feature, `usage`, à concevoir avec ce ticket. Un compte créé sans
   passer par le mode local est compté à part.
 - **Sprint 3** : régler les comptes avant d'ouvrir, dans un ticket : durée d'une connexion (R-ACC-19), mot de passe
   (R-ACC-20, R-ACC-21).
+- **Sprint 3** : les testeurs n'ont pas d'écran d'inscription. Le porteur crée leurs comptes, remet un mot de passe
+  oublié et supprime les comptes, par l'API. Ils n'ont que des données d'essai, et aucun e-mail n'est nécessaire.
 - **Page d'accueil** : la produire en fichiers fixes demande d'abord de prouver une autre protection contre les scripts
   ([1007](../docs/decisions/1007-angular-pour-les-deux-apps.md)).
 - **Sprint 3** : décrire le serveur à domicile (modèle, année, processeur, mémoire), prévoir un wattmètre et un nom de
   domaine ([points ouverts](../docs/reference/dossier-projet/points-ouverts.md)). Les [précautions](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) sont dans la vue de
   déploiement. Le passage chez OVH et l'ouverture au public attendent
-  [le juriste](../docs/reference/dossier-projet/rgpd/cadrage-validation-pre-lancement-eu.md).
+  [le juriste](../docs/reference/dossier-projet/rgpd/cadrage-validation-pre-lancement-eu.md), comme la
+  [cohorte pilote](decouverte/plan-de-recrutement.md#la-cohorte-pilote).
 
 ## Sprint 1 — Un document en ligne
 
@@ -180,6 +184,6 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 | Espace personnel à l'écran, présentation de l'offre Pro | Seules les campagnes et les one-shots se voient |
 | Images | Sprint 2 |
 | Types, propriétés, tags, liens, modèles | Un document a un titre et du texte |
-| Corbeille, archivage, gestion des dossiers | Rien ne se supprime à l'écran, sauf par l'effacement du compte |
+| Corbeille, archivage, gestion des dossiers | Rien ne se supprime à l'écran ; l'effacement du compte passe par l'API |
 
 Une règle d'une de ces lignes reste « à coder » dans la page de sa feature.

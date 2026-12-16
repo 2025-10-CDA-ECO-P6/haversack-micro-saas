@@ -244,8 +244,9 @@ Thomas crée son compte (si pas encore fait) ou reprend une migration en attente
 Il renseigne e-mail et mot de passe, atteste avoir 16 ans ou plus (R-ACC-03), saisit le code reçu par e-mail, puis
 choisit son nom d'affichage. Le compte est créé, gratuit.
 
-L'application présente la **confirmation de migration** : les campagnes locales détectées (titres, volume estimé, date
-de création) sont listées. Thomas doit confirmer explicitement avant que la migration commence. Cet écran protège
+L'application présente la **confirmation de migration** : les espaces locaux détectés, espace personnel
+compris, sont listés avec leur titre, leur volume, leur date de dernière modification et leur historique de session
+(RB-10-04). Thomas doit confirmer explicitement avant que la migration commence. Cet écran protège
 contre l'appropriation accidentelle de données d'un tiers.
 
 Après confirmation, les campagnes sont importées **espace par espace, tout-ou-rien par espace**. En cas d'échec d'un espace, les données locales correspondantes sont conservées intégralement. Un rapport de rejets est présenté. Dès qu'un espace est confirmé en ligne, sa copie locale est effacée ; l'écran l'annonce avant et propose d'exporter (R-LOC-37). Si la copie locale a changé depuis un premier envoi, elle est gardée et Thomas en est averti (R-LOC-39).

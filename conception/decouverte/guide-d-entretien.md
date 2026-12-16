@@ -21,7 +21,10 @@
 
 ## 1. Objectif
 
-Les interviews cherchent à comprendre les **comportements actuels** des maîtres de jeu et des joueurs : comment ils préparent une campagne aujourd'hui, comment ils pilotent une session, comment ils partagent des informations avec leur groupe, et quels outils ils utilisent réellement. L'objectif est de valider ou d'invalider des hypothèses de conception déjà formulées — pas de découvrir le marché depuis zéro.
+Les interviews cherchent à comprendre les **comportements actuels** des maîtres de jeu et des joueurs : comment ils
+préparent une campagne aujourd'hui, comment ils pilotent une session, comment ils partagent des informations avec leur
+groupe, et quels outils ils utilisent réellement. L'objectif est d'éclairer des hypothèses de conception déjà
+formulées, que l'usage tranchera — pas de découvrir le marché depuis zéro.
 
 Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalités souhaitées, valider l'intérêt pour un produit inexistant, ou tester des maquettes. Les questions sur les préférences futures ("est-ce que vous utiliseriez...") sont à éviter. On s'intéresse aux habitudes réelles, aux frictions vécues et aux contournements inventés.
 
@@ -44,7 +47,8 @@ Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalit�
 ### MJ convention / one-shot (animateur régulier)
 
 - **Nombre recommandé** : 3 interviews
-- **Critères** : anime des one-shots en convention ou soirées découverte, rejouent les mêmes scénarios avec des groupes différents, catalogue de scénarios existant
+- **Critères** : anime des one-shots en convention ou soirées découverte, rejoue les mêmes scénarios avec des groupes
+  différents, catalogue de scénarios existant
 - **Où les trouver** : associations JDR locales, conventions (Toulouse Game Show, Paris Est Ludique, Octogônes), réseaux d'animateurs bénévoles
 
 ### Joueur régulier (avec compte ou habitudes numériques)
@@ -78,7 +82,8 @@ Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalit�
 - Racontez-moi comment se passe concrètement le début d'une session pour vous : qu'est-ce que vous avez ouvert devant vous, sur quoi vous appuyez-vous ? [MJ expérimenté, MJ débutant]
 - Pendant une session, combien de fois vous interrompez-vous pour chercher quelque chose ? Qu'est-ce que vous cherchez le plus souvent ? [MJ expérimenté]
 - Qu'est-ce qui se passe quand les joueurs font quelque chose que vous n'aviez pas prévu — vous créez un PNJ improvisé, un lieu, un indice ? Comment vous le notez à ce moment-là ? [MJ expérimenté, MJ débutant]
-- En pleine session, si vous aviez besoin d'accéder à une fiche PNJ ou une description de lieu préparée, combien de temps vous mettez à la retrouver dans votre organisation actuelle ? [MJ expérimenté, MJ débutant]
+- La dernière fois que vous avez cherché une fiche PNJ ou un lieu préparé en pleine session, combien de temps
+  avez-vous mis à le retrouver ? [MJ expérimenté, MJ débutant]
 - Pendant une partie, est-ce qu'il vous arrive de devoir quitter votre système de notes principal pour chercher un détail ailleurs — papier, autre onglet, mémoire ? Racontez un exemple. [MJ expérimenté, MJ débutant]
 - Après une session, que faites-vous de vos notes de session — les relisez-vous avant la session suivante ? Où les rangez-vous ? [MJ expérimenté, MJ débutant]
 - Avez-vous déjà cherché dans des notes de sessions passées une information précise — du type "dans quelle session est-ce qu'on a mentionné ce PNJ" ? Comment vous faites ça aujourd'hui ? [MJ expérimenté, Nadia - profil occasionnel]
@@ -99,7 +104,8 @@ Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalit�
 - En tant que joueur, quand votre MJ partage un document ou un lien, qu'est-ce qui vous donne envie de l'ouvrir ou non ? [Joueur régulier, Joueur occasionnel]
 - Est-ce que vous accédez aux informations de campagne depuis votre téléphone ou plutôt depuis un ordinateur ? [Joueur régulier, Joueur occasionnel]
 - Avez-vous déjà eu besoin d'accéder à une fiche de personnage ou à des notes de campagne entre deux sessions ? Comment vous faites ça ? [Joueur régulier]
-- Dans un one-shot en convention, est-ce que vous auriez envie de recevoir des informations en direct sur votre téléphone pendant la partie ? Qu'est-ce que ça changerait ? [Joueur occasionnel, MJ convention]
+- Racontez la dernière partie en convention où une information est passée par un téléphone. Comment cela s'est passé ?
+  [Joueur occasionnel, MJ convention]
 
 ### Réutilisation de contenu
 
@@ -113,16 +119,20 @@ Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalit�
 
 - Avez-vous peur de perdre vos notes de campagne ? Est-ce que ça vous est déjà arrivé ? [tous MJ]
 - Est-ce que vous préparez vos sessions depuis plusieurs appareils ou depuis un seul ? [MJ expérimenté, MJ débutant]
-- Si un outil conservait vos données uniquement dans votre navigateur — sans compte, sans serveur — et vous proposait une sauvegarde manuelle, est-ce que ce serait suffisant pour commencer à l'utiliser ? Qu'est-ce qui vous ferait douter ? [MJ débutant, Nadia - profil occasionnel]
+- La dernière fois que vous avez essayé un outil sans créer de compte, comment cela s'est passé ? Saviez-vous où
+  étaient vos données ? [MJ débutant, Nadia - profil occasionnel]
 - À quel moment vous dites-vous "il faut que je crée un compte" pour un outil — qu'est-ce qui déclenche ce moment ? [tous MJ]
-- Si vous utilisiez un outil depuis plusieurs semaines et que quelqu'un vous proposait de synchroniser vos données dans le cloud, quel serait votre premier réflexe ? [MJ expérimenté, MJ débutant]
+- La dernière fois qu'un outil vous a proposé d'enregistrer vos données en ligne, qu'avez-vous fait ? Pourquoi ? [MJ
+  expérimenté, MJ débutant]
 
 ### Onboarding et premier lancement
 
 - Quand vous essayez un nouvel outil, qu'est-ce qui fait que vous l'abandonnez dans les premières heures ? [tous MJ]
 - Avez-vous déjà adopté un outil pour votre préparation JDR et ensuite l'avez abandonné ? Pourquoi ? [MJ expérimenté]
-- Combien de temps seriez-vous prêt à passer à configurer un outil avant de pouvoir créer votre première note ? [tous MJ]
-- Si un outil vous proposait 4 dossiers par défaut à la création d'une campagne — "Personnages", "Scénarios", "Joueurs", "Notes" — est-ce que ça vous aiderait ou est-ce que vous préféreriez partir d'une page vide ? [MJ expérimenté, MJ débutant]
+- La dernière fois que vous avez essayé un outil de notes, combien de temps l'avez-vous réglé avant d'écrire votre
+  première note ? [tous MJ]
+- Quand un outil vous a donné des dossiers tout prêts, qu'en avez-vous fait : gardés, renommés, supprimés ? [MJ
+  expérimenté, MJ débutant]
 - Avez-vous déjà été convaincu d'essayer un outil par votre MJ ou par un joueur de votre groupe ? Qu'est-ce qui vous a décidé ? [Joueur régulier, Joueur occasionnel]
 
 ---
@@ -131,42 +141,62 @@ Ce que ces interviews ne cherchent pas : recueillir des listes de fonctionnalit�
 
 Piliers critiques — Hypothèses et questions structurantes.
 
-Les cinq hypothèses du MVP (H1 à H5, vision §2.3) doivent être validées par cette campagne d'entretiens ; leur statut se suit dans [les résultats](entretiens/README.md#synthèse-des-hypothèses-de-la-vision). Cette section détaille les deux piliers que portent H1 (préparation sans friction) et H2 (vue session) : pour chacun, l'hypothèse exacte, les questions à poser, et le signal attendu en réponse.
+Les cinq hypothèses du MVP (H1 à H5, vision §2.3) sont éclairées par cette campagne d'entretiens, et tranchées par les
+seuils mesurés ensuite sur la cohorte ; leur statut se suit dans [les
+résultats](entretiens/README.md#synthèse-des-hypothèses-de-la-vision). Cette section détaille les deux piliers que
+portent H1 (préparation sans friction) et H2 (vue session) : pour chacun, l'hypothèse exacte, les questions à poser,
+et le signal attendu en réponse.
 
 ### Pilier 1 — Préparation sans friction
 
-**Hypothèse** : (à valider) Un MJ peut créer une campagne structurée et y retrouver ses informations sans friction d'onboarding — spécifiquement, sans compte obligatoire au démarrage, en utilisant les données locales du navigateur comme point d'entrée naturel.
+**Hypothèse H1** : Un MJ peut créer un espace structuré et y retrouver ses informations sans friction d'onboarding
+(pas de compte obligatoire au démarrage).
 
 **Questions structurantes** :
 - Quand vous essayez un nouvel outil, qu'est-ce qui fait que vous l'abandonnez dans les premières heures ? [§3.7 Onboarding et premier lancement — cible MJ débutant, MJ casual]
-- Combien de temps seriez-vous prêt à passer à configurer un outil avant de pouvoir créer votre première note ? [§3.7 Onboarding et premier lancement]
+- La dernière fois que vous avez essayé un outil de notes, combien de temps l'avez-vous réglé avant d'écrire votre
+  première note ? [§3.7 Onboarding et premier lancement]
 - À quel moment vous dites-vous "il faut que je crée un compte" pour un outil — qu'est-ce qui déclenche ce moment ? [§3.6 Mode hors-ligne vs cloud — top 10 #1]
-- Si un outil conservait vos données uniquement dans votre navigateur sans compte, est-ce que ce serait suffisant pour commencer à l'utiliser ? Qu'est-ce qui vous ferait douter ? [§3.6 Mode hors-ligne vs cloud — top 10 #10]
-- Si un outil vous proposait 4 dossiers par défaut à la création d'une campagne — "Personnages", "Scénarios", "Joueurs", "Notes" — est-ce que ça vous aiderait ou est-ce que vous préféreriez partir d'une page vide ? [§3.7 Onboarding et premier lancement]
+- La dernière fois que vous avez essayé un outil sans créer de compte, comment cela s'est passé ? Saviez-vous où
+  étaient vos données ? [§3.6 Mode hors-ligne vs cloud — top 10 #10]
+- Quand un outil vous a donné des dossiers tout prêts, qu'en avez-vous fait : gardés, renommés, supprimés ? [§3.7
+  Onboarding et premier lancement]
 
 **Signaux** : attendus en réponse
-- ✅ **Pilier validé si** : le MJ accepte de commencer sans compte — soit immédiatement, soit après 10-15 minutes d'utilisation ; le temps de configuration initial (structure des dossiers) ne dépasse pas 5 minutes ; les dossiers par défaut aident plus qu'ils ne bloquent.
-- ❌ **Pilier invalidé si** : le MJ exige un compte obligatoire pour se sentir en sécurité ; la friction d'onboarding est présente au-delà de 15 minutes ; la peur de perdre les données locales est un frein majeur non résolvable par un simple rappel visuel.
+- ✅ **Pilier appuyé si** : le MJ a déjà commencé un outil sans compte sans en être gêné, ou a renoncé devant une
+  inscription ; le réglage de son dernier outil ne lui a pas pris plus de 5 minutes, ou l'a découragé ; des dossiers
+  tout prêts l'ont aidé plus que bloqué.
+- ❌ **Pilier contredit si** : le MJ raconte avoir cherché un compte pour se sentir en sécurité ; avoir perdu des
+  données gardées sur un appareil l'a fait abandonner un outil.
 - ⚠️ **Non tranchée si** : les réponses sont mitigées ou contradictoires entre MJ débutant et MJ expérimenté — dans ce cas, le profil le plus exigeant dicte l'ajustement.
 
 ---
 
 ### Pilier 2 — Vue session avec valeur réelle en partie
 
-**Hypothèse** : (à valider) La vue session apporte une valeur réelle pendant une partie — réduction mesurable du temps de recherche, accès fluide au contenu préparé, capacité de création à la volée sans rupture.
+**Hypothèse H2** : La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche,
+accès au contenu préparé, création à la volée.
 
 **Questions structurantes** :
 - Racontez-moi comment se passe concrètement le début d'une session pour vous : qu'est-ce que vous avez ouvert devant vous, sur quoi vous appuyez-vous ? [§3.2 Conduite de session]
-- Pendant une session, combien de fois vous interrompez-vous pour chercher quelque chose ? Qu'est-ce que vous cherchez le plus souvent ? [§3.2 Conduite de session — top 10 #7]
+- Pendant une session, combien de fois vous interrompez-vous pour chercher quelque chose ? Qu'est-ce que vous cherchez
+  le plus souvent ? [§3.2 Conduite de session]
 - Qu'est-ce qui se passe quand les joueurs font quelque chose que vous n'aviez pas prévu — vous créez un PNJ improvisé, un lieu, un indice ? Comment vous le notez à ce moment-là ? [§3.2 Conduite de session — top 10 #7]
-- En pleine session, si vous aviez besoin d'accéder à une fiche PNJ ou une description de lieu préparée, combien de temps vous mettez à la retrouver dans votre organisation actuelle ? [MJ expérimenté, MJ débutant]
+- La dernière fois que vous avez cherché une fiche PNJ ou un lieu préparé en pleine session, combien de temps
+  avez-vous mis à le retrouver ? [MJ expérimenté, MJ débutant]
 - Pendant une partie, est-ce qu'il vous arrive de devoir quitter votre système de notes principal pour chercher un détail ailleurs — papier, autre onglet, mémoire ? Racontez un exemple. [MJ expérimenté, MJ débutant]
 - Sur quoi consultez-vous vos notes pendant une partie : ordinateur, tablette, téléphone, papier ? [§3.2 Conduite de session]
 
 **Signaux** : attendus en réponse
-- ✅ **Pilier validé si** : le MJ interrompt la session **plus de 2 fois** pour chercher une information ; le temps de recherche moyen dépasse **30 secondes** ; il existe actuellement des tâches de création à la volée (PNJ, lieux) qui **cassent le rythme** de jeu ; l'accès au contenu préparé est fragmenté (plusieurs outils/emplacements) ; le MJ reconnaît que centraliser cet accès serait une amélioration directe.
-- ❌ **Pilier invalidé si** : le MJ ne rencontre jamais d'interruption pour chercher (organisation déjà très efficace) ; la création à la volée est rapide et n'interfère pas avec le rythme ; tous les contenus sont déjà centralisés et accessibles d'un seul clic.
-- ⚠️ **Non tranchée si** : le problème existe mais est marginal (< 2 interruptions par session) ; le MJ n'est pas convaincu qu'une vue dédiée changerait son flux actuel.
+- ✅ **Pilier appuyé si** : le MJ interrompt la session **plus de 2 fois** pour chercher une information ; le temps de
+  recherche moyen dépasse **30 secondes** ; il existe actuellement des tâches de création à la volée (PNJ, lieux) qui
+  **cassent le rythme** de jeu ; l'accès au contenu préparé est fragmenté (plusieurs outils/emplacements) ; le MJ a
+  déjà cherché à réunir ces contenus au même endroit.
+- ❌ **Pilier contredit si** : le MJ ne rencontre jamais d'interruption pour chercher (organisation déjà très
+  efficace) ; la création à la volée est rapide et n'interfère pas avec le rythme ; tous les contenus sont déjà
+  centralisés et accessibles d'un seul clic.
+- ⚠️ **Non tranchée si** : le problème existe mais est marginal (< 2 interruptions par session) ; le MJ n'a rien tenté
+  pour y remédier.
 
 ---
 
@@ -187,7 +217,7 @@ Les questions suivantes couvrent les incertitudes les plus critiques identifiée
 | 7 | Pendant une session, qu'est-ce qui se passe quand les joueurs font quelque chose que vous n'aviez pas prévu — comment vous le notez à ce moment-là ? | MJ expérimenté, MJ débutant (Émilie) | H : la création à la volée (UC-07) est un besoin fort pendant la session. Valide l'importance du panneau de création rapide. |
 | 8 | En tant que joueur, est-ce que vous accédez aux informations de campagne depuis votre téléphone ou plutôt depuis un ordinateur ? | Joueur régulier (Lucas), Joueur occasionnel | H : les joueurs accèdent depuis mobile. Si vrai, la vue joueur mobile est critique pour le MVP (UC-06, UC-09 — angle mort identifié). |
 | 9 | Avez-vous déjà essayé de partager un outil numérique avec votre groupe et rencontré des résistances ? Racontez. | MJ expérimenté, MJ débutant | H : l'obligation de création de compte côté joueur est le premier frein d'adoption. Valide ou invalide le choix "accès joueur sans compte" (UC-09 — octroi d'accès) et la valeur de la vue joueur une fois entré (UC-12 — vue joueur). |
-| 10 | Si un outil conservait vos données uniquement dans votre navigateur sans compte, est-ce que ce serait suffisant pour commencer à l'utiliser ? | MJ débutant, MJ occasionnelle (Nadia, Rémi) | H : le mode local sans compte réduit la friction d'onboarding. Si faux, il faut revoir le message de risque de perte de données ou proposer un export plus lisible dès le départ (UC-01). |
+| 10 | La dernière fois que vous avez essayé un outil sans créer de compte, comment cela s'est passé ? | MJ débutant, MJ occasionnelle (Nadia, Rémi) | H : le mode local sans compte réduit la friction d'onboarding. Si faux, il faut revoir le message de risque de perte de données ou proposer un export plus lisible dès le départ (UC-01). |
 
 ---
 
@@ -225,7 +255,7 @@ Les premières personnes disponibles (amis, famille) ont tendance à valider pou
 ## 7. Compte rendu et résultats
 
 Copier [le modèle de compte rendu](entretiens/modele-de-compte-rendu.md) pour chaque entretien, puis reporter
-l'essentiel, sans nom, dans [les résultats](entretiens/README.md).
+l'essentiel, sans nom, ni citation, ni pseudonyme, dans [les résultats](entretiens/README.md).
 
 ---
 
@@ -245,7 +275,7 @@ Questions relevées en rédigeant chaque use case, à glisser dans les entretien
 
 - Les MJ font-ils une séparation mentale claire entre "campagne" et "one-shot" ?
 - Sonia crée-t-elle une campagne pour chaque one-shot, ou pense-t-elle en termes de scénarios ?
-- L'archivage automatique du one-shot est-il perçu comme une aide ou une perte de contrôle ?
+- Que deviennent leurs notes une fois le one-shot joué ?
 - Le tableau de bord doit-il séparer "campagnes" et "one-shots", ou afficher tous les espaces ensemble ?
 - La présence implicite de l'espace personnel dans le tableau de bord est-elle perçue comme
   naturelle ou comme une entrée supplémentaire à expliquer ?
@@ -329,7 +359,7 @@ Questions relevées en rédigeant chaque use case, à glisser dans les entretien
 
 ### Interface
 
-- Comment présenter l'offre Pro, et à quel moment ? Aucun écran ne la montre aujourd'hui.
+- Comment présenter l'offre Pro, et à quel moment ? Aucune maquette ne la montre encore.
 - Les joueurs consultent-ils surtout depuis un téléphone ? La réponse fixe la priorité d'une vue mobile.
 - L'espace personnel est-il perçu comme naturel, ou faut-il l'expliquer ?
 - Un invité sans compte s'attend-il à retrouver ses notes à la session suivante ?

@@ -7,7 +7,7 @@ description: Comment les joueurs voient un partage sans recharger la page pendan
 # Temps réel
 
 **Rien de ce que décrit cette page n'est codé.** Le projet ne contient ni hub SignalR, ni flux, ni
-features sessions et library. La page fixe ce que le canal devra garantir.
+features sessions et bibliothèque. La page fixe ce que le canal devra garantir.
 
 En bref : pendant une session en cours, le serveur prévient les joueurs connectés que leur vue a
 changé, par exemple après un partage, et le MJ qu'un invité est entré. Le canal ne décide d'aucun
@@ -32,7 +32,7 @@ que son destinataire ne voit pas. Lors d'un retrait, il dit seulement que la vue
 ## Où vit le code
 
 Le code du canal est dans la feature sessions : il ne sert que pendant une session. Il n'écoute aucune autre
-feature. Les événements de spaces et de library arrivent à sessions, qui prévient le canal
+feature. Les événements d'espaces et de bibliothèque arrivent à sessions, qui prévient le canal
 ([événements reçus](../features/sessions/domaine.md#événements-reçus)).
 
 ## Le transport
@@ -79,11 +79,18 @@ sert à plusieurs personnes. Il n'ouvre jamais le canal.
 
 1. **À la connexion**, le serveur vérifie que l'appelant, joueur ou MJ, a accès à la session, par `ISpaceAccess`. Un
    invité ne se connecte qu'à la sienne. Sinon, la réponse est `404`.
-2. **À chaque envoi**, il reprend la décision pour chaque destinataire : son accès d'abord, puis la
-   visibilité du document. Il n'envoie rien à un groupe « tout l'espace » sans ce contrôle.
+2. **À chaque envoi**, il vérifie d'abord l'accès de chaque destinataire. Il n'envoie rien à un groupe « tout
+   l'espace » sans ce contrôle. Il regarde ensuite si le changement le concerne : la personne lisait le document
+   avant, ou le lit après. Seul un document qu'elle ne lisait pas et ne lit toujours pas ne lui vaut aucun signal.
 3. **Si l'accès a disparu**, il n'envoie rien et ferme la connexion.
 
-L'entrée d'un invité n'est annoncée qu'au MJ.
+| Changement | Qui reçoit le signal |
+|---|---|
+| Document partagé, ou partage retiré | Tous les joueurs connectés |
+| Document partagé modifié, mis en corbeille ou restauré | Tous les joueurs connectés |
+| Fiche privée MJ modifiée, mise en corbeille ou restaurée | Le joueur à qui elle est associée |
+| Document privé MJ qui n'est associé à personne | Aucun joueur |
+| Entrée d'un invité | Le MJ seul |
 
 Le droit vérifié à la connexion ne suffit pas : une connexion dure des heures, et l'accès peut être
 retiré entre-temps. Garder la réponse en mémoire aurait le même défaut.
@@ -99,7 +106,7 @@ sequenceDiagram
     actor MJ
     participant API as API (sessions)
     participant C as Canal temps réel
-    participant S as Port ISpaceAccess (spaces)
+    participant S as Port ISpaceAccess (espaces)
 
     J->>C: Ouvrir le canal de la session, avec son cookie
     C->>S: Accès à l'espace et à la session ?
@@ -115,15 +122,15 @@ sequenceDiagram
     MJ->>API: Partager un document
     API->>API: Enregistrer (commit)
     API-->>MJ: Succès
-    Note over API: library annonce le changement à sessions
+    Note over API: bibliothèque annonce le changement à sessions
     API->>C: La visibilité a changé
     loop Pour chaque connexion
         C->>S: Accès toujours valide ?
-        alt Accès valide et changement qui le concerne
+        alt Accès valide, et il lisait le document avant ou le lit après
             C-->>J: Signal : la vue a changé
             J->>API: Relire la vue joueur
             API-->>J: Documents visibles pour ce joueur
-        else Changement qui ne le concerne pas
+        else Document qu'il ne lisait pas et ne lit toujours pas
             C->>C: Ne rien envoyer
         else Accès retiré
             C--xJ: Fermer la connexion
@@ -146,6 +153,7 @@ garantit pas :
 - Le client lit sa vue, joueur ou MJ, après chaque connexion et chaque reconnexion.
 - Il la relit aussi à intervalle régulier, pour rattraper un signal perdu sans coupure.
   Sa valeur de départ est dans [les réglages](#les-réglages).
+- Dans un onglet caché, il ne relit rien. Il relit la vue une fois au retour sur l'onglet.
 - Un document retiré qui resterait affiché est déjà refusé par l'API.
 
 Une panne du canal n'interrompt pas la session : le MJ continue de partager par l'API (NFR-PERF-03,
@@ -160,7 +168,7 @@ dans [les exigences](../reference/exigences.md)).
 | Session du compte terminée, ou jeton expiré | La connexion est fermée ; le client s'identifie de nouveau |
 | Espace mis en corbeille | Comme une perte d'accès |
 
-La révocation déclenche la coupure immédiate, par un événement de spaces que reçoit sessions. Comme un événement peut
+La révocation déclenche la coupure immédiate, par un événement d'espaces que reçoit sessions. Comme un événement peut
 se perdre, deux contrôles le complètent : celui de chaque envoi, et un passage régulier qui ferme les connexions dont
 l'accès n'est plus valide ([les réglages](#les-réglages) en donnent l'intervalle). Ce passage ferme aussi celles d'une
 session close dont l'événement s'est perdu.
@@ -189,6 +197,10 @@ Chaque connexion ouverte occupe de la mémoire et une connexion réseau pendant 
 plusieurs heures. Le repli consiste à fermer le canal et à laisser le client relire la vue à
 intervalle régulier. Les droits ne changent pas, seul le délai d'affichage augmente.
 
+Canal ouvert, la relecture normale toutes les 2 minutes fait 30 requêtes par heure et laisse de la place aux
+reconnexions, sous les 60 de NFR-ECO-04 ([exigences](../reference/exigences.md)). Une relecture par minute les
+atteindrait à elle seule. Le repli, plus rapide, n'est pas soumis à cette limite.
+
 Le repli est d'abord manuel : un réglage de l'API ferme le canal, et le même réglage le rouvre. Aucun seuil ne le
 déclenche. Le coût se mesure par session concurrente.
 
@@ -208,8 +220,8 @@ Ces valeurs de départ sont à mesurer pendant de vraies séances.
 |---|---|---|
 | Maintien | 15 secondes | Le temps entre deux messages qui gardent la connexion ouverte |
 | Contrôle des accès | 1 minute | Le temps entre deux passages qui ferment les connexions sans accès |
-| Relecture normale | 1 minute | Le temps entre deux relectures de la vue, quand le canal est ouvert |
-| Relecture de repli | 10 secondes | Le temps entre deux relectures de la vue, quand le canal est fermé |
+| Relecture normale | 2 minutes | Le temps entre deux relectures de la vue, quand le canal est ouvert et l'onglet visible |
+| Relecture de repli | 10 secondes | Le temps entre deux relectures de la vue, quand le canal est fermé et l'onglet visible |
 | Repli | Inactif | Ferme le canal et laisse la relecture prendre le relais |
 
 ## Les cas à tester
@@ -220,9 +232,12 @@ Ces valeurs de départ sont à mesurer pendant de vraies séances.
 | Connexion avec le jeton dans l'URL | Refusée |
 | Connexion demandée depuis une autre origine | Refusée, même avec un cookie valide |
 | Partage d'un document | Chaque joueur connecté reçoit le signal, et sa relecture montre le document |
-| Retrait du partage | Le signal part sans identifiant ni titre, et la relecture ne montre plus le document |
+| Retrait du partage | Chaque joueur connecté reçoit le signal, sans identifiant ni titre, et sa relecture ne montre plus le document |
+| Document partagé mis en corbeille | De même |
 | Nouvel invité | Le MJ connecté reçoit le signal, les joueurs ne reçoivent rien |
 | Document épinglé, partagé ou non | Rien n'est envoyé aux joueurs |
+| Onglet caché pendant une heure, horloge simulée | Aucune relecture ; une seule au retour |
+| Session calme pendant une heure, horloge simulée | 60 requêtes au plus (NFR-ECO-04) |
 | Fiche `GM_ONLY` modifiée | Seul le joueur associé reçoit le signal |
 | Accès invité révoqué pendant la session | La connexion est coupée, aucun envoi ne suit |
 | Même cas, événement de révocation perdu | Aucun envoi ne suit, et le passage régulier coupe la connexion |

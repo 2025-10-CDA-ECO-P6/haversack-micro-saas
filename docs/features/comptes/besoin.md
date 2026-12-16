@@ -62,9 +62,10 @@ Le compte répond à un besoin concret. Il n'est jamais imposé au démarrage.
 | Nouveau compte, sans donnée locale | La création d'une campagne, sans écran de bienvenue |
 | Nouveau compte, avec des données locales | La confirmation de migration, puis le tableau de bord |
 | Nouveau compte, depuis un lien d'espace | L'espace qui l'invite (A3) |
-| Nouveau compte, depuis un accès invité | La session qu'elle suivait |
+| Nouveau compte, depuis l'écran d'un lien de session | La session, avec l'accès relié à son compte, sans demande au MJ |
+| « Créer un compte » depuis la vue joueur, que le compte soit neuf ou retrouvé | La session qu'elle suivait, et une demande au MJ pour devenir membre (R-SPA-53) |
 | Compte existant, depuis un lien d'espace | L'espace qui l'invite, dont elle devient membre (A3) |
-| Compte existant, depuis un lien de session | La session, avec l'accès relié à son compte |
+| Compte existant, depuis l'écran d'un lien de session | La session, avec l'accès relié à son compte, sans demande au MJ |
 | Compte existant, sinon | Le tableau de bord |
 
 La migration, son échec (E5) et sa reprise sont décrits par la feature mode local.
@@ -76,12 +77,13 @@ La migration, son échec (E5) et sa reprise sont décrits par la feature mode lo
   donner un premier mot de passe.
 - **A2, profil** : elle change son nom d'affichage, ou son mot de passe en donnant l'actuel.
 - **A3, joueur invité** : avec un lien d'espace, elle se connecte ou crée son compte, et devient membre, car
-  le lien vaut l'accord du MJ. La limite de joueurs de l'offre gratuite vaut aussi (RB-09-21). Avec un accès
-  invité de session, elle garde les mêmes droits et devient membre quand le MJ l'accepte. Ces règles sont dans
-  [espaces](../espaces/regles.md).
+  le lien vaut l'accord du MJ. La limite de joueurs de l'offre gratuite vaut aussi (RB-09-21). Depuis l'écran d'un
+  lien de session, elle entre dans la session avec un accès relié à son compte. Depuis la vue joueur, « Créer un
+  compte » garde son accès et envoie une demande au MJ ; elle devient membre quand le MJ l'accepte (R-SPA-53). Ces
+  règles sont dans [espaces](../espaces/regles.md).
 - **A4, suppression du compte** :
   1. Elle ouvre son profil et demande la suppression.
-  2. L'écran montre ce qui sera effacé et ce qui restera.
+  2. L'écran montre ce qui sera effacé, ce qui restera, et qu'une copie peut rester 30 jours dans les sauvegardes.
   3. Si des espaces à elle ont d'autres membres, il les liste et demande de les régler d'abord.
   4. Elle prouve son identité et confirme.
   5. Le système envoie un e-mail de confirmation, supprime le compte, puis chaque feature efface ou rend
@@ -124,14 +126,16 @@ flowchart TD
     V -->|Oui| N[Compte créé et connecté]
     F -->|Google| G{Compte à cette adresse ?}
     G -->|Non| N
-    G -->|Oui| O{Venue d'un lien ?}
+    G -->|Oui| O{Venue d'un lien<br/>ou de la vue joueur ?}
     O -->|Non| T[Tableau de bord]
-    O -->|De session| SE
-    O -->|D'espace| J[L'espace qui invite]
+    O -->|D'un lien de session| SE
+    O -->|De la vue joueur| DE
+    O -->|D'un lien d'espace| J[L'espace qui invite]
     N --> D[Nom d'affichage,<br/>et 16 ans ou plus avec Google]
     D --> S{Situation}
     S -->|Lien d'espace| J
-    S -->|Accès invité| SE[La session suivie]
+    S -->|Lien de session| SE[La session,<br/>accès relié au compte]
+    S -->|Vue joueur| DE[La session suivie,<br/>et une demande au MJ]
     S -->|Données locales| M[Confirmation de migration]
     S -->|Aucune donnée locale| R[Création d'une campagne]
     M --> T

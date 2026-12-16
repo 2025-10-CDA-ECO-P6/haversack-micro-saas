@@ -83,8 +83,7 @@ flowchart TD
     E -- Non --> G["Message : données introuvables<br/>US-01-06"]
     C --> H["Commencer sans compte"]
     C --> I["Créer un compte ou se connecter"]
-    H --> J["Message court sur le stockage"]
-    J --> K["Espace personnel"]
+    H --> K["Espace personnel,<br/>avec les bandeaux du mode local"]
     K --> L["Le MJ prépare"]
     Q --> L
     G --> H
@@ -100,9 +99,10 @@ flowchart TD
 ### Nominal
 
 1. Le MJ ouvre l'application.
-2. L'accueil propose « Commencer sans compte » et « Créer un compte » ou « Se connecter ».
+2. L'accueil propose « Commencer sans compte » et « Créer un compte » ou « Se connecter ». Un message court y dit
+   que les données restent dans ce navigateur, avec un lien vers la FAQ.
 3. Le MJ choisit « Commencer sans compte ».
-4. Un message court dit que les données restent dans ce navigateur, avec un lien vers la FAQ.
+4. Les [bandeaux du mode local](ecrans.md#bandeaux-du-mode-local) rappellent ensuite les risques, sans rien bloquer.
 5. Le MJ arrive dans son espace personnel. Il crée aussitôt un lieu, un PNJ, un scénario, un objet ou une note.
 6. S'il veut préparer une partie, il crée une campagne ou un one-shot (UC-02).
 7. Il utilise le reste de l'application : UC-02 à UC-07 et UC-14.
@@ -247,7 +247,7 @@ flowchart TD
 |---|---|---|
 | Accueil | Méfiance, crainte d'un outil compliqué | Deux choix clairs, à égalité |
 | Choix sans compte | Mot technique, ou ton qui culpabilise | « Commencer sans compte » |
-| Message de démarrage | Trop long ou alarmiste | Court, factuel, il disparaît au premier clic |
+| Message de démarrage | Trop long ou alarmiste | Court et factuel, sur l'accueil seulement. Deux bandeaux le rappellent ensuite |
 | Première idée | « Créez d'abord une campagne » | Tout va dans l'espace personnel, sans étape |
 | Ranger ensuite | Le geste pour déplacer vers une campagne ne se voit pas | Il doit se trouver sans mode d'emploi |
 | Retour | Peur d'avoir tout perdu | Reprendre directement son travail |

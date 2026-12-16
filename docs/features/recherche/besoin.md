@@ -37,12 +37,12 @@ espace convient : campagne, one-shot ou espace personnel.
 
 - **A1, aucun résultat** : l'écran le dit et propose de modifier la recherche, de retirer le filtre ou,
   pour le MJ, de créer un document.
-- **A2, trop de résultats** : un filtre ne garde qu'un type.
+- **A2, trop de résultats** : pour le MJ, un filtre ne garde qu'un type.
 - **A3, filtre par tag** : [après le MVP](#après-le-mvp).
 - **A4, joueur** : la recherche ne rend que ce qui lui est visible. Sa fiche de personnage en fait
   partie (RB-12-01).
-- **A5, pendant une session** : pour le MJ, les documents épinglés, les notes de la session et ceux du scénario
-  associé viennent en tête.
+- **A5, pendant une session** : pour le MJ, les documents épinglés, les notes de la session, le scénario
+  associé et les documents qu'il relie viennent en tête (RB-14-08).
 
 **Exceptions**
 
@@ -63,7 +63,7 @@ flowchart TD
     B -->|Vue session| D[Barre de recherche<br/>dans la session]
     C --> E[Tape une partie du titre]
     D --> E
-    E --> F{Filtre de type ?}
+    E --> F{Filtre de type,<br/>pour le MJ seulement ?}
     F -->|Non| G[Titres de l'espace]
     F -->|Oui| H[Titres de l'espace,<br/>ce type seulement]
     G --> I{Qui cherche ?}
@@ -88,7 +88,7 @@ flowchart TD
 sequenceDiagram
     actor U as MJ ou joueur
     participant E as Écran
-    participant R as Service (search)
+    participant R as Service (recherche)
     participant S as Port de spaces
     participant C as Port de sessions
     participant L as Port de library
@@ -102,15 +102,22 @@ sequenceDiagram
         R-->>E: 404
     else Accès trouvé
         S-->>R: rôle ou session, personnages associés
-        opt Recherche du MJ depuis une session
-            R->>C: Documents liés à la session
-            C-->>R: épinglés, notes, scénario (ou 404 : session d'un autre espace,<br/>ou autre que celle de l'invité)
+        break Un invité désigne une autre session que la sienne
+            R-->>E: 404
+        end
+        opt Le MJ désigne une session
+            R->>C: Documents liés à la session, dans cet espace
+            C-->>R: épinglés, notes, scénario, ou rien
+            break Session absente de cet espace
+                R-->>E: 404
+            end
         end
         R->>L: Titres visibles, liés en tête, une page
         L-->>R: résultats et total
         R-->>E: page de résultats
         E-->>U: Groupes par type, nombre annoncé
     end
+    Note over R: Pour un joueur, désigner une session ne change pas l'ordre
     Note over E: Une réponse plus ancienne que la dernière frappe est ignorée
 ```
 
@@ -149,11 +156,9 @@ journey
 
 **Opportunités**
 
-- Un raccourci clavier ouvre la barre depuis toute surface.
 - Une section « Dans cette session » précède les autres résultats.
 - Les types s'affichent en pastilles sous la barre, en un geste.
 - Le résultat montre le type et la date de modification, pour reconnaître le bon document.
-- Barre ouverte et vide, en session : proposer les documents de la session.
 
 ## Stories
 
@@ -182,3 +187,5 @@ La priorité est dans la [matrice](../../../conception/vision/matrice-de-priorit
 - Chercher dans plusieurs espaces à la fois.
 - Chercher par date de création ou de modification.
 - Regrouper par type personnalisé.
+- Ouvrir la barre par un raccourci clavier, depuis toute surface.
+- Barre ouverte et vide, en session : proposer les documents de la session.
