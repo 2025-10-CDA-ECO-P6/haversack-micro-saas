@@ -24,6 +24,7 @@ The product pages are in French. Read them in this order:
 | How do I design a feature, or change one, before coding it? | [Designing a feature](docs/guides/concevoir-une-feature.md): from the idea to a ticket ready to code |
 | What does a screen look like? | [The mockups](conception/ux/maquettes/README.md) |
 | Why was it decided this way? | [The product choices](conception/decisions-produit.md) and [the decisions](docs/decisions/README.md) |
+| What could go wrong, and what is still open? | [The risks](docs/reference/dossier-projet/note-de-cadrage.md), [the technical questions](docs/reference/dossier-projet/specifications-techniques.md), and « À décider » in each feature's pages |
 | What does this word mean? | [The glossary](docs/reference/glossaire.md) |
 
 ### How it is built

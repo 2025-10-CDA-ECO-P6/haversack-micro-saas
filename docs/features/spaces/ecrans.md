@@ -95,7 +95,7 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Zone de navigation par dossiers | Parcourir l'espace | Toujours visible | MJ |
-| Liste des documents | Documents du dossier courant, titre et type | Toujours visible | MJ |
+| Liste des documents | Documents du dossier courant, titre et type, le plus récemment modifié d'abord | Toujours visible | MJ |
 | Zone d'accès à la vue session | Lancer, configurer ou reprendre la session | Toujours visible | MJ |
 | Zone d'accès aux paramètres | Archiver, inviter, exporter | Secondaire | MJ |
 
@@ -104,7 +104,8 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 - Lancer la session → la vue session s'ouvre en `LIVE` (UC-06)
 - Configurer la vue → la vue session s'ouvre en configuration, sans rien lancer (AR-18)
 - Reprendre la session en cours → retour en `LIVE` (AR-09)
-- Créer un document → l'éditeur s'ouvre ; le document va dans le dossier courant (UC-04)
+- Créer un document → un petit formulaire demande son titre, puis l'éditeur s'ouvre ; le document va dans le dossier
+  courant (UC-04, R-LIB-44)
 - Inviter des joueurs → les paramètres s'ouvrent sur le lien ; cette vue ne crée aucun lien (AR-10)
 
 **États**

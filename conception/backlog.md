@@ -90,8 +90,9 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 - **Contenu** : [l'écran de connexion](../docs/features/accounts/ecrans.md#connexion) et le cadre commun des écrans. Le
   serveur existe déjà. La déconnexion est dans [le profil](../docs/features/accounts/ecrans.md#profil) (R-ACC-16), réduit
   ici à cette action.
-- **Pendant la tranche** : l'accueil n'existe pas, donc on revient à l'écran de connexion. Google, l'inscription et « Mot de
-  passe oublié ? » ne sont pas affichés, et le nom d'affichage n'est pas demandé.
+- **Pendant la tranche** : ni l'accueil ni le tableau de bord n'existent encore. Se connecter mène à une page vide, avec
+  l'accès au profil ; T3 y met le tableau de bord. Se déconnecter ramène à l'écran de connexion. Google, l'inscription et
+  « Mot de passe oublié ? » ne sont pas affichés, même après un refus, et le nom d'affichage n'est pas demandé.
 - **Terminé quand** : la connexion, son refus et la déconnexion sont testés dans un navigateur, et tout se fait au
   clavier (NFR-ACC-01).
 
@@ -104,6 +105,11 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
   [Tableau de bord](../docs/features/spaces/ecrans.md#tableau-de-bord) et
   [Création](../docs/features/spaces/ecrans.md#création-dun-espace). L'espace créé s'ouvre sur une
   [vue campagne](../docs/features/spaces/ecrans.md#vue-campagne) réduite à son nom et au retour ; T4 y ajoute les dossiers.
+- **Pendant la tranche** : l'espace personnel existe sur le serveur, mais sa carte n'est pas affichée. À la limite, le
+  message la donne sans proposer d'archiver, de supprimer ni de voir l'offre Pro : rien de cela n'existe encore. Le
+  serveur répond `409`, comme pour [les quotas de fichiers](../docs/features/files.md#quotas).
+- **Générateur** : son accès `owner` ne convient pas, car le droit vient de l'espace (ADR 1004). À regarder au début :
+  partir de `owner` et remplacer le filtre, ou écrire la feature à la main.
 - **Terminé quand** : une autre personne reçoit pour ma campagne la même réponse que pour un espace qui n'existe pas, et
   deux créations simultanées ne dépassent pas la limite.
 
@@ -112,8 +118,9 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 - **Résultat** : une campagne naît avec ses dossiers, et j'y crée un document avec un simple titre.
 - **Scénarios** : [US-04-01](../docs/features/library/acceptation.md), pour créer et lire ; les dossiers de départ de
   US-02-00 et US-02-01.
-- **Contenu** : la feature library, avec dossiers de départ et documents sans type ; la
-  [navigation par dossiers](../docs/features/library/ecrans.md#navigation-par-dossiers). Un petit formulaire demande le titre
+- **Contenu** : la feature library, avec dossiers de départ et documents sans type. Les dossiers et leurs documents se
+  lisent dans la [vue campagne](../docs/features/spaces/ecrans.md#vue-campagne) ; l'écran de navigation par dossiers, qui
+  sert à les organiser, attend. Le passage de rattrapage crée les dossiers des campagnes faites en T3. Un petit formulaire demande le titre
   (R-LIB-44). Le document s'ouvre en lecture : l'éditeur arrive en T5. Les dossiers n'ont pas encore de type par défaut.
 - **Terminé quand** : les accès directs par identifiant
   [prévus](../docs/architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant) sont testés pour un
@@ -126,8 +133,15 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
   R-LIB-45 pour la taille, R-LIB-47 pour l'ordre des blocs.
 - **Contenu** : [l'éditeur de document](../docs/features/library/ecrans.md#éditeur-de-document), avec paragraphe, titre,
   liste, gras et italique.
-- **À trancher au début** : un seul bloc de texte pendant la tranche, ou plusieurs ; le délai entre la frappe et
-  l'enregistrement ; ce que le MJ peut choisir en cas de conflit. Vérifier aussi 1 Mio avec un vrai long scénario.
+- **À trancher au début**, avec une proposition pour chaque point :
+  - **conflit entre deux onglets** : montrer les deux choix « Garder ma version » et « Prendre la version enregistrée ». Le
+    texte écarté reste affiché jusqu'au choix, pour pouvoir le copier ;
+  - **blocs** : un seul bloc de texte pendant la tranche ;
+  - **enregistrement** : deux secondes après la dernière frappe, et en quittant le document ;
+  - **nœuds** : deux niveaux de titre, listes à puces et numérotées ; leur forme JSON suit l'éditeur choisi ;
+  - **onglet fermé hors ligne** : le navigateur avertit avant de fermer. Garder la saisie sur l'appareil vient avec la
+    question de la déconnexion, posée dans [accounts](../docs/features/accounts/regles.md).
+- **À vérifier** : 1 Mio avec un vrai long scénario.
 - **Terminé quand** : un contenu inconnu est refusé par le serveur, aucun script ne peut s'exécuter, et deux onglets qui
   modifient le même document ne s'écrasent pas en silence.
 
@@ -164,6 +178,7 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 | Inscription à l'écran, Google, mot de passe oublié, nom affiché | Le compte d'essai se crée par l'API |
 | Mode local et migration | L'app demande de se connecter |
 | Invitations, partage, sessions, temps réel | Le MJ est seul dans sa campagne |
+| Espace personnel à l'écran, présentation de l'offre Pro | Seules les campagnes et les one-shots se voient |
 | Images | Sprint 2 |
 | Types, propriétés, tags, liens, modèles | Un document a un titre et du texte |
 | Corbeille, archivage, gestion des dossiers | Rien ne se supprime à l'écran, sauf par l'effacement du compte |
