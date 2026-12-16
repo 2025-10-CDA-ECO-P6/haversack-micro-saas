@@ -96,7 +96,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | L'invite à créer un compte a un seul texte, et dit « votre compte », jamais « cloud » | [AR-13](../docs/features/local-mode/ecrans.md#ar-13--invite-à-créer-un-compte) | Un texte, un endroit ; un mot que tout le monde comprend |
 | Un compte Google resté sans nom ni attestation est supprimé après 7 jours | R-ACC-17 | Ne pas garder de données inutiles |
 | Se déconnecter avec une saisie non envoyée : rester, ou partir et la perdre | R-ACC-18 | L'appareil peut être partagé |
-| Une connexion dure 30 jours au plus | R-ACC-19 | Borner l'usage d'un jeton volé, sans reconnexion trop fréquente |
+| Une connexion dure 30 jours au plus, et finit après 14 jours sans usage | R-ACC-19 | Borner l'usage d'un jeton volé, sans déconnecter un MJ qui joue chaque semaine |
 | Mot de passe de 12 caractères, sans règle de composition, haché par PBKDF2 | R-ACC-20, R-ACC-21 | Le NIST déconseille ces règles ; aucune dépendance de plus |
 | Un compte inactif est prévenu après 24 mois, puis effacé 30 jours plus tard | R-ACC-22 | Ne pas garder de données sans fin. Durée à valider par le juriste |
 | Le propriétaire modifie le nom et la description d'un espace partagé | R-SPA-48 | Une faute de frappe ne doit pas rester |

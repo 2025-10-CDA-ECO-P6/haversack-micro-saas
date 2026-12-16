@@ -149,6 +149,8 @@ Ce tableau dit ce que fait le code. Les valeurs sont dans [la configuration](../
 
 Décidé, pas encore dans le code :
 
+- **Une connexion inutilisée finit après 14 jours** (`LifetimeInDays`), au lieu de 7 : un MJ qui joue chaque semaine
+  reste connecté.
 - **Une connexion dure 30 jours au plus** depuis son début, même utilisée. Le réglage existe
   (`MaximumSessionLifetimeInDays`), sans valeur par défaut : une session utilisée chaque semaine ne finit donc jamais
   aujourd'hui. Cette borne limite l'usage d'un jeton volé.

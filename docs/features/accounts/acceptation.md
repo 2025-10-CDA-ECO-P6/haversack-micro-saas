@@ -175,6 +175,17 @@ Fonctionnalité: Se connecter avec une adresse et un mot de passe
       | 29 jours | il le voit                           |
       | 31 jours | il doit se connecter de nouveau      |
 
+  @US-10-02 @R-ACC-19
+  Plan du scénario: Une connexion inutilisée finit après 14 jours
+    Étant donné que Thomas s'est connecté il y a <durée> et n'est pas revenu depuis
+    Quand il ouvre son tableau de bord
+    Alors <résultat>
+
+    Exemples:
+      | durée    | résultat                             |
+      | 13 jours | il le voit                           |
+      | 15 jours | il doit se connecter de nouveau      |
+
   @US-10-02 @CR-UC10-21
   Scénario: Trop d'essais
     Étant donné que cinq mots de passe faux ont été essayés sur le compte de Thomas

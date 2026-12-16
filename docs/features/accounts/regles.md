@@ -21,7 +21,7 @@ n'existe.
 | R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant. Venue d'un lien de session, elle revient à cette session ([arrivées](besoin.md#où-lon-arrive)). | UC-10, décision de décembre 2026 | à coder |
 | R-ACC-16 | On se déconnecte depuis le profil, puis on revient à l'accueil. | Décision de décembre 2026 | à coder |
 | R-ACC-18 | Si une saisie n'est pas encore envoyée, l'écran prévient avant de déconnecter. La personne reste, ou part et perd cette saisie. Après son départ, rien de cette saisie ne reste sur l'appareil. | Décision de décembre 2026 | à coder |
-| R-ACC-19 | Une connexion dure 30 jours au plus, même utilisée. Ensuite, la personne se connecte de nouveau. | Décision de décembre 2026 | à régler : le template sait borner une connexion, mais ne fixe aucune borne |
+| R-ACC-19 | Une connexion dure 30 jours au plus, même utilisée. Inutilisée, elle finit après 14 jours. Ensuite, la personne se connecte de nouveau. | Décision de décembre 2026 | à régler : le template sait borner une connexion, mais ne fixe aucune borne, et ferme une connexion inutilisée après 7 jours |
 | R-ACC-17 | Un compte créé avec Google, resté sans nom ni attestation des 16 ans, est supprimé 7 jours après sa création. | Décision de décembre 2026 | à coder |
 
 RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature local-mode.
@@ -41,8 +41,7 @@ le précédent, qui expire seul. Un essai refusé, par exemple pour un mot de pa
 le lien. Le risque est borné : un lien vit 15 minutes, et le premier changement réussi annule tous les autres.
 
 Pour R-ACC-19, régler `RefreshToken:MaximumSessionLifetimeInDays` sur 30
-([réglage](../../reference/configuration.md#refreshtoken)). Une connexion inutilisée finit plus tôt, après les 7
-jours de `LifetimeInDays`. Pour R-ACC-20, mettre les quatre `PasswordRequire…` à `false` et
+et `RefreshToken:LifetimeInDays` sur 14 ([réglage](../../reference/configuration.md#refreshtoken)). Pour R-ACC-20, mettre les quatre `PasswordRequire…` à `false` et
 `PasswordRequiredUniqueChars` à 1.
 
 Le reste est dans le template : [politique de mot de passe et verrouillage](../../reference/configuration.md#identity),

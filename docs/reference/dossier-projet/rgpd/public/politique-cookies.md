@@ -15,7 +15,7 @@ Dernière mise à jour : à compléter.
 
 | Élément | Type | Quand | Pourquoi | Durée |
 |---|---|---|---|---|
-| `refresh_token` | Cookie, illisible par les scripts | Vous vous connectez à un compte | Vous garder connecté | 7 jours, renouvelés quand vous utilisez le service, 30 jours au plus après la connexion |
+| `refresh_token` | Cookie, illisible par les scripts | Vous vous connectez à un compte | Vous garder connecté | 14 jours, renouvelés quand vous utilisez le service, 30 jours au plus après la connexion |
 | Vos espaces et vos documents | Stockage du navigateur (IndexedDB) | Vous utilisez Haversack sans compte | Garder votre travail | Jusqu'à la migration vers un compte, ou jusqu'à ce que vous, ou votre navigateur, l'effaciez |
 | Saisie en attente de réseau | Stockage du navigateur | Vous écrivez avec un compte et le réseau tombe | Ne pas perdre ce que vous écrivez | Jusqu'à l'envoi, ou jusqu'à votre déconnexion : l'écran vous prévient avant |
 | Compteurs d'usage | Stockage du navigateur | Vous utilisez Haversack sans compte | Savoir, plus tard, si le produit est utile | À compléter |
