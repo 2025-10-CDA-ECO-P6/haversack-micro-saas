@@ -70,6 +70,27 @@ L'assistant de rédaction a proposé une partie de ces choix pour combler un man
 | Effacer un document efface ses images, sauf celles qu'un autre document cite encore | R-LIB-43 | Sinon la place ne se libère jamais | Validé le 15 décembre |
 | Un espace archivé arrive archivé | R-LOC-38 | Ne pas l'ajouter à la limite par surprise | Validé le 15 décembre |
 
+## Relecture du 16 décembre
+
+Les pages laissaient ces points ouverts ou se contredisaient. L'assistant a proposé une réponse à chacun ; le porteur les
+a acceptées ensemble le 16 décembre 2026.
+
+| Choix | Règles | Pourquoi |
+|---|---|---|
+| Les notes d'une session archivée sont figées : ni leur texte, ni leur partage, ni leur suppression | R-SES-35 | Archiver promet une trace qui ne bouge plus. On accepte de ne plus corriger une faute de frappe |
+| Le mode local et le passage au compte viennent avant la session. L'export d'un espace est dans le même sprint que le mode local | [Backlog](backlog.md) | Une partie se prépare avant de se mener. On accepte de tester la vue session plus tard |
+| On se déconnecte depuis le profil, et on revient à l'accueil | R-ACC-16 | Un seul endroit pour ce qui touche au compte |
+| Un document naît d'un petit formulaire qui demande son titre, puis l'éditeur s'ouvre | R-LIB-44 | Le titre est le seul champ obligatoire, et l'éditeur se code après |
+| Au départ, l'éditeur propose paragraphe, titre, liste, gras et italique | R-LIB-12 | Assez pour écrire ; la liste s'allonge sans rien casser |
+| Un document pèse 1 Mio au plus, images à part | R-LIB-45 | Borner une requête. Le chiffre est une proposition, à vérifier avec un vrai long scénario |
+| Les espaces se trient par dernière modification, et non par dernier accès | R-SPA-46 | La date existe déjà ; noter chaque visite serait une donnée personnelle de plus |
+| À la limite d'espaces, « Nouvelle campagne » reste actif et explique la limite | RB-02-12 | Un bouton éteint n'explique rien |
+| Un membre retiré ne revient pas non plus par un ancien lien de session | R-SPA-25 | Retirer quelqu'un doit suffire |
+| Le temps réel prévient aussi le MJ | [1005](../docs/decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md) | Sa vue montre les joueurs qui entrent |
+| La mesure d'usage est un ticket à part, avant les premiers testeurs | R-LIB-46, R-SES-31, R-SES-36 | Un usage non compté ne se rattrape pas |
+| Voir et fermer ses sessions de connexion attend l'après-MVP | — | Aucun écran ne le permet, donc aucune page ne le promet |
+| On dit « tag », jamais « étiquette » | [Glossaire](../docs/reference/glossaire.md) | Un mot par chose |
+
 ## Choix techniques
 
 Validés le 15 décembre. Les solutions écartées et leurs raisons sont dans les décisions liées.

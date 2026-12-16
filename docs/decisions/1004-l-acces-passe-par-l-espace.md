@@ -33,6 +33,8 @@ d'utilisation d'un espace appelle le port, et des tests d'intégration joueront
 
 - **Une vérification écrite dans chaque route.** Simple au début, mais rien ne signale celle qu'on oublie.
 - **Le rôle dans le jeton de connexion.** Plus rapide, mais un joueur retiré garderait son accès jusqu'à la fin du jeton.
+- **Une copie des membres dans chaque feature, tenue par événements.** Une requête de moins par lecture, mais un
+  événement peut se perdre ([0002](0002-events-after-commit-without-an-outbox.md)) : un joueur retiré garderait son accès.
 - **Un filtre global de la base de données.** Il s'applique tout seul, mais il cache la règle, et chaque exception le
   désactive en entier.
 - **Pour une image, une adresse signée et temporaire.** Le serveur travaillerait moins, mais l'adresse marcherait encore

@@ -19,7 +19,7 @@ habituel à un flux.
 ## Decision
 
 - Le canal dit **« la vue a changé »**, rien d'autre. Le joueur relit ensuite la vue par l'API, qui vérifie ses droits.
-- Il ne va que du serveur vers les joueurs, par SignalR et le transport SSE.
+- Il ne va que du serveur vers les clients, joueurs et MJ, par SignalR et le transport SSE.
 - Il s'ouvre avec un **cookie `HttpOnly` limité au canal**. Le serveur refuse toute autre origine que la sienne, et tout
   jeton dans l'adresse.
 - L'accès est vérifié à l'ouverture et à chaque envoi.
