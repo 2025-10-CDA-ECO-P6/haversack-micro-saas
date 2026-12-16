@@ -69,7 +69,7 @@ pas pour son flux de travail.
 
 ### Ce que Sonia obtient à la création (comportements observables)
 
-- Un espace de jeu créé avec quatre dossiers système par défaut : « Personnages », « Joueurs »,
+- Un espace de jeu créé avec quatre dossiers de départ : « Personnages », « Joueurs »,
   « Scénarios », « Notes » (UC-02, glossaire, `Folder`). Elle peut les renommer ou les
   supprimer librement.
 - Le `SpaceType` est `ONE_SHOT` dès le MVP — Sonia le crée via le parcours de création nominal
@@ -83,8 +83,8 @@ pas pour son flux de travail.
 
 - Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son
   seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire (RB-01-18).
-- Un espace de type `ONE_SHOT` existe en mode local avec une `SessionViewConfig` créée
-  automatiquement à `SpaceCreated`, avec les dossiers de départ (RB-06-07).
+- Un espace de type `ONE_SHOT` existe en mode local avec une `SessionViewConfig`,
+  créée une fois les dossiers de départ en place, qui les contient (RB-06-07).
 - Sonia est en mode local, sans `User`.
 
 ### Couture vers l'étape 2
@@ -213,7 +213,7 @@ l'annonce avant (R-LOC-37).
 - Compte `User` créé (`AccountTier = FREE`).
 - Campagne importée en cloud, accessible sur plusieurs appareils.
 - Fonctionnalités de partage activées.
-- Maximum 3 campagnes en cloud, 6 joueurs par session (`AccountTier = FREE`).
+- 3 campagnes ou one-shots actifs au plus, 6 joueurs par session (`AccountTier = FREE`).
 
 ### La friction du modèle de membres pour Sonia
 
@@ -332,5 +332,5 @@ pas un événement calendaire — c'est une observation à faire sur la cohorte 
 | C4 | Session locale → partage avec les joueurs | Étape 3 → étape 4 | Continue (documentée) | UC-01 règles métier : partage désactivé en mode local. UC-10 s'intercale. La transition est documentée dans UJ-UC-01 (flux fonctionnel, point de conversion « tentative de partage »). |
 | C5 | Compte actif → partage et accès joueur sans compte | Étape 4 → étape 5 | Continue | UC-08 + UC-09 préconditions satisfaites dès qu'un compte `FREE` existe. Le `GuestAccess` de portée `SESSION` couvre les joueurs changeants sans liste de membres. |
 | C6 | One-shot suivant → réutilisation du scénario | Post-étape 5 | Limite assumée | UC-13 hors première livraison (matrice-de-priorites.md §UC-13, vision §5bis). Sonia doit recréer ou dupliquer manuellement. C'est le noyau de sa non-servitude structurelle. Condition de retour tracée dans la vision §5bis et la matrice-de-priorites.md. |
-| C7 | Création d'un scénario directement sans campagne | Création dans l'espace personnel au MVP | Limite assumée (interface dédiée) | La création dans l'espace personnel est au MVP ; seule l'interface de bibliothèque dédiée (UC-F07 résiduel) est Could Have non MVP (exclusions.md §UC-F07).  |
+| C7 | Création d'un scénario directement sans campagne | Création dans l'espace personnel au MVP | Limite assumée (interface dédiée) | La création dans l'espace personnel est au MVP ; seule l'interface de bibliothèque dédiée (UC-F07 résiduel) attend l'après-MVP (exclusions.md §UC-F07).  |
 | C8 | Table de convention > 6 joueurs | Étape 5 | Couture documentée | La limite `FREE` à 6 joueurs par session est tracée (vision §3). Le parcours de Sonia face à cette limite est documenté : UC-09 E2 et RB-09-21 (accès du 7e joueur refusé à l'octroi, invitation faite au MJ à passer à Pro, vendu après le MVP). |

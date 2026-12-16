@@ -31,7 +31,7 @@ Ouvrir l'application, ne pas remplir de formulaire d'inscription, créer une cam
 
 - L'écran d'accueil présente deux options équivalentes sans hiérarchie culpabilisante : "Commencer sans compte" et "Créer un compte / Se connecter".
 - Nadia choisit "Commencer sans compte". Un message court — non bloquant — explique que les données seront stockées dans ce navigateur. Elle atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode local (UC-01 scénario nominal étape 5), sans qu'aucune campagne n'existe encore.
-- Elle décide de créer un espace de jeu pour sa session, un acte distinct et optionnel (UC-01 §Contexte, UC-02) : elle saisit un nom, la campagne est créée. Les quatre dossiers système sont présents (`Personnages`, `Joueurs`, `Scénarios`, `Notes`) — point de départ neutre, aucun contenu à remplir pour que la campagne soit créée.
+- Elle décide de créer un espace de jeu pour sa session, un acte distinct et optionnel (UC-01 §Contexte, UC-02) : elle saisit un nom, la campagne est créée. Les quatre dossiers de départ sont présents (`Personnages`, `Joueurs`, `Scénarios`, `Notes`) — point de départ neutre, aucun contenu à remplir pour que la campagne soit créée.
 - Deux bandeaux distincts et non bloquants apparaissent selon les conditions : bandeau de durabilité (si le navigateur ne garantit pas la conservation permanente des données) et bandeau de confidentialité (systématique — données lisibles par toute personne ayant accès à ce navigateur).
 - Les fonctionnalités de partage joueurs sont visibles mais désactivées, avec un appel à l'action discret.
 
@@ -39,8 +39,8 @@ Ouvrir l'application, ne pas remplir de formulaire d'inscription, créer une cam
 
 - Nadia est en mode local : aucun `User` instancié, aucune donnée envoyée au serveur.
 - Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire (RB-01-18).
-- Une `Campagne` existe avec ses dossiers système, persistée dans le stockage local du navigateur.
-- Une `SessionViewConfig` a été créée automatiquement à `SpaceCreated`, avec les dossiers de départ dans leur ordre (RB-06-07).
+- Une `Campagne` existe avec ses dossiers de départ, persistée dans le stockage local du navigateur.
+- Une `SessionViewConfig` a été créée une fois les dossiers de départ en place, avec ces dossiers dans leur ordre (RB-06-07).
 
 ### Couture vers l'étape 2
 
@@ -59,7 +59,7 @@ Créer quelques fiches — ses PNJ importants, une ou deux notes de contexte —
 ### Comportements observables
 
 - Nadia crée des `Document` dans les dossiers par défaut. Chaque document est créé avec `visibility = GM_ONLY` par défaut.
-- Elle peut renommer un dossier si elle le souhaite, ou laisser la structure par défaut intacte. Les dossiers système sont renommables et supprimables librement.
+- Elle peut renommer un dossier si elle le souhaite, ou laisser la structure par défaut intacte. Les dossiers de départ sont renommables et supprimables librement.
 - Elle n'est pas obligée de créer un scénario structuré : une note libre de préparation dans le dossier Notes suffit.
 - Tout le contenu est accessible via la recherche dès sa création (UC-14).
 

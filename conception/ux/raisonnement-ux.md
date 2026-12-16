@@ -1,7 +1,7 @@
 # Raisonnement UX
 
 Pourquoi l'interface est faite ainsi. Les décisions elles-mêmes (arbitrages AR, écrans, châssis commun)
-vivent dans le zonage, `docs/reference/interface.md`, et dans la page `ecrans.md` de chaque feature. Les
+vivent dans [l'interface](../../docs/reference/interface.md) et dans la page `ecrans.md` de chaque feature. Les
 [maquettes](maquettes/README.md) montrent le résultat.
 
 **Sommaire**
@@ -77,7 +77,7 @@ L'espace personnel ne se présente pas par un texte d'explication. Son modèle e
 
 L'analyse de l'architecture de l'information révèle un socle cohérent, avec trois points de force structurants.
 
-**Châssis mode local appliqué à la lettre** — Le mode local (RB-01 à RB-14) est présent sur toutes les surfaces MJ sans exception. L'utilisateur sans compte accède au même espace de travail qu'un utilisateur connecté, avec des limites progressivement exposées (AR-13, AR-17). Aucune surface ne court-circuite ce modèle.
+**Châssis mode local appliqué à la lettre** — Le [mode local](../../docs/features/local-mode/regles.md) (règles RB-01-NN et R-LOC-NN) est présent sur toutes les surfaces MJ sans exception. L'utilisateur sans compte accède au même espace de travail qu'un utilisateur connecté, avec des limites progressivement exposées (AR-13, AR-17). Aucune surface ne court-circuite ce modèle.
 
 **Frontière MJ/joueur étanche et tenue bout-en-bout** — La séparation entre la surface MJ et la surface joueur est un déterminant de premier ordre (AR-03, NFR-CONF-01). Cette séparation n'est pas une option d'implémentation — c'est une garantie de conception. Elle est vérifiable sur chaque écran : aucune surface MJ n'expose de structure invisible depuis la surface joueur, et inversement.
 
@@ -85,7 +85,7 @@ L'analyse de l'architecture de l'information révèle un socle cohérent, avec t
 
 ### 6 surfaces documentées, 3 surfaces perçues
 
-Le zonage décrit 6 surfaces (espace personnel, campagne, vue session, surface joueur, profil/compte, gate de migration). L'utilisateur en perçoit 3 au quotidien : tableau de bord/espace, vue session, surface joueur. La frontière MJ/joueur est la seule frontière forte du point de vue utilisateur — bien placée, car elle correspond à un besoin réel de séparation (NFR-CONF-01).
+L'interface décrit 6 surfaces (espace personnel, campagne, vue session, surface joueur, profil/compte, gate de migration). L'utilisateur en perçoit 3 au quotidien : tableau de bord/espace, vue session, surface joueur. La frontière MJ/joueur est la seule frontière forte du point de vue utilisateur — bien placée, car elle correspond à un besoin réel de séparation (NFR-CONF-01).
 
 ### 3 faiblesses corrigées
 
@@ -98,7 +98,7 @@ La configuration de la vue session était accessible depuis deux surfaces : `par
 Les règles de retour entre écrans n'étaient écrites nulle part. Le risque est réel : ouvrir un résultat de recherche depuis une session LIVE puis « revenir » peut éjecter le MJ de sa session. La résolution retenue repose sur deux règles :
 
 - *Retour contextuel* : tout écran de détail retourne à sa surface appelante en préservant l'état.
-- *Recherche = composant de châssis* : la recherche est un overlay omniprésent, jamais un écran à part entière. Ouvrir un document depuis la recherche ne change pas la surface courante.
+- *Recherche = composant de châssis* : la recherche est un overlay omniprésent, jamais un écran à part entière. Dans la vue session, ouvrir un document depuis la recherche ne change pas la surface courante.
 
 Ces règles font partie du châssis commun.
 
@@ -130,7 +130,7 @@ Pour chaque écran, ce principe se décline en trois niveaux :
 
 **Paramètres de campagne** — L'export d'espace et l'archivage étaient au même niveau que les réglages courants. L'export est au MVP (§7) mais sort du premier plan de l'écran (section dédiée, non proéminente). L'archivage se replie : action rare, pas au premier plan.
 
-**Éditeur de document** — Les liens sortants et les backlinks sont des zones utiles mais consultées ponctuellement. Ils se replient par défaut ; l'utilisateur les ouvre à la demande. État à la reprise : les liens sortants sont repliés ; la zone « Référencé par » (backlinks) est hors MVP et n'est pas affichée, son placement figé (zone latérale secondaire, repliée par défaut) étant conservé pour la reprise (AR-11 ; fiche `editeur-document`).
+**Éditeur de document** — Les liens sortants et les backlinks sont des zones utiles mais consultées ponctuellement. Ils se replient par défaut ; l'utilisateur les ouvre à la demande. État à la reprise : les liens sortants sont repliés ; la zone « Référencé par » (backlinks) est hors MVP et n'est pas affichée, son placement figé (zone latérale secondaire, repliée par défaut) étant conservé pour la reprise (AR-11).
 
 ---
 
@@ -139,8 +139,8 @@ Pour chaque écran, ce principe se décline en trois niveaux :
 Ces points demandent un retour d'utilisateurs. Les trancher sans lui créerait une décision non fondée ; ils
 sont au [guide d'entretien](../decouverte/guide-d-entretien.md#annexe--questions-par-use-case).
 
-- **Notification active côté joueur** (AR-06) : le document partagé apparaît de lui-même dans la vue ; un
-  signal en plus (son, badge) reste à décider.
+- **Notification active côté joueur** (AR-06) : aucune au MVP, le document partagé apparaît de lui-même dans
+  la vue. À rouvrir si les entretiens montrent que les joueurs ratent un partage.
 - **Notes d'un invité** au passage à un compte : hors MVP, comme toutes les notes du joueur.
 - **Libellé de l'espace personnel** : « Espace personnel » est retenu, sa perception reste à vérifier.
 
@@ -152,7 +152,7 @@ sont au [guide d'entretien](../decouverte/guide-d-entretien.md#annexe--questions
 
 **Émilie (MJ improvisatrice)** — pleinement servie. L'écran épuré par défaut (AR-04) et le capture-first (AR-15) sont calibrés pour son usage : elle entre, elle joue, elle ne configure pas. Aucun écran ne l'oblige à passer par une configuration pour accéder à sa session.
 
-**Nadia (MJ occasionnelle)** — pleinement servie. Le mode local (RB-01 à RB-14) et l'espace personnel capture-first répondent exactement à son besoin de premier contact sans friction. L'invite contextuelle (AR-13) lui propose le passage au compte au bon moment, sans l'y forcer.
+**Nadia (MJ occasionnelle)** — pleinement servie. Le mode local et l'espace personnel capture-first répondent exactement à son besoin de premier contact sans friction. L'invite contextuelle (AR-13) lui propose le passage au compte au bon moment, sans l'y forcer.
 
 **Lucas (joueur)** — servi sur le périmètre MVP. La surface joueur est étanche (AR-03), accessible par lien direct, sans friction d'inscription. Le périmètre de sa vue est la fraction Must de UC-09/UC-12 (AR-10). L'enrichissement de sa vue au niveau campagne est différé post-MVP, assumé.
 
@@ -185,10 +185,9 @@ Aucun écran n'est surchargé pour un persona donné. La séparation des surface
    les joueurs voient.
 5. **Configuration de la vue session** (AR-18) : elle se fait dans la vue session ; les paramètres de la
    campagne n'en donnent qu'un résumé en lecture seule et un lien.
-6. **Lien d'invitation** (AR-10) : lien ponctuel dans la vue session, lien permanent dans les paramètres.
-7. **Épinglage** : partager un document l'épingle en session `LIVE` seulement. Créer un document à la volée
-   l'épingle aussi en `LIVE` ; une note de session ne s'épingle jamais (RB-06-17) ;
-   en session `CLOSED`, l'épinglage reste manuel.
+6. **Lien d'invitation** (AR-10) : lien de session dans la vue session, lien d'espace dans les paramètres.
+7. **Épinglage** : ce qui s'épingle seul, et quand, est dans
+   [RB-06-17](../../docs/features/sessions/regles.md).
 8. **Migration vers le compte** : un seul passage pour tous les espaces, chacun décochable. Chaque espace
    passe en entier ou pas du tout. Un seul lot garde l'arrivée simple.
 9. **Compte créé depuis la vue joueur** : l'écran garde le contexte de l'invité, ce n'est pas un formulaire
@@ -216,6 +215,6 @@ Patterns récurrents identifiés à travers l'ensemble des journeys :
 - **Accès immédiat sans friction** (Lucas, Émilie) : priorité au lien, au nom seul, à l'absence de confirmation.
 - **Indicateurs d'état visibles en permanence** (Thomas) : visibilité des documents, état des liens membres.
 - **Auto-save systématique** (Émilie, Nadia) : jamais de perte de données sans action volontaire.
-- **Panneau de création réduit au minimum vital** (Émilie) : un champ, le titre, rien d'autre visible.
+- **Panneau de création réduit au minimum vital** (Émilie) : un seul champ obligatoire, le titre, et un choix de type à côté.
 - **Accès à la fonctionnalité depuis son contexte naturel** (tous) : pas de navigation vers un écran dédié.
 - **Mode édition sans engagement** (Thomas, Sonia) : tester la config sans créer une session, sans archiver.

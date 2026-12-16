@@ -87,7 +87,7 @@ un compte cloud. Les préconditions sont identiques dans les deux cas. » **Cout
 
 ### Ce que Rémi fait (hypothèse d'exploration)
 
-Rémi crée une campagne. Il découvre les quatre dossiers système générés automatiquement
+Rémi crée une campagne. Il découvre les quatre dossiers de départ générés automatiquement
 (« Personnages », « Joueurs », « Scénarios », « Notes »). Il constate que ces dossiers sont
 renommables et supprimables librement — `isSystem` est informatif, non restrictif (UC-05 base,
 glossaire, `Folder`).

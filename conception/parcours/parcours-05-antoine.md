@@ -46,18 +46,18 @@ Antoine découvre Haversack. Il n'a pas de données locales préexistantes — i
 - Son **espace personnel** (`SpaceType.PERSONAL`) est créé automatiquement à cette étape — conteneur de premier ordre, hors quota, mono-membre, dont Antoine est propriétaire (glossaire, `Espace personnel`).
 - Aucune donnée locale n'existe — le gate de reconnaissance n'est pas présenté (UC-10 scénario nominal « Inscription sans données locales »).
 - Il arrive sur la création d'une campagne, sans écran de bienvenue (UC-10, R-ACC-05). Son espace personnel figure déjà au tableau de bord : créer une campagne reste optionnel.
-- Avec un compte `FREE` : 3 campagnes cloud maximum. Antoine a besoin de trois campagnes simultanées — elles tiennent dans la limite du tier `FREE` ; seule une quatrième campagne active exigerait l'offre Pro, vendue après le MVP ([vision](../vision/vision.md#3-modèle-de-monétisation)).
+- Avec un compte `FREE` : 3 campagnes ou one-shots actifs au plus. Antoine a besoin de trois campagnes simultanées — elles tiennent dans la limite du tier `FREE` ; seule une quatrième campagne active exigerait l'offre Pro, vendue après le MVP ([vision](../vision/vision.md#3-modèle-de-monétisation)).
 
 ### État laissé
 
-- Antoine est `User` authentifié, `AccountTier = FREE` (limite à 3 campagnes cloud).
+- Antoine est `User` authentifié, `AccountTier = FREE` (limite à 3 espaces partagés actifs).
 - Son **espace personnel** existe déjà, créé automatiquement à la création du compte (glossaire, `Espace personnel`, UC-02 §Ontologie des types d'espace) — Antoine en est le propriétaire (`MemberRole.OWNER`, pas « MJ » : le glossaire réserve ce raccourci aux espaces partagés où des joueurs existent). Aucune `Campagne` (`SpaceType.CAMPAIGN`) n'existe encore.
 
 ### Couture vers l'étape 2
 
 UC-02 précondition : « L'application est accessible (mode local ou compte cloud). » Satisfait — Antoine est authentifié.
 
-**Couture continue.** Note : la limite de 3 campagnes `FREE` couvre exactement ses trois campagnes en cours — son espace personnel n'est pas décompté de ce plafond, qui ne porte que sur les espaces `CAMPAIGN`/`ONE_SHOT` (UC-01 §Espace personnel en mode local, RB-02-10). Si Antoine voulait une quatrième campagne, il devrait en archiver une, ou attendre l'offre Pro, vendue après le MVP. Ce point est un signal, pas une rupture — la limite est documentée et cohérente.
+**Couture continue.** Note : la limite de 3 espaces partagés actifs couvre exactement ses trois campagnes en cours — son espace personnel n'est pas décompté de ce plafond, qui ne porte que sur les espaces `CAMPAIGN`/`ONE_SHOT` (UC-01 §Espace personnel en mode local, RB-02-10). Si Antoine voulait une quatrième campagne, il devrait en archiver une, ou attendre l'offre Pro, vendue après le MVP. Ce point est un signal, pas une rupture — la limite est documentée et cohérente.
 
 ---
 
@@ -76,14 +76,14 @@ Créer ses trois campagnes. Chacune sera configurée différemment à l'étape s
   - « Les Profondeurs de Barovia » (D&D 5e)
   - « La Maison Dorchester » (Call of Cthulhu 7e)
   - « Les Fils de l'Anguille » (Blades in the Dark)
-- Pour chaque campagne, quatre dossiers système sont créés automatiquement : Personnages, Joueurs, Scénarios, Notes.
-- Une `SessionViewConfig` est créée automatiquement pour chaque campagne.
+- Pour chaque campagne, quatre dossiers de départ sont créés automatiquement : Personnages, Joueurs, Scénarios, Notes.
+- Une `SessionViewConfig` est créée une fois les dossiers de départ en place, pour chaque campagne (RB-06-07).
 
 ### État laissé
 
 - Trois `Campagne` existent, toutes `ACTIVE`.
-- Chaque campagne a ses quatre dossiers système et son dossier virtuel « Non classés ».
-- Le compte `FREE` atteint sa limite de 3 campagnes cloud.
+- Chaque campagne a ses quatre dossiers de départ et son dossier virtuel « Non classés ».
+- Le compte `FREE` atteint sa limite de 3 espaces partagés actifs.
 
 ### Couture vers l'étape 3
 
@@ -103,7 +103,7 @@ C'est le test direct de l'agnosticisme système. Antoine vérifie que chaque cam
 
 ### Comportements observables — Campagne D&D 5e
 
-Les dossiers système par défaut correspondent approximativement à la logique D&D (personnages, scénarios, notes). Antoine les adapte légèrement :
+Les dossiers de départ correspondent approximativement à la logique D&D (personnages, scénarios, notes). Antoine les adapte légèrement :
 - Il renomme « Personnages » en « PNJ ».
 - Il crée des dossiers « Lieux », « Factions », « Artefacts ».
 - Il réordonne selon sa priorité.
@@ -114,7 +114,7 @@ L'organisation naturelle de CoC est par scénario puis par acte. La structure do
 - Antoine supprime « Joueurs » (ses joueurs ont des comptes — la gestion est dans UC-11).
 - Il renomme « Scénarios » en « Arcs ».
 - Il crée des dossiers « Suspects », « Indices », « Lieux du crime ».
-- Les dossiers système supprimés : UC-05 E2/E3 — si le dossier contient des documents, le système propose de les déplacer ou de les laisser dans « Non classés ». Les dossiers système sont supprimables librement (`isSystem` est informatif, non restrictif — UC-05 règle métier).
+- Les dossiers de départ supprimés : UC-05 E2/E3 — si le dossier contient des documents, le système propose de les déplacer ou de les laisser dans « Non classés ». Les dossiers de départ sont supprimables librement (`isSystem` est informatif, non restrictif — UC-05 règle métier).
 
 ### Comportements observables — Campagne Blades in the Dark
 
@@ -211,7 +211,7 @@ Antoine mène 2 à 3 sessions par semaine. Il passe d'une campagne à l'autre. P
 - Il ouvre la campagne du soir, lance une session.
 - La vue session s'ouvre avec ses panneaux configurés — les dossiers Factions, Clocks et Scoundrels pour Blades in the Dark, par exemple.
 - Il consulte ses fiches, épingle des documents dans `pinnedDocumentIds`.
-- Si une faction inattendue émerge en session, il la crée à la volée (UC-07) : panneau de création rapide, titre seul, type `NOTE` ou document libre. Le document est automatiquement épinglé.
+- Si une faction inattendue émerge en session, il la crée à la volée (UC-07) : panneau de création rapide, titre seul obligatoire, type `NOTE` ou document libre. Le document est automatiquement épinglé.
 - Un document créé à la volée est placé selon son type (R-SES-19) : une `NOTE` va dans « Flashbacks », l'ancien dossier Notes renommé ; un document libre va dans « Non classés ». Antoine le range ensuite dans « Factions ».
 
 ### État laissé
@@ -222,7 +222,7 @@ Antoine mène 2 à 3 sessions par semaine. Il passe d'une campagne à l'autre. P
 
 ### Couture vers l'étape 7
 
-UC-11 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. L'adhésion d'un membre permanent présuppose que le joueur dispose d'un compte ou en crée un au fil du parcours d'invitation (UC-10). » Satisfait — Antoine est propriétaire de ses trois campagnes.
+UC-11 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. L'adhésion d'un membre présuppose que le joueur dispose d'un compte ou en crée un au fil du parcours d'invitation (UC-10). » Satisfait — Antoine est propriétaire de ses trois campagnes.
 
 **Couture continue.**
 
@@ -234,18 +234,18 @@ UC-11 précondition : « Une campagne existe. Le MJ est propriétaire de la camp
 
 ### Ce qu'Antoine cherche à faire
 
-Antoine a des groupes stables pour chaque campagne. Il veut inviter ses joueurs réguliers comme membres permanents — ils accèdent à l'historique de la campagne entre les sessions et trouvent leurs personnages directement.
+Antoine a des groupes stables pour chaque campagne. Il veut inviter ses joueurs réguliers comme membres — ils accèdent à l'historique de la campagne entre les sessions et trouvent leurs personnages directement.
 
 ### Comportements observables
 
-- Pour chaque campagne, Antoine accède à la section « Membres ».
-- Il génère un lien d'invitation de périmètre `SPACE` (accès durable).
+- Pour chaque campagne, Antoine ouvre les paramètres de campagne.
+- Il y génère un lien d'invitation de périmètre `SPACE` (accès durable).
 - Il peut configurer une date d'expiration ou un nombre maximum d'utilisations.
 - Il partage le lien à ses joueurs.
 - Quand un joueur utilise le lien avec un compte existant, un `SpaceMembership` est créé en statut `ACTIVE` (UC-09). Le lien d'espace vaut accord du MJ : il n'a rien à valider (RB-11-03). La vue cohérente que le joueur obtient ensuite relève d'UC-12 (vue joueur).
 - Quand un joueur sans compte utilise le lien, il crée son compte dans le même parcours (UC-10 A3), puis devient membre de l'espace (RB-09-12). Aucun `GuestAccess` n'intervient : le lien d'espace n'en crée pas.
 - Antoine associe chaque joueur membre à son personnage (`SpaceMembership` + personnage associé, UC-11 A1).
-- Il peut révoquer une invitation active (UC-11 A2) ou retirer un membre (UC-11 A3) sans perdre ses données.
+- Il peut révoquer une invitation active (UC-11 A2) ou retirer un membre (UC-11 A3) sans perdre ses données. L'écran des membres sert à suivre et à retirer.
 
 ### État laissé
 
@@ -292,7 +292,7 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-05, UJ-UC-07) — au
 
 2. **Types personnalisés absents du MVP** : Antoine veut créer un type « Faction » avec les propriétés propres à Blades in the Dark. Les types personnalisés sont Could Have post-MVP (matrice-de-priorites.md §Could Have). En première livraison, il modélise ses factions comme des documents libres — valeur réelle, mais moins différenciante.
 
-3. **Dossiers par défaut imposés au premier regard** : la fiche persona indique qu'Antoine va tester l'agnosticisme système immédiatement. Si les dossiers système sont renommables et supprimables (ce qu'ils sont — UC-05 règle métier), la friction disparaît. Si ce n'était pas le cas, Antoine abandonnerait.
+3. **Dossiers par défaut imposés au premier regard** : la fiche persona indique qu'Antoine va tester l'agnosticisme système immédiatement. Si les dossiers de départ sont renommables et supprimables (ce qu'ils sont — UC-05 règle métier), la friction disparaît. Si ce n'était pas le cas, Antoine abandonnerait.
 
 4. **Associer un modèle à un dossier, sans attendre UC-13** : un dossier peut avoir un modèle par défaut dès le MVP, choisi parmi les documents du même espace marqués comme modèles (RB-05-06, R-LIB-25). Antoine doit donc refaire son modèle dans chaque campagne. C'est un élément « important », que la matrice coupe en premier si le temps manque.
 

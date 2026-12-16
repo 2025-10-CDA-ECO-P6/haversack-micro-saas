@@ -130,8 +130,9 @@ le même modèle de données — ce détail est invisible pour l'utilisateur.
 **Système de document générique.** Plutôt que des formulaires figés par type de contenu,
 Haversack utilise un modèle de blocs libres. Un document peut représenter n'importe quoi :
 un PNJ, un lieu, une faction, une règle maison, un objet important. Le MJ structure son contenu
-comme il le souhaite. Les types de document (PNJ, Lieu, Objet…) sont une couche optionnelle
-qui ajoute des propriétés structurées sans retirer la liberté d'édition.
+comme il le souhaite. Les types de document (PNJ, Lieu, Scène…) sont une couche optionnelle
+qui ajoute des propriétés structurées sans retirer la liberté d'édition. Au MVP, seul le scénario a des
+propriétés (R-LIB-38).
 
 **Organisation libre par dossiers.** Le MJ organise son contenu dans des dossiers qu'il
 crée et nomme lui-même. Quatre dossiers sont générés automatiquement à la création
@@ -157,15 +158,15 @@ Pour valider le concept et justifier une suite, le MVP doit démontrer cinq hypo
 
 **Important** : un seuil non atteint impose un constat explicite (réussite partielle, échec du pilier, ou hypothèse invalidée) — jamais une réinterprétation. Chaque hypothèse reste falsifiable : si le seuil n'est pas atteint dans le délai, l'hypothèse n'est pas démontrée.
 
-**Les instruments de constat** sont exclusivement ceux déjà inscrits au périmètre Must Have (section « Instrumentation de validation du MVP » de `matrice-de-priorites.md`) : activation préparation, activation vue session, activation partage, mesure d'usage anonyme en mode local, et entretiens utilisateurs.
+**Les instruments de constat** sont exclusivement ceux déjà inscrits au périmètre Must Have (section « Instrumentation de validation du MVP » de `matrice-de-priorites.md`) : activation préparation, activation vue session, activation partage, mesure d'usage en mode local, et entretiens utilisateurs.
 
 | # | Hypothèse | Seuil chiffré | Délai | Instrument de constat |
 |---|---|---|---|---|
-| **H1** | Un MJ peut créer un espace structuré et y retrouver ses informations sans friction d'onboarding (pas de compte obligatoire au démarrage). | ≥ 60 % des MJ de la cohorte pilote qui ouvrent l'application atteignent **activation préparation** (espace actif — campagne ou espace personnel — avec premiers documents créés). Un contenu créé dans l'espace personnel, sans campagne, ne compte que s'il traduit un **geste structurant** : un dossier créé, ou un document déplacé hors de « Non classés ». Seuil de documents : trois. Détail dans la [matrice](matrice-de-priorites.md#instrumentation-de-validation-du-mvp). | 14 jours après le premier usage. | Activation préparation (mesure d'usage anonyme). |
-| **H2** | La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche, accès au contenu préparé, création à la volée. | ≥ 50 % des MJ ayant atteint activation préparation atteignent **activation vue session** (session ouverte ET réellement utilisée en partie). Signal de valeur confirmé : ≥ 50 % d'entre eux l'utilisent sur 2 sessions ou plus. | 30 jours pour la première activation vue session. 60 jours pour le signal de répétabilité (2 sessions+). | Activation vue session (mesure d'usage anonyme) + entretiens pour raison de non-adoption. |
-| **H3** | Le partage d'informations aux joueurs est plus fluide que les solutions actuelles (Discord, Google Docs, papier). | ≥ 40 % des MJ ayant animé une session avec joueurs atteignent **activation partage** (document partagé + au moins un joueur l'a consulté). La perception « plus fluide » est confirmée en entretien : ≥ 3 MJ sur 5 interrogés rapportent une fluidité supérieure aux solutions actuelles. | 60 jours pour activation partage. Entretiens parallèles ou récapitulatifs. | Activation partage (mesure d'usage anonyme). Entretiens utilisateurs (guide existant). |
-| **H4** | L'accès joueur sans compte n'est pas un frein à l'adoption du groupe entier. | Sur les sessions où un partage a eu lieu, ≥ 70 % comptent au moins un joueur ayant effectivement consulté le contenu partagé. Les abandons à l'entrée (joueurs ne consultant pas) se vérifient en entretien — moins de 2 joueurs sur 10 rapportent avoir renoncé à l'étape d'entrée. | 60 jours. | Activation partage (mesure d'usage anonyme : taux de consultation côté joueur). Entretiens pour identifier les motifs d'abandon. |
-| **H5** | La conversion du mode local vers un compte cloud se produit naturellement quand le besoin de partage ou de sauvegarde apparaît. | ≥ 10 % des MJ actifs en mode local (activation préparation atteinte) créent un compte. Le déclencheur est constaté : intention de partager ou sauvegarde cloud (pas migration forcée). | 90 jours. | Mesure d'usage anonyme (passage du mode local au compte, constaté à la création du compte). Entretiens pour identifier le déclencheur explicite. |
+| **H1** | Un MJ peut créer un espace structuré et y retrouver ses informations sans friction d'onboarding (pas de compte obligatoire au démarrage). | ≥ 60 % des MJ de la cohorte pilote qui ouvrent l'application atteignent **activation préparation** (espace actif — campagne ou espace personnel — avec premiers documents créés). Un contenu créé dans l'espace personnel, sans campagne, ne compte que s'il traduit un **geste structurant** : un dossier créé, ou un document déplacé hors de « Non classés ». Seuil de documents : trois. Détail dans la [matrice](matrice-de-priorites.md#instrumentation-de-validation-du-mvp). | 14 jours après le premier usage. | Activation préparation (mesure d'usage). |
+| **H2** | La vue session apporte une valeur réelle pendant une partie — réduction du temps de recherche, accès au contenu préparé, création à la volée. | ≥ 50 % des MJ ayant atteint activation préparation atteignent **activation vue session** (session ouverte ET réellement utilisée en partie). Signal de valeur confirmé : ≥ 50 % d'entre eux l'utilisent sur 2 sessions ou plus. | 30 jours pour la première activation vue session. 60 jours pour le signal de répétabilité (2 sessions+). | Activation vue session (mesure d'usage) + entretiens pour raison de non-adoption. |
+| **H3** | Le partage d'informations aux joueurs est plus fluide que les solutions actuelles (Discord, Google Docs, papier). | ≥ 40 % des MJ ayant animé une session avec joueurs atteignent **activation partage** (document partagé + au moins un joueur l'a consulté). La perception « plus fluide » est confirmée en entretien : ≥ 3 MJ sur 5 interrogés rapportent une fluidité supérieure aux solutions actuelles. | 60 jours pour activation partage. Entretiens parallèles ou récapitulatifs. | Activation partage (mesure d'usage). Entretiens utilisateurs (guide existant). |
+| **H4** | L'accès joueur sans compte n'est pas un frein à l'adoption du groupe entier. | Sur les sessions où un partage a eu lieu, ≥ 70 % comptent au moins un joueur ayant effectivement consulté le contenu partagé. Les abandons à l'entrée (joueurs ne consultant pas) se vérifient en entretien — moins de 2 joueurs sur 10 rapportent avoir renoncé à l'étape d'entrée. | 60 jours. | Activation partage (mesure d'usage : taux de consultation côté joueur). Entretiens pour identifier les motifs d'abandon. |
+| **H5** | La conversion du mode local vers un compte cloud se produit naturellement quand le besoin de partage ou de sauvegarde apparaît. | ≥ 10 % des MJ actifs en mode local (activation préparation atteinte) créent un compte. Le déclencheur est constaté : intention de partager ou sauvegarde cloud (pas migration forcée). | 90 jours. | Mesure d'usage (passage du mode local au compte, constaté à la création du compte). Entretiens pour identifier le déclencheur explicite. |
 
 **Calibrage des seuils** : ces seuils reflètent les attentes pour une cohorte d'early adopters recrutés. Chaque seuil peut être ajusté avant le lancement de l'observation (jamais pendant) en fonction du profil réel de la cohorte ou de changements de périmètre produit.
 
@@ -214,11 +215,11 @@ Ces éléments sont explicitement exclus — leur absence est un choix, pas un o
 Le modèle est conçu pour être non-agressif : la valeur est réelle avant tout engagement,
 l'upgrade est une décision rationnelle déclenchée par un besoin concret.
 
-| Tier | Compte | Fonctionnalités | Limite |
+| Façon d'utiliser | Compte | Fonctionnalités | Limite |
 |---|---|---|---|
-| **Local** | Aucun | Préparation complète, vue session, création à la volée | Stockage navigateur (~50-100 Mo), pas de partage joueurs, 1 device |
-| **Gratuit** | Email + mot de passe, ou Google | Cloud sync, partage joueurs, accès multi-device | 3 espaces `CAMPAIGN`/`ONE_SHOT` en cloud, 6 joueurs par session, 500 Mo |
-| **Pro** | Abonnement (~7 €/mois) | Tout le gratuit + illimité | Espaces `CAMPAIGN`/`ONE_SHOT` illimités, 5 Go+ |
+| **Mode local**, qui n'est pas une offre | Aucun | Préparation complète, vue session, création à la volée | Stockage navigateur (~50-100 Mo), pas de partage joueurs, 1 device |
+| **Offre gratuite** | Email + mot de passe, ou Google | Cloud sync, partage joueurs, accès multi-device | 3 espaces `CAMPAIGN`/`ONE_SHOT` actifs en cloud, 6 joueurs par session, 500 Mo |
+| **Offre Pro** | Abonnement (~7 €/mois) | Tout le gratuit + illimité | Espaces `CAMPAIGN`/`ONE_SHOT` illimités, 5 Go+ |
 
 Les joueurs par session sont illimités avec Pro. Les limites ne valent que pour les espaces en ligne : le
 mode local n'en a aucune. Ces valeurs peuvent changer, et cette section fait foi. Le MVP applique les
@@ -232,7 +233,7 @@ Le MVP ne teste donc que le passage du local au gratuit, pas la conversion payan
 
 **Ce qui ne force pas l'upgrade :**
 - Le mode local ne présente aucun watermark ni limitation visible des fonctionnalités de préparation, sauf
-  l'image, qui demande un compte.
+  l'image et la corbeille, qui demandent un compte.
 - Les fonctionnalités de partage sont visibles depuis le mode local mais déclenchent une invite
   à créer un compte — elles n'affichent pas d'erreur mystérieuse.
 
@@ -286,7 +287,7 @@ Mode local (sans compte)
   └── One-shot → Sélection scénario (bibliothèque) → Vue session directe
                    (post-MVP — voir 5bis)
 
-(optionnel) Création de compte → Cloud sync → Partage joueurs → Membres permanents
+(optionnel) Création de compte → Cloud sync → Partage joueurs → Membres
 ```
 
 ### 4.2 Joueur
@@ -311,7 +312,7 @@ Compte optionnel — peut accéder en mode invité via un lien de session.
 ```
 Lien de session reçu → Saisie d'un nom d'affichage → Accès aux informations partagées
                                                      └── (optionnel) Création de compte
-                                                           → Membre permanent de l'espace de jeu
+                                                           → Membre de l'espace de jeu, avec l'accord du MJ
 ```
 
 ### 4.3 Joueur invité — mode session ponctuelle
@@ -327,8 +328,8 @@ Typique pour les one-shots, les conventions, les groupes changeants.
 **Contraintes** :
 - L'accès expire à la fin de la session (fenêtre de grâce de 24h).
 - Pas d'accès à l'historique des sessions précédentes.
-- Peut créer un compte à tout moment pour convertir son accès en membre permanent (UC-09 —
-  octroi d'accès, UC-11 — gestion côté MJ), sans perdre les données de session déjà consultées.
+- Peut créer un compte à tout moment ; son accès le suit (UC-09). Il devient membre quand le MJ
+  l'accepte, ou par un lien d'espace (UC-11, RB-09-16).
   Une fois membre, il accède à une vue cohérente de son espace de jeu (UC-12 — vue joueur).
 
 ---

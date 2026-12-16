@@ -78,7 +78,7 @@ Thomas crée sa campagne (UC-02), adapte les dossiers à son système de jeu (UC
 ### État laissé par l'étape 2
 
 - Une `Campagne` existe en mode local, avec son identifiant, ses `Folder`, ses `Document` et ses `DocumentLink`.
-- La `SessionViewConfig` de la campagne existe (créée automatiquement à `SpaceCreated`), avec les dossiers de départ dans leur ordre (RB-06-07) — la configuration de la vue session peut se faire avant ou pendant une session (UJ-UC-06 A2).
+- La `SessionViewConfig` de la campagne existe (créée une fois les dossiers de départ en place), avec ces dossiers dans leur ordre (RB-06-07) — la configuration de la vue session peut se faire avant ou pendant une session (UJ-UC-06 A2).
 - Thomas est toujours en mode local, sans `User`.
 
 ### Couture vers l'étape 3
@@ -161,7 +161,7 @@ Le partage sélectif par joueur ou personnage **n'est pas dans le MVP** (UC-08 r
 
 ### Couture vers l'étape 5
 
-UC-09 préconditions : « Le MJ a un compte (au minimum gratuit). » et, selon le chemin, « le MJ a généré un lien de session ponctuel depuis la vue session » ou « un lien d'espace partagé depuis le panneau membres (UC-11) ». Thomas a maintenant un compte gratuit. **Couture continue à condition que Thomas génère un lien de session** — la génération du lien est dans UC-09 scénario nominal (Thomas génère le lien). Partager un document ne crée aucun accès : le `GuestAccess` naît quand une personne ouvre le lien (R-SPA-28). **Couture continue.**
+UC-09 préconditions : « Le MJ a un compte (au minimum gratuit). » et, selon le chemin, « le MJ a généré un lien de session ponctuel depuis la vue session » ou « un lien d'espace créé dans les paramètres de campagne (UC-11) ». Thomas a maintenant un compte gratuit. **Couture continue à condition que Thomas génère un lien de session** — la génération du lien est dans UC-09 scénario nominal (Thomas génère le lien). Partager un document ne crée aucun accès : le `GuestAccess` naît quand une personne ouvre le lien (R-SPA-28). **Couture continue.**
 
 ---
 
@@ -173,7 +173,7 @@ Déroulé détaillé : UJ-UC-09
 
 ### Ce que Thomas fait
 
-Thomas génère un lien de session ponctuel depuis la vue session (UC-06, UC-09 scénario nominal) ; le panneau membres (UC-11) ne porte que le lien d'espace permanent. Il partage ce lien. Le joueur clique sur le lien.
+Thomas génère un lien de session ponctuel depuis la vue session (UC-06, UC-09 scénario nominal) ; le lien d'espace (UC-11) se crée dans les paramètres de campagne. Il partage ce lien. Le joueur clique sur le lien.
 
 ### Ce que le joueur obtient (comportements observables clés)
 
@@ -181,7 +181,7 @@ Thomas génère un lien de session ponctuel depuis la vue session (UC-06, UC-09 
 - Saisie d'un **nom d'affichage uniquement** (pas d'email, pas de mot de passe), avec l'attestation des 16 ans (R-SPA-33).
 - Un `GuestAccess` de portée `SESSION` est créé : `status = ACTIVE`.
 - Le joueur accède à la **vue session joueur** : documents `PUBLIC`, documents épinglés ; une zone de notes de session personnelles s'y ajoutera *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
-- Le joueur pourra créer des notes de session avec `visibility = PLAYER_PRIVATE`, liées à son personnage associé si renseigné *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
+- Le joueur pourra créer des notes de session avec `visibility = PLAYER_PRIVATE`, liées à son personnage associé si renseigné *(après le MVP)*.
 - L'accès expire à la fermeture de la session + 24 heures (fenêtre de grâce).
 
 ### Règle de limite : compte FREE
@@ -191,7 +191,7 @@ Thomas a un compte `FREE` : maximum **6 joueurs par session** (UC-09 règle mét
 ### État laissé par l'étape 5
 
 - Un ou plusieurs `GuestAccess` (`status = ACTIVE`, portée `SESSION`) existent dans la campagne.
-- Des `LIVE_NOTE` avec `visibility = PLAYER_PRIVATE` pourront avoir été créées par les joueurs *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))*.
+- Des `LIVE_NOTE` avec `visibility = PLAYER_PRIVATE` pourront avoir été créées par les joueurs *(après le MVP)*.
 - La session est toujours `LIVE` ou vient de passer en `CLOSED`.
 - Thomas est sur un compte `FREE`.
 
@@ -224,7 +224,7 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 ### Ce que Thomas obtient (comportements observables clés)
 
 - Compte actif (`AccountTier = FREE`).
-- Campagnes migrées accessibles en cloud (3 maximum en `FREE`), avec tout leur historique de session (sessions terminées, notes de session, documents épinglés, résumés) migré et consultable.
+- Campagnes migrées accessibles en cloud (3 espaces partagés actifs au plus en `FREE`), avec tout leur historique de session (sessions terminées, notes de session, documents épinglés, résumés) migré et consultable.
 - Une session en cours (`LIVE`) détectée est signalée par le gate : elle doit être clôturée avant migration (RB-10-04, RB-10-09).
 - La configuration de la vue session (`SessionViewConfig`) est recréée après migration — les panneaux configurés en local ne sont pas repris.
 - Partage et accès joueur désormais disponibles.
@@ -249,8 +249,8 @@ Thomas retrouve son espace de travail intact pour les campagnes importées, main
 | C5 | Document partagé → accès joueur sans compte | 4 → 5 | **Continue** | UC-09 précondition = compte MJ `FREE` minimum + lien généré. Satisfait après UC-10. Le `GuestAccess` créé à l'arrivée du joueur consomme le document `PUBLIC`. Correspondance vérifiée. |
 | C6 | Accès invité → migration cloud | 5 → 6 | **Continue** | La migration (UC-10) est positionnée avant l'étape 4 dans ce parcours. L'étape 6 couvre la finalisation pour les campagnes locales en attente (UC-10 E5). Mécanisme de reprise de migration documenté dans UC-10. |
 | C7 | Limite `FREE` : partage avec joueurs | 4 + 5 | **Continue** | UC-01 et UC-09 convergent sur la règle : compte `FREE` = 6 joueurs max par session. Cohérence entre RB-01-06 (US-UC-01), UC-09 règle métier et UC-01 modèle d'accès. |
-| C8 | `SessionViewConfig` créée à `SpaceCreated` | 2 → 3 | **Continue** | Le glossaire confirme : une `SessionViewConfig` est créée automatiquement à `SpaceCreated`. Elle contient les dossiers de départ (RB-06-07). La vue session peut donc s'ouvrir même sans configuration préalable des panneaux (message d'invitation à configurer à la première session). |
-| C9 | Notes personnelles joueur (`PLAYER_PRIVATE`) en mode local *(hors MVP — notes de session du joueur, Could Have ; voir la [matrice de priorités](../vision/matrice-de-priorites.md#notes-personnelles-joueur))* | 3 (mode local) | **Continue (limitation formulée)** | UC-06 précondition : « La vue joueur (partage, accès invité) nécessite un compte. » En mode local, les joueurs n'ont pas de vue session. Les notes de session `PLAYER_PRIVATE` d'un joueur présupposent un `GuestAccess` actif ou un `SpaceMembership`, ce qui est impossible en mode local. La limitation « en mode local pur, aucun joueur ne peut prendre de notes de session » est désormais énoncée explicitement dans UC-01 (fonctionnalités indisponibles) et UC-06 (précondition + règle métier « Mode local et vue joueur »). |
+| C8 | Dossiers de départ → `SessionViewConfig` | 2 → 3 | **Continue** | La `SessionViewConfig` est créée une fois les dossiers de départ en place, et les contient (RB-06-07). La vue session peut donc s'ouvrir même sans configuration préalable des panneaux (message d'invitation à configurer à la première session). |
+| C9 | Notes personnelles joueur (`PLAYER_PRIVATE`) en mode local *(après le MVP)* | 3 (mode local) | **Continue (limitation formulée)** | UC-06 précondition : « La vue joueur (partage, accès invité) nécessite un compte. » En mode local, les joueurs n'ont pas de vue session. Les notes de session `PLAYER_PRIVATE` d'un joueur présupposent un `GuestAccess` actif ou un `SpaceMembership`, ce qui est impossible en mode local. La limitation « en mode local pur, aucun joueur ne peut prendre de notes de session » est désormais énoncée explicitement dans UC-01 (fonctionnalités indisponibles) et UC-06 (précondition + règle métier « Mode local et vue joueur »). |
 
 ---
 

@@ -8,7 +8,7 @@ d'expérience et son flux, est dans la page `besoin.md` de sa feature.
 |---|---|---|
 | [Thomas](parcours-01-thomas.md) | MJ préparateur, du mode local au compte | UC-01 à UC-10 |
 | [Émilie](parcours-02-emilie.md) | MJ improvisatrice, capture en séance | UC-01, 02, 04 à 10 |
-| [Lucas](parcours-03-lucas.md) | Joueur réfractaire, du lien à la fin de l'accès invité | UC-06, 08, 09, 12 |
+| [Lucas](parcours-03-lucas.md) | Joueur réfractaire, du lien au compte | UC-06, 08, 09, 10, 12 |
 | [Nadia](parcours-04-nadia.md) | MJ occasionnelle, démarrage sans configuration et retour après absence | UC-01, 02, 04, 05, 06, 14 |
 | [Antoine](parcours-05-antoine.md) | MJ de plusieurs groupes et systèmes | UC-02 à 11 |
 | [Rémi](parcours-06-remi.md) | MJ papier, hors cible du MVP | UC-01, 02, 04, 05, 06, en mode local |

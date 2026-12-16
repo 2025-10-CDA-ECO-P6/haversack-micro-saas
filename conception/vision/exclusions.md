@@ -46,9 +46,11 @@ Le MJ crée un nouveau scénario template directement depuis son espace personne
 
 **Persona concerné** : Sonia, qui veut préparer un nouveau one-shot pour son catalogue sans avoir à créer une campagne intermédiaire.
 
-**Pourquoi Could Have** : l'espace personnel est créé par défaut à l'ouverture du compte et constitue la zone d'atterrissage naturelle pour tout contenu créé sans espace explicite. Sonia crée son scénario dans son espace personnel — c'est le flux de base, pas un palliatif. Le Could Have résiduel concerne uniquement l'interface de bibliothèque dédiée (navigation, recherche, instanciation en un geste), restée post-MVP.
+**Pourquoi hors du MVP** : l'espace personnel est créé par défaut à l'ouverture du compte et constitue la zone d'atterrissage naturelle pour tout contenu créé sans espace explicite. Sonia crée son scénario dans son espace personnel — c'est le flux de base, pas un palliatif. Ce qui attend est uniquement l'interface de bibliothèque dédiée (navigation, recherche, instanciation en un geste), restée post-MVP.
 
 **Condition de retour** : l'interface de bibliothèque de réutilisation inter-espaces (catalogue, instanciation depuis l'espace personnel) — déclenchée par la condition de retour UC-13 (adoption du flux one-shot).
+
+**À décider** : le rang de ce reste. L'ajouter aux Could Have de la [matrice](matrice-de-priorites.md#could-have--valeur-réelle-non-prioritaire-pour-la-validation-initiale), ou dire qu'il suit celui d'UC-13 ?
 
 ---
 
@@ -115,7 +117,7 @@ Le MJ utilise une application desktop avec synchronisation offline-first complè
 
 **Risque** : architecture CRDT ou équivalent — complexité élevée. Nécessite une stratégie de synchronisation de conflits.
 
-**Distinction avec UC-01** : le mode local (UC-01) utilise le stockage navigateur (IndexedDB) pour différer l'obligation de compte sur la même session de navigation. UC-F04 est une architecture offline-first complète, multi-device, avec résolution de conflits — un projet à part entière.
+**Distinction avec UC-01** : le mode local (UC-01) utilise le stockage navigateur (IndexedDB) pour différer l'obligation de compte, dans un seul navigateur. UC-F04 est une architecture offline-first complète, multi-device, avec résolution de conflits — un projet à part entière.
 
 **Position recommandée** : ne pas développer dans le MVP. UC-01 couvre le besoin de "démarrer sans compte". UC-F04 est réservé à une version post-validation avec une base utilisateur active.
 
@@ -137,8 +139,8 @@ Les utilisateurs peuvent créer, partager ou installer des templates de campagne
 
 #### Contexte
 
-Les types de document (PNJ, Personnage joueur, Objet, Faction — voir UC-05)
-sont la fondation de cette évolution. Une fois que les documents ont des propriétés structurées,
+Les types de document (PNJ, Personnage joueur, Lieu, Scène — voir UC-05 — puis les types
+personnalisés, comme Objet ou Faction) sont la fondation de cette évolution. Une fois que les documents ont des propriétés structurées,
 deux couches peuvent s'y ajouter progressivement.
 
 #### Couche 1 — Relations typées entre documents

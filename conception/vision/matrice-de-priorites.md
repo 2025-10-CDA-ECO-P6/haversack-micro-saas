@@ -150,7 +150,7 @@ La structure par défaut doit être neutre — des labels comme "Personnages", "
 
 Chaque espace — y compris l'espace `PERSONAL` — dispose de sa propre arborescence de dossiers
 créée à l'initialisation de l'espace. Pour un espace `CAMPAIGN` ou `ONE_SHOT`, ce sont les quatre
-dossiers système ci-dessus ; pour l'espace `PERSONAL`, l'arborescence initiale se réduit au dossier
+dossiers de départ ci-dessus ; pour l'espace `PERSONAL`, l'arborescence initiale se réduit au dossier
 virtuel « Non classés » : le MJ y ajoute ses propres dossiers.
 
 **Critère de sortie** : un MJ crée des dossiers nommés librement. La structure par défaut
@@ -278,7 +278,7 @@ et résiste au besoin de capture spontanée identifié comme central.
 
 #### Quota FREE — espaces `CAMPAIGN`/`ONE_SHOT`
 
-Le compte gratuit inclut **3 espaces en ligne de type `CAMPAIGN` ou `ONE_SHOT`** ([modèle de
+Le compte gratuit inclut **3 espaces partagés actifs en ligne**, `CAMPAIGN` ou `ONE_SHOT` ([modèle de
 monétisation](vision.md#3-modèle-de-monétisation)). L'espace personnel n'est pas décompté : c'est une
 propriété permanente du compte, pas une fonctionnalité soumise à limite. Le mode local n'a pas de quota.
 
@@ -315,7 +315,7 @@ reste une déclaration sans preuve.
 
 **Pourquoi Must Have** : le MVP unique teste simultanément trois piliers (préparation, vue session, partage). L'instrumentation doit permettre une analyse rétrospective claire de chaque pilier.
 
-**Critère de sortie** : l'application permet de constater, de façon anonyme et sans capter le contenu narratif :
+**Critère de sortie** : l'application permet de constater, sans capter le contenu narratif :
 
 1. **Activation préparation** : le MJ a créé un espace ET y a créé **au moins trois documents** ;
    ou, en l'absence de campagne, a produit dans son espace personnel un **geste structurant** —
@@ -332,9 +332,11 @@ reste une déclaration sans preuve.
 
 **Risque si absent** : sans mesure granulaire par pilier, un échec d'adoption serait indiagnosticable — impossible de savoir quel pilier n'a pas résonné avec les utilisateurs.
 
-**Mesure anonyme dès le mode local** : la capture fonctionne sans compte utilisateur, ne porte aucun contenu narratif ni donnée nominative (aucune lecture de titre, notes ou propriété structurée), et respecte les obligations de protection des données personnelles — elle se limite à l'existence d'une action et à sa date.
+**Mesure dès le mode local, sans contenu** : la capture fonctionne sans compte utilisateur, ne porte aucun contenu narratif ni donnée nominative (aucune lecture de titre, notes ou propriété structurée), et respecte les obligations de protection des données personnelles — elle se limite à l'existence d'une action et à sa date.
 
 **Comment cette mesure sort du navigateur — tranché**. Les compteurs sont **écrits dans le store local et ne quittent le navigateur qu'à la création d'un compte**, avec la migration. Aucun appel sortant n'a lieu en mode local : la directive `connect-src 'self'` reste intacte, et avec elle la garantie observable « aucune donnée envoyée au serveur en mode local ».
+
+**Quand et où c'est écrit.** La mesure est un ticket à part, fait avant les premiers testeurs ([backlog](../backlog.md)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46 ([library](../../docs/features/library/regles.md)), R-SES-31 et R-SES-36 ([sessions](../../docs/features/sessions/regles.md)).
 
 **Limite de l'instrument, à ne pas taire.** Ce choix implique que les MJ qui ne créent jamais de compte ne transmettent jamais leurs compteurs. L'activation préparation, qui porte précisément sur un usage **sans compte**, n'est donc observée que chez ceux qui convertissent — un biais en faveur des convertis, qui affecte H1 et rend H5 partiellement circulaire. Cette limite est portée par `vision.md §2.3` et doit être rappelée à toute lecture des résultats.
 
@@ -350,7 +352,7 @@ lors d'une première version fermée ou d'un test utilisateur.
 ### UC-05 riche — Dossiers et types de document élaborés (Should Have)
 
 **Pourquoi Should Have** : la base UC-05 (dossiers libres, structure agnostique) est Must Have.
-La couche « riche » — types de document built-in (PNJ, Lieu, Objet…) et leur configuration
+La couche « riche » — types de document built-in (PNJ, Lieu, Scène…) et leur configuration
 optionnelle — apporte une valeur forte mais le pilier 1 peut être validé avec des dossiers
 libres sans types élaborés.
 
@@ -369,7 +371,7 @@ contraignant pour l'utilisateur de base. Antoine (Blades in the Dark) et Émilie
 narratifs) bénéficient de cette couche, mais peuvent travailler sans elle.
 
 **Critère de sortie** : les types de document built-in sont proposés sans être imposés.
-Le MJ peut associer un type (PNJ, Lieu, Objet…) à un dossier ou un document pour enrichir
+Le MJ peut associer un type (PNJ, Lieu, Scène…) à un dossier ou un document pour enrichir
 ses entrées sans contraindre la structure. Il peut aussi associer un template par défaut à un
 dossier.
 
@@ -379,13 +381,13 @@ dossier.
 
 ### UC-11 — Gérer les membres d'un espace
 
-**Pourquoi Should Have** : couvre l'administration des accès durables — membres permanents
-(Thomas, groupes stables, invitation durable) et lien d'espace permanent. Le lien de session
+**Pourquoi Should Have** : couvre l'administration des accès durables — membres
+(Thomas, groupes stables, invitation durable) et lien d'espace. Le lien de session
 ponctuel (Sonia, joueurs changeants) n'en dépend pas : le MJ le génère depuis la vue session et
 il relève d'UC-09. Sans UC-11, le MJ ne peut pas inviter ses joueurs réguliers.
 
-**Critère de sortie** : le MJ peut inviter un membre permanent et générer un lien d'espace
-permanent. Il peut révoquer un accès.
+**Critère de sortie** : le MJ peut inviter un membre et générer un lien d'espace.
+Il peut révoquer un accès.
 
 ---
 
@@ -473,7 +475,7 @@ du concept. Elles peuvent arriver dans une version ultérieure sans compromettre
 
 ### Types de document personnalisés
 
-Le MJ définit ses propres types de document au-delà des types built-in (PNJ, Lieu, Objet…),
+Le MJ définit ses propres types de document au-delà des types built-in (PNJ, Lieu, Scène…),
 avec des propriétés sur mesure adaptées à son système de jeu.
 
 **Valeur** : Antoine (trois campagnes aux logiques différentes) peut créer un type "Faction"
@@ -535,7 +537,7 @@ présentation, jamais un droit d'accès ; la persister n'est pas nécessaire à 
 Un joueur prend une note `PLAYER_PRIVATE` qui n'est rattachée à aucun personnage.
 
 **Pourquoi Could Have** : toute note `PLAYER_PRIVATE` requiert un personnage associé
-(RB-12-02, RB-12-03, RB-12-10) ; UC-12 n'offre aucun emplacement de note libre.
+(RB-12-02, RB-12-03) ; UC-12 n'offre aucun emplacement de note libre.
 
 ---
 
@@ -614,8 +616,9 @@ l'exclut du MVP.
 
 Le MJ consulte la date à laquelle chaque document a été partagé aux joueurs.
 
-**Pourquoi Could Have** : la date de partage est tracée dans `AuditInfo` mais n'est pas
-affichée au MVP. US-UC-08 l'exclut du MVP.
+**Pourquoi Could Have** : la date de partage n'est ni gardée ni affichée au MVP. US-UC-08
+l'exclut du MVP. La garder dès maintenant, pour ne pas perdre les partages déjà faits, est une question ouverte
+de [library](../../docs/features/library/domaine.md#à-décider).
 
 ---
 
@@ -675,7 +678,7 @@ UC-01 (Mode local)
                     └── UC-09 (Accès joueur)
 
 UC-10 (Compte — Must)  ← Must car UC-08/09 (Must) en dépendent
-  ├── UC-11 (Membres permanents — Should)
+  ├── UC-11 (Membres — Should)
   ├── UC-12 (Vue joueur — Should)
   └── UC-13 (One-shot — Should, hors première livraison) ── dépend aussi de UC-02, UC-03
             ↑ infrastructure fournie par [espace PERSONAL] ; interface bibliothèque post-MVP

@@ -43,19 +43,19 @@ Ouvrir l'outil, commencer immédiatement, sans remplir de formulaire. Elle a une
 - Un message court indique que les données sont stockées dans ce navigateur — non bloquant.
 - Elle atterrit dans son **espace personnel** — le conteneur par défaut disponible dès le mode local (UC-01 scénario nominal étape 5), sans qu'aucune campagne n'existe encore. Elle pourrait y capturer du contenu directement.
 - Elle décide de créer un espace de jeu pour sa session du soir, un acte distinct et optionnel (UC-01 §Contexte, UC-02) : elle saisit un nom (« Ironsworn — Fer et Cendres »), laisse le reste vide, valide.
-- La campagne est créée avec quatre dossiers système : Personnages, Joueurs, Scénarios, Notes.
+- La campagne est créée avec quatre dossiers de départ : Personnages, Joueurs, Scénarios, Notes.
 - Les fonctionnalités de partage avec les joueurs sont visibles mais désactivées.
 
 ### État laissé
 
 - Mode local actif : aucun `User` instancié, données dans le stockage local du navigateur.
 - Un **espace personnel** (`SpaceType.PERSONAL`) préexiste comme conteneur par défaut, avec son seul dossier virtuel « Non classés ». En mode local, il n'a pas de propriétaire : Émilie le devient à la migration (RB-01-18).
-- Une `Campagne` existe, avec ses quatre dossiers système et son dossier virtuel « Non classés ».
-- Une `SessionViewConfig` est créée automatiquement à `SpaceCreated` (glossaire).
+- Une `Campagne` existe, avec ses quatre dossiers de départ et son dossier virtuel « Non classés ».
+- Une `SessionViewConfig` est créée une fois les dossiers de départ en place (RB-06-07).
 
 ### Couture vers l'étape 2
 
-UC-05 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. » Les deux conditions sont satisfaites. UC-05 scénario nominal A6 confirme que les dossiers système existent à la création de la campagne.
+UC-05 précondition : « Une campagne existe. Le MJ est propriétaire de la campagne. » Les deux conditions sont satisfaites. UC-05 scénario nominal A6 confirme que les dossiers de départ existent à la création de la campagne.
 
 **Couture continue.**
 
@@ -73,7 +73,7 @@ Son attente est que ça marche sans rien configurer. Le scénario documenté dan
 
 ### Comportements observables
 
-- Émilie peut renommer un dossier système si elle le souhaite (ex. : « Personnages » → « Liens »). L'opération est en ligne, sans confirmation (UC-05 A1).
+- Émilie peut renommer un dossier de départ si elle le souhaite (ex. : « Personnages » → « Liens »). L'opération est en ligne, sans confirmation (UC-05 A1).
 - Si elle ne fait rien, les dossiers par défaut sont disponibles.
 - La `SessionViewConfig` existe, avec les dossiers de départ dans leur ordre (RB-06-07) — la vue session affichera un message d'invitation à configurer les panneaux à la première session (UC-06 §préconditions).
 
@@ -132,7 +132,7 @@ C'est le moment central de son usage. Ses joueurs décident d'interroger un pass
 ### Comportements observables
 
 - Émilie clique sur « Créer » dans la barre de la vue session.
-- Le panneau de création rapide s'ouvre. Un seul champ visible : le titre.
+- Le panneau de création rapide s'ouvre. Un seul champ obligatoire, le titre, et un choix de type à côté.
 - Elle choisit le type PNJ, saisit « Marchand de soie », valide.
 - Le `Document` est créé avec `visibility = GM_ONLY`, lié à la campagne, placé dans le dossier Personnages.
 - Il est automatiquement épinglé dans `pinnedDocumentIds` de la session (UC-07 règle métier).
@@ -283,7 +283,7 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-06, UJ-UC-07) — au
 
 1. **Zone de saisie des notes de session non visible** : si les panneaux de dossiers occupent tout l'espace visible, la zone de saisie des notes de session est masquée. Émilie n'utilise pas les panneaux — elle cherche directement la zone de notes. Friction documentée dans UJ-UC-06 §Points de friction.
 
-2. **Formulaire de création trop chargé** : si le panneau de création rapide (UC-07) affiche plusieurs champs en dehors du titre, Émilie l'abandonne. Score 2/5 si plusieurs champs sont visibles. Documenté dans UJ-UC-07 §Scénarios par persona — Émilie.
+2. **Formulaire de création trop chargé** : si le panneau de création rapide (UC-07) demande plusieurs champs, Émilie l'abandonne. Le titre est le seul obligatoire ; le choix du type est à côté. Score 2/5 si plusieurs champs sont à remplir. Documenté dans UJ-UC-07 §Scénarios par persona — Émilie.
 
 3. **Rangement a posteriori difficile** : les documents créés à la volée atterrissent dans leur dossier d'accueil ou dans « Non classés ». Émilie les retrouve en cherchant, mais sans vue « Récemment créés » ou filtre « Créés en session », le rangement est fastidieux. Documenté dans UJ-UC-07 §Points de friction.
 
@@ -297,7 +297,7 @@ Ces points sont fondés sur le corpus (fiche persona, UJ-UC-06, UJ-UC-07) — au
 
 | # | Couture | Étapes | Statut | Détail |
 |---|---|---|---|---|
-| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. UC-05 A6 confirme les dossiers système à la création. |
+| C1 | Mode local → création de campagne | 1 → 2 | **Continue** | UC-02 précondition = application accessible en mode local ou cloud. UC-05 A6 confirme les dossiers de départ à la création. |
 | C2 | Campagne créée → configuration dossiers | 1 → 2 | **Continue** | UC-05 précondition = campagne existante + MJ propriétaire. Satisfait dès la création. |
 | C3 | Dossiers configurés → lancement de session | 2 → 3 | **Continue** | UC-06 précondition = campagne existante + MJ authentifié ou en mode local. Les deux chemins sont couverts explicitement. |
 | C4 | Session LIVE → création à la volée | 3 → 4 | **Continue** | UC-07 précondition = session en LIVE ou CLOSED + MJ propriétaire ou en mode local. Satisfait. |
