@@ -2,28 +2,31 @@
 
 Le sens des mots de la colonne « Traitement » est dans [la provenance](../provenance.md#lire-la-table).
 
-Le corpus contient 126 schémas : 78 repris, 28 redessinés, 16 fondus dans un schéma voisin qui garde leur
-contenu propre, 4 abandonnés. Un schéma vit dans une seule page ; `conception-detaillee.md` les liste tous
+Le corpus contient 126 schémas : 77 repris, 28 redessinés, 17 fondus dans un schéma voisin qui garde leur
+contenu propre, 4 abandonnés. Parmi les repris, « Vue d'ensemble » et « Flux fonctionnel » d'un même cas ne font souvent
+qu'un schéma ([écarts](../provenance.md#écarts-constatés-à-lécriture)). Un schéma vit dans une seule page ; `conception-detaillee.md` les liste tous
 avec un lien, pour le jury.
 
-## À créer
+## Créés depuis l'ancien corpus
 
-| Schéma | Page | Pourquoi |
-|---|---|---|
-| MCD global | `docs/reference/dossier-projet/donnees.md` | Fond les quatre MCD partiels |
-| Dictionnaire de données | `docs/reference/dossier-projet/donnees.md` | Tableau, une ligne par donnée |
-| MLD de spaces, library, sessions (3) | `docs/features/<feature>/domaine.md` | Tirés des tables décrites en texte dans les `logical-data.md` |
-| États d’une session | `docs/features/sessions/domaine.md` | Remplace la séquence 10.1 ; compté dans les redessinés |
-| États d’un espace, d’une invitation, d’un accès invité, d’un membre (4) | `docs/features/spaces/domaine.md` | Aucun diagramme d’états dans le corpus |
-| États d’un document : visibilité et corbeille | `docs/features/library/domaine.md` | Suit la corbeille de documents |
-| Décision d’accès : membre ou invité, visible ou non, 404 ou 403 | `docs/architecture/acces-aux-espaces.md` | Règle la plus risquée du produit |
-| Carte des features : ports et événements | `docs/reference/dossier-projet/conception-detaillee.md` | Qui appelle qui, qui réagit à quoi |
-| Séquence de recherche | `docs/features/search/besoin.md` | UC-14 n’a aucune séquence |
-| Modèle du stockage local (IndexedDB) | `docs/features/local-mode/domaine.md` | Décrit en texte dans l’ADR-017 |
-| Flux de données et frontières de confiance | `docs/reference/dossier-projet/securite.md` | Support de l’analyse STRIDE |
-| MPD | `docs/reference/dossier-projet/donnees.md` | Après les premières migrations : il se tire de la vraie base |
+Ces schémas n'y existaient pas. Vérifié page par page le 16 décembre 2026.
 
-## Existants
+| Schéma | Page | Pourquoi | État |
+|---|---|---|---|
+| MCD global | `docs/reference/dossier-projet/donnees.md` | Fond les quatre MCD partiels | Fait |
+| Dictionnaire de données | `docs/reference/dossier-projet/donnees.md` | Tableau, une ligne par donnée | Fait |
+| MLD de spaces, library, sessions (3) | `docs/features/<feature>/domaine.md` | Tirés des tables décrites en texte dans les `logical-data.md` | Fait |
+| États d’une session | `docs/features/sessions/domaine.md` | Remplace la séquence 10.1 ; compté dans les redessinés | Fait |
+| États d’un espace, d’une invitation, d’un accès invité, d’un membre (4) | `docs/features/spaces/domaine.md` | Aucun diagramme d’états dans le corpus | Fait |
+| États d’un document : visibilité et corbeille | `docs/features/library/domaine.md` | Suit la corbeille de documents | Fait |
+| Décision d’accès : membre ou invité, visible ou non, 404 ou 403 | `docs/architecture/acces-aux-espaces.md` | Règle la plus risquée du produit | Fait |
+| Carte des features : ports et événements | `docs/reference/dossier-projet/dossier-d-architecture.md` | Qui appelle qui, qui réagit à quoi | Fait : les ports en tableau, les événements en schéma |
+| Séquence de recherche | `docs/features/search/besoin.md` | UC-14 n’a aucune séquence | Fait |
+| Modèle du stockage local (IndexedDB) | `docs/features/local-mode/domaine.md` | Décrit en texte dans l’ADR-017 | Fait |
+| Flux de données et frontières de confiance | `docs/reference/dossier-projet/securite.md` | Support de l’analyse STRIDE | Fait |
+| MPD | `docs/reference/dossier-projet/donnees.md` | Il se tire de la vraie base | **Reste à faire**, après les premières migrations de Haversack |
+
+## Repris de l'ancien corpus
 
 | Source (ligne) | Schéma | Devenir | Page |
 |---|---|---|---|
@@ -118,7 +121,7 @@ avec un lien, pour le jury.
 | `docs/domaine/session-conduct/flows.md` (45) | Flux 3 — Démarrer une session | repris | `docs/features/sessions/domaine.md` |
 | `docs/domaine/session-conduct/flows.md` (64) | Flux 4 — Épingler un document en session | repris | `docs/features/sessions/domaine.md` |
 | `docs/domaine/session-conduct/flows.md` (79) | Flux 5 — Partager un document depuis la vue session | repris | `docs/features/sessions/domaine.md` |
-| `docs/domaine/session-conduct/flows.md` (101) | Flux 6 — Créer une note de session | repris | `docs/features/sessions/domaine.md` |
+| `docs/domaine/session-conduct/flows.md` (101) | Flux 6 — Créer une note de session | fondu : dans création à la volée | `docs/features/sessions/domaine.md` |
 | `docs/domaine/session-conduct/flows.md` (124) | Flux 7 — Création à la volée en session (UC-07) | redessiné : avec le cas de la note de session | `docs/features/sessions/domaine.md` |
 | `docs/domaine/session-conduct/flows.md` (145) | Flux 8 — Clôturer une session | repris | `docs/features/sessions/domaine.md` |
 | `docs/domaine/session-conduct/flows.md` (162) | Flux 9 — Accès joueur à la session (sans compte) | redessiné : accès par jeton invité | `docs/features/sessions/domaine.md` |
