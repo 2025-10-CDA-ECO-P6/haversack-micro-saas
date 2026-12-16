@@ -27,13 +27,15 @@ Un terme du produit s'écrit comme dans le glossaire. Une région de l'écran s'
 
 Maquette : <lien>. Couvre : <UC, US, NFR, AR>. Espaces : <CAMPAIGN, ONE_SHOT, PERSONAL>.
 
+On y arrive par : <les écrans ou le lien qui y mènent>.
+
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | <nom> | <une phrase> | <toujours visible, par défaut, configurable> | <MJ, joueur, tous> |
 
 **Actions**
 
-- <verbe et condition> → <résultat observable> (<UC ou AR>)
+- <verbe et condition> → <résultat observable, et l'écran où l'on se trouve ensuite> (<UC ou AR>)
 
 **États**
 

@@ -12,7 +12,8 @@ before reading code to find the answer. Before you:
 | Do this | Read |
 |---|---|
 | Add your first type | [the overview](docs/getting-started/overview.md), then [the architecture](docs/architecture/README.md) |
-| Add or change a feature | [adding a feature](docs/guides/adding-a-feature.md), [feature shapes](docs/architecture/feature-shapes.md) |
+| Design a feature, or change what one must do | [designing a feature](docs/guides/concevoir-une-feature.md), in French, as the product pages |
+| Code a feature | [adding a feature](docs/guides/adding-a-feature.md), [feature shapes](docs/architecture/feature-shapes.md) |
 | Call another feature | [reaching another feature](docs/guides/reaching-another-feature.md) |
 | Change the model | [migrations](docs/guides/migrations.md) |
 | Add a setting | [adding a setting](docs/guides/adding-a-setting.md) |

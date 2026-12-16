@@ -21,6 +21,7 @@ The product pages are in French. Read them in this order:
 | What is in the first version, and what waits? | [The priorities](conception/vision/matrice-de-priorites.md) |
 | What do I do next? | [The backlog](conception/backlog.md): the first ticket not marked « fait » |
 | What must a feature do, and how do I know it works? | Its folder in [the features](docs/features/index.md): `besoin.md`, `regles.md`, `acceptation.md`, `domaine.md`, `ecrans.md` |
+| How do I design a feature, or change one, before coding it? | [Designing a feature](docs/guides/concevoir-une-feature.md): from the idea to a ticket ready to code |
 | What does a screen look like? | [The mockups](conception/ux/maquettes/README.md) |
 | Why was it decided this way? | [The product choices](conception/decisions-produit.md) and [the decisions](docs/decisions/README.md) |
 | What does this word mean? | [The glossary](docs/reference/glossaire.md) |

@@ -35,6 +35,7 @@ with.
 | You add | Where | Start from |
 |---|---|---|
 | A feature | `features/<feature>.md` | [the feature template](_page-templates/feature.md); `add feature` writes it for you |
+| The design of a feature | `features/<feature>/`, five pages | [the design guide](guides/concevoir-une-feature.md), which names the template of each |
 | A how-to | `guides/<task>.md` | [the how-to template](_page-templates/how-to.md) |
 | A decision | `decisions/NNNN-<title>.md`, numbered from 1000 | [the ADR template](_page-templates/adr.md) |
 | A setting | a section in the configuration reference | the table shape there |
