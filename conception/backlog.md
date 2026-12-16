@@ -183,10 +183,3 @@ seule demande de fusion, il se coupe entre le serveur et l'écran.
 | Corbeille, archivage, gestion des dossiers | Rien ne se supprime à l'écran, sauf par l'effacement du compte |
 
 Une règle d'une de ces lignes reste « à coder » dans la page de sa feature.
-
-### Avant de commencer T2
-
-- Vérifier si la version 10.2.0 du template est publiée : en 10.1.0, la commande `verify` échoue à l'étape du client web.
-  D'ici là, un ticket se termine avec les autres contrôles de `verify`, lancés un par un, et le compte rendu dit que cette
-  étape n'a pas tourné.
-- Lancer une fois `verify` et `coverage`, avec Docker, pour partir d'un état connu.
