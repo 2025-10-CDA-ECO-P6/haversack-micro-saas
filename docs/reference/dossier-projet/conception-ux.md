@@ -19,6 +19,7 @@ aucun n'est codé.
 | 4. Organiser | L'enchaînement des écrans et les arbitrages AR | [Interface](../interface.md) |
 | 5. Justifier | Pourquoi ces choix, relus sous quatre angles | [Raisonnement UX](../../../conception/ux/raisonnement-ux.md) |
 | 6. Dessiner | Vingt-cinq maquettes cliquables | [Maquettes](../../../conception/ux/maquettes/README.md) |
+| 6 bis. Garder la trace | Les fiches écrites avant les maquettes, et le zonage complet | [Fiches d'origine](../../../conception/ux/maquettes/README.md#les-fiches-dorigine) |
 | 7. Préciser | Contenu, états et erreurs de chaque écran | [Les pages d'écrans](#les-écrans) |
 
 ## Les choix principaux

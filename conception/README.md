@@ -15,7 +15,7 @@ Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
 | `vision/` | [Vision](vision/vision.md), [priorités](vision/matrice-de-priorites.md), [exclusions](vision/exclusions.md), [note business](vision/note-business.md) |
 | `decouverte/` | [Personas](decouverte/personas/README.md), [guide d'entretien](decouverte/guide-d-entretien.md), [plan de recrutement](decouverte/plan-de-recrutement.md), [résultats des entretiens](decouverte/entretiens/README.md) |
 | `parcours/` | [Parcours de bout en bout](parcours/README.md), un par persona |
-| `ux/` | [Raisonnement](ux/raisonnement-ux.md), [gabarit de fiche d'écran](ux/gabarit-ecran.md), [maquettes](ux/maquettes/README.md) |
+| `ux/` | [Raisonnement](ux/raisonnement-ux.md), [gabarit de fiche d'écran](ux/gabarit-ecran.md), [maquettes et leurs fiches d'origine](ux/maquettes/README.md), [zonage d'origine](ux/origine/zonage.md) |
 
 [Les décisions de décembre 2026](decisions-produit.md) disent qui a choisi quoi, et pourquoi.
 [Le backlog](backlog.md) range le travail en sprints, et découpe celui en cours en tickets.

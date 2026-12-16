@@ -149,6 +149,10 @@ Le sens des mots de la colonne « Traitement » est dans [la provenance](../prov
 
 ## Interface
 
+Les 20 fiches d'écran, le zonage, les conventions, le gabarit et le raisonnement UX sont **aussi gardés en entier** : les
+fiches à côté de leur maquette dans `conception/ux/maquettes/`, les autres dans `conception/ux/origine/`. Le tableau dit
+où est passé ce qui vaut aujourd'hui.
+
 | Ancien fichier | Section | Nouvelle page | Traitement |
 |---|---|---|---|
 | `README.md` | tout | voir les lignes suivantes | éclaté |

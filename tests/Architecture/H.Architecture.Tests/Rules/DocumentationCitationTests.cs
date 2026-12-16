@@ -390,6 +390,7 @@ public sealed class DocumentationCitationTests
     private static HashSet<string> Anchors(string page)
     {
         var anchors = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         bool fenced = false;
 
         foreach (string line in File.ReadLines(page))
@@ -400,7 +401,10 @@ public sealed class DocumentationCitationTests
             }
             else if (!fenced && _heading.Match(line) is { Success: true } heading)
             {
-                anchors.Add(Slug(heading.Groups["title"].Value));
+                string slug = Slug(heading.Groups["title"].Value);
+                int earlier = seen.GetValueOrDefault(slug);
+                seen[slug] = earlier + 1;
+                anchors.Add(earlier == 0 ? slug : $"{slug}-{earlier}");
             }
         }
 

@@ -173,7 +173,9 @@ compte.
 
 ## Écrans
 
-Tous visent le grand écran et la tablette (AR-07).
+Tous visent le grand écran et la tablette (AR-07). Pour les parcourir, ouvrir
+[les maquettes](../../conception/ux/maquettes/README.md) : les liens du tableau mènent au HTML de chacune, que GitHub
+affiche en code et non en image.
 
 | Écran | Pour | Espaces | Cas d'utilisation | Feature |
 |---|---|---|---|---|
