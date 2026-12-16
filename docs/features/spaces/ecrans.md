@@ -22,6 +22,7 @@ Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : t
 | Espace personnel | Carte en tête, distincte, marquée « hors quota », avec « Vos notes et contenus, hors campagne » | Toujours visible, jamais grisée | Propriétaire |
 | Espaces partagés | Une carte par espace actif, nom et type, triées par dernière modification (R-SPA-46) | Toujours visible | MJ ; un joueur membre y voit aussi les espaces où il joue |
 | Session en cours | Repère sur la carte, pour reprendre en un clic | Quand une session est `LIVE` | MJ |
+| Session d'invité | Une carte par session ouverte en invité et reliée au compte, avec le nom de l'espace (RB-09-15) | Jusqu'à l'échéance de l'accès | Invité relié à un compte, nouveau ou existant |
 | Compteur | Espaces partagés actifs sur la limite, par exemple « 2 / 3 » | Avec un compte gratuit | MJ |
 | Espaces sur cet appareil | Une carte par espace local pas encore migré, marquée « sur cet appareil » | Avec un compte, s'il en reste | MJ |
 | Nouvelle campagne | Ouvre la création ou, à la limite, explique la limite | Toujours visible et active | MJ |
@@ -32,9 +33,11 @@ Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : t
 
 - Ouvrir une carte → l'espace s'ouvre, sur la préparation ou sur la vue joueur selon le rôle (UC-02)
 - Reprendre une session → la vue session s'ouvre en `LIVE`, sans réglage (UC-06, A5)
+- Ouvrir une session d'invité → la [vue joueur](../sessions/ecrans.md) s'ouvre, avec les mêmes droits (R-SPA-31)
 - Créer, sous la limite → le formulaire de création s'ouvre (UC-02)
-- Créer, à la limite → un message non bloquant explique la limite et présente Pro ; le formulaire ne s'ouvre pas
-  (RB-02-12)
+- Créer, à la limite → un message non bloquant s'affiche, et le formulaire ne s'ouvre pas (RB-02-12) : « La limite de
+  3 campagnes ou one-shots actifs est atteinte. Archivez ou supprimez un espace. » Le lien « Voir l'offre Pro » est à
+  côté (AR-21)
 - Lancer ou reprendre la migration d'un espace de l'appareil → la
   [confirmation de migration](../local-mode/ecrans.md) s'ouvre (R-LOC-15)
 - Ouvrir un espace archivé → il s'ouvre en lecture seule ; son propriétaire le désarchive dans ses
@@ -68,15 +71,16 @@ Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 **Actions**
 
 - Valider avec un nom → l'espace est créé et s'ouvre sur sa vue campagne (UC-02)
-- Valider sans nom → un message sous le champ demande un nom ; rien n'est perdu (E1)
+- Valider sans nom → sous le champ : « Donnez un nom à votre campagne pour continuer. » ; rien n'est perdu (E1)
 
 **États**
 
 - Vide : le curseur est dans le champ du nom ; la validation est inactive.
 - Chargé : la validation est active dès qu'il y a un nom.
-- Erreur : le message s'affiche, la saisie reste, le MJ peut réessayer (E2).
-- Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le message du tableau de bord ; la
-  saisie reste.
+- Erreur : « La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer. » La saisie
+  reste (E2).
+- Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le
+  [message du tableau de bord](#tableau-de-bord) ; la saisie reste.
 
 **Accessibilité** : les erreurs sont annoncées sans déplacer le focus (NFR-ACC-02).
 
@@ -95,7 +99,7 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Zone de navigation par dossiers | Parcourir l'espace | Toujours visible | MJ |
-| Liste des documents | Documents du dossier courant, titre et type, le plus récemment modifié d'abord | Toujours visible | MJ |
+| Liste des documents | Documents du dossier courant : titre, type, et « privé MJ » ou « visible » (R-LIB-51) ; le plus récemment modifié d'abord | Toujours visible | MJ |
 | Zone d'accès à la vue session | Lancer, configurer ou reprendre la session | Toujours visible | MJ |
 | Sessions passées | Les sessions terminées : titre, dates et état, la plus récente d'abord | S'il y en a au moins une | MJ |
 | Zone d'accès aux paramètres | Archiver, inviter, exporter | Secondaire | MJ |
@@ -116,24 +120,27 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 - Vide : les quatre dossiers sont là ; une invitation propose un premier document ou une session.
 - Chargé : dossiers et documents, avec le repère « session en cours » s'il y a lieu.
 - Archivé : tout se lit, rien ne se modifie ; un bandeau mène aux paramètres, où le propriétaire peut
-  désarchiver ou supprimer.
-- Erreur de réseau : un message non bloquant ; la lecture continue sur ce qui est déjà chargé (NFR-OFF-05).
+  désarchiver, supprimer, ou retirer un accès (R-SPA-10).
+- Erreur de réseau : un message non bloquant, « Connexion perdue. Vous pouvez continuer à lire ce qui est déjà
+  chargé. » (NFR-OFF-05).
 
 **Accessibilité** : le repère « session en cours » et l'état de synchronisation sont annoncés sans déplacer le
 focus (NFR-ACC-02).
 
-**Mode local** : inviter et partager sont visibles mais désactivés, avec « Inviter des joueurs nécessite un
-compte ». Lancer une session reste possible.
+**Mode local** : inviter et partager sont visibles mais désactivés, avec
+l'[invite à créer un compte](../local-mode/ecrans.md#ar-13--invite-à-créer-un-compte). Lancer une session reste
+possible.
 
 ## Paramètres de campagne
 
-Le propriétaire invite, archive, supprime et exporte.
+Le propriétaire renomme, invite, archive, supprime et exporte.
 
 Maquette : [paramètres de campagne](../../../conception/ux/maquettes/sv3-preparation/parametres-campagne/parametres-campagne.dc.html).
 Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
+| Nom et description | Les modifier (R-SPA-48) | Toujours visible | `OWNER` |
 | Vue session | Aperçu des dossiers mis en avant, et renvoi vers leur réglage | Toujours visible | MJ |
 | Lien d'invitation | Créer et copier un lien d'espace, avec expiration et nombre d'utilisations | Toujours visible | `OWNER` |
 | Membres | Ouvre la [gestion des membres](#gestion-des-membres) | Toujours visible | `OWNER` |
@@ -143,13 +150,17 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 
 **Actions**
 
+- Modifier le nom ou la description, puis valider → l'espace les porte aussitôt ; sans nom, le message de la
+  [création](#création-dun-espace) s'affiche sous le champ, et la saisie reste
 - Créer un lien → il s'affiche et se copie en un clic, avec un retour discret (UC-11)
-- Archiver → l'écran dit les conséquences (lecture seule, liens inutilisables, réversible), puis demande
-  confirmation (RB-02-22)
-- Désarchiver → l'espace redevient actif, ou un message explique la limite (RB-02-23)
-- Supprimer → l'écran dit que l'espace disparaît pour tous, jusqu'à quelle date il se restaure, puis demande
-  confirmation (R-SPA-11, R-SPA-16). Pendant une session `LIVE`, l'action est désactivée, avec l'explication et
-  l'accès à la session (R-SPA-40)
+- Archiver → l'écran dit les conséquences, puis demande confirmation, sans case à cocher, car archiver se défait
+  (RB-02-22) : l'espace passe en lecture seule, ses documents et ses notes restent consultables, et il se désarchive.
+  « Les liens d'invitation ne marchent plus tant que l'espace est archivé. »
+- Désarchiver → l'espace redevient actif, ou le [message de la limite](#tableau-de-bord) s'affiche (RB-02-23)
+- Supprimer → l'écran demande confirmation (R-SPA-11, R-SPA-16) : « L'espace disparaît pour tous, joueurs compris.
+  Vous pouvez le restaurer jusqu'au 15 janvier 2027, depuis le tableau de bord. », avec la date réelle
+- Archiver ou supprimer pendant une session `LIVE` → l'action est désactivée, avec « Une session est en cours :
+  terminez-la d'abord. » et l'accès à la session (RB-02-21, R-SPA-40)
 - Exporter → un fichier est téléchargé
 
 **Modes**
@@ -157,8 +168,10 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 | | Espace actif | Espace archivé |
 |---|---|---|
 | Bandeau | Aucun | « Espace archivé, lecture seule », avec « Désarchiver » |
+| Nom et description | Modifiables | Affichés, non modifiables |
 | Vue session | Renvoi vers la configuration | Consultable, non modifiable |
-| Lien d'invitation | Actif | Désactivé ; désarchiver le réactive |
+| Lien d'invitation | Actif | Inutilisable, et aucun ne se crée ; désarchiver le réactive |
+| Membres | Tous les gestes | Retirer un membre, refuser une demande ou révoquer un lien, rien d'autre (R-SPA-10) |
 | Archivage | Désactivé pendant une session `LIVE`, avec l'explication (RB-02-21) | Remplacé par « Désarchiver » |
 | Suppression | Désactivée pendant une session `LIVE`, avec l'explication et l'accès à la session (R-SPA-40) | Disponible |
 | Export | Disponible | Disponible |
@@ -169,13 +182,15 @@ Couvre : UC-02, UC-06, UC-11, US-11-01, AR-10, AR-18, AR-22. Espaces : `CAMPAIGN
 
 - Vide : aucun lien ; le formulaire indique « illimité » pour les utilisations.
 - Chargé : le lien actif, avec son échéance et ses utilisations restantes.
-- Erreur : un message non bloquant ; la saisie est gardée.
+- Erreur : un message non bloquant, et la saisie est gardée. Pour un lien : « Le lien n'a pas été créé. Vos réglages
+  sont gardés : vous pouvez réessayer. »
 
-**Accessibilité** : le lien créé, l'archivage et le désarchivage sont annoncés sans déplacer le focus
-(NFR-ACC-02).
+**Accessibilité** : le lien créé, le nouveau nom, l'archivage et le désarchivage sont annoncés sans déplacer le
+focus (NFR-ACC-02).
 
-**Mode local** : le lien est désactivé, avec une invite à créer un compte. Archiver, désarchiver et exporter
-marchent sans compte et sans limite.
+**Mode local** : le lien est désactivé, avec
+l'[invite à créer un compte](../local-mode/ecrans.md#ar-13--invite-à-créer-un-compte). Renommer, archiver, désarchiver
+et exporter marchent sans compte et sans limite.
 
 ### Gestion des membres
 
@@ -191,8 +206,11 @@ titulaire d'un compte. Il doit montrer :
 Retirer un membre affiche : « Le personnage de ce joueur reste dans l'espace. Seul l'accès est retiré. » Si un
 lien actif existe encore, l'écran propose aussi de le révoquer (R-SPA-23).
 
+Refuser une demande affiche : « Mehdi ne devient pas membre, mais garde sa session jusqu'à l'échéance de son accès. »
+(R-SPA-51)
+
 Accepter une demande au-delà de la limite affiche : « La limite de 6 joueurs par session est atteinte. » La demande
-reste en attente, et l'écran présente Pro (RB-09-21).
+reste en attente. L'écran dit « Retirez un membre. », avec le lien « Voir l'offre Pro » à côté (RB-09-21).
 
 Cet écran fait partie du MVP : il s'ouvre depuis les paramètres. Un lien se crée dans les paramètres, pas ici.
 
@@ -207,7 +225,7 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 |---|---|---|---|
 | Phrase d'intention | « Vos notes et contenus, hors campagne » | Toujours visible | Propriétaire |
 | Zone de navigation par dossiers | « Non classés » au départ, puis les dossiers de la personne | Toujours visible | Propriétaire |
-| Liste des documents | Documents du dossier courant, titre et type | Toujours visible | Propriétaire |
+| Liste des documents | Documents du dossier courant, titre et type. Aucun repère de visibilité : rien ne se partage ici | Toujours visible | Propriétaire |
 | Export | Télécharger l'espace dans un format ouvert (RB-01-16) | Secondaire | Propriétaire |
 
 **Actions**
@@ -215,15 +233,15 @@ Couvre : UC-01, UC-04, UC-05, US-02-00, AR-11, AR-14, AR-15, AR-16, AR-17, AR-20
 - Capturer une idée → un petit formulaire demande son titre, puis l'éditeur s'ouvre (R-LIB-44) ; sans dossier choisi,
   elle va dans « Non classés »
 - Ranger → créer, renommer ou supprimer un dossier, déplacer un document (UC-05)
-- Ranger un document dans une campagne → l'écran prévient que ses liens ne suivent pas et qu'il arrive en
-  `GM_ONLY`, puis demande confirmation ; l'original va à la corbeille (R-LIB-37). En mode local, il est effacé
+- Ranger un document dans une campagne → l'écran demande confirmation (R-LIB-37) : « Ses liens ne suivent pas. Il
+  arrive en privé MJ. L'original va à la corbeille. » En mode local, l'original est effacé, et l'écran le dit
 - Exporter → un fichier est téléchargé
 
 **États**
 
 - Vide : « Non classés » seul, visible même vide, et une invitation à écrire.
 - Chargé : l'arborescence de la personne.
-- Erreur de réseau : la saisie est gardée et envoyée au retour (NFR-OFF-05).
+- Erreur de réseau : « Connexion perdue. Votre saisie est gardée et partira au retour du réseau. » (NFR-OFF-05)
 
 **Accessibilité** : la création et le déplacement d'un document sont annoncés sans déplacer le focus
 (NFR-ACC-02).
@@ -291,6 +309,9 @@ visiblement hors quota, jamais bloqué ni grisé.
 
 **Décision** : l'offre payante s'appelle « Pro » à l'écran, partout.
 
+Au MVP, « Voir l'offre Pro » ouvre une page qui décrit l'offre et dit qu'elle n'est pas encore en vente. Elle ne
+demande ni adresse, ni paiement.
+
 **Raison** : c'est déjà le mot de la vision. `PRO` est un nom de code.
 
 **Écarté** : « Premium », un second mot pour la même chose ; « Payant », peu engageant.
@@ -309,29 +330,3 @@ espace archivé se lit encore, donc ses paramètres restent accessibles.
 dans les paramètres, qui sont ceux d'un espace déjà trouvé ; fermer l'accès à un espace archivé.
 
 **Condition de retour** : aucune.
-
-## Écarts avec les maquettes
-
-| Maquette | Ce qui est décidé |
-|---|---|
-| Tableau de bord : « 2 / 3 » en mode local | Aucun compteur sans compte |
-| Tableau de bord : titre « Mes espaces de jeu » | « Mes espaces » : « espace de jeu » n'apparaît jamais à l'écran (AR-05) |
-| Tableau de bord : carte personnelle en dernier, « capture immédiate · préparation uniquement » | Carte en tête, avec « Vos notes et contenus, hors campagne » |
-| Tableau de bord et corbeille : joueurs, sessions et système de jeu sur les cartes | La carte montre le nom et le type, avec ou sans compte |
-| Tableau de bord : « Nouvelle campagne » désactivée à la limite | Elle reste active et explique la limite (RB-02-12) |
-| Tableau de bord et paramètres : « Quota de 3 campagnes » | « 3 campagnes ou one-shots actifs » |
-| Tableau de bord : rien sur une migration en attente | Une carte par espace resté sur l'appareil |
-| Tableau de bord : aucune corbeille | Les espaces supprimés s'y restaurent, comme le montre la maquette de la corbeille |
-| Création : aucun choix de type | Campagne par défaut, one-shot au choix (UC-02) |
-| Création : retour au tableau de bord | Le nouvel espace s'ouvre sur sa vue campagne |
-| Vue campagne : aucune session passée | Une zone les liste et les ouvre |
-| Vue campagne : perte du réseau montrée avec le mode local | Le mode local n'a pas de synchronisation ; ce message ne concerne que les comptes, et l'exigence est NFR-OFF-05 |
-| Paramètres : aucune suppression | Supprimer met en corbeille pour 30 jours |
-| Paramètres : expiration « 24 h » et 5 utilisations affichées | Aucune limite par défaut (RB-11-02) |
-| Paramètres : aucune entrée vers les membres | La gestion des membres s'ouvre d'ici |
-| Paramètres : un lien déjà là, sans « Créer un lien » ni utilisations restantes | L'action et le nombre restant sont affichés |
-| Membres : limite de 4 joueurs par session | La limite est de 6 (RB-09-21) |
-| Espace personnel : aucun export | Il s'exporte aussi (RB-01-16) |
-
-Au MVP, « Voir l'offre Pro » ouvre une page qui décrit l'offre et dit qu'elle n'est pas encore en vente. Elle ne
-demande ni adresse, ni paiement.

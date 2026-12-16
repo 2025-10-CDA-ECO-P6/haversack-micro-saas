@@ -24,7 +24,7 @@
     <span style="font:700 24px 'Hanken Grotesk';color:#2b2620;letter-spacing:-.01em">Vue session MJ</span>
     <span style="font:400 12px 'Spline Sans Mono',monospace;color:#a39a86">une surface · 3 modes (AR-09) · écran prioritaire H2</span>
   </div>
-  <div style="margin-top:6px;font:400 11px 'Spline Sans Mono',monospace;color:#9a917f">Sources : UC-06 · UC-07 · UC-08 · UC-14 · AR-04 · AR-09 · AR-11 · AR-12 · NFR-ACC-04   ·   <span style="color:#a39a86">[ libellé ] = nom de zone (Registre 2)</span></div>
+  <div style="margin-top:6px;font:400 11px 'Spline Sans Mono',monospace;color:#9a917f">Sources : UC-06 · UC-07 · UC-08 · UC-14 · AR-04 · AR-09 · AR-11 · AR-12 · NFR-ACC-04   ·   <span style="color:#a39a86">[ libellé ] = nom de zone</span></div>
 </div>
 
 <!-- ============ BANDE LAPTOP ============ -->
@@ -59,20 +59,20 @@
           </div>
           <button style="height:32px;padding:0 17px;border:none;border-radius:6px;background:#2b2620;color:#fbfaf6;font:600 12.5px 'Hanken Grotesk';cursor:pointer">Lancer la session ›</button>
           <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">
-            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">accès compte (châssis S7)</span>
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">accès au compte</span>
             <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
           </div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:10px;padding:7px 16px;background:#eee8db;border-bottom:1px solid #dcd5c6;opacity:.6">
         <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de partage</span>
-        <span style="font:500 11.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — disponible en session LIVE</span>
+        <span style="font:500 11.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — jusqu'au lancement</span>
       </div>
       <div style="flex:1;display:flex;gap:12px;padding:14px">
         <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · configuration (US-06-02)</span>
           <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
-            <div style="padding:9px 13px;border-bottom:1px solid #ece6d9;font:600 12.5px 'Hanken Grotesk';color:#3a342c">Choisir les dossiers mis en avant — glisser pour ordonner</div>
+            <div style="padding:9px 13px;border-bottom:1px solid #ece6d9;font:600 12.5px 'Hanken Grotesk';color:#3a342c">Choisissez les dossiers mis en avant, ou lancez la session — glisser pour ordonner</div>
             <div style="padding:6px 0">
               <div style="display:flex;align-items:center;gap:11px;padding:9px 13px">
                 <span style="font:500 13px 'Spline Sans Mono',monospace;color:#bdb4a1">⋮⋮</span>
@@ -99,7 +99,7 @@
                 <span style="display:inline-flex;align-items:center;width:34px;height:19px;border:1.5px solid #cdc6b8;border-radius:10px;padding:2px"><span style="width:13px;height:13px;background:#cdc6b8;border-radius:50%"></span></span>
               </div>
             </div>
-            <div style="margin-top:auto;padding:11px 13px;border-top:1px dashed #e4ded0;font:400 11px 'Spline Sans Mono',monospace;color:#a39a86">défaut épuré mais informatif — configuration persistée entre les modes (AR-04 ; AR-09) · résultats de recherche : non projetés sans recherche en cours — panneau latéral à la demande (AR-19c)</div>
+            <div style="margin-top:auto;padding:11px 13px;border-top:1px dashed #e4ded0;font:400 11px 'Spline Sans Mono',monospace;color:#a39a86">choix et ordre enregistrés aussitôt, gardés d'un mode à l'autre (AR-18) · panneau latéral : seulement pendant une recherche (AR-19)</div>
           </div>
         </div>
         <sc-if value="{{ showSearchResults }}" hint-placeholder-val="{{ false }}">
@@ -108,11 +108,10 @@
           <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
             <div style="padding:8px 12px;border-bottom:1px solid #ece6d9;display:flex;justify-content:space-between;align-items:center">
               <span style="font:500 12px 'Hanken Grotesk';color:#3a342c">« corâr »</span>
-              <span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">3 résultats</span>
+              <span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">2 résultats</span>
             </div>
             <div style="padding:9px 12px 4px;font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86">PNJ</div>
             <div style="display:flex;align-items:center;gap:8px;padding:6px 12px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="font:500 12px 'Hanken Grotesk';color:#46403a">Maître Corâr</span></div>
-            <div style="display:flex;align-items:center;gap:8px;padding:6px 12px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="font:500 12px 'Hanken Grotesk';color:#46403a">Dame Corâline</span></div>
             <div style="padding:9px 12px 4px;font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86">LIEU</div>
             <div style="display:flex;align-items:center;gap:8px;padding:6px 12px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="font:500 12px 'Hanken Grotesk';color:#46403a">Forge de Corâr</span></div>
             <div style="margin-top:auto;padding:10px 12px;border-top:1px dashed #e4ded0;font:400 10.5px 'Spline Sans Mono',monospace;color:#a39a86">sélection d'un résultat → consultation en place (AR-11 ; NFR-PERF-04)</div>
@@ -122,13 +121,11 @@
       </div>
       <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · co-présente, jamais masquée (AR-04)</span>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · visible, inactive sans session</span>
           <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456">privé MJ</span>
         </div>
-        <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px">
-          <span style="font:400 12.5px 'Hanken Grotesk';color:#6b6456">Notes préparatoires — penser à introduire la rumeur sur la forge…</span>
-          <span style="width:62%;height:8px;background:#ece6d9;border-radius:4px"></span>
-          <span style="width:44%;height:8px;background:#ece6d9;border-radius:4px"></span>
+        <div style="background:#f7f4ee;border:1px dashed #cdc6b8;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:400 12.5px 'Hanken Grotesk';color:#8a8275">[DÉSACTIVÉ] — les notes s'ouvrent au lancement de la session.</span>
         </div>
       </div>
     </div>
@@ -139,7 +136,7 @@
 <div style="position:absolute;left:1300px;top:200px;width:1180px">
   <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
     <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Mode LIVE</span>
-    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">session en cours · écran central H2</span>
+    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">session en cours · écran prioritaire (H2)</span>
   </div>
   <div style="background:#f3efe6;border:1.5px solid #2b2620;border-radius:9px;box-shadow:0 4px 20px rgba(60,50,35,.14);overflow:hidden">
     <div style="min-height:712px;display:flex;flex-direction:column">
@@ -147,6 +144,7 @@
         <div style="display:flex;flex-direction:column;gap:3px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">‹ vue campagne</span>
           <span style="font:700 14px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+          <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">La forge de Corâr <span style="color:#a39a86">✎</span></span>
         </div>
         <div style="display:flex;flex-direction:column;gap:3px;flex:1;max-width:340px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">barre de recherche</span>
@@ -172,13 +170,12 @@
         <span style="display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 6px 0 11px;background:#2b2620;color:#fbfaf6;border-radius:13px;font:500 11px 'Hanken Grotesk'">Carte de la région <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(251,250,246,.18);font-size:10px">×</span></span>
         <span style="display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 6px 0 11px;background:#2b2620;color:#fbfaf6;border-radius:13px;font:500 11px 'Hanken Grotesk'">Lettre du Baron <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(251,250,246,.18);font-size:10px">×</span></span>
         <span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;background:#fff;border:1.5px solid #2b2620;border-radius:13px;font:600 11px 'Hanken Grotesk';color:#2b2620">⧉ Lien de session ›</span>
-        <span style="font:400 9.5px 'Spline Sans Mono',monospace;color:#a39a86">lien ponctuel — AR-10 révisé</span>
-        <span style="margin-left:auto;font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">retrait → disparition en temps réel côté joueur (AR-06)</span>
+        <span style="margin-left:auto;font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">× : retiré aussitôt chez les joueurs (AR-06)</span>
       </div>
       <div style="flex:1;display:flex;gap:12px;padding:14px">
         <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
           <div style="display:flex;align-items:center;justify-content:space-between">
-            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · clic sur un titre → consultation</span>
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · clic sur un titre → consultation · Alt+N pour créer</span>
             <span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456">+ créer à la volée</span>
           </div>
           <div style="display:flex;gap:12px;flex:1;min-height:0">
@@ -221,6 +218,10 @@
             </div>
             <div style="margin-top:auto;padding:10px 11px;border-top:1px dashed #e4ded0;font:400 10px 'Spline Sans Mono',monospace;color:#a39a86;line-height:1.5">clic → consultation · partager ≠ épingler (AR-12)</div>
           </div>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone des joueurs · à jour en direct</span>
+          <div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="padding:8px 11px;border-bottom:1px solid #f1ece1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Lucas</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">membre</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">Veran</span></div></div><div style="padding:8px 11px;border-bottom:1px solid #f1ece1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 1</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">Kael</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div><div style="padding:8px 11px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 2</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap;border-style:dashed">associer ▾</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div>
+          </div>
         </div>
       </div>
       <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px">
@@ -258,6 +259,7 @@
         <div style="display:flex;flex-direction:column;gap:3px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">‹ vue campagne</span>
           <span style="font:700 14px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+          <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">La forge de Corâr <span style="color:#a39a86">✎</span></span>
         </div>
         <div style="display:flex;flex-direction:column;gap:3px;flex:1;max-width:340px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">barre de recherche</span>
@@ -285,7 +287,7 @@
       </div>
       <div style="flex:1;display:flex;gap:12px;padding:14px">
         <div style="width:244px;display:flex;flex-direction:column;gap:8px">
-          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · navigation conservée</span>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · rail</span>
           <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
             <div style="display:flex;align-items:center;gap:7px;padding:8px 11px;background:#efe9de;border-bottom:1px solid #ece6d9"><span style="font:600 9px 'Hanken Grotesk';color:#6b6456">▾</span><span style="flex:1;font:600 12px 'Hanken Grotesk';color:#2b2620">Personnages</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">12</span></div>
             <div style="display:flex;align-items:center;gap:7px;padding:7px 11px 7px 24px;border-bottom:1px solid #f1ece1;background:#f7f4ee;box-shadow:inset 3px 0 0 #2b2620"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:17px;padding:0 4px;border:1px solid #cdc6b8;border-radius:4px;font:500 8.5px 'Spline Sans Mono',monospace;color:#7a7264;background:#fff">PNJ</span><span style="flex:1;font:600 11.5px 'Hanken Grotesk';color:#2b2620">Maître Corâr</span></div>
@@ -313,32 +315,17 @@
                 <span style="margin-left:auto;font:500 11.5px 'Hanken Grotesk';color:#6b6456;border-bottom:1px solid #cdc6b8;padding-bottom:1px">Ouvrir dans l'éditeur ›</span>
               </div>
             </div>
-            <div style="padding:11px 16px;border-bottom:1px dashed #ece6d9;display:flex;flex-wrap:wrap;gap:9px 22px">
-              <span style="display:flex;flex-direction:column;gap:2px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">RÔLE</span><span style="font:500 12px 'Hanken Grotesk';color:#3a342c">Maître forgeron</span></span>
-              <span style="display:flex;flex-direction:column;gap:2px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">FACTION</span><span style="font:500 12px 'Hanken Grotesk';color:#3a342c">Guilde des Cendres</span></span>
-              <span style="display:flex;flex-direction:column;gap:2px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">ATTITUDE</span><span style="font:500 12px 'Hanken Grotesk';color:#3a342c">Méfiant</span></span>
-              <span style="align-self:center;font:400 9.5px 'Spline Sans Mono',monospace;color:#bdb4a1">propriétés structurées (type optionnel)</span>
-            </div>
             <div style="padding:14px 16px;display:flex;flex-direction:column;gap:11px;flex:1">
               <span style="font:400 13px/1.6 'Hanken Grotesk';color:#46403a">Forgeron taciturne de la basse-ville. Connaît l'origine des armes de cendre mais refuse d'en parler tant que sa dette envers le Baron n'est pas éteinte.</span>
               <span style="width:92%;height:9px;background:#ece6d9;border-radius:4px"></span>
               <span style="width:78%;height:9px;background:#ece6d9;border-radius:4px"></span>
-              <div style="margin-top:4px;background:#f7f4ee;border:1px solid #e4ded0;border-left:3px solid #c9c2b4;border-radius:6px;padding:10px 13px;display:flex;flex-direction:column;gap:6px">
-                <span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">SECRET — PRIVÉ MJ</span>
-                <span style="font:400 12.5px/1.55 'Hanken Grotesk';color:#5c554a">A forgé la lame qui a tué le frère du Baron. Le révélera si on lui promet protection.</span>
-              </div>
             </div>
             <div style="padding:10px 16px;border-top:1px dashed #ece6d9;display:flex;flex-direction:column;gap:8px">
               <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
                 <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em;min-width:104px">documents liés</span>
                 <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#fff;border:1px solid #dcd5c6;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#46403a">Forge de Corâr</span>
                 <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#fff;border:1px solid #dcd5c6;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#46403a">Guilde des Cendres</span>
-                <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#8a8275">+ lier</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
-                <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em;min-width:104px">référencé par (AR-11)</span>
-                <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#f3efe6;border:1px solid #e4ded0;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456">Crypte du Silence</span>
-                <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#f3efe6;border:1px solid #e4ded0;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456">Sœur Vesna</span>
+                <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#fff;border:1px solid #dcd5c6;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#46403a">Le secret de Corâr</span>
               </div>
             </div>
           </div>
@@ -350,6 +337,10 @@
             <div style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:17px;padding:0 4px;border:1px solid #cdc6b8;border-radius:4px;font:500 8.5px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="flex:1;font:500 11.5px 'Hanken Grotesk';color:#46403a">Carte de la région</span></div>
             <div style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:17px;padding:0 4px;border:1px solid #cdc6b8;border-radius:4px;font:500 8.5px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 11.5px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
             <div style="display:flex;align-items:center;gap:7px;padding:9px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:17px;padding:0 4px;border:1px solid #cdc6b8;border-radius:4px;font:500 8.5px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">NOTE</span><span style="flex:1;font:500 11.5px 'Hanken Grotesk';color:#46403a">Initiative du combat</span></div>
+          </div>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone des joueurs</span>
+          <div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="padding:8px 11px;border-bottom:1px solid #f1ece1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Lucas</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">membre</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">Veran</span></div></div><div style="padding:8px 11px;border-bottom:1px solid #f1ece1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 1</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">Kael</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div><div style="padding:8px 11px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 2</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap;border-style:dashed">associer ▾</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div>
           </div>
         </div>
       </div>
@@ -368,7 +359,7 @@
 <div style="position:absolute;left:3820px;top:200px;width:1180px">
   <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
     <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Mode consultation CLOSED</span>
-    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">session terminée · lecture seule</span>
+    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">session terminée · le MJ peut encore la compléter</span>
   </div>
   <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
     <div style="min-height:712px;display:flex;flex-direction:column">
@@ -376,6 +367,7 @@
         <div style="display:flex;flex-direction:column;gap:3px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">‹ vue campagne</span>
           <span style="font:700 14px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+          <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">La forge de Corâr <span style="color:#a39a86">✎</span></span>
         </div>
         <div style="display:flex;flex-direction:column;gap:3px;flex:1;max-width:340px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">barre de recherche</span>
@@ -397,15 +389,220 @@
       </div>
       <div style="display:flex;align-items:center;gap:10px;padding:7px 16px;background:#eee8db;border-bottom:1px solid #dcd5c6;opacity:.6">
         <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de partage</span>
-        <span style="font:500 11.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — une session terminée ne repasse pas en LIVE (RB-06-21)</span>
+        <span style="font:500 11.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — ne suit que le direct</span>
       </div>
       <div style="flex:1;display:flex;gap:12px;padding:14px">
         <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
           <div style="display:flex;align-items:center;justify-content:space-between">
-            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers</span>
-            <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#8a8275">lecture seule</span>
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · partager n'épingle pas en CLOSED</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">+ créer à la volée</span>
           </div>
-          <div style="display:flex;gap:12px;flex:1;min-height:0;opacity:.62">
+          <div style="display:flex;gap:12px;flex:1;min-height:0">
+            <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Personnages</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">12</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Maître Corâr</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">partager</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">épingler</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Le Baron des Cendres</span></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Lieux</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">8</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Forge de Corâr</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Crypte du Silence</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="width:290px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau des documents épinglés · à la main en CLOSED</span>
+          <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Épinglés</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">3</span></div>
+            <div style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Carte de la région</span></div>
+            <div style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
+            <div style="display:flex;align-items:center;gap:7px;padding:9px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">NOTE</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Initiative du combat</span></div>
+          </div>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone des joueurs</span>
+          <div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="padding:8px 11px;border-bottom:1px solid #f1ece1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Lucas</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">membre</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">Veran</span></div></div><div style="padding:8px 11px;border-bottom:1px solid #f1ece1;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 1</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">Kael</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div><div style="padding:8px 11px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 2</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap;border-style:dashed">associer ▾</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;gap:14px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:21px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · encore ouverte</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">privé MJ</span></div>
+          <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px"><span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Le Baron ment sur la disparition de sa fille — Vesna le sait.</span><span style="width:60%;height:8px;background:#ece6d9;border-radius:4px"></span></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:21px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de résumé · le récit de la séance</span></div>
+          <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px"><span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Les joueurs ont épargné le Baron. Vesna leur doit une faveur.</span><span style="width:60%;height:8px;background:#ece6d9;border-radius:4px"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BANDE DE TRANSITION -->
+<div style="position:absolute;left:1300px;top:934px;width:2440px;display:flex;align-items:flex-start;gap:13px;background:#fff;border:1px solid #e0dccd;border-radius:7px;padding:11px 15px;box-shadow:0 1px 4px rgba(60,50,35,.06)">
+  <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em;white-space:nowrap;margin-top:2px">transition</span>
+  <span style="font:400 12px/1.55 'Hanken Grotesk';color:#5c554a">Clic sur un document (depuis un <b>panneau de dossiers</b>, les <b>épinglés</b> ou les <b>résultats de recherche</b>) → <b>consultation en place</b>, sans quitter la vue (AR-02 ; AR-11). <b>✕</b> ou <b>Échap</b> → retour aux panneaux ; sélectionner un autre document remplace le contenu. La consultation = lecture + partager / épingler ; pour <b>éditer en profondeur</b> → « Ouvrir dans l'éditeur » bascule vers la surface de préparation (AR-02).</span>
+</div>
+
+<!-- BANDE RÈGLE DE DENSITÉ (AR-19) -->
+<div style="position:absolute;left:1300px;top:1008px;width:2440px;display:flex;align-items:flex-start;gap:13px;background:#fff;border:1px solid #e0dccd;border-radius:7px;padding:11px 15px;box-shadow:0 1px 4px rgba(60,50,35,.06)">
+  <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em;white-space:nowrap;margin-top:2px">place à l'écran (AR-19)</span>
+  <span style="font:400 12px/1.55 'Hanken Grotesk';color:#5c554a"><b>Jamais cachés</b> : statut, partage, notes, recherche. <b>Panneaux de dossiers</b> : leur nombre ouvert à la fois est borné ; les autres passent dans le rail de bascule. <b>Panneau latéral</b> : quand il s'ouvre, le dernier panneau de dossier dans l'ordre du MJ cède sa place. <b>Épinglés</b> : ils ne cèdent jamais leur place à une recherche.</span>
+</div>
+
+<!-- ============ BANDE LAPTOP, SUITE ============ -->
+<div style="position:absolute;left:40px;top:1124px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Laptop · autres états et fenêtres</div>
+
+<!-- ---------- LAPTOP : LIVE, RECHERCHE ---------- -->
+<div style="position:absolute;left:40px;top:1174px;width:1180px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
+    <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Mode LIVE — recherche ouverte</span>
+    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">le dernier panneau de dossier cède sa place (AR-19)</span>
+  </div>
+  <div style="background:#f3efe6;border:1.5px solid #2b2620;border-radius:9px;box-shadow:0 4px 20px rgba(60,50,35,.14);overflow:hidden">
+    <div style="min-height:712px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:9px 16px 11px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">‹ vue campagne</span>
+          <span style="font:700 14px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+          <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">La forge de Corâr <span style="color:#a39a86">✎</span></span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px;flex:1;max-width:340px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">barre de recherche</span>
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;background:#fff;border:1px solid #d3ccbe;border-radius:6px">
+            <span style="width:12px;height:12px;border:1.5px solid #a39a86;border-radius:50%"></span>
+            <span style="font:400 12px 'Hanken Grotesk';color:#2b2620">corâr</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:11px">
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de statut de session</span>
+            <div style="display:flex;align-items:center;gap:7px;height:30px;padding:0 13px;background:#2b2620;border-radius:15px;color:#fbfaf6;font:600 12px 'Hanken Grotesk'">
+              <span style="width:8px;height:8px;border-radius:50%;background:#fbfaf6;box-shadow:0 0 0 3px rgba(251,250,246,.28)"></span>Session en cours
+            </div>
+          </div>
+          <button style="height:32px;padding:0 15px;border:1.5px solid #cdc6b8;border-radius:6px;background:transparent;color:#5c554a;font:600 12px 'Hanken Grotesk';cursor:pointer">Terminer</button>
+          <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 16px;background:#e7e0d1;border-bottom:1px solid #d8d1c2;flex-wrap:wrap">
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#9a917f;letter-spacing:.02em">indicateur de partage</span>
+        <span style="font:500 11.5px 'Hanken Grotesk';color:#5c554a">Visible par les joueurs :</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 6px 0 11px;background:#2b2620;color:#fbfaf6;border-radius:13px;font:500 11px 'Hanken Grotesk'">Carte de la région <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(251,250,246,.18);font-size:10px">×</span></span>
+        <span style="display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 6px 0 11px;background:#2b2620;color:#fbfaf6;border-radius:13px;font:500 11px 'Hanken Grotesk'">Lettre du Baron <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(251,250,246,.18);font-size:10px">×</span></span>
+        <span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;background:#fff;border:1.5px solid #2b2620;border-radius:13px;font:600 11px 'Hanken Grotesk';color:#2b2620">⧉ Lien de session ›</span>
+        <span style="margin-left:auto;font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">× : retiré aussitôt chez les joueurs (AR-06)</span>
+      </div>
+      <div style="flex:1;display:flex;gap:12px;padding:14px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · « Lieux » est passé dans le rail de bascule</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456">+ créer à la volée</span>
+          </div>
+          <div style="display:flex;gap:12px;flex:1;min-height:0">
+            <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Personnages</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">12</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1;background:#f7f4ee;box-shadow:inset 3px 0 0 #2b2620">
+                <span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#fff">PNJ</span>
+                <span style="flex:1;font:600 12.5px 'Hanken Grotesk';color:#2b2620">Maître Corâr</span>
+                <span style="font:500 10px 'Spline Sans Mono',monospace;color:#7a7264">consulter ›</span>
+                <span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456">partager</span>
+                <span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456">épingler</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Le Baron des Cendres</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:8px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Garde Tomar</span></div>
+            </div>
+            <div style="width:34px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#e7e0d1;border:1px solid #d8d1c2;border-radius:7px;padding:12px 0"><span style="writing-mode:vertical-rl;font:600 12px 'Hanken Grotesk';color:#5c554a">Lieux · 8</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1.5px solid #2b2620;border-radius:7px;overflow:hidden">
+              <div style="padding:8px 12px;border-bottom:1px solid #ece6d9;display:flex;gap:8px;align-items:center"><span style="flex:1;font:600 12.5px 'Hanken Grotesk';color:#3a342c">« corâr »</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">2 résultats</span><span style="font:500 12px 'Hanken Grotesk';color:#6b6456">✕</span></div>
+              <div style="padding:9px 12px 4px;font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86">PNJ</div><div style="display:flex;align-items:center;gap:8px;padding:6px 12px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="font:500 12px 'Hanken Grotesk';color:#46403a">Maître Corâr</span></div><div style="padding:9px 12px 4px;font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86">LIEU</div><div style="display:flex;align-items:center;gap:8px;padding:6px 12px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="font:500 12px 'Hanken Grotesk';color:#46403a">Forge de Corâr</span></div>
+              <div style="margin-top:auto;padding:10px 12px;border-top:1px dashed #e4ded0;font:400 10px/1.5 'Spline Sans Mono',monospace;color:#a39a86">panneau latéral · un résultat s'ouvre ici, sans quitter la vue</div>
+            </div>
+          </div>
+        </div>
+        <div style="width:290px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau des documents épinglés</span>
+          <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Épinglés</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">3</span></div>
+            <div style="padding:9px 11px;border-bottom:1px solid #f1ece1">
+              <div style="display:flex;align-items:center;gap:7px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Carte de la région</span></div>
+              <div style="display:flex;gap:6px;margin-top:7px"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;background:#2b2620;color:#fbfaf6;border-radius:10px;font:500 9.5px 'Hanken Grotesk'">visible</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;background:#2b2620;color:#fbfaf6;border-radius:10px;font:500 9.5px 'Hanken Grotesk'">épinglé</span></div>
+            </div>
+            <div style="padding:9px 11px;border-bottom:1px solid #f1ece1">
+              <div style="display:flex;align-items:center;gap:7px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
+              <div style="display:flex;gap:6px;margin-top:7px"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border:1px solid #cdc6b8;color:#8a8275;border-radius:10px;font:500 9.5px 'Hanken Grotesk'">privé MJ</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;background:#2b2620;color:#fbfaf6;border-radius:10px;font:500 9.5px 'Hanken Grotesk'">épinglé</span></div>
+            </div>
+            <div style="padding:9px 11px">
+              <div style="display:flex;align-items:center;gap:7px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">NOTE</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Initiative du combat</span></div>
+              <div style="display:flex;gap:6px;margin-top:7px"><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border:1px solid #cdc6b8;color:#8a8275;border-radius:10px;font:500 9.5px 'Hanken Grotesk'">privé MJ</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;background:#2b2620;color:#fbfaf6;border-radius:10px;font:500 9.5px 'Hanken Grotesk'">épinglé</span></div>
+            </div>
+            <div style="margin-top:auto;padding:10px 11px;border-top:1px dashed #e4ded0;font:400 10px 'Spline Sans Mono',monospace;color:#a39a86;line-height:1.5">clic → consultation · partager ≠ épingler (AR-12)</div>
+          </div>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone des joueurs · table complète (RB-09-21)</span>
+          <div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="padding:8px 11px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">6 joueurs</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">Lucas, Kael · 1, Kael · 2…</span></div></div><div style="padding:9px 11px;border-top:1px dashed #e4ded0;font:400 11px/1.5 'Hanken Grotesk';color:#5c554a">Les six places sont prises. <span style="font-weight:600;border-bottom:1px solid #cdc6b8">Voir l'offre Pro</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · co-présente, jamais masquée (AR-04)</span>
+          <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456">privé MJ</span>
+        </div>
+        <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px">
+          <span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Le Baron ment sur la disparition de sa fille — Vesna le sait.</span>
+          <span style="width:70%;height:8px;background:#ece6d9;border-radius:4px"></span>
+          <span style="width:40%;height:8px;background:#ece6d9;border-radius:4px"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- LAPTOP : SESSION ARCHIVED ---------- -->
+<div style="position:absolute;left:1300px;top:1174px;width:1180px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
+    <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Session ARCHIVED</span>
+    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">lecture seule · une seule action : révoquer un accès invité (R-SES-37)</span>
+  </div>
+  <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:712px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:9px 16px 11px;background:#efe9de;border-bottom:1px solid #d8d1c2">
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">‹ vue campagne</span>
+          <span style="font:700 14px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span>
+          <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">La forge de Corâr</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px;flex:1;max-width:340px">
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">barre de recherche</span>
+          <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;background:#fff;border:1px solid #d3ccbe;border-radius:6px">
+            <span style="width:12px;height:12px;border:1.5px solid #a39a86;border-radius:50%"></span>
+            <span style="font:400 12px 'Hanken Grotesk';color:#a8a08e">Rechercher un titre…</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:11px">
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de statut de session</span>
+            <div style="display:flex;align-items:center;gap:7px;height:30px;padding:0 13px;background:#ddd6c8;border-radius:15px;color:#5c554a;font:600 12px 'Hanken Grotesk'">
+              <span style="font:600 11px 'Hanken Grotesk'">✓</span>Session archivée
+            </div>
+          </div>
+          <span style="display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:#fff;border:1px solid #cdc6b8;border-radius:15px;font:600 11.5px 'Hanken Grotesk';color:#5c554a"><span style="width:14px;height:14px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:7px 16px;background:#eee8db;border-bottom:1px solid #dcd5c6;opacity:.6">
+        <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de partage</span>
+        <span style="font:500 11.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — ne suit que le direct</span>
+      </div>
+      <div style="flex:1;display:flex;gap:12px;padding:14px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · lecture seule</span>
+
+          </div>
+          <div style="display:flex;gap:12px;flex:1;min-height:0">
             <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Personnages</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">12</span></div>
               <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Maître Corâr</span></div>
@@ -421,46 +618,89 @@
         </div>
         <div style="width:290px;display:flex;flex-direction:column;gap:8px">
           <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau des documents épinglés</span>
-          <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden;opacity:.62">
+          <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #ece6d9"><span style="font:600 12.5px 'Hanken Grotesk';color:#3a342c">Épinglés</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">3</span></div>
             <div style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">LIEU</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Carte de la région</span></div>
             <div style="display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
             <div style="display:flex;align-items:center;gap:7px;padding:9px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">NOTE</span><span style="flex:1;font:500 12px 'Hanken Grotesk';color:#46403a">Initiative du combat</span></div>
           </div>
+          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone des joueurs · tant qu'un accès invité dure</span>
+          <div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
+            <div style="padding:8px 11px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:7px"><span style="font:600 12px 'Hanken Grotesk';color:#3a342c">Kael · 1</span><span style="flex:1;font:400 11px 'Hanken Grotesk';color:#8a8275">invité</span><span style="font:500 10.5px 'Hanken Grotesk';color:#7a5240;border-bottom:1px solid #d8c0b0">révoquer</span></div></div>
+          </div>
         </div>
       </div>
-      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · annotations rétroactives possibles en CLOSED</span>
-          <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456">privé MJ</span>
+      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;gap:14px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:21px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · lecture seule</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">privé MJ</span></div>
+          <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px"><span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Le Baron ment sur la disparition de sa fille — Vesna le sait.</span><span style="width:60%;height:8px;background:#ece6d9;border-radius:4px"></span></div>
         </div>
-        <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px">
-          <span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Résumé de séance — les joueurs ont épargné le Baron. Conséquences à préparer.</span>
-          <span style="width:55%;height:8px;background:#ece6d9;border-radius:4px"></span>
-          <div style="margin-top:2px;font:400 10.5px 'Spline Sans Mono',monospace;color:#a39a86">partage rétroactif possible — sans auto-épinglage (réservé au mode LIVE — UC-08 A3)</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:21px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de résumé · lecture seule</span></div>
+          <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px"><span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Les joueurs ont épargné le Baron. Vesna leur doit une faveur.</span><span style="width:60%;height:8px;background:#ece6d9;border-radius:4px"></span></div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- BANDE DE TRANSITION -->
-<div style="position:absolute;left:1300px;top:934px;width:2440px;display:flex;align-items:flex-start;gap:13px;background:#fff;border:1px solid #e0dccd;border-radius:7px;padding:11px 15px;box-shadow:0 1px 4px rgba(60,50,35,.06)">
-  <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em;white-space:nowrap;margin-top:2px">transition</span>
-  <span style="font:400 12px/1.55 'Hanken Grotesk';color:#5c554a">Clic sur un document (depuis un <b>panneau de dossiers</b>, les <b>épinglés</b> ou les <b>résultats de recherche</b>) → <b>consultation en place</b>, jamais l'éditeur plein écran : pas de rupture du rythme de session (AR-02 surfaces distinctes ; AR-11 panneau non-disruptif ; NFR-PERF-01/03). <b>✕</b> ou <b>Échap</b> → retour aux panneaux ; sélectionner un autre document remplace le contenu. La consultation = lecture + partager / épingler ; pour <b>éditer en profondeur</b> → « Ouvrir dans l'éditeur » bascule vers la surface de préparation (AR-02).</span>
+<!-- ---------- LAPTOP : LANCEMENT ---------- -->
+<div style="position:absolute;left:2560px;top:1174px;width:620px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap">
+    <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Lancement — sans titre, rien n'est créé</span>
+  </div>
+  <div style="position:relative;background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:712px;display:flex;flex-direction:column"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 15px;background:#efe9de;border-bottom:1px solid #d8d1c2"><span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span><span style="display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border:1.5px solid #cdc6b8;border-radius:14px;color:#6b6456;font:600 11.5px 'Hanken Grotesk'"><span style="width:8px;height:8px;border:1.5px solid #a39a86;border-radius:50%"></span>Aucune session active</span></div>
+      <div style="flex:1;padding:14px"><div style="background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden"><div style="padding:9px 13px;border-bottom:1px solid #ece6d9;font:600 12.5px 'Hanken Grotesk';color:#3a342c">Dossiers mis en avant</div><div style="padding:9px 13px;font:500 13px 'Hanken Grotesk';color:#3a342c">Personnages</div><div style="padding:9px 13px;font:500 13px 'Hanken Grotesk';color:#3a342c">Lieux</div></div></div></div>
+    <div style="position:absolute;inset:0;background:rgba(43,38,32,.34)"></div>
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;background:#fbfaf6;border:1px solid #cdc6b8;border-radius:12px;box-shadow:0 20px 52px rgba(40,32,20,.36);overflow:hidden">
+      <div style="padding:14px 17px;border-bottom:1px solid #ece6d9;display:flex;flex-direction:column;gap:3px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">formulaire de lancement</span><span style="font:700 15px 'Hanken Grotesk';color:#2b2620">Lancer la session</span></div>
+      <div style="padding:16px 17px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:5px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">TITRE <span style="color:#a8775a">— requis</span></span><div style="height:42px;background:#fff;border:1.5px solid #a8775a;border-radius:7px;display:flex;align-items:center;padding:0 13px;font:500 13px 'Hanken Grotesk';color:#bdb4a1">Titre de la session…</div><span style="font:500 11px 'Hanken Grotesk';color:#7a5240">Donnez un titre pour lancer la session.</span></div><div style="display:flex;flex-direction:column;gap:5px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">SCÉNARIO — facultatif</span><div style="height:42px;background:#fff;border:1.5px solid #cdc6b8;border-radius:7px;display:flex;align-items:center;padding:0 13px;font:500 13px 'Hanken Grotesk';color:#8a8275">Choisir un scénario… ▾</div></div></div>
+      <div style="padding:12px 17px;background:#efe9de;border-top:1px solid #e4ded0;display:flex;gap:10px"><span style="display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:7px;font:600 12.5px 'Hanken Grotesk';white-space:nowrap;border:1px solid #cdc6b8;color:#5c554a;background:#fff">Annuler</span><span style="display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:7px;font:600 12.5px 'Hanken Grotesk';white-space:nowrap;background:#2b2620;color:#fbfaf6;flex:1">Lancer ›</span></div>
+    </div>
+  </div>
 </div>
 
-<!-- BANDE RÈGLE DE DENSITÉ (AR-19) -->
-<div style="position:absolute;left:1300px;top:1008px;width:2440px;display:flex;align-items:flex-start;gap:13px;background:#fff;border:1px solid #e0dccd;border-radius:7px;padding:11px 15px;box-shadow:0 1px 4px rgba(60,50,35,.06)">
-  <span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em;white-space:nowrap;margin-top:2px">règle de densité (AR-19)</span>
-  <span style="font:400 12px/1.55 'Hanken Grotesk';color:#5c554a"><b>Plancher garanti</b> — jamais masqué, quel que soit l'état ou la configuration : <b>statut de session · affordance de partage · zone de notes · recherche</b>. <b>Plafond borné</b> — quand dossiers, résultats de recherche et épinglés saturent l'écran simultanément, l'éviction suit cet ordre déclaré : <b>1.</b> le panneau de résultats de recherche se replie → <b>2.</b> le panneau des épinglés se replie → <b>3.</b> les panneaux de dossiers se condensent (un seul déplié). Le plancher ne cède jamais sa place (AR-19 volet b — hiérarchie déclarée au niveau de ce wireframe).</span>
+<!-- ---------- LAPTOP : MESSAGES ---------- -->
+<div style="position:absolute;left:3260px;top:1174px;width:620px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap">
+    <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Messages et confirmations</span>
+  </div>
+  <div style="position:relative;background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
+    <div style="min-height:712px;padding:18px;display:flex;flex-direction:column;gap:15px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">terminer (RB-06-21)</span><div style="background:#fff;border:1px solid #ddd6c8;border-left:4px solid #c9c2b4;border-radius:7px;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#46403a"><b>Terminer la session ?</b> Elle ne pourra pas reprendre.</span><div style="display:flex;gap:9px;justify-content:flex-end"><span style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:7px;font:600 11.5px 'Hanken Grotesk';white-space:nowrap;border:1px solid #cdc6b8;color:#5c554a;background:#fff">Annuler</span><span style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:7px;font:600 11.5px 'Hanken Grotesk';white-space:nowrap;background:#2b2620;color:#fbfaf6">Terminer</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">au retour, après une fin automatique (R-SES-32)</span><div style="background:#fff;border:1px solid #ddd6c8;border-left:4px solid #c9c2b4;border-radius:7px;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#46403a">Cette session s'est terminée d'elle-même, après 24 heures sans action de votre part.</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">archiver (R-SES-35)</span><div style="background:#fff;border:1px solid #ddd6c8;border-left:4px solid #c9c2b4;border-radius:7px;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#46403a"><b>Archiver la session ?</b> C'est définitif, et ses notes ne changeront plus.</span><div style="display:flex;gap:9px;justify-content:flex-end"><span style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:7px;font:600 11.5px 'Hanken Grotesk';white-space:nowrap;border:1px solid #cdc6b8;color:#5c554a;background:#fff">Annuler</span><span style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:7px;font:600 11.5px 'Hanken Grotesk';white-space:nowrap;background:#2b2620;color:#fbfaf6">Archiver</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">après une révocation (R-SPA-38)</span><div style="background:#fff;border:1px solid #ddd6c8;border-left:4px solid #c9c2b4;border-radius:7px;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#46403a">L'accès de Kael · 2 est coupé. Son lien marche encore. Révoquer aussi le lien ?</span><div style="display:flex;gap:9px;justify-content:flex-end"><span style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:7px;font:600 11.5px 'Hanken Grotesk';white-space:nowrap;border:1px solid #cdc6b8;color:#5c554a;background:#fff">Garder le lien</span><span style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:7px;font:600 11.5px 'Hanken Grotesk';white-space:nowrap;background:#2b2620;color:#fbfaf6">Révoquer le lien</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">réseau coupé (NFR-OFF-04)</span><div style="background:#fff;border:1px solid #ddd6c8;border-left:4px solid #c9c2b4;border-radius:7px;padding:12px 14px;display:flex;flex-direction:column;gap:10px"><span style="font:400 12.5px/1.5 'Hanken Grotesk';color:#46403a">Pas de réseau. Vos notes restent sur cet appareil.</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- LAPTOP : MODE LOCAL ---------- -->
+<div style="position:absolute;left:3960px;top:1174px;width:1040px">
+  <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px;white-space:nowrap">
+    <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Mode local — partage et lien désactivés (AR-13)</span>
+  </div>
+  <div style="position:relative;background:#f3efe6;border:1.5px solid #2b2620;border-radius:9px;box-shadow:0 4px 20px rgba(60,50,35,.14);overflow:hidden">
+    <div style="min-height:712px;display:flex;flex-direction:column"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 15px;background:#efe9de;border-bottom:1px solid #d8d1c2"><span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c">Les Cendres de Kar-Thol</span><span style="display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;background:#2b2620;border-radius:14px;color:#fbfaf6;font:600 11.5px 'Hanken Grotesk'"><span style="width:8px;height:8px;border-radius:50%;background:#fbfaf6"></span>Session en cours</span></div>
+      <div style="padding:9px 15px;background:#fff;border-bottom:1px solid #ddd6c8;font:400 11.5px/1.45 'Hanken Grotesk';color:#5c554a">Vos données sont en mode éphémère — elles peuvent être supprimées par le navigateur. Créez un compte pour les sécuriser. &nbsp;<b>Créer un compte</b> · <b>Exporter</b></div>
+      <div style="padding:9px 15px;background:#fff;border-bottom:1px solid #ddd6c8;font:400 11.5px/1.45 'Hanken Grotesk';color:#5c554a">Toute personne qui utilise ce navigateur peut lire vos données. Créez un compte pour les protéger. &nbsp;<b>Créer un compte</b></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 15px;background:#eee8db;border-bottom:1px solid #dcd5c6;opacity:.7"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de partage</span><span style="flex:1;font:500 11.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ]</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">⧉ Lien de session</span></div>
+      <div style="flex:1;padding:14px;display:flex;gap:12px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">+ créer à la volée</span></div><div style="flex:1;background:#fff;border:1px solid #ddd6c8;border-radius:7px"><div style="padding:8px 11px;border-bottom:1px solid #ece6d9;font:600 12.5px 'Hanken Grotesk';color:#3a342c">Personnages</div><div style="display:flex;align-items:center;gap:8px;padding:8px 11px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:18px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 12.5px 'Hanken Grotesk';color:#46403a">Maître Corâr</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap;border-style:dashed;color:#a8a08e">partager</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">épingler</span></div></div></div>
+        <div style="width:300px;display:flex;flex-direction:column;gap:8px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">invite · au choix de « partager » ou du lien</span><div style="background:#fbfaf6;border:1px solid #cdc6b8;border-radius:10px;box-shadow:0 10px 26px rgba(40,32,20,.18);padding:15px;display:flex;flex-direction:column;gap:11px"><span style="font:400 12.5px/1.55 'Hanken Grotesk';color:#46403a">Cette fonctionnalité nécessite un compte. Vos données locales pourront être migrées vers votre compte.</span><span style="display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:7px;font:600 12.5px 'Hanken Grotesk';white-space:nowrap;background:#2b2620;color:#fbfaf6">Continuer avec Google</span><span style="display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:7px;font:600 12.5px 'Hanken Grotesk';white-space:nowrap;border:1px solid #cdc6b8;color:#5c554a;background:#fff">Créer un compte</span><span style="align-self:center;font:600 11.5px 'Hanken Grotesk';color:#6b6456;border-bottom:1px solid #cdc6b8">Fermer</span></div></div>
+      </div>
+      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 15px 14px;display:flex;flex-direction:column;gap:6px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · active sans compte</span><div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:60px;padding:10px 13px;font:400 12.5px 'Hanken Grotesk';color:#46403a">Le Baron ment sur la disparition de sa fille.</div></div>
+    </div>
+  </div>
 </div>
 
 <!-- ============ BANDE TABLETTE ============ -->
-<div style="position:absolute;left:40px;top:1124px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Tablette · forme repliée (AR-07) — un panneau focus + rail de bascule, zone de notes prioritaire</div>
+<div style="position:absolute;left:40px;top:2064px;font:600 12px 'Spline Sans Mono',monospace;letter-spacing:.09em;color:#8a8275;text-transform:uppercase">Tablette · forme repliée (AR-07) — un panneau focus + rail de bascule, zone de notes prioritaire</div>
 
 <!-- ---------- TABLETTE : CONFIGURATION ---------- -->
-<div style="position:absolute;left:40px;top:1174px;width:720px">
+<div style="position:absolute;left:40px;top:2114px;width:720px">
   <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
     <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — configuration</span>
     <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">768px</span>
@@ -483,7 +723,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;padding:10px 14px 0">
         <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de partage</span>
-        <span style="font:500 10.5px 'Hanken Grotesk';color:#8a8275">[DÉSACTIVÉ] — en session LIVE</span>
+        <span style="font:500 10.5px 'Hanken Grotesk';color:#8a8275">[DÉSACTIVÉ] — jusqu'au lancement</span>
       </div>
       <div style="flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
         <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneaux de dossiers · configuration (US-06-02)</span>
@@ -496,10 +736,9 @@
         </div>
       </div>
       <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px">
-        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes — co-présente (AR-04)</span>
-        <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:58px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">
-          <span style="font:400 12.5px 'Hanken Grotesk';color:#6b6456">Notes préparatoires…</span>
-          <span style="width:55%;height:8px;background:#ece6d9;border-radius:4px"></span>
+        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes — visible, inactive sans session</span>
+        <div style="background:#f7f4ee;border:1px dashed #cdc6b8;border-radius:7px;min-height:58px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">
+          <span style="font:400 12.5px 'Hanken Grotesk';color:#8a8275">[DÉSACTIVÉ] — les notes s'ouvrent au lancement.</span>
         </div>
       </div>
     </div>
@@ -507,7 +746,7 @@
 </div>
 
 <!-- ---------- TABLETTE : LIVE ---------- -->
-<div style="position:absolute;left:800px;top:1174px;width:720px">
+<div style="position:absolute;left:800px;top:2114px;width:720px">
   <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
     <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — LIVE</span>
     <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">rail de bascule</span>
@@ -517,10 +756,10 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#efe9de;border-bottom:1px solid #d8d1c2">
         <div style="display:flex;align-items:center;gap:8px;min-width:0">
           <span style="font:500 13px 'Spline Sans Mono',monospace;color:#bdb4a1">‹</span>
-          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Les Cendres de Kar-Thol</span>
+          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Les Cendres de Kar-Thol <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">· La forge de Corâr ✎</span></span>
         </div>
         <div style="display:flex;align-items:center;gap:9px">
-          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;background:#2b2620;border-radius:14px;color:#fbfaf6;font:600 11px 'Hanken Grotesk'"><span style="width:7px;height:7px;border-radius:50%;background:#fbfaf6"></span>En cours</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;background:#2b2620;border-radius:14px;color:#fbfaf6;font:600 11px 'Hanken Grotesk'"><span style="width:7px;height:7px;border-radius:50%;background:#fbfaf6"></span>En cours</span><span style="display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1.5px solid #cdc6b8;border-radius:6px;color:#5c554a;font:600 11px 'Hanken Grotesk'">Terminer</span>
           <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #d3ccbe;border-radius:6px;background:#fff"><span style="width:12px;height:12px;border:1.5px solid #a39a86;border-radius:50%"></span></span>
           <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;background:#fff;border:1px solid #cdc6b8;border-radius:14px;font:600 11px 'Hanken Grotesk';color:#5c554a"><span style="width:13px;height:13px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
         </div>
@@ -536,11 +775,12 @@
         <div style="display:flex;gap:0;background:#e7e0d1;border:1px solid #d8d1c2;border-radius:8px;padding:3px">
           <span style="flex:1;text-align:center;padding:7px 0;background:#fff;border-radius:6px;font:600 12px 'Hanken Grotesk';color:#2b2620;box-shadow:0 1px 2px rgba(60,50,35,.12)">Dossiers</span>
           <span style="flex:1;text-align:center;padding:7px 0;font:500 12px 'Hanken Grotesk';color:#8a8275">Épinglés</span>
+          <span style="flex:1;text-align:center;padding:7px 0;font:500 12px 'Hanken Grotesk';color:#8a8275">Joueurs</span>
           <span style="flex:1;text-align:center;padding:7px 0;font:500 12px 'Hanken Grotesk';color:#8a8275">Recherche</span>
         </div>
       </div>
       <div style="flex:1;padding:11px 14px;display:flex;flex-direction:column;gap:8px">
-        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau de dossiers · focus — clic sur un titre → consultation</span>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau de dossiers · focus — clic sur un titre → consultation</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">+ créer à la volée</span></div>
         <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #ece6d9"><span style="font:600 13px 'Hanken Grotesk';color:#3a342c">Personnages</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">12</span></div>
           <div style="display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:19px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 13px 'Hanken Grotesk';color:#46403a">Maître Corâr</span><span style="display:inline-flex;align-items:center;height:23px;padding:0 9px;border:1px solid #cdc6b8;border-radius:12px;font:500 10.5px 'Hanken Grotesk';color:#6b6456">partager</span></div>
@@ -560,7 +800,7 @@
 </div>
 
 <!-- ---------- TABLETTE : DOCUMENT OUVERT ---------- -->
-<div style="position:absolute;left:1560px;top:1174px;width:720px">
+<div style="position:absolute;left:1560px;top:2114px;width:720px">
   <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
     <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — document ouvert</span>
     <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">consultation plein focus</span>
@@ -570,17 +810,17 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#efe9de;border-bottom:1px solid #d8d1c2">
         <div style="display:flex;align-items:center;gap:8px;min-width:0">
           <span style="font:500 13px 'Spline Sans Mono',monospace;color:#bdb4a1">‹</span>
-          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Les Cendres de Kar-Thol</span>
+          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Les Cendres de Kar-Thol <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">· La forge de Corâr ✎</span></span>
         </div>
         <div style="display:flex;align-items:center;gap:9px">
-          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;background:#2b2620;border-radius:14px;color:#fbfaf6;font:600 11px 'Hanken Grotesk'"><span style="width:7px;height:7px;border-radius:50%;background:#fbfaf6"></span>En cours</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;background:#2b2620;border-radius:14px;color:#fbfaf6;font:600 11px 'Hanken Grotesk'"><span style="width:7px;height:7px;border-radius:50%;background:#fbfaf6"></span>En cours</span><span style="display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1.5px solid #cdc6b8;border-radius:6px;color:#5c554a;font:600 11px 'Hanken Grotesk'">Terminer</span>
           <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #d3ccbe;border-radius:6px;background:#fff"><span style="width:12px;height:12px;border:1.5px solid #a39a86;border-radius:50%"></span></span>
           <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;background:#fff;border:1px solid #cdc6b8;border-radius:14px;font:600 11px 'Hanken Grotesk';color:#5c554a"><span style="width:13px;height:13px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#e7e0d1;border-bottom:1px solid #d8d1c2">
         <span style="font:500 9px 'Spline Sans Mono',monospace;color:#9a917f;letter-spacing:.02em">indicateur de partage</span>
-        <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#2b2620;color:#fbfaf6;border-radius:11px;font:500 10.5px 'Hanken Grotesk'">Carte de la région</span>
+        <span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:#2b2620;color:#fbfaf6;border-radius:11px;font:500 10.5px 'Hanken Grotesk'">Carte de la région</span><span style="margin-left:auto;display:inline-flex;align-items:center;height:24px;padding:0 10px;background:#fff;border:1.5px solid #2b2620;border-radius:12px;font:600 10.5px 'Hanken Grotesk';color:#2b2620">⧉ Lien de session</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 0">
         <span style="display:inline-flex;align-items:center;gap:6px;font:600 11.5px 'Hanken Grotesk';color:#5c554a"><span style="font:500 13px 'Spline Sans Mono',monospace;color:#bdb4a1">‹</span>Personnages</span>
@@ -601,23 +841,14 @@
               <span style="margin-left:auto;font:500 11px 'Hanken Grotesk';color:#6b6456;border-bottom:1px solid #cdc6b8">Éditeur ›</span>
             </div>
           </div>
-          <div style="padding:11px 15px;border-bottom:1px dashed #ece6d9;display:flex;flex-wrap:wrap;gap:9px 20px">
-            <span style="display:flex;flex-direction:column;gap:2px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">RÔLE</span><span style="font:500 12px 'Hanken Grotesk';color:#3a342c">Maître forgeron</span></span>
-            <span style="display:flex;flex-direction:column;gap:2px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">FACTION</span><span style="font:500 12px 'Hanken Grotesk';color:#3a342c">Guilde des Cendres</span></span>
-            <span style="display:flex;flex-direction:column;gap:2px"><span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">ATTITUDE</span><span style="font:500 12px 'Hanken Grotesk';color:#3a342c">Méfiant</span></span>
-          </div>
           <div style="padding:13px 15px;display:flex;flex-direction:column;gap:10px;flex:1">
             <span style="font:400 12.5px/1.6 'Hanken Grotesk';color:#46403a">Forgeron taciturne de la basse-ville. Connaît l'origine des armes de cendre mais refuse d'en parler tant que sa dette envers le Baron n'est pas éteinte.</span>
             <span style="width:88%;height:9px;background:#ece6d9;border-radius:4px"></span>
-            <div style="margin-top:2px;background:#f7f4ee;border:1px solid #e4ded0;border-left:3px solid #c9c2b4;border-radius:6px;padding:9px 12px;display:flex;flex-direction:column;gap:5px">
-              <span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.04em">SECRET — PRIVÉ MJ</span>
-              <span style="font:400 12px/1.5 'Hanken Grotesk';color:#5c554a">A forgé la lame qui a tué le frère du Baron.</span>
-            </div>
           </div>
           <div style="padding:10px 15px;border-top:1px dashed #ece6d9;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">liens / référencé par</span>
+            <span style="font:500 8.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">documents liés</span>
             <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;background:#fff;border:1px solid #dcd5c6;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#46403a">Forge de Corâr</span>
-            <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;background:#f3efe6;border:1px solid #e4ded0;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456">Sœur Vesna</span>
+            <span style="display:inline-flex;align-items:center;height:21px;padding:0 9px;background:#fff;border:1px solid #dcd5c6;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#46403a">Le secret de Corâr</span>
           </div>
         </div>
       </div>
@@ -630,50 +861,54 @@
 </div>
 
 <!-- ---------- TABLETTE : CONSULTATION CLOSED ---------- -->
-<div style="position:absolute;left:2320px;top:1174px;width:720px">
+<div style="position:absolute;left:2320px;top:2114px;width:720px">
   <div data-drags-parent="1" style="position:absolute;top:-30px;left:2px;display:flex;align-items:baseline;gap:9px">
     <span style="font:600 13px 'Hanken Grotesk';color:#4a443a">Tablette — consultation CLOSED</span>
-    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">lecture seule</span>
+    <span style="font:400 10px 'Spline Sans Mono',monospace;color:#a39a86">notes, résumé, partage et épinglage restent ouverts</span>
   </div>
   <div style="background:#f3efe6;border:1px solid #d8d1c2;border-radius:9px;box-shadow:0 3px 14px rgba(60,50,35,.09);overflow:hidden">
     <div style="min-height:912px;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#efe9de;border-bottom:1px solid #d8d1c2">
         <div style="display:flex;align-items:center;gap:8px;min-width:0">
           <span style="font:500 13px 'Spline Sans Mono',monospace;color:#bdb4a1">‹</span>
-          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Les Cendres de Kar-Thol</span>
+          <span style="font:700 13.5px 'Hanken Grotesk';color:#3a342c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Les Cendres de Kar-Thol <span style="font:500 11.5px 'Hanken Grotesk';color:#6b6456">· La forge de Corâr ✎</span></span>
         </div>
         <div style="display:flex;align-items:center;gap:9px">
-          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;background:#ddd6c8;border-radius:14px;color:#5c554a;font:600 11px 'Hanken Grotesk'">✓ Terminée</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;background:#ddd6c8;border-radius:14px;color:#5c554a;font:600 11px 'Hanken Grotesk'">✓ Terminée</span><span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #d3ccbe;border-radius:6px;background:#fff"><span style="width:12px;height:12px;border:1.5px solid #a39a86;border-radius:50%"></span></span>
           <span style="display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1.5px solid #cdc6b8;border-radius:6px;background:transparent;color:#5c554a;font:600 11px 'Hanken Grotesk'">Archiver</span>
           <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;background:#fff;border:1px solid #cdc6b8;border-radius:14px;font:600 11px 'Hanken Grotesk';color:#5c554a"><span style="width:13px;height:13px;border:1.5px solid #a39a86;border-radius:50%"></span>Thomas <span style="color:#a39a86">▾</span></span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#eee8db;border-bottom:1px solid #dcd5c6;opacity:.6">
         <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">indicateur de partage</span>
-        <span style="font:500 10.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — pas de retour en LIVE (RB-06-21)</span>
+        <span style="font:500 10.5px 'Hanken Grotesk';color:#7a7264">[DÉSACTIVÉ] — ne suit que le direct</span>
       </div>
       <div style="padding:11px 14px 0;display:flex;flex-direction:column;gap:6px">
-        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">rail de bascule (lecture seule)</span>
-        <div style="display:flex;gap:0;background:#e7e0d1;border:1px solid #d8d1c2;border-radius:8px;padding:3px;opacity:.75">
+        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">rail de bascule</span>
+        <div style="display:flex;gap:0;background:#e7e0d1;border:1px solid #d8d1c2;border-radius:8px;padding:3px">
           <span style="flex:1;text-align:center;padding:7px 0;background:#fff;border-radius:6px;font:600 12px 'Hanken Grotesk';color:#2b2620">Dossiers</span>
           <span style="flex:1;text-align:center;padding:7px 0;font:500 12px 'Hanken Grotesk';color:#8a8275">Épinglés</span>
+          <span style="flex:1;text-align:center;padding:7px 0;font:500 12px 'Hanken Grotesk';color:#8a8275">Joueurs</span>
           <span style="flex:1;text-align:center;padding:7px 0;font:500 12px 'Hanken Grotesk';color:#8a8275">Recherche</span>
         </div>
       </div>
       <div style="flex:1;padding:11px 14px;display:flex;flex-direction:column;gap:8px">
-        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau de dossiers · focus</span>
-        <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden;opacity:.62">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">panneau de dossiers · focus</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border:1px dashed #c9c2b4;border-radius:11px;font:500 10.5px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">+ créer à la volée</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd6c8;border-radius:7px;overflow:hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #ece6d9"><span style="font:600 13px 'Hanken Grotesk';color:#3a342c">Personnages</span><span style="font:400 10px 'Spline Sans Mono',monospace;color:#9a917f">12</span></div>
-          <div style="display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:19px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 13px 'Hanken Grotesk';color:#46403a">Maître Corâr</span></div>
+          <div style="display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:19px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 13px 'Hanken Grotesk';color:#46403a">Maître Corâr</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">partager</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">épingler</span></div>
           <div style="display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid #f1ece1"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:19px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 13px 'Hanken Grotesk';color:#46403a">Sœur Vesna</span></div>
           <div style="display:flex;align-items:center;gap:9px;padding:11px 12px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:19px;padding:0 5px;border:1px solid #cdc6b8;border-radius:4px;font:500 9px 'Spline Sans Mono',monospace;color:#7a7264;background:#f7f4ee">PNJ</span><span style="flex:1;font:500 13px 'Hanken Grotesk';color:#46403a">Le Baron des Cendres</span></div>
         </div>
       </div>
-      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px">
-        <span style="font:500 9px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes — annotations rétroactives</span>
-        <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:58px;padding:10px 12px;display:flex;flex-direction:column;gap:7px">
-          <span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Résumé — le Baron épargné.</span>
-          <span style="width:50%;height:8px;background:#ece6d9;border-radius:4px"></span>
+      <div style="border-top:1px solid #d8d1c2;background:#efe9de;padding:10px 16px 14px;display:flex;gap:14px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:21px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de notes · encore ouverte</span><span style="display:inline-flex;align-items:center;height:21px;padding:0 8px;border:1px solid #cdc6b8;border-radius:11px;font:500 10px 'Hanken Grotesk';color:#6b6456;white-space:nowrap">privé MJ</span></div>
+          <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px"><span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Le Baron ment sur la disparition de sa fille — Vesna le sait.</span><span style="width:60%;height:8px;background:#ece6d9;border-radius:4px"></span></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:21px"><span style="font:500 9.5px 'Spline Sans Mono',monospace;color:#a39a86;letter-spacing:.02em">zone de résumé</span></div>
+          <div style="background:#fff;border:1px solid #d3ccbe;border-radius:7px;min-height:78px;padding:11px 13px;display:flex;flex-direction:column;gap:8px"><span style="font:400 12.5px 'Hanken Grotesk';color:#46403a">Les joueurs ont épargné le Baron. Vesna leur doit une faveur.</span><span style="width:60%;height:8px;background:#ece6d9;border-radius:4px"></span></div>
         </div>
       </div>
     </div>
@@ -681,34 +916,42 @@
 </div>
 
 <!-- ---------- POST-ITS POURQUOI ---------- -->
-<div style="position:absolute;left:40px;top:2180px;font:500 10px 'Spline Sans Mono',monospace;letter-spacing:.06em;color:#b3aa96;text-transform:uppercase">pourquoi — arbitrages</div>
-<div style="position:absolute;left:1400px;top:2210px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.5deg)">
+<div style="position:absolute;left:40px;top:3140px;font:500 10px 'Spline Sans Mono',monospace;letter-spacing:.06em;color:#b3aa96;text-transform:uppercase">pourquoi — arbitrages</div>
+<div style="position:absolute;left:1400px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.5deg)">
   <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-19</div>
-  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320"><b>Plancher garanti</b> (statut, partage, notes, recherche) + <b>ordre d'éviction déclaré</b> à saturation : recherche → épinglés → dossiers condensés. Voir la bande « règle de densité ».</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Statut, partage, notes et recherche ne se cachent <b>jamais</b>. Une recherche prend la place du dernier panneau de dossier, pas celle des épinglés.</div>
 </div>
-<div style="position:absolute;left:1672px;top:2210px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.7deg)">
-  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-10 révisé · S7</div>
-  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Le <b>lien de session ponctuel</b> se génère ici, en LIVE (acte de pilotage) ; le lien permanent vit dans les paramètres. L'<b>accès compte</b> est un composant de châssis, présent sur toute surface MJ.</div>
+<div style="position:absolute;left:1672px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.7deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-10 · châssis</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Le <b>lien de session</b> se crée ici, en LIVE, et se copie en un geste. L'<b>accès au compte</b> est présent sur toute surface du MJ.</div>
 </div>
-<div style="position:absolute;left:40px;top:2210px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-1deg)">
+<div style="position:absolute;left:40px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-1deg)">
   <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-09</div>
-  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Une seule surface à 3 modes, machine d'états <b>unidirectionnelle</b> : configuration → LIVE → CLOSED. Indicateur de statut omniprésent.</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Une surface, trois modes, <b>à sens unique</b> : configuration → LIVE → CLOSED. L'indicateur de statut reste visible.</div>
 </div>
-<div style="position:absolute;left:312px;top:2210px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.8deg)">
+<div style="position:absolute;left:312px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.8deg)">
   <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-04</div>
-  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">La <b>zone de notes</b> est co-présente et jamais masquée — laptop comme tablette, même document ouvert.</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">La <b>zone de notes</b> reste visible partout, même document ouvert. Elle est inactive tant qu'aucune session n'est lancée.</div>
 </div>
-<div style="position:absolute;left:584px;top:2210px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.5deg)">
+<div style="position:absolute;left:584px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.5deg)">
   <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-12</div>
-  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320"><b>Partager ≠ épingler</b> : deux affordances distinctes. En LIVE, partager auto-épingle (sens unique).</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320"><b>Partager ≠ épingler</b> : deux gestes. En LIVE, partager un document durable l'épingle ; épingler ne partage jamais.</div>
 </div>
-<div style="position:absolute;left:856px;top:2210px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.6deg)">
+<div style="position:absolute;left:856px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.6deg)">
   <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">AR-07</div>
   <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Tablette = <b>un panneau focus + rail de bascule</b>. La navigation des dossiers et la lecture restent atteignables ; notes prioritaires.</div>
 </div>
-<div style="position:absolute;left:1128px;top:2210px;width:252px;background:#fbe7c2;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.8deg)">
-  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#9a6a1f;margin-bottom:5px">À TRACER — consultation en session</div>
-  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#6a4f1a">Ouvrir un document <b>en session</b> = consultation en place (pas l'éditeur). Comblé par analogie à AR-11.</div>
+<div style="position:absolute;left:1128px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.8deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">UC-06 · consultation</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Ouvrir un document <b>en session</b> = le lire sur place. « Ouvrir dans l'éditeur » mène à la préparation.</div>
+</div>
+<div style="position:absolute;left:1944px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-SES-23 · R-SPA-27</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">La <b>zone des joueurs</b> montre qui a accès. Un suffixe distingue deux noms pareils. Le MJ y associe un personnage et y révoque un accès.</div>
+</div>
+<div style="position:absolute;left:2216px;top:3170px;width:252px;background:#f6e58f;padding:12px 14px;box-shadow:0 2px 7px rgba(60,50,35,.16);transform:rotate(-.6deg)">
+  <div style="font:500 10px 'Spline Sans Mono',monospace;color:#8a7a1f;margin-bottom:5px">R-LIB-38</div>
+  <div style="font:400 12px/1.45 'Hanken Grotesk';color:#5a5320">Un bloc n'a pas de visibilité : un <b>secret</b> se met dans un autre document, lié au premier.</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{

@@ -64,10 +64,14 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 - Exporter un espace avant de confirmer → un fichier est enregistré sur le poste (RB-01-16)
 - Ouvrir un espace bloqué pour terminer sa session → vue session, puis retour ici (R-LOC-28)
 - Confirmer → les espaces cochés partent l'un après l'autre, avec une progression par espace (UC-10)
-- Plus tard → tableau de bord ; rien n'est envoyé ni effacé
+- Plus tard → tableau de bord ; rien n'est envoyé ni effacé. La migration se reprend depuis le tableau de bord ou le
+  profil (R-LOC-15)
 - Après un refus, réessayer → seuls les espaces refusés repartent (UC-10 E5)
-- Espace déjà importé mais modifié depuis, ou disparu en ligne → l'exporter, ou l'importer comme un nouvel espace
-  (R-LOC-39)
+- Voir les espaces déjà importés, puis changés → un rapport à part, ouvert avant la liste s'il y en a
+- Espace déjà importé mais modifié depuis, disparu en ligne ou en corbeille → l'exporter, ou l'importer comme un
+  nouvel espace (R-LOC-39)
+- Espace personnel déjà importé mais modifié depuis → l'exporter, ou le verser dans un dossier `Import du <date>` de
+  l'espace personnel en ligne ; l'écran dit que rien n'y est écrasé (R-LOC-41)
 - Terminer → tableau de bord
 
 **États**
@@ -76,6 +80,7 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 - Session en cours : l'espace est désactivé, avec le motif « Session à terminer ». Les autres peuvent partir.
 - Plus d'espaces que de places : les campagnes et les one-shots sont décochés au départ, et le MJ choisit.
   L'espace personnel reste coché. Au-delà de la limite, les cases restantes sont désactivées, avec la raison.
+- Espace trop lourd : au-delà de 10 Mio, il est désactivé, avec la raison. Il reste sur l'appareil et s'exporte (R-LOC-35).
 - Rien à envoyer : la confirmation est inactive tant qu'aucun espace n'est coché.
 - Migration en cours : quitter l'écran n'annule rien ; le tableau de bord rappelle ce qui reste.
 - Terminé : le rapport distingue les espaces en ligne et les espaces refusés, et rappelle que ces derniers sont
@@ -128,8 +133,8 @@ sans friction est le premier différenciant de la
 
 **Condition de retour** : aucune.
 
-L'invite dit : « Cette fonctionnalité nécessite un compte. Vos données locales pourront être migrées vers le
-cloud. » La fermer ramène au travail en cours, sans rien perdre.
+L'invite dit : « Cette fonctionnalité nécessite un compte. Vos données locales pourront être migrées vers votre
+compte. » Ce texte est le même partout où l'invite s'affiche. La fermer ramène au travail en cours, sans rien perdre.
 
 | Fonction désactivée en mode local | Où elle apparaît |
 |---|---|
@@ -139,24 +144,3 @@ cloud. » La fermer ramène au travail en cours, sans rien perdre.
 
 Désactivé ne veut pas dire absent. L'espace personnel n'a ni vue session ni partage, avec ou sans compte : ces
 fonctions n'y apparaissent pas (AR-14).
-
-## Écarts avec les maquettes
-
-Les pages font foi.
-
-- **Accueil** : il manque les états « données introuvables » et « sans réseau ». La maquette ne montre que la première
-  visite et le retour.
-- **Accueil** : « Reprendre mon travail » mène au tableau de bord local, sans compteur d'espaces.
-- **Accueil** : la maquette promet « Cloud sync ». Un compte garde les espaces en ligne ; rien n'est synchronisé
-  avec l'appareil (R-LOC-32).
-- **Confirmation de migration** : le rapport dit que les données locales sont intactes. Ce n'est vrai que des espaces
-  refusés : la copie d'un espace migré est effacée (R-LOC-37).
-- **Confirmation de migration** : il manque l'annonce de l'effacement local et l'export avant de confirmer (R-LOC-37).
-- **Confirmation de migration** : il manque les places disponibles, la progression, l'accès à l'espace bloqué et le
-  détail de l'historique (notes, épinglés, résumés).
-- **Confirmation de migration** : la maquette montre un espace refusé parce qu'une session était en cours. Cet espace ne
-  peut pas être choisi, donc ce refus n'arrive que si une session démarre dans un autre onglet.
-- **Confirmation de migration** : « cloud » est employé à l'écran. Le remplacer par « votre compte » serait plus clair ;
-  le texte de l'invite (AR-13) l'emploie aussi, tant que ce n'est pas tranché.
-- **Bandeaux**, sur toutes les maquettes du mode local : leurs textes diffèrent. Ceux de
-  [cette page](#bandeaux-du-mode-local) font foi.

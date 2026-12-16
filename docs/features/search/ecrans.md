@@ -78,11 +78,3 @@ Maquette : [recherche du joueur](../../../conception/ux/maquettes/sv5-joueur/rec
 - La zone de résultats ne montre ni visibilité, ni proposition de créer un document.
 - L'état vide dit seulement qu'aucun titre ne correspond. Il ne laisse pas penser qu'un document est
   caché.
-
-## Écarts avec la maquette
-
-- **Résultat trompeur** : la maquette montre « Dame Corâline » pour la saisie « corâr ». Ce titre ne
-  contient pas ce texte, même sans accents, donc il n'apparaît pas (R-SEA-02).
-- **Types proposés** : la maquette montre PNJ, Lieu et Note. La liste est celle de l'espace (RB-14-06).
-- **Suite des résultats** : la maquette ne montre pas comment demander la page suivante.
-- **Erreur** : la maquette ne montre pas l'échec de la recherche.

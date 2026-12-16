@@ -14,13 +14,14 @@ la feature sessions, sans jamais voir les dossiers (AR-03).
 
 Le MJ parcourt les dossiers de son espace, voit les documents de chacun et en crée de nouveaux.
 
-Maquette : [navigation par dossiers](../../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html).
+Maquette : [navigation par dossiers](../../../conception/ux/maquettes/sv3-preparation/navigation-dossiers/navigation-dossiers.dc.html),
+et [corbeille](../../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html).
 Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `PERSONAL`.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Zone de navigation par dossiers | Les dossiers de l'espace, dans l'ordre choisi. « Non classés » y est un dossier comme un autre, placé à la fin | toujours visible ; « Non classés » masqué s'il est vide, sauf s'il est le seul dossier d'un espace personnel | MJ |
-| Liste des documents | Titre et type des documents du dossier choisi | toujours visible | MJ |
+| Liste des documents | Titre et type des documents du dossier choisi, avec « privé MJ » ou « visible » sur chaque ligne dans un espace partagé (R-LIB-51). Dans le dossier Scénarios, aussi le statut, et un filtre par statut (R-LIB-52) | toujours visible | MJ |
 | Corbeille | Documents supprimés, avec le temps qu'il leur reste | à la demande | MJ |
 
 **Actions**
@@ -30,6 +31,7 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
   document est dans ce dossier, et part de son modèle s'il en a un (R-LIB-44, UC-05 A3)
 - Créer une note rapide → l'éditeur s'ouvre aussitôt, avec un titre généré (R-LIB-07)
 - Ouvrir un document → l'éditeur s'ouvre (UC-04)
+- Filtrer les scénarios par statut → seuls ceux de ce statut restent dans la liste (R-LIB-52, US-03-06)
 - Créer un dossier, avec un nom et, si le MJ le veut, un type et un modèle par défaut → il apparaît en fin de liste
   (UC-05)
 - Renommer un dossier, quel qu'il soit → le nom change, les documents restent (UC-05 A1, AR-20)
@@ -37,7 +39,7 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 - Régler le type et le modèle par défaut d'un dossier → les prochains documents en tiennent compte (UC-05)
 - Supprimer un dossier vide → il disparaît. S'il contient des documents, une surface de confirmation donne
   leur nombre et demande leur destination, sans choix fait d'avance (UC-05 E2, E3)
-- Déplacer un ou plusieurs documents → ils quittent le dossier pour le dossier choisi (UC-05, AR-11)
+- Déplacer un document par sa ligne, ou plusieurs en cochant leurs lignes → ils quittent le dossier pour le dossier choisi (UC-05, AR-11)
 - Ranger un document de l'espace personnel dans une campagne → l'écran dit que les liens vers d'autres documents
   seront abandonnés, puis le document est copié dans la campagne, privé MJ, et l'original part à la corbeille
   (R-LIB-37)
@@ -48,7 +50,8 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 **États**
 
 - Vide : le dossier n'a pas de document ; une invite propose d'en créer un, avec un titre seul.
-- Chargé : la liste montre le titre et le type de chaque document.
+- Chargé : la liste montre le titre et le type de chaque document, et sa visibilité dans un espace partagé.
+- Aucun scénario du statut choisi : la liste le dit et propose de retirer le filtre.
 - Espace archivé : tout se lit, rien ne se modifie. La corbeille reste visible, mais rien ne s'y restaure
   (R-LIB-31).
 - Erreur : sans réseau, une notification non bloquante le signale. Les dossiers et les documents déjà
@@ -62,16 +65,6 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 
 **Après le MVP** : réordonner les dossiers par glisser-déposer.
 
-**Écarts avec la maquette**
-
-- Elle dessine des poignées de déplacement sur les dossiers. Au MVP, l'ordre se règle par un numéro.
-- Elle n'a pas de corbeille : une [maquette à part](../../../conception/ux/maquettes/sv3-preparation/corbeille/corbeille.dc.html)
-  la montre. Elle n'a pas non plus de réglage du type et du modèle d'un dossier.
-- Elle ne montre pas le petit formulaire qui demande le titre d'un nouveau document (R-LIB-44).
-- En mode local, elle annonce « Connexion au cloud perdue » et une synchronisation au retour. Le mode local n'a
-  rien à synchroniser : couper le réseau n'y affiche rien.
-- Elle cite NFR-OFF-04, l'exigence de la session. En préparation, c'est NFR-OFF-05.
-
 ## Éditeur de document
 
 Le MJ crée ou modifie un document : un titre, des blocs libres, et le reste s'il le veut.
@@ -83,9 +76,9 @@ Couvre : UC-04, UC-07, AR-11, AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`, `PERSONAL
 |---|---|---|---|
 | En-tête du document | Titre, seul champ obligatoire, et type, « Aucun type » au départ | toujours visible | MJ |
 | Contenu libre | Les blocs, les uns sous les autres | toujours visible, jamais repliée (AR-19) | MJ |
-| Propriétés | Champs du type choisi | seulement si le type en a ; repliée par défaut | MJ |
+| Propriétés | Champs du type choisi | seulement si le type en a ; repliée par défaut. Au MVP, seul le scénario en a, et elles sont dans [son éditeur](#éditeur-de-scénario) | MJ |
 | Visibilité et métadonnées | Privé MJ ou visible par les joueurs, dossier, tags, « Utiliser comme modèle » | configurable | MJ |
-| Documents liés | Titres des documents cités, cliquables, et champ « + lier un document » | repliée par défaut | MJ |
+| Documents liés | Titres des documents cités, cliquables, et champ « + lier un document ». Un document en corbeille y est marqué, avec « Restaurer » (R-LIB-20) | repliée par défaut | MJ |
 
 Rester sans type est un choix normal, pas un document incomplet.
 
@@ -96,7 +89,7 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
 - Écrire → le document s'enregistre deux secondes après la dernière frappe, et quand on le quitte (R-LIB-49)
-- Mettre en forme un texte → deux niveaux de titre, listes à puces et numérotées, gras et italique
+- Mettre en forme un texte, par la barre du bloc survolé ou actif → deux niveaux de titre, listes à puces et numérotées, gras et italique
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, description, liste, image et
   séparateur ; checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
   blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible
@@ -104,6 +97,9 @@ Rester sans type est un choix normal, pas un document incomplet.
   annoncé (NFR-ACC-01, NFR-ACC-02)
 - Ajouter ou retirer un tag → le document le porte ou non (UC-04)
 - Lier un document, en cherchant son titre → il apparaît dans les documents liés (UC-04)
+- Restaurer un document lié qui est en corbeille → il redevient un lien ordinaire, avec le même rappel que dans la
+  [navigation par dossiers](#navigation-par-dossiers) s'il était partagé (R-LIB-20, R-LIB-29)
+- Ajouter une image → elle part par l'API ; pendant l'envoi, l'éditeur reste utilisable (R-LIB-53)
 - Changer de dossier → le document quitte l'ancien (UC-05). Depuis l'espace personnel, le ranger dans une campagne
   suit la [navigation par dossiers](#navigation-par-dossiers) (R-LIB-37)
 - Utiliser comme modèle → le document devient proposé dans les réglages des dossiers (UC-05)
@@ -121,6 +117,8 @@ Rester sans type est un choix normal, pas un document incomplet.
   ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
 - Document trop lourd : l'enregistrement est refusé, un message donne la limite, et le texte reste à l'écran
   (R-LIB-45).
+- Image refusée, trop lourde, d'un format non permis ou sans place : un message dit pourquoi, et le document ne change
+  pas (R-LIB-53, R-SPA-42).
 - Onglet fermé hors ligne avec une saisie non envoyée : le navigateur avertit avant de fermer (R-LIB-50).
 - Conflit : le document a changé ailleurs. Le MJ choisit « Garder ma version » ou « Prendre la version enregistrée ».
   Le texte écarté reste affiché jusqu'au choix, pour être copié (R-LIB-48).
@@ -143,19 +141,6 @@ demandent un compte, et une invite contextuelle le dit (RB-01-06, R-LOC-33, AR-1
 **Après le MVP** : la zone « Référencé par », sous les documents liés, repliée, en lecture seule (AR-11,
 US-04-06) ; les types personnalisés.
 
-**Écarts avec la maquette**
-
-- Elle montre « Référencé par » : cette zone attend après le MVP.
-- Elle propose « Note perso joueur » parmi les visibilités. Le MJ n'en a que deux, privé MJ et visible par les
-  joueurs.
-- Elle donne à un PNJ les propriétés rôle, faction et attitude. Au MVP, un PNJ n'en a pas : ces informations
-  vont dans les blocs.
-- Elle déplie les propriétés au-dessus du contenu. Elles sont repliées par défaut, et le contenu passe avant.
-- Elle n'a ni « + lier un document » ni « Utiliser comme modèle ».
-- Elle montre toujours la poignée de chaque bloc, et aucun « + » entre deux blocs. Les deux apparaissent au survol ou
-  au focus.
-- Elle cite NFR-OFF-04, l'exigence de la session. En préparation, c'est NFR-OFF-05.
-
 ## Éditeur de scénario
 
 Le MJ structure un scénario : informations générales, scènes, documents liés. C'est l'éditeur de document,
@@ -177,13 +162,14 @@ ramène au scénario.
 **Actions**
 
 - Saisir les informations générales → elles sont enregistrées avec le scénario (UC-03)
-- Choisir un statut → il est enregistré avec le scénario (US-03-06). L'écran qui liste les scénarios et les filtre
-  par statut est [à décider](besoin.md#à-décider)
-- Ajouter une scène, en donnant son titre → elle est créée, liée et ouverte (UC-03)
+- Choisir un statut → il est enregistré avec le scénario (US-03-06). La liste qui le montre et le filtre est
+  dans le [dossier Scénarios](#navigation-par-dossiers)
+- Ajouter une scène par « + scène », sous les informations générales, en donnant son titre → elle est créée, liée et ouverte (UC-03)
 - Monter ou descendre une scène → son numéro change (RB-03-03)
 - Retirer une scène → elle quitte le scénario mais reste dans l'espace ; le message le dit (RB-03-04)
 - Lier un document au scénario ou à la scène, y compris une scène existante (UC-03 A2)
-- Créer un document depuis le scénario ou la scène, en donnant son titre → il est lié aussitôt (UC-03 A3)
+- Créer un document depuis le scénario ou la scène, en donnant son titre → il est lié aussitôt, et le MJ reste dans
+  le scénario (R-LIB-44, UC-03 A3)
 - Ajouter une révélation, en donnant son titre → un document privé est créé et lié. Le MJ n'a pas à savoir que
   c'est un document à part (US-03-04)
 - Partager une révélation, d'ici ou de la vue session → les joueurs la voient ; la scène reste privée (UC-08)
@@ -200,14 +186,6 @@ ramène au scénario.
 **Mode local** : comme l'éditeur de document.
 
 **Après le MVP** : « Marquer comme réutilisable » et « Rejouer » (UC-13).
-
-**Écarts avec la maquette**
-
-- Elle dessine des poignées de déplacement sur les scènes. Au MVP, on monte ou on descend une scène.
-- Elle affiche le statut « En préparation ». Les quatre statuts sont brouillon, prêt, joué et archivé.
-- Elle présente les « informations partageables » comme un champ de la scène. Ce sont des révélations : des
-  documents à part, que l'on partage un par un.
-- Elle donne à la scène des champs « objectif » et « notes privées ». Au MVP, ce sont des blocs de la scène.
 
 ## Arbitrages
 

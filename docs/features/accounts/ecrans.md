@@ -34,8 +34,8 @@ Couvre : UC-10, UC-01 A1, US-10-01, US-10-03, AR-13, NFR-ACC-02.
 
 **États**
 
-- Vide : formulaire vierge, règles du mot de passe visibles avant la saisie.
-- Erreur : adresse mal formée, mot de passe trop faible ou attestation absente. Jamais « adresse déjà
+- Vide : formulaire vierge. « 12 caractères au moins » se lit avant la saisie (R-ACC-20).
+- Erreur : adresse mal formée, mot de passe trop court ou attestation absente. Jamais « adresse déjà
   utilisée ».
 - Google refuse ou la personne renonce : retour à l'écran, avec un message.
 
@@ -99,9 +99,10 @@ Couvre : UC-10, US-10-02, US-10-03, US-10-04, NFR-ACC-02.
 
 **Actions**
 
-- Se connecter → tableau de bord, ou l'espace dont la personne a ouvert le lien (R-ACC-05).
+- Se connecter → tableau de bord, ou l'espace ou la session dont la personne a ouvert le lien (R-ACC-05).
 - Continuer avec Google, au premier accès → choix du nom, puis suite d'une inscription.
-- Demander un lien → le même message pour toute adresse.
+- Demander un lien → l'écran demande l'adresse, puis dit pour toute adresse : « Si un compte existe à cette adresse, un
+  lien vient d'y être envoyé. »
 
 **États**
 
@@ -109,6 +110,7 @@ Couvre : UC-10, US-10-02, US-10-03, US-10-04, NFR-ACC-02.
 - Refus : « Adresse ou mot de passe incorrect. », sans désigner un champ, même dans l'annonce vocale. Le
   message rappelle « Mot de passe oublié ? ».
 - Trop d'essais depuis cet appareil : dire de réessayer plus tard.
+- Google refuse ou la personne renonce : retour à l'écran, avec le même message qu'à l'inscription.
 
 **Accessibilité** : le refus est annoncé sans déplacer le focus. Ordre de lecture : Google, formulaire, mot
 de passe oublié, inscription.
@@ -122,9 +124,9 @@ Maquette : [nouveau mot de passe](../../../conception/ux/maquettes/sv1-transvers
 Couvre : UC-10 A1, US-10-04. La page suit
 [le contrat des liens envoyés](../accounts.md#the-pages-the-mailed-links-open).
 
-- Un champ pour le nouveau mot de passe, avec ses règles et le moyen de le montrer.
+- Un champ pour le nouveau mot de passe, avec sa longueur minimale et le moyen de le montrer.
 - Valider → mot de passe changé, sessions fermées, retour à la connexion.
-- Mot de passe trop faible → le dire ; le lien sert encore.
+- Mot de passe trop court → le dire ; le lien sert encore.
 - Lien refusé → le dire, et proposer d'en recevoir un autre.
 
 ## Profil
@@ -139,6 +141,7 @@ US-10-02, US-10-05, NFR-ACC-02.
 | Informations du compte | Nom, adresse et offre, en lecture seule | Toujours visible | Titulaire |
 | Nom d'affichage | Le lire et le changer | Toujours visible | Titulaire |
 | Mot de passe | Le changer, en donnant l'actuel | Toujours visible | Titulaire |
+| Espaces sur cet appareil | Rappelle une migration remise à plus tard et y mène | S'il reste des espaces locaux | Titulaire |
 | Déconnexion | « Se déconnecter » | Toujours visible | Titulaire |
 | Actions sensibles | Mène à la suppression, à l'écart du reste | Toujours visible, en bas | Titulaire |
 
@@ -146,20 +149,23 @@ US-10-02, US-10-05, NFR-ACC-02.
 
 - Enregistrer son nom → confirmation, et nouveau nom partout (RB-10-16).
 - Changer son mot de passe → confirmation ; les autres appareils sont déconnectés.
-- Sans mot de passe, recevoir un lien → premier mot de passe (RB-10-10).
-- Se déconnecter → retour à l'accueil (R-ACC-16).
+- Sans mot de passe, recevoir un lien → « Un lien vient d'être envoyé à votre adresse. », puis premier mot de passe
+  (RB-10-10).
+- Reprendre la migration → [confirmation de migration](../local-mode/ecrans.md).
+- Se déconnecter → retour à l'accueil (R-ACC-16). S'il reste une saisie non envoyée, l'écran prévient d'abord :
+  « Rester », ou « Partir et perdre la saisie » (R-ACC-18).
 - Ouvrir la suppression → écran suivant. Rien n'est supprimé ici.
 
 **États**
 
-- Chargé : l'offre est « Gratuit » ou « Pro » (AR-21).
-- Erreur : nom vide ou trop long, mot de passe actuel faux, nouveau trop faible.
+- Chargé : l'offre affichée est « Gratuit ». « Pro » viendra avec cette offre (AR-21).
+- Erreur : nom vide ou trop long, mot de passe actuel faux, nouveau trop court.
 
 Au MVP, l'API ne dit pas à l'écran si le compte a un mot de passe : l'écran propose donc les deux voies à tout
 le monde.
 
 **Accessibilité** : chaque confirmation et chaque refus sont annoncés. Ordre de lecture : informations, nom,
-mot de passe, déconnexion, actions sensibles.
+mot de passe, espaces sur cet appareil, déconnexion, actions sensibles.
 
 ## Suppression de compte
 
@@ -170,7 +176,7 @@ Couvre : UC-10 A4 et E4, US-10-06, NFR-CONF-03, NFR-ACC-02.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
-| Conséquences | Ce qui disparaît, ce qui reste, et que c'est définitif | Toujours visible, avant toute action | Titulaire |
+| Conséquences | Ce qui disparaît, et que c'est définitif | Toujours visible, avant toute action | Titulaire |
 | Espaces à régler | Chaque espace qui a d'autres membres, leur nombre, et un accès pour le gérer | S'il y en a | Titulaire |
 | Confirmation | Preuve d'identité, case « J'ai compris », action finale | Toujours visible | Titulaire |
 
@@ -198,31 +204,10 @@ Après le MVP, quand un joueur pourra écrire, elles diront aussi :
 - Des espaces à régler : ils passent avant la confirmation. Celle-ci reste possible, avec une phrase de plus
   qui dit que ces membres perdront l'accès.
 - Mot de passe faux : le dire, sans rien supprimer.
+- L'écran ne sait pas si le compte a un mot de passe : il propose le mot de passe, ou « Se reconnecter avec Google ».
 - Compte Google, connexion trop ancienne : demander de se reconnecter avec Google, puis revenir ici.
 
 **Accessibilité** : la liste des espaces et ses changements sont annoncés. L'action finale n'est jamais la
 première atteinte au clavier. Ordre de lecture : conséquences, espaces, confirmation.
 
 **Après le MVP** : transférer un espace à un autre membre.
-
-## Écarts avec les maquettes
-
-La page fait foi.
-
-| Maquette | Ce qu'elle montre | Ce qui vaut |
-|---|---|---|
-| Inscription | Le nom demandé dans le formulaire | Le nom vient après le code (R-ACC-07) |
-| Inscription | Aucune étape de code, « Cette adresse est déjà associée à un compte » | Un code, et une réponse uniforme (R-ACC-01, R-ACC-02) |
-| Inscription | Aucune attestation d'âge | Une case à cocher (R-ACC-03) |
-| Inscription, depuis le mode local | Le travail commencé « reste en place et sera synchronisé » | Après le nom vient la confirmation de migration. Rien n'est synchronisé, et la copie locale d'un espace importé est effacée (R-LOC-37) |
-| Inscription | Ni règles du mot de passe, ni contexte « campagne rejointe » | Les règles se voient avant la saisie, et le contexte dit quelle campagne on rejoint |
-| Connexion | Un refus sans rappel, et pas d'état « trop d'essais » | Le refus rappelle « Mot de passe oublié ? », et l'écran dit de réessayer plus tard |
-| Inscription, connexion | « Continuer avec un fournisseur » | « Continuer avec Google » (R-ACC-04) |
-| Profil, suppression | Un état « adresse non vérifiée » | Il n'existe pas : un compte a toujours une adresse prouvée (R-ACC-01) |
-| Profil | Aucun moyen de se déconnecter | « Se déconnecter », dans le profil (R-ACC-16) |
-| Profil | Mot de passe « sans objet si connexion fédérée », sans effet annoncé | L'écran propose à tous de le changer ou de recevoir un lien, et annonce que les autres appareils sont déconnectés |
-| Suppression | Ni export, ni e-mail de confirmation, ni reconnexion avec Google | Les trois sont à l'écran (R-ACC-10, R-ACC-11) |
-| Suppression | Vos notes privées de joueur sont supprimées | Personne n'en écrit au MVP : l'écran n'en parle pas encore |
-| Suppression | Blocage si un espace a des membres | Un avertissement (RB-10-17) |
-| Suppression | Les campagnes partagées survivent, anonymes | Elles sont supprimées (RB-10-18) |
-| Suppression | Une case à cocher suffit | La preuve d'identité s'ajoute (R-ACC-10) |

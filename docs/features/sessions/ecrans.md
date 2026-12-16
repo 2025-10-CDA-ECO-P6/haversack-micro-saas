@@ -28,7 +28,7 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 | Panneaux de dossiers | Les dossiers mis en avant, documents en résumé | Configurable | MJ |
 | Panneau latéral | Résultats de recherche, ou document ouvert | À la demande | MJ |
 | Action de lien de session | Crée et copie le lien à envoyer aux joueurs | En `LIVE` | MJ |
-| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Avec l'offre gratuite, elle dit aussi quand les six places sont prises, et invite à passer à l'offre Pro (RB-09-21). À jour en direct quand un invité entre | En `LIVE` et `CLOSED` | MJ |
+| Zone des joueurs | Qui a accès, sous quel nom ; associer un personnage, révoquer un accès invité (R-SES-23, R-SPA-27, R-SPA-36). Avec l'offre gratuite, elle dit aussi quand les six places sont prises, et propose « Voir l'offre Pro » (RB-09-21). À jour en direct quand un invité entre | En `LIVE` et `CLOSED`. En `ARCHIVED`, tant qu'un accès invité dure, pour révoquer seulement (R-SES-37) | MJ |
 | Formulaire de lancement | Le titre, obligatoire, et un scénario de l'espace, marqué « facultatif » | Au lancement | MJ |
 | Zone de résumé | Le récit de la séance | En `CLOSED` | MJ |
 
@@ -64,7 +64,9 @@ AR-19. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 | `LIVE` | Le lancement | Tout | — | Résumé |
 | `CLOSED` | « Terminer », ou l'ouverture d'une session passée | Panneaux, recherche, notes, résumé, épinglés, création rapide, partage sans épinglage, zone des joueurs, correction du titre, archivage | Indicateur de partage, qui ne suit que le direct | Lancer, lien |
 
-Une session `ARCHIVED` se lit sans aucune action. L'indicateur le dit.
+Une session `ARCHIVED` se lit sans aucune action, sauf une : révoquer un accès invité tant qu'il dure (R-SES-37).
+L'indicateur dit qu'elle est archivée. Dans un espace archivé, la zone des joueurs permet aussi au propriétaire de
+révoquer un accès invité (R-SPA-10).
 
 **Place à l'écran en `LIVE`** (AR-19)
 
@@ -93,23 +95,6 @@ créé, une visibilité changée, des résultats de recherche, l'état de synchr
 lit d'abord le statut, puis les notes, les panneaux, les épinglés et la recherche (NFR-ACC-04).
 
 **Après le MVP** : les notes du joueur, le partage à un seul joueur.
-
-**Écarts de la maquette**
-
-- Elle montre des « notes préparatoires » en mode configuration. Une note de session demande une session : la
-  zone reste visible, mais inactive. Pour préparer, le MJ écrit un document.
-- Elle annonce la consultation `CLOSED` en lecture seule. Le MJ peut encore épingler, créer et partager.
-- Elle montre « référencé par », qui vient après le MVP (AR-11).
-- Elle ne montre pas la zone des joueurs.
-- Elle lance la session d'un seul bouton, sans demander le titre ni le scénario.
-- Quand la place manque, elle replie d'abord la recherche, puis les épinglés. L'ordre voulu est sous
-  « Place à l'écran ».
-- Elle montre un bloc « SECRET — PRIVÉ MJ » dans une fiche. Un bloc n'a pas de visibilité : partager cette fiche
-  révélerait le secret. Il se met dans un autre document, lié au premier.
-- Elle montre un rôle, une faction et une attitude sur la fiche d'un PNJ. Seul un scénario a des propriétés au MVP
-  (R-LIB-38).
-- Elle met le résumé dans la zone de notes. Il a sa propre zone, en `CLOSED`.
-- Elle trouve « Dame Corâline » en cherchant « corâr ». Ce titre ne contient pas ce texte, donc il n'apparaît pas.
 
 ## Création rapide
 
@@ -144,42 +129,39 @@ partager.
 - Erreur : réseau coupé. La création est gardée sur l'appareil, comme les notes (NFR-OFF-04).
 
 **Accessibilité.** La création confirmée est annoncée avec le titre, et la fermeture aussi, sans déplacer le
-focus (NFR-ACC-02). Un raccourci clavier ouvre le formulaire (NFR-ACC-01). De loin, le titre passe en premier
+focus (NFR-ACC-02). `Alt+N` ouvre le formulaire (NFR-ACC-01, RB-07-09). De loin, le titre passe en premier
 (NFR-ACC-04).
-
-**Écarts de la maquette**
-
-- Une de ses notes réserve l'épinglage automatique au partage. Il vaut aussi pour la création d'un document durable,
-  en `LIVE` (RB-07-04).
-- Elle remet le type à plus tard. Le choix entre note de session, document libre et type est dans le formulaire.
-- Elle a une case « Épingler à la vue session ». Il n'y en a pas : en `LIVE`, l'épinglage est automatique ; en
-  `CLOSED`, il se fait ensuite à la main (RB-07-04).
 
 ## Accès par lien
 
-Le joueur y voit à quelle table il est invité, et donne son nom pour entrer.
+Le joueur y voit à quelle table il est invité, et donne son nom ou se connecte pour entrer. L'écran est le même pour
+un lien de session et pour un lien d'espace ; seul le premier propose d'entrer avec un nom.
 
 Maquette :
 [accès par lien](../../../conception/ux/maquettes/sv5-joueur/acces-lien-saisie-nom/acces-lien-saisie-nom.dc.html).
-Couvre : UC-09 ; US-09-01, US-09-04 ; RB-09-02, RB-09-18, RB-09-20, R-SPA-32, R-SPA-33 ; AR-03. Espaces :
-partagés, sans que leur type soit montré.
+Couvre : UC-09 ; US-09-01, US-09-03, US-09-04 ; RB-09-02, RB-09-18, RB-09-20, R-SPA-32, R-SPA-33, R-SPA-49,
+R-SPA-50 ; AR-03. Espaces : partagés, sans que leur type soit montré.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
-| Zone d'information du lien | Nom de l'espace ou de la session, et du MJ | Toujours visible | Joueur |
-| Formulaire de saisie du nom | Le nom d'affichage, et la case « J'ai au moins 16 ans » (R-SPA-33) | Toujours visible | Joueur |
-| Zone d'information RGPD | Ce qui est gardé, par qui, pourquoi, combien de temps, et comment exercer ses droits | Toujours visible | Joueur |
+| Zone d'information du lien | Nom de l'espace et nom du MJ. Jamais celui de la session | Toujours visible | Joueur |
+| Formulaire de saisie du nom | Le nom d'affichage, et la case « J'ai au moins 16 ans » (R-SPA-33) | Pour un lien de session | Joueur |
+| Accès au compte | « Se connecter » et « Créer un compte » | Toujours visible | Joueur |
+| Zone d'information RGPD | Ce qui est gardé, par qui, pourquoi, combien de temps, et comment exercer ses droits. Pour un lien d'espace, qui ne demande aucun nom, seulement le lien vers la politique de confidentialité | Toujours visible | Joueur |
 
 **Actions**
 
 - Saisir un nom, cocher la case et valider → le joueur entre dans la vue joueur, et le MJ voit ce nom (UC-09).
+- Se connecter, depuis un lien de session → la connexion s'ouvre, puis le joueur revient à la session. Son accès est
+  relié à son compte ; s'il est déjà membre, il entre avec sa place (RB-09-03, R-SPA-50).
+- Se connecter, depuis un lien d'espace → la connexion s'ouvre, puis le joueur devient membre (UC-09 B).
 - Créer un compte → l'inscription s'ouvre, sans perdre le lien (UC-09 A2).
 
 Une personne déjà connectée ne voit pas cet écran : elle entre directement (RB-09-03).
 
 **États**
 
-- Chargé : les trois zones. Aucun document ne s'affiche, qu'il y en ait de partagés ou non : l'accès n'existe
+- Chargé : les zones du lien ouvert. Aucun document ne s'affiche, qu'il y en ait de partagés ou non : l'accès n'existe
   pas encore.
 - Saisie incomplète : sans nom ou sans la case cochée, le joueur n'entre pas et l'écran dit ce qui manque.
 - Erreur : lien inutilisable, ou table déjà complète une fois le nom saisi. Dans les deux cas,
@@ -191,15 +173,7 @@ le but, la base légale (l'intérêt légitime), la façon d'exercer ses droits 
 la politique de confidentialité (R-SPA-32).
 
 **Accessibilité.** L'entrée dans la vue joueur est annoncée (NFR-ACC-02). On lit d'abord l'information du
-lien, puis le champ et la case, puis l'information RGPD (NFR-ACC-04).
-
-**Écarts de la maquette**
-
-- Elle affiche du contenu partagé avant la saisie du nom. Rien ne s'affiche avant.
-- Elle parle des notes du joueur, qui viennent après le MVP.
-- Elle ne nomme ni la table, ni le MJ.
-- Elle n'a pas la case des 16 ans, et son information RGPD ne donne ni le responsable, ni le but, ni la base légale,
-  ni les droits.
+lien, puis le champ et la case, l'accès au compte, et l'information RGPD (NFR-ACC-04).
 
 ## Vue joueur
 
@@ -231,8 +205,8 @@ leur type soit montré.
 - Erreur : accès expiré ou révoqué. La vue se ferme et l'[écran d'erreur](#erreur-daccès) s'affiche.
 
 **Partage.** Un document partagé apparaît tout de suite, avec un repère discret de nouveauté. Un partage
-retiré disparaît aussi vite (AR-06). Le joueur ne voit ni dossier, ni épinglage, ni réglage, ni résumé, et
-rien ne lui dit qu'un document caché existe (NFR-CONF-01).
+retiré disparaît aussi vite (AR-06). Le joueur ne voit ni dossier, ni réglage, ni résumé.
+Rien ne lui dit qu'un document est épinglé (R-SES-21), et rien ne lui dit qu'un document caché existe (NFR-CONF-01).
 
 **Accessibilité.** L'arrivée et le départ d'un document sont annoncés (NFR-ACC-02). On lit d'abord les
 documents, puis la fiche (NFR-ACC-04).
@@ -241,11 +215,6 @@ documents, puis la fiche (NFR-ACC-04).
 ([recherche du joueur](../search/ecrans.md#recherche-du-joueur)).
 
 **Après le MVP** : la zone des notes du joueur.
-
-**Écarts de la maquette**
-
-- Elle montre la zone des notes du joueur.
-- Elle ne montre ni l'historique, ni le choix du personnage, ni la recherche, ni la durée de l'accès invité.
 
 ## Erreur d'accès
 
