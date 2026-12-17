@@ -1,0 +1,47 @@
+@layer ui {
+  :host {
+    display: block;
+  }
+
+  .control {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  :host([data-layout='inline']) .control {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-s);
+  }
+
+  /* The label is what a finger can reach around the small control, so it takes the whole row. */
+  :host([data-layout='inline']) label {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-touch-target);
+  }
+
+  label {
+    color: var(--ui-field-label-color, var(--color-text-default));
+  }
+
+  .hint,
+  .error {
+    margin: var(--space-xs) 0 0;
+    font-size: var(--text-size-small);
+  }
+
+  .hint {
+    color: var(--ui-field-hint-color, var(--color-text-muted));
+  }
+
+  .error {
+    color: var(--ui-field-error-color, var(--color-text-danger));
+  }
+
+  .error:empty {
+    margin: 0;
+  }
+}

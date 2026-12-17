@@ -1,24 +1,15 @@
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { routes } from './app.routes';
+import { Home } from './pages/home/home';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
-  });
+describe('the routes of the app', () => {
+  it('open on the home page', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+    const harness = await RouterTestingHarness.create('/');
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, app');
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Home);
   });
 });

@@ -6,7 +6,8 @@ description: Comment le style du site peut changer sans toucher aux composants, 
 
 # Système de design
 
-**Rien de ce que décrit cette page n'est codé.** Les paquets `tokens` et `ui` restent à créer dans `src/Web/packages`.
+**Les paquets `tokens` et `ui` sont codés**, et les deux apps les utilisent. Le lint tient les règles
+de cette page.
 
 Le but : changer le style du site sans reprendre les composants. Un composant ne nomme donc jamais une couleur ni une
 taille, seulement un rôle.
@@ -30,8 +31,25 @@ Ils ont deux niveaux :
 2. **les rôles**, comme texte, fond, bordure, accent ou danger, qui pointent vers une valeur. Les composants et les écrans
    n'utilisent qu'eux.
 
-Changer de thème, c'est changer vers quoi pointent les rôles. `stylelint` refuse une couleur, une taille de texte ou un
-espacement écrit en dur hors de `tokens`.
+Les deux sont dans `src/Web/packages/tokens/src/tokens.css`, que le style global d'une app importe par
+`@haversack/tokens/tokens.css`. Le premier mot d'un rôle de couleur dit le contraste qui lui est demandé :
+
+| Rôle | Pour | Contraste minimum |
+|---|---|---|
+| `--color-surface-…` | un fond | celui de ce qui est posé dessus |
+| `--color-text-…` | un texte | 4,5 sur chaque fond |
+| `--color-fill-…` | le remplissage d'un contrôle | 3 sur chaque fond |
+| `--color-on-…` | le texte posé sur le remplissage du même nom | 4,5 sur ce remplissage et ses variantes, comme le survol |
+| `--color-outline-…` | le contour d'un contrôle, le focus | 3 sur chaque fond |
+| `--color-separator-…` | un trait décoratif, qui ne porte aucune information | aucun |
+| `--color-backdrop-…` | le voile derrière une fenêtre | aucun |
+
+Un rôle qui commence autrement fait échouer le test, tout comme un rôle absent d'un des deux thèmes.
+
+Changer de thème, c'est changer vers quoi pointent les rôles. Le thème sombre répond à `data-theme="dark"` sur la racine
+de la page. `stylelint` refuse une couleur, une taille de texte ou un
+espacement écrit en dur hors de `tokens`. Comme il ne lit que les fichiers CSS, le lint refuse un style écrit dans un
+template ou dans un composant.
 
 ## Les couleurs
 
@@ -55,6 +73,55 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 
 ## Les composants
 
+`ui` contient les composants de base. Aucun ne porte de texte à lui : l'app les donne tous, déjà traduits.
+
+| Composant | S'écrit | Ce qu'il garantit |
+|---|---|---|
+| Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary` ou `danger` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` |
+| Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher, ou un interrupteur avec `role="switch"` | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
+| Carte | `uiCard` sur l'élément qui dit ce qu'elle contient : `article`, `section` ou `li` | l'élément garde son sens |
+| Étiquette | `ui-badge`, avec `tone` : `neutral`, `accent` ou `danger` | son texte dit tout, la couleur le répète |
+| Chargement | `ui-loading`, avec `label` | l'attente est dite en mots ; rien ne tourne si la personne a réduit les animations |
+| État vide | `ui-empty-state`, avec `heading`, une explication et des boutons `uiButton` | l'ordre de lecture : ce qui est vide, pourquoi, quoi faire |
+| Message | `ui-message`, avec `tone` : `info` ou `danger` | il reste dans la page ; seul un échec interrompt un lecteur d'écran |
+| Fenêtre | `ui-dialog`, ouverte par `open`, ses boutons `uiButton` placés en bas | le focus y entre, Échap la ferme, et le focus revient d'où il vient |
+| Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus, et le rend quand on la ferme ; l'app décide de sa durée |
+
+Une fenêtre ouverte rend inactif tout le reste de la page, notifications comprises : dans une fenêtre, le résultat d'une
+action s'affiche avec `ui-message`. La notification vient après la fermeture.
+
+### Changer le style d'un composant
+
+Du plus large au plus précis, sans toucher à `ui` :
+
+| Où | Comment | Exemple |
+|---|---|---|
+| Tout le site | changer la valeur d'un rôle dans `tokens` | `--color-fill-accent` |
+| Un composant, partout ou dans une zone | donner une valeur à sa variable, sur `:root` ou sur l'élément qui entoure la zone | `--ui-button-radius: 0;` |
+| Un seul élément | lui donner une classe | `<button uiButton class="wide">` |
+
+- Une variable s'appelle `--ui-<composant>-<propriété>` : `background`, `color`, `border-color`, `radius`, `padding`. Le
+  contrôle d'un champ a les siennes sous `--ui-control-…`. Le fichier CSS du composant les montre toutes, et `stylelint`
+  refuse dans `ui` une couleur de fond ou de texte, un arrondi ou un remplissage écrits sans passer par une variable.
+- Une variable vaut pour toutes les variantes du composant, et pour un seul état : le survol du bouton a la sienne,
+  `--ui-button-background-hover`.
+- Les styles de `ui` sont dans la couche CSS `@layer ui`. Une classe de l'app l'emporte donc toujours, sans `!important`.
+  Elle n'atteint que l'élément qui la porte : pour l'intérieur d'une fenêtre, prendre les variables. Pour la même raison,
+  le style global d'une app ne vise jamais une balise seule, comme `button` ou `h2`.
+- Une variable reçoit un rôle, jamais une couleur en dur. Le test de contraste ne connaît pas le nouveau couple : choisir
+  un texte `on-…` avec son `fill-…`, ou un `text-…` avec un `surface-…`.
+
+### Étendre un composant
+
+- **Une variante** : son nom dans le type du composant, comme `ButtonVariant`, et un bloc CSS qui change ses variables
+  privées `--_…`. Aucune autre règle ne se répète.
+- **Un composant plus riche** : en écrire un nouveau qui contient ceux de `ui`, au lieu d'en hériter. S'il connaît
+  Haversack, il va dans `shared` ou dans une feature.
+- **Le code** suit Angular 22 : `input()`, `output()` et `model()`, la détection de changement par défaut (`OnPush`) et
+  l'objet `host`. Le lint refuse les anciennes formes.
+
+Les autres composants arrivent avec le premier écran qui les demande. Pour en ajouter un :
+
 1. Partir de l'élément HTML natif : `button`, `dialog`, `input`.
 2. Prendre le CDK d'Angular (`@angular/cdk`, licence MIT) quand le natif ne suffit pas, comme pour déplacer un bloc au
    clavier.
@@ -63,8 +130,17 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu se choisit avec le premier écran qui en demande
 plusieurs. Une cible tactile fait au moins 44 px.
 
-Il n'y a ni Storybook ni app de catalogue : l'App est trop petite pour en payer un de plus à construire. Les composants se
-vérifient sur les vrais écrans. À revoir quand un composant a des états qu'aucun écran ne montre.
+### Voir les composants
+
+`pnpm --filter app dev`, puis l'adresse `/ui` : une page montre chaque composant dans ses états, en thème clair ou sombre.
+Elle vit dans `src/Web/apps/App/src/dev`, avec ce qui ne sert qu'au développement.
+
+- **Elle n'est jamais livrée.** Le build de développement met ses routes à la place de
+  `src/Web/apps/App/src/app/development.routes.ts`, qui n'en contient aucune. Le smoke test ouvre `/ui` sur chaque app
+  servie et échoue s'il la trouve.
+- **Elle reste complète.** Un test échoue quand un composant exporté par `ui` n'y est pas, et le build quand une variante
+  y manque.
+- Il n'y a pas de Storybook : ce serait un outil de plus à construire et à suivre, pour le même service.
 
 ## Les tailles d'écran
 
@@ -83,8 +159,10 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 
 | Règle | Tenue par |
 |---|---|
-| Aucune valeur en dur hors de `tokens` | `stylelint` |
-| Des contrastes suffisants, dans les deux thèmes | un test unitaire de `tokens` |
-| `ui` ne connaît ni store ni API | le lint |
+| Aucune valeur en dur hors de `tokens` | `src/Web/stylelint.config.js`, prouvé par `src/Web/packages/eslint-config/test/styles.test.js` |
+| Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
+| `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
+| La page des composants est complète, et jamais livrée | `src/Web/apps/App/src/dev/ui-page/ui-page.spec.ts` et `src/Web/packages/browser-smoke/smoke/apps.spec.ts` |
+| Une case ou un interrupteur se touche sur 44 px, et un contrôle désactivé se voit | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |

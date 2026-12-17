@@ -6,7 +6,7 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Rien de ce que décrit cette page n'est codé.** `src/Web/apps/App` n'est encore que le squelette de la CLI Angular. La
+**Deux parties de cette page sont codées** : le lint (dossiers, entrée `/resource`) et le marquage des textes. `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
 page fixe les règles que son code devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
@@ -23,12 +23,14 @@ expérimentale.
 | `shared` | les briques propres à l'App, sans règle métier | `core` |
 | `core` | la technique : session, navigateur, erreurs | rien de l'App |
 
+- `src/Web/apps/App/src/dev`, à côté de ces dossiers, contient ce qui ne sert qu'au développement et n'est
+  [jamais livré](systeme-de-design.md#voir-les-composants).
 - Une feature n'importe jamais une autre feature. Ce qu'elles partagent descend dans `shared` ou `core`, ou s'assemble
   dans une page.
 - Un dossier de rôle (composants, stores, ports) se crée quand il sert, pas d'avance.
 - Les composants sans lien avec Haversack vivent dans le paquet `ui`, pas dans `shared`.
 
-Le lint tient ces frontières, par des imports interdits dossier par dossier. Sans elles, une app qui grossit finit par
+Le lint tient ces frontières : une règle du projet suit chaque import relatif jusqu'à son dossier. Sans elles, une app qui grossit finit par
 ne plus pouvoir changer un sujet seul.
 
 ## L'état
@@ -114,7 +116,7 @@ de l'App, et les premiers testeurs diront si le cas arrive.
 |---|---|
 | Une saisie refusée | sous le champ |
 | Un chargement en échec | dans la page, avec « Réessayer » |
-| Le résultat d'une action | une notification, qui ne bloque rien |
+| Le résultat d'une action | une notification, qui ne bloque rien ; dans une fenêtre, un message |
 
 Les textes disent « vous ». Une connexion refusée donne toujours le même message, quelle que soit la cause ; seul « trop
 d'essais » a le sien, qui dit d'attendre, car il ne révèle rien sur le compte.
@@ -124,6 +126,9 @@ d'essais » a le sien, qui dit d'attendre, car il ne révèle rien sur le compte
 Les textes s'écrivent dans les templates et le code, marqués pour `@angular/localize`, le paquet officiel d'Angular.
 Le français est la langue source.
 
+- Dans un template, un texte porte `i18n`, et un attribut `i18n-<attribut>` : le lint refuse un oubli. Dans le code, il
+  s'écrit avec `$localize`, qu'aucun contrôle ne vérifie.
+- Le build sort en français seul, par `localize` dans le `angular.json` de chaque app.
 - Au MVP, aucune autre langue, et aucun sélecteur à un seul choix.
 - Ensuite, la langue du navigateur sert au premier passage, puis le choix se fait dans le profil et suit le compte.
 - Changer de langue recharge l'App, après avoir enregistré la saisie en attente ou prévenu.
@@ -137,8 +142,8 @@ d'Angular à suivre à chaque version.
 
 | Règle | Tenue par |
 |---|---|
-| Les frontières des dossiers, et `ui` sans store | le lint |
-| `/resource` interdit | le lint |
+| Les frontières des dossiers, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
+| Un texte de template marqué pour la traduction | le lint, prouvé par le même test |
 | Les stores globaux se vident à la déconnexion | un test unitaire par store |
 | Deux onglets ne ferment pas la session | un [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | Aucun appel à l'API en mode local | un parcours |

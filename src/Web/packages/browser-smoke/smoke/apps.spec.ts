@@ -74,4 +74,18 @@ for (const app of apps) {
       expect(providerCalls, `${app.name} never read the discovery document of ${provider.authority}`).toContain(provider.discovery);
     }
   });
+
+  test(`${app.name} keeps the page its server rendered`, async ({ page }) => {
+    const response = await page.request.get(`${app.origin}/`);
+
+    // Angular writes this mark on a component the browser will throw away and build again.
+    expect(await response.text()).not.toContain('ngskiphydration');
+  });
+
+  test(`${app.name} ships no page made for development`, async ({ page }) => {
+    await page.goto(`${app.origin}/ui`);
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.locator('[data-development-page]')).toHaveCount(0);
+  });
 }

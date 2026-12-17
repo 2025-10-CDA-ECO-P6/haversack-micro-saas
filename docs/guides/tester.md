@@ -24,7 +24,7 @@ du code, et Testcontainers pour PostgreSQL. Ces outils sont des lignes de
 | Contrat | la surface dont dépend un client : les routes, les statuts, les `code` des problèmes, le document OpenAPI, chaque membre de réponse tel qu'il est transmis | les détails internes | `tests/Integration/H.Api.IntegrationTests/OpenApi/`, les tests des codes d'erreur, une lecture de la réponse transmise par feature |
 | Bout en bout | la pile telle qu'elle est livrée se compose et fonctionne : le fichier Compose, les images, les migrations au démarrage, le trajet des e-mails, le stockage d'objets, le relais web | tout ce qu'un type inférieur peut prouver | `tests/EndToEnd/H.EndToEnd.Tests`, en HTTP contre la pile Compose |
 | Smoke test de charge | rien ne se défait sous la concurrence | une barrière ; il ne fait jamais échouer un build | `tests/Load/smoke.js`, un script k6 contre une pile en marche |
-| Smoke test du navigateur | ce qu'un navigateur bloque ou casse dans chaque application web servie : une violation de la Content-Security-Policy, une erreur de console, une exception non interceptée, un appel au relais qui échoue, un premier chargement au-dessus de son budget | ce qu'un type inférieur peut prouver ; un parcours ou le contenu d'un écran | `src/Web/packages/browser-smoke`, Playwright dans Chromium contre la pile Compose |
+| Smoke test du navigateur | ce qu'un navigateur bloque ou casse dans chaque application web servie : une violation de la Content-Security-Policy, une erreur de console, une exception non interceptée, un appel au relais qui échoue, un premier chargement au-dessus de son budget, une page de développement livrée par erreur | ce qu'un type inférieur peut prouver ; un parcours ou le contenu d'un écran | `src/Web/packages/browser-smoke`, Playwright dans Chromium contre la pile Compose |
 | Parcours ; prévu, pas encore codé | ce que vit une personne dans un vrai navigateur : le parcours d'un ticket et son refus, au clavier, sans défaut d'accessibilité qu'une machine peut voir | une règle qu'un type inférieur prouve déjà ; un cas de plus par champ | un paquet Playwright à part, dans `src/Web/packages`, contre la pile Compose |
 
 Les tests unitaires et d'architecture n'ont besoin de rien et durent quelques secondes. Les tests d'intégration
@@ -64,6 +64,7 @@ lente pour se lancer à chaque changement.
 | Sûreté des fichiers stockés : clés, autorisations, inspection | unitaire pour la politique et la machine à états ; intégration pour les stores | les suites des fichiers ([stockage](../features/fichiers.md#stockage)) |
 | La pile telle qu'elle est livrée | bout en bout, un test par parcours | `tests/EndToEnd/H.EndToEnd.Tests` |
 | Ce que le navigateur bloque ou casse dans une application web | smoke test du navigateur, un test par application | `src/Web/packages/browser-smoke` |
+| Des couleurs lisibles, dans les deux thèmes | unitaire, un test par paire de rôles | `src/Web/packages/tokens/test/contrast.test.ts` |
 | Le parcours d'un ticket, au clavier et sans défaut d'accessibilité visible par une machine | parcours, un par critère « testé dans un navigateur » d'un ticket | à coder, avec le socle du front |
 
 Une feature qui apporte un risque à elle ajoute une ligne ici.
@@ -212,6 +213,10 @@ est connu y nomme sa propre limite, avec la raison ; une fois revenue sous le bu
 et sur un profil lent (processeur ralenti quatre fois, 512 kbit/s), et écrit un fichier par passage dans le
 dossier `measurements` du paquet, avec le commit, le navigateur et chaque passe. La commande pèse la pile qui
 tourne : construire d'abord ses images depuis le commit. Ce n'est pas une barrière, et la CI ne la lance pas.
+
+Deux tests de plus ouvrent chaque application : la page que son serveur a rendue est gardée par le navigateur, et aucune
+page de développement n'est livrée. D'autres mesurent les composants de `ui` sur la page `/ui`, que Playwright sert
+lui-même par le serveur de développement de l'App, car elle n'est dans aucune image.
 
 Une page rendue sur le serveur est pilotée de la même façon, au port de son serveur Node. Le smoke test a besoin
 de la pile, donc `pnpm test` le laisse de côté ; `pnpm test` lance les tests unitaires de la recherche des

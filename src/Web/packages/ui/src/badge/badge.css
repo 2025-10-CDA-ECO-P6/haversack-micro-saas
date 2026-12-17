@@ -1,0 +1,22 @@
+@layer ui {
+  :host {
+    --_color: var(--color-text-muted);
+
+    display: inline-block;
+    padding: var(--ui-badge-padding, 0 var(--space-s));
+    border: var(--size-border) solid var(--ui-badge-border-color, currentcolor);
+    border-radius: var(--ui-badge-radius, var(--radius-control));
+    background-color: var(--ui-badge-background, var(--color-surface-sunken));
+    color: var(--ui-badge-color, var(--_color));
+    font-size: var(--text-size-small);
+    white-space: nowrap;
+  }
+
+  :host([data-tone='accent']) {
+    --_color: var(--color-text-accent);
+  }
+
+  :host([data-tone='danger']) {
+    --_color: var(--color-text-danger);
+  }
+}
