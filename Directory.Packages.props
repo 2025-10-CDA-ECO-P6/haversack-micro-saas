@@ -56,7 +56,7 @@
 
   <!-- AWSSDK.S3 only: the client is built from the module's own validated options. -->
   <ItemGroup Label="Object storage">
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.100" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.1" />
   </ItemGroup>
 
   <ItemGroup Label="Third-party runtime">
