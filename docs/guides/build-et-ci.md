@@ -18,10 +18,17 @@ une. [L'outil du projet](../reference/cli.md) dit ce que fait chaque commande et
 `build`, `test`, `check`, `coverage`, `migrations bundle` et `verify` construisent en Debug, sauf si
 `--configuration Release` demande autre chose.
 
-Une application C# en un seul fichier sous `tools/` est une commande propre à ce projet, comme le dit
-[l'outil du projet](../reference/cli.md#les-commandes-propres-à-ce-projet) : le SDK qu'exige `global.json` lui suffit.
-Le premier lancement d'un fichier le compile, ce qui prend un moment, sous les mêmes `Directory.Build.props` et
-`.editorconfig` que la solution.
+Une application C# sous `tools/`, un fichier et ceux de `tools/<name>/` qu'il inclut, est une commande propre à ce
+projet, comme le dit [l'outil du projet](../reference/cli.md#les-commandes-propres-à-ce-projet) : le SDK qu'exige
+`global.json` lui suffit. Le premier lancement d'un fichier le compile, ce qui prend un moment, sous les mêmes
+`Directory.Build.props` et `.editorconfig` que la solution, mais sans SonarAnalyzer. Une commande qui a sa logique
+dans `tools/<name>/` ne garde donc dans son fichier d'entrée que la ligne qui la lance : `Haversack.Tools.Tests`
+compile aussi ce dossier, ses tests l'appellent sans processus, et elle passe par Sonar et par `format --check` comme
+la solution. `check-change`, en un seul fichier, n'a pas cette forme : sa logique n'est testée que par processus,
+dans `CheckChangeTests`.
+
+Les scripts de ce projet sont en C#, sous cette forme : un seul langage, que lisent les mêmes analyseurs et la même
+barrière que le reste. `ScriptLanguageTests` refuse tout fichier Python, les skills de `.claude/` compris.
 
 ## Vérifier
 
@@ -53,7 +60,8 @@ référence OpenAPI. Lancer `verify` et `coverage` avant de déclarer un changem
 manque selon ce que le changement touche : c'est elle qui se lance après chaque tranche de travail. Elle ne lance
 aucun test qui demande Docker : verte, elle ne dit rien des tests d'intégration, que seule `verify` lance. Ce qu'elle
 décide, les contrôles à lancer, le compte des rouges et ses codes de sortie, est tenu par `CheckChangeTests`, dans
-`tests/Tools/H.Tools.Tests` : ce test la lance pour de vrai dans un dépôt à lui, et elle le lance quand elle change.
+`tests/Tools/H.Tools.Tests` : ce test la lance pour de vrai dans un dépôt à lui. Elle lance les tests de
+`tests/Tools` dès qu'un fichier C# sous `tools/` change, puisque `check` ne construit pas les commandes.
 
 ## Les tests qui ne tournent que sous Windows
 
