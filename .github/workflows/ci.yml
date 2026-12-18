@@ -190,7 +190,7 @@ jobs:
           retention-days: 7
 
 
-  # Blocking: every image Compose builds, each host's checked, then the stack as shipped, started from .env.example; the task prints the stack's logs on a failure.
+  # Blocking: every image Compose builds, each host's checked, then the stack as shipped, started from .env.example, but for the sign-in rate limit `journeys` raises for the journeys that share it; the stack's logs are printed on a failure.
   end-to-end:
     name: End-to-end
     runs-on: ubuntu-latest
@@ -238,7 +238,19 @@ jobs:
         working-directory: src/Web
         run: pnpm --filter '*browser-smoke' exec playwright install --only-shell --with-deps chromium
 
-      - name: Start the stack, run the suite, remove the stack
+      # The journeys need a stack of their own, with the sign-in rate limit raised: `journeys` starts it through `end-to-end`, then runs them.
+      - name: Start the stack, run the suite and the journeys, remove the stack
         run: |
           dotnet tool restore
-          dotnet cleanarch end-to-end
+          dotnet cleanarch journeys
+
+      - name: Keep what explains a failed journey
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-journeys
+          path: |
+            src/Web/packages/browser-journeys/playwright-report/
+            src/Web/packages/browser-journeys/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
