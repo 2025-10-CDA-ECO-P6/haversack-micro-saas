@@ -88,7 +88,9 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 | Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus, et le rend quand on la ferme ; l'app décide de sa durée |
 
 Une fenêtre ouverte rend inactif tout le reste de la page, notifications comprises : dans une fenêtre, le résultat d'une
-action s'affiche avec `ui-message`. La notification vient après la fermeture.
+action s'affiche avec `ui-message`. La notification vient après la fermeture. La page `/ui` montre un échec dans
+une fenêtre, et `src/Web/packages/browser-smoke/smoke/components.spec.ts` le lit puis ferme la fenêtre, au clavier et à
+la souris.
 
 ### Changer le style d'un composant
 
