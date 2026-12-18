@@ -114,6 +114,10 @@ dans l'arbre et échoue sur un silence sans sa ligne, sur une ligne qui ne fait 
 qui nomme un fichier que l'arbre ne contient pas. Dans une section `generated_code`, le code est celui de
 l'outil et garde les directives que l'outil écrit.
 
+Le front suit la même règle sans tableau, puisqu'il ne garde aucun silence : `FrontDiagnosticTests` échoue sur un
+`eslint-disable`, un `stylelint-disable`, un `@ts-ignore`, un `@ts-expect-error` ou un test sauté sous `src/Web`, et
+sur un projet Angular dont le compilateur ne ferait qu'avertir d'une erreur de template.
+
 | Diagnostic | Où | Pourquoi |
 |---|---|---|
 | `CS1591`, `CS1573` | `Directory.Build.props` | Le fichier de documentation est généré pour que le build signale IDE0005 et que le document OpenAPI lise ses résumés, pas pour que chaque membre public d'une application porte un commentaire, que la règle des commentaires obligerait alors à répéter un nom. |
@@ -189,9 +193,10 @@ règles font donc échouer `dotnet build` comme tout autre avertissement, et la 
 couvre les projets de la solution, comme le scanner que lance la CI : un programme en un seul fichier, que
 `dotnet run <file>.cs` construit de son côté, n'en est pas un. En local, toutes les règles passent aussi sur les
 tests ; la CI n'applique à un projet de test que les règles écrites pour les tests, donc le passage local est le
-plus strict. `.editorconfig` relève au rang d'avertissement neuf règles que le profil par défaut laisse
+plus strict. `.editorconfig` relève au rang d'avertissement dix règles que le profil par défaut laisse
 inactives : S107 (sept paramètres au plus), S110, S1192, S1479, S2342, S2436, S3776 (une complexité cognitive de
-15 au plus), S6664 et S6669. Une règle qui a tort pour un fichier est réduite au silence là où
+15 au plus), S4462 (aucun `.Result` ni `.Wait()` sur une tâche, même hors d'une méthode `async`, là où S6966 ne
+regarde pas), S6664 et S6669. Une règle qui a tort pour un fichier est réduite au silence là où
 [la barrière](#la-barrière) la liste, jamais par un `#pragma` ni par une sévérité abaissée.
 
 En CI, le scanner remplace les analyseurs du build par ceux que contient le profil de qualité du serveur : la
