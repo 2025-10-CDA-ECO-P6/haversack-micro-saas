@@ -41,7 +41,8 @@ public sealed class StartCommandTests : IDisposable
     {
         _pm.Shell.Holding(Ready(1));
 
-        _pm.Run("start", "T1", "sign-in").ShouldBe(new Answer(Exit.Done, _plan + "Started. The pull request closes it with: Closes #9\n", ""));
+        _pm.Run("start", "T1", "sign-in").ShouldBe(new Answer(Exit.Done, _plan + "Started. The pull request closes it with: Closes #9\n"
+            + "Next, before any production code: frame it. `dotnet cleanarch pm brief T1` writes the skeleton; a small fix needs none.\n", ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _fetch, _switch, _assign, _setField]);
         _pm.Shell.InputOf(_setField).ShouldContain("{\"p\":\"board\",\"i\":\"card-1\"," + BoardFixture.Sent("Status", "In progress"));
     }
@@ -51,7 +52,10 @@ public sealed class StartCommandTests : IDisposable
     {
         _pm.Shell.Holding(Ready(1).WithoutCode());
 
-        _pm.Run("start", "T1").Out.ShouldStartWith("T1 — Faire (#9)\n- branch: none, a task without code\n");
+        var said = _pm.Run("start", "T1").Out;
+
+        said.ShouldStartWith("T1 — Faire (#9)\n- branch: none, a task without code\n");
+        said.ShouldNotContain("pm brief");
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _assign, _setField]);
     }
 
@@ -84,11 +88,12 @@ public sealed class StartCommandTests : IDisposable
     [Fact]
     public void ATicketThatCannotStart_IsRefused_WithEveryReason()
     {
-        _pm.Shell.Holding(Make(1), InProgress(2));
+        _pm.Shell.Holding(Make(1), InProgress(2), InProgress(3), InProgress(4));
 
         ShouldRefuse(
             _pm.Run("start", "T1", "sign-in"),
-            "T1 — Faire (#9) cannot start:\n- it is in Backlog, not in Ready\n- it has no size\n- it waits for T2 — Faire (#10), already started");
+            "T1 — Faire (#9) cannot start:\n- it is in Backlog, not in Ready\n- it has no size\n"
+            + "- it waits for T2 — Faire (#10), T3 — Faire (#11), T4 — Faire (#12), already started: 3 with code at most");
     }
 
     [Fact]

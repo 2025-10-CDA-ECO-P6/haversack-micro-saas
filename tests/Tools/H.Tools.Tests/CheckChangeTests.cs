@@ -29,7 +29,7 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
     private const string _openapi = "dotnet cleanarch openapi --check";
     private const string _web = "pnpm check";
 
-    private static readonly string _root = LocateRoot();
+    private static readonly string _root = Repository.Root;
 
     private readonly string _above;
     private readonly string _folder;
@@ -141,7 +141,13 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
     [InlineData(new[] { "tests/Tools/H.Tools.Tests/CheckChangeTests.cs" }, new[] { _tools, _check })]
     [InlineData(new[] { "tools/pm.cs" }, new[] { _tools, _check })]
     [InlineData(new[] { "tools/pm/Readiness.cs" }, new[] { _tools, _check })]
-    [InlineData(new[] { ".claude/skills/pm/SKILL.md" }, new[] { _check })]
+    [InlineData(new[] { ".claude/skills/pm/SKILL.md" }, new[] { _tools, _check })]
+    [InlineData(new[] { ".claude/settings.json" }, new[] { _tools, _check })]
+    [InlineData(new[] { "AGENTS.md" }, new[] { _tools, _check })]
+    [InlineData(new[] { "CONTRIBUTING.md" }, new[] { _tools, _check })]
+    [InlineData(new[] { "src/Web/AGENTS.md" }, new[] { _tools, _check, _web })]
+    [InlineData(new[] { "docs/reference/cli.md" }, new[] { _docs, _tools, _check })]
+    [InlineData(new[] { "docs/guides/index.json" }, new[] { _docs, _check })]
     [InlineData(new[] { "tools/sonar-scanner.Dockerfile" }, new[] { _check })]
     public async Task AChange_CallsForTheChecksOfWhatItTouches(string[] changed, string[] expected) =>
         (await ChecksStarted(changed)).Checks.ShouldBe(expected);
@@ -222,19 +228,6 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
         await Task.WhenAll(said, error);
         await process.WaitForExitAsync(cancellation);
         return (process.ExitCode, await said);
-    }
-
-    private static string LocateRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "tools", "check-change.cs")))
-            {
-                return folder.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("No folder above the tests holds tools/check-change.cs.");
     }
 
     [GeneratedRegex(@"^(?:ok  |RED ) (.+?) \(", RegexOptions.Multiline)]

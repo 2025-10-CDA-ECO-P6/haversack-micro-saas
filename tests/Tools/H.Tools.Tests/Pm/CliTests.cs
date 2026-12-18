@@ -22,8 +22,21 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public void TheCommands_AreTheEightTheSkillUses() =>
-        Commands.All.Select(command => command.Name).ShouldBe(["check", "next", "status", "start", "create", "set", "note", "view"]);
+    public void TheCommands_AreTheOnesTheSkillsUse() =>
+        Commands.All.Select(command => command.Name).ShouldBe(["check", "next", "status", "start", "create", "set", "note", "view", "show", "brief", "gate"]);
+
+    [Fact]
+    public void ADryRunWrittenBeforeItsCommand_IsTheSameDryRun()
+    {
+        _pm.Shell.Holding(Make(1));
+
+        _pm.Run("--dry-run", "set", "T1", "--size", "M").ShouldBe(_pm.Run("set", "T1", "--size", "M", "--dry-run"));
+        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, BoardFixture.Items, BoardFixture.Issues]);
+    }
+
+    [Fact]
+    public void ADryRunWrittenBeforeACommandThatWritesNothing_ExitsTwo() =>
+        _pm.Run("--dry-run", "gate", "code", "T1").Code.ShouldBe(Exit.WrongUsage);
 
     [Fact]
     public void Help_NamesEachCommand_AndExitsZero()
