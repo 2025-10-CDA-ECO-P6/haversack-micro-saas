@@ -1,0 +1,10 @@
+<app-frame>
+  <h1 i18n>Haversack</h1>
+  @if (session.status() === 'unavailable') {
+    <ui-message tone="danger">
+      <span>{{ unavailableMessage }}</span>
+      <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
+    </ui-message>
+  }
+  <a uiButton routerLink="/sign-in" i18n>Se connecter</a>
+</app-frame>

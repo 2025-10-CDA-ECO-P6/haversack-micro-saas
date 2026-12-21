@@ -4,9 +4,16 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import { typescriptConfig } from './index.js';
 import { folderBoundaries } from './rules/folder-boundaries.js';
 
-const experimentalResource = {
-  group: ['@ngrx/signals/resource'],
-  message: 'This entry is experimental: see docs/architecture/front.md.',
+const restrictedImportPatterns = [
+  {
+    group: ['@ngrx/signals/resource'],
+    message: 'This entry is experimental: see docs/architecture/front.md.',
+  },
+];
+
+const apiClientOutsideAdapter = {
+  group: ['@haversack/api-client', '@haversack/api-client/*'],
+  message: 'A store passes through a port, and only an online adapter calls the API: see "Les données" in docs/architecture/front.md.',
 };
 
 const translatedTemplates = {
@@ -47,7 +54,7 @@ function angularConfig(rootDir, prefix) {
         '@angular-eslint/prefer-on-push-component-change-detection': 'error',
         // Stylelint reads stylesheets only, so a style written elsewhere would escape it.
         '@angular-eslint/component-max-inline-declarations': ['error', { styles: 0, template: 20, animations: 20 }],
-        'no-restricted-imports': ['error', { patterns: [experimentalResource] }],
+        'no-restricted-imports': ['error', { patterns: restrictedImportPatterns }],
         // docs/architecture/front.md asks for the latest stable Angular, and never an API marked experimental.
         '@angular-eslint/no-experimental': 'error',
         '@angular-eslint/no-developer-preview': 'error',
@@ -71,13 +78,24 @@ function angularConfig(rootDir, prefix) {
 }
 
 export function appConfig(rootDir) {
-  return defineConfig(angularConfig(rootDir, 'app'), translatedTemplates, {
-    files: ['src/app/**/*.ts'],
-    plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
-    rules: {
-      'haversack/folder-boundaries': ['error', { appFolder: path.join(rootDir, 'src', 'app') }],
+  return defineConfig(
+    angularConfig(rootDir, 'app'),
+    translatedTemplates,
+    {
+      files: ['src/app/**/*.ts'],
+      plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
+      rules: {
+        'haversack/folder-boundaries': ['error', { appFolder: path.join(rootDir, 'src', 'app') }],
+      },
     },
-  });
+    {
+      files: ['src/app/**/*.ts'],
+      ignores: ['src/app/core/session/online/**'],
+      rules: {
+        'no-restricted-imports': ['error', { patterns: [...restrictedImportPatterns, apiClientOutsideAdapter] }],
+      },
+    },
+  );
 }
 
 export function uiConfig(rootDir) {

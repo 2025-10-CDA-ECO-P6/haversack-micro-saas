@@ -1,14 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { Button } from '@haversack/ui';
+import { provideRouter } from '@angular/router';
+import { SESSION_PORT, type SessionPort } from '../../core/session/session-port';
+import { SessionStore } from '../../core/session/session.store';
 import { Home } from './home';
 
 describe('Home', () => {
-  it('offers its action in the shared button', async () => {
+  it('shows its title to a screen reader and a way to the profile, and nothing else', async () => {
+    const port: SessionPort = {
+      restore: () => Promise.resolve('signedIn'),
+      signIn: () => Promise.resolve('signedIn'),
+      signOut: () => Promise.resolve(),
+      onSignedOut: () => () => undefined,
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter([])] });
+    await TestBed.inject(SessionStore).restore();
+
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
 
-    const button = fixture.debugElement.query(By.directive(Button));
-    expect((button.nativeElement as HTMLButtonElement).textContent).toBe('Commencer sans compte');
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('main h1')?.textContent).toBe('Haversack');
+    expect(page.querySelector('main h1')?.classList.contains('hidden-from-sight')).toBe(true);
+    expect(page.querySelector('main')?.textContent.trim()).toBe('Haversack');
+    expect([...page.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/profile']);
   });
 });

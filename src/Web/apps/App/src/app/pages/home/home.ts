@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { Button } from '@haversack/ui';
+import { Frame } from '../../shared/frame/frame';
 
 @Component({
-  imports: [Button],
+  imports: [Frame],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
