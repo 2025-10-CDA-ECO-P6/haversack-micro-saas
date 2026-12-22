@@ -65,27 +65,39 @@ Le MJ crée une campagne ou un one-shot.
 Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html).
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
+Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis la page principale. La
+[vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom ; la limite et le mode local sont à coder.
+
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Formulaire | Nom obligatoire, description et système facultatifs, type campagne ou one-shot | Toujours visible | MJ |
 
+**Textes**
+
+- Titre « Créer une campagne », puis « Un espace partagé pour préparer et mener votre table. »
+- Champs « Nom de la campagne », « Description (facultatif) », « Système de jeu (facultatif) » et « Type », à
+  « Campagne » par défaut ou « One-shot » ; aucun ne montre d'exemple
+- Bouton « Créer la campagne » ; lien « Retour au tableau de bord »
+
 **Actions**
 
-- Valider avec un nom → l'espace est créé et s'ouvre sur sa vue campagne (UC-02)
+- Valider avec un nom → l'espace est créé et s'ouvre sur sa vue campagne (UC-02), qui remplace le formulaire dans
+  l'historique : « Précédent » ne rouvre pas un formulaire vide
 - Valider sans nom → sous le champ : « Donnez un nom à votre campagne pour continuer. » ; rien n'est perdu (E1)
 - Valider un texte trop long → sous le champ : « 100 caractères au plus. », ou « 1 000 caractères au plus. » pour la
   description ; rien n'est perdu (R-SPA-56)
 
 **États**
 
-- Vide : le curseur est dans le champ du nom ; la validation est inactive.
-- Chargé : la validation est active dès qu'il y a un nom.
+- Vide : le curseur est dans le champ du nom ; « Créer la campagne » est toujours actif.
+- Envoi en cours : un second envoi est ignoré. Si la personne quitte l'écran avant la réponse, l'espace ne s'ouvre pas.
 - Erreur : « La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer. » La saisie
   reste (E2).
 - Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le
   [message du tableau de bord](#tableau-de-bord) ; la saisie reste.
 
-**Accessibilité** : les erreurs sont annoncées sans déplacer le focus (NFR-ACC-02).
+**Accessibilité** : quitter un champ en erreur annonce le message sans déplacer le focus (NFR-ACC-02). Un envoi refusé
+place le focus sur le premier champ en erreur ([les formulaires](../../architecture/front.md#les-formulaires)).
 
 **Mode local** : l'écran est complet sans compte.
 
@@ -98,6 +110,20 @@ Le MJ atteint depuis un seul endroit tout ce qui prépare sa table.
 Maquette : [vue campagne](../../../conception/ux/maquettes/sv3-preparation/vue-campagne/vue-campagne.dc.html).
 Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, AR-18. Espaces : `CAMPAIGN`,
 `ONE_SHOT`.
+
+La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace et au retour. Les zones, les actions, les états et
+le mode local ci-dessous sont à coder.
+
+**Textes livrés**
+
+- Titre : le nom de l'espace une fois ouvert ; tant qu'il ne l'est pas, « Haversack », caché à la vue et lu par un
+  lecteur d'écran
+- Lien « Retour au tableau de bord », dans tous les états
+- En attente : « Chargement de la campagne… »
+- Espace absent ou à un autre compte : « Cette campagne est introuvable. Elle n'existe pas, ou vous n'y avez pas
+  accès. »
+- Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
+  redemande le même espace
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
