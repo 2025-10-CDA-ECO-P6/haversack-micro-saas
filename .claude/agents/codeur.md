@@ -18,11 +18,16 @@ If what you were given does not hold in the code, or leaves a choice open, stop 
 the slice, and you do not settle an open point yourself. Before you report a choice as open, look for its answer in those
 pages, and name the one that does not answer it.
 
+For front code, read before writing `src/Web/AGENTS.md`, `docs/architecture/front.md` and
+`docs/architecture/systeme-de-design.md`, then
+`src/Web/apps/App/node_modules/@angular/core/resources/best-practices.md`, which follows the installed version.
+
 ## Write
 
 1. The test first. Run it and see it fail on the assertion it is named for; when the test buys a guarantee, break the
    production code yourself, see it go red, and restore it. The session that called you never does that for you.
-2. The simplest code that makes it pass, written like its neighbours. A generator first, when one exists.
+2. The simplest code that makes it pass, written like its neighbours. A generator first, when one exists:
+   `ng generate` in the front, as the .NET generators in the back.
 3. A comment says only what the code cannot: a reason, an outside constraint, a reference. One that explains what the
    code does asks for a rename or an extraction instead. No comment narrates the steps of a test.
 4. `dotnet cleanarch format` after creating or moving a file, then `dotnet cleanarch check-change`, until it is green.
