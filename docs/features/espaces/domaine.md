@@ -8,8 +8,11 @@ description: Les agrégats, états, événements, ports, flux et tables de la fe
 
 Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et
 `Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit,
-de la version et de la date du tri, la liste des espaces d'un propriétaire, et, à la suppression d'un compte,
-l'effacement de ses espaces. Un espace naît sans son membre `OWNER` : `SpaceMemberships` attend le
+de la version et de la date du tri, la liste des espaces d'un propriétaire, l'événement `SpaceCreated`, qui porte
+l'identifiant de l'espace et l'heure, le port `ISpaceAccess`, qui ne reconnaît que le propriétaire, le port
+`ISpaceDirectory`, qui énumère les espaces par lots et dit lesquels existent encore, sans leur type, et, à la
+suppression d'un compte, l'effacement de ses espaces et de leurs dossiers. Un espace naît sans son membre `OWNER` :
+`SpaceMemberships` attend le
 [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi créer ce membre pour les
 espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
 
@@ -343,11 +346,13 @@ la colonne « Personne au MVP » que le jour où quelqu'un en a besoin.
 | Envoyer un e-mail | [Email](../email.md), du template | Le même envoi |
 | Lire tout le contenu d'un espace | bibliothèque, sessions | Exporter l'espace, pour son propriétaire. Le fichier est un ZIP, images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | bibliothèque, sessions | Écrire dans la même transaction que l'espace, dossiers compris ([migration](../mode-local/domaine.md#import-dun-espace)) |
-| Effacer tout le contenu d'un espace | Chaque feature qui en a | Vider la corbeille, fichiers image compris (R-SPA-14) |
+| Effacer tout le contenu d'un espace | Chaque feature qui en a | Effacer les espaces d'un compte supprimé (R-SPA-17) ; à coder, vider la corbeille, fichiers image compris (R-SPA-14) |
 
-Pour l'effacement, plusieurs features répondent à la même demande. Le port est donc déclaré une seule fois, dans
-les ports communs, et chacune l'implémente
-([comment](../../guides/appeler-une-autre-feature.md#un-port-décriture)).
+Pour l'effacement, plusieurs features répondent à la même demande. Le port, `ISpaceContentErasure`, est donc déclaré
+une seule fois, dans les ports communs, et chacune l'implémente
+([comment](../../guides/appeler-une-autre-feature.md#un-port-décriture)). Il prépare l'effacement sans enregistrer :
+le contenu et ses espaces partent dans le même enregistrement, ou aucun ne part. La bibliothèque l'implémente pour les
+dossiers.
 
 ## Flux
 
@@ -390,8 +395,9 @@ sequenceDiagram
 Un passage régulier de bibliothèque crée les dossiers manquants. La configuration manquante naît à la première
 ouverture de la vue session.
 
-Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
-d'afficher une erreur.
+Les dossiers naissent après l'enregistrement de l'espace, mais avant la réponse à la création. Ils ne manquent que si la
+réaction a échoué, jusqu'au passage de rattrapage : la [vue campagne](ecrans.md#vue-campagne) le dit et propose
+« Réessayer », sans nouvel essai d'elle-même.
 
 Un espace importé arrive avec ses dossiers, écrits dans la même transaction que lui
 ([import](../mode-local/domaine.md#import-dun-espace)). La réaction à `SpaceCreated` n'en ajoute pas.

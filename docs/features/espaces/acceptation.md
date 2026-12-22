@@ -88,12 +88,13 @@ Fonctionnalité: Espace personnel par défaut
 En tant que MJ, je veux créer un espace en donnant seulement un nom, afin de commencer à préparer sans
 configuration longue.
 
-`SpaceFieldTests`, `SpaceTests`, `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts` et
-les parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` et
-`src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` couvrent la création avec un nom seul ou tous
-les champs, le one-shot, le refus sans nom ou d'un texte trop long, et la saisie gardée quand la création échoue. Les
-dossiers, la limite et le mode local se testeront avec leur code. « Être MJ ici et joueur ailleurs » et « Deux campagnes
-du même nom » n'ont pas encore de test.
+`SpaceFieldTests`, `SpaceTests`, `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts`
+et les parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` couvrent la création avec un nom seul ou
+tous les champs, le one-shot, le refus sans nom ou d'un texte trop long, et la saisie gardée quand la création échoue.
+`FolderFieldTests` et le parcours `create-space.spec.ts` couvrent les dossiers à la création. La limite et le mode local
+se testeront avec leur code.
+« Être MJ ici et joueur ailleurs » et « Deux campagnes du même nom » n'ont pas encore de test.
 
 ```gherkin
 Fonctionnalité: Création d'une campagne
@@ -453,8 +454,8 @@ Fonctionnalité: Archivage d'un espace
 
 Ces scénarios viennent des règles ; aucune story ne les porte.
 
-De « Supprimer son compte efface ses espaces », `SpaceErasureTests` couvre l'effacement sans délai de la campagne ;
-l'espace personnel, les images et les membres attendent leur code.
+De « Supprimer son compte efface ses espaces », `SpaceErasureTests` couvre l'effacement sans délai de la campagne et
+`FolderErasureTests` celui de ses dossiers ; l'espace personnel, les images et les membres attendent leur code.
 
 ```gherkin
 Fonctionnalité: Corbeille des espaces

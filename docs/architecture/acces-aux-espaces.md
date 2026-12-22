@@ -6,11 +6,13 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 
 # Accès aux espaces
 
-**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace, le relit et liste les siens ; les
-requêtes de lecture et de liste portent `ownerId`. L'espace d'un autre répond `404`, comme un espace absent, et n'entre
-ni dans la liste ni dans son total. Il n'y a encore ni appartenance, ni invité, ni visibilité : le port `ISpaceAccess`,
-les types cités avec lui et les features bibliothèque et sessions restent à écrire. La page fixe la règle que leur code
-devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
+**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace, le relit, liste les siens et les
+dossiers de chacun. La lecture d'un espace et celle de ses dossiers passent par le port `ISpaceAccess`, qui met
+`ownerId` dans sa requête, et la requête de la liste porte `ownerId` elle aussi. L'espace d'un autre répond `404`,
+comme un espace absent, et n'entre ni dans la liste ni dans son total. Il n'y a encore ni appartenance, ni invité, ni
+visibilité : `SpaceCaller`, le reste de `SpaceGrant`, les documents de la bibliothèque et la feature sessions restent à
+écrire. La page fixe la règle que leur code devra suivre. Les mots du domaine sont ceux du
+[glossaire](../reference/glossaire.md).
 
 En bref : un use case demande à la feature espaces ce que l'appelant peut faire dans l'espace, puis
 met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond
@@ -83,7 +85,8 @@ persistance l'implémente. Les features bibliothèque, sessions et recherche le 
 canal en direct, dans sessions, s'en sert aussi, comme le montre
 [le guide](../guides/appeler-une-autre-feature.md#un-port-de-lecture).
 
-Esquisse, dont les noms restent à fixer avec le code :
+Aujourd'hui, `FindAsync` reçoit l'identifiant du compte à la place d'un `SpaceCaller`, et `SpaceGrant` ne porte que le
+rôle, `Owner`. La cible, en esquisse :
 
 ```csharp
 public interface ISpaceAccess
@@ -98,7 +101,8 @@ public interface ISpaceAccess
   l'espace, et dit si l'espace est en lecture seule. Le type sert à refuser le partage et les sessions dans un espace
   personnel.
 - `null` couvre d'un seul coup l'espace absent, l'espace en corbeille et l'appelant sans accès. Le use
-  case ne peut pas les distinguer, donc la réponse non plus.
+  case ne peut pas les distinguer, donc la réponse non plus. `SpaceAccessExtensions.RequireAsync` change ce `null` en
+  `space.notFound`.
 
 La feature écrit ensuite une seule requête, qui porte l'identifiant de la ressource, l'espace et la
 visibilité. Elle ne charge jamais une ressource pour la refuser après : c'est
@@ -124,7 +128,7 @@ part de **`--access owner`** :
 
 | Feature | Ensuite |
 |---|---|
-| Espaces | Le filtre par propriétaire vaut tant qu'un espace n'a pas de membre. Le port `ISpaceAccess` reste à écrire |
+| Espaces | La lecture d'un espace passe par le port `ISpaceAccess`. Le filtre par propriétaire, dans le port, vaut tant qu'un espace n'a pas de membre |
 | Dossiers et documents | Le filtre par propriétaire est remplacé par l'appel au port et l'espace dans la requête |
 
 Oublier ce remplacement ferme trop l'accès, ce qui se voit tout de suite. Partir de `shared` l'ouvrirait à tout compte
@@ -274,8 +278,9 @@ ses compteurs ignorent aussi les éléments cachés.
   Faute d'appartenances, « mes espaces » part aujourd'hui du propriétaire de l'espace ; il partira d'elles avec le
   [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65).
 
-Un test d'architecture, à écrire avec le code, vérifiera que tout autre use case portant sur un espace
-appelle le port.
+Le test d'architecture `SpaceAccessTests` vérifie que tout autre use case portant sur un espace prend le port : son
+message porte un `SpaceId`, ou une donnée d'une feature dont un agrégat en porte un. Qu'il l'appelle, le test unitaire
+de son handler le prouve.
 
 ## Les cas d'accès direct par identifiant
 

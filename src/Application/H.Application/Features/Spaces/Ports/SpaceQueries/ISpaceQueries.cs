@@ -14,7 +14,6 @@ public interface ISpaceQueries
         CancellationToken cancellationToken = default);
 
     Task<Versioned<SpaceDto>?> GetAsync(
-        UserId ownerId,
         Guid spaceId,
         CancellationToken cancellationToken = default);
 

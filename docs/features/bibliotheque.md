@@ -6,8 +6,11 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 
 # Bibliothèque
 
-**Rien de ce que décrit cette page n'est codé.** La feature bibliothèque gardera le contenu durable d'un espace :
-documents, dossiers, types et liens. Cette page et son dossier fixent ce que le code devra faire.
+**Seuls les dossiers de départ sont codés** : une campagne ou un one-shot naît avec ses cinq dossiers, une route les
+liste, la vue campagne montre leurs noms, deux passages de maintenance les réparent, et ils partent avec le compte. La
+feature bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette
+page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui
+existe.
 
 ## Ce que cela apporte
 
@@ -43,20 +46,47 @@ l'espace et la visibilité dans sa propre requête. C'est la règle de
 
 ## Utilisation
 
-Aucune route n'existe encore. La génération de la feature les écrira, et
-[la référence de l'API](../reference/api.md) les listera. La route d'un document ou d'un dossier portera son
-espace. Les réponses seront celles de
+`GET /api/v1/spaces/{spaceId}/folders` liste les dossiers d'un espace, dans l'ordre gardé, « Non classés » en dernier.
+Au MVP, seul le propriétaire les lit (R-LIB-36) ; tout autre appelant reçoit `404`, comme pour un espace absent. Les
+autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. La route d'un
+document portera son espace. Les réponses seront celles de
 [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
 pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture dans un espace archivé.
 
+Dans l'App, la [vue campagne](espaces/ecrans.md#vue-campagne) montre les noms des dossiers, sans les ouvrir ; le code est
+dans `src/Web/apps/App/src/app/features/library`.
+
+Les dossiers de départ naissent à l'annonce de l'espace créé, avant la réponse à la création. Un espace qui a déjà
+« Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé.
+
+Deux passages de [maintenance](taches-de-fond.md), au démarrage puis à chaque intervalle, réparent ce qu'un événement
+perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés »,
+ceux d'avant la bibliothèque compris, l'autre efface les dossiers dont l'espace n'existe plus. Chacun parcourt tout, par
+lots de 500 espaces : ce qui est déjà fait n'est pas refait. Un espace dont les dossiers ne peuvent pas être créés, ou
+un lot qui ne peut pas être effacé, est journalisé et repris au passage suivant, sans arrêter les autres.
+
+La suppression d'un compte efface les dossiers avec ses espaces, dans le même enregistrement : si l'un échoue, les deux
+restent, et le balayage des données des comptes supprimés recommence.
+
 ## Réglages
 
-Rien n'est configurable aujourd'hui. Un réglage est prévu : la durée de la corbeille, 30 jours.
+Chacun des deux passages a son interrupteur, sous
+[`Jobs:Maintenance`](../reference/configuration.md#jobsmaintenance) : `CreateMissingStarterFoldersEnabled` et
+`EraseFoldersOfVanishedSpacesEnabled`. Un réglage est prévu : la durée de la corbeille, 30 jours.
 
 ## Tests
 
-Aucun test n'existe. Les [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests, et chaque
-cas d'accès direct par identifiant un test d'intégration.
+`StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
+`FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. `FolderRepairPassTests` tient
+ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
+`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs.
+`FolderErasureTests` tient que les dossiers partent avec les espaces d'un compte supprimé, ou restent avec eux. Dans
+l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
+qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Dans un navigateur,
+au clavier et contrôlés par axe, le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les
+dossiers d'une campagne neuve, et `src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture
+en échec et leur liste vide. Les [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur
+code, et chaque cas d'accès direct par identifiant un test d'intégration.
 
 ## Décisions
 
