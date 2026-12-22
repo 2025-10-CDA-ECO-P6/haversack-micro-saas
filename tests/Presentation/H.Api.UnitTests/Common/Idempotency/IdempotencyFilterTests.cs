@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -62,6 +63,33 @@ public sealed class IdempotencyFilterTests
         problem.Extensions["code"].ShouldBe("idempotency.callerNotIdentifiable");
 
         logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task TheRefusalOfACallerWithNoIdentity_IsLoggedWithTheRouteTemplate_AndNothingReceived()
+    {
+        var currentUser = Substitute.For<ICurrentUser>();
+        currentUser.UserId.Returns((UserId?)null);
+        var logger = new RecordingLogger<IdempotencyFilter>();
+
+        var filter = new IdempotencyFilter(
+            Substitute.For<IIdempotencyStore>(),
+            Options.Create(new IdempotencyOptions()),
+            currentUser,
+            new FakeTimeProvider(),
+            logger);
+
+        var context = CreateIdempotentPostContext(idempotencyKey: "some-key");
+        context.HttpContext.Request.Method = "pOsT";
+        context.HttpContext.Request.Path = "/received-segment\nforged-entry";
+        context.HttpContext.Request.QueryString = new QueryString("?received-query=1");
+        context.ActionDescriptor.AttributeRouteInfo = new AttributeRouteInfo { Template = "api/v{version:apiVersion}/files" };
+
+        await filter.OnResourceExecutionAsync(context, () => Task.FromResult(
+            new ResourceExecutedContext(context, filters: [])));
+
+        logger.Entries.ShouldHaveSingleItem().Message.ShouldBe(
+            "Idempotency-Key on api/v{version:apiVersion}/files was refused: the caller carries no identity to scope the key to.");
     }
 
     [Fact]
@@ -308,24 +336,51 @@ public sealed class IdempotencyFilterTests
             "two requests share a fingerprint only when their method, path, query, media type and body agree");
     }
 
-    private static async Task<string> FingerprintOfAsync(string query, string mediaType)
+    [Fact]
+    public async Task TheFingerprint_CoversThePath()
+    {
+        string first = await FingerprintOfAsync("", "application/json", "/api/v1/todo-lists");
+        string second = await FingerprintOfAsync("", "application/json", "/api/v1/files");
+
+        first.ShouldNotBe(second);
+    }
+
+    [Fact]
+    public async Task TheClaimedKey_NamesTheMethodAndThePathReceived_NotTheRouteTemplate()
+    {
+        var context = CreateIdempotentPostContext(idempotencyKey: "some-key");
+        context.ActionDescriptor.AttributeRouteInfo = new AttributeRouteInfo { Template = "api/v{version:apiVersion}/todo-lists" };
+
+        var key = await ClaimedKeyOfAsync(context);
+
+        key.Endpoint.ShouldBe("POST /api/v1/todo-lists");
+    }
+
+    private static async Task<string> FingerprintOfAsync(string query, string mediaType, string path = "/api/v1/todo-lists")
+    {
+        var context = CreateIdempotentPostContext(idempotencyKey: "same-key");
+        context.HttpContext.Request.Path = path;
+        context.HttpContext.Request.QueryString = new QueryString(query);
+        context.HttpContext.Request.ContentType = mediaType;
+
+        return (await ClaimedKeyOfAsync(context)).Fingerprint;
+    }
+
+    private static async Task<IdempotencyKey> ClaimedKeyOfAsync(ResourceExecutingContext context)
     {
         var store = AStoreThatClaims();
-        string? fingerprint = null;
+        IdempotencyKey? claimed = null;
         store.When(claiming => claiming.ClaimAsync(
                 Arg.Any<IdempotencyKey>(),
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<CancellationToken>()))
-            .Do(call => fingerprint = call.Arg<IdempotencyKey>().Fingerprint);
-        var context = CreateIdempotentPostContext(idempotencyKey: "same-key");
-        context.HttpContext.Request.QueryString = new QueryString(query);
-        context.HttpContext.Request.ContentType = mediaType;
+            .Do(call => claimed = call.Arg<IdempotencyKey>());
 
         await AFilterOver(store).OnResourceExecutionAsync(context, () => Task.FromResult(
             new ResourceExecutedContext(context, filters: []) { Result = new NoContentResult() }));
 
-        return fingerprint.ShouldNotBeNull();
+        return claimed.ShouldNotBeNull();
     }
 
     private static IIdempotencyStore AStoreThatClaims()
