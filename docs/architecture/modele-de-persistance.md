@@ -55,14 +55,20 @@ Tous les contextes bâtis sur l'unique chaîne de connexion partagent un seul po
 `Database:MaxPoolSize` ; [la référence de configuration](../reference/configuration.md) dit comment le
 dimensionner selon le nombre de répliques. Seul `ILeaderLease` tient des connexions hors de ce pool, une par
 passage de tâche de fond en cours, comme le dit [tâches de fond](../features/taches-de-fond.md#baux). Le
-verrou de quota du propriétaire n'ouvre aucune connexion à lui : c'est un verrou de transaction, pris sur la
-connexion du pool de la transaction qui vérifie le quota et insère le fichier. La stratégie d'exécution
-retente cette transaction en entier : une première tentative fait le commit de tout ce que la requête avait
-préparé, et une nouvelle tentative part d'un change tracker vide et de trackers d'agrégats vides
-(`OwnerQuotaLockTransactionTests`). Un enregistrement de fichier est construit une seule fois, avant la
-première tentative : une nouvelle tentative après un commit dont l'accusé de réception s'est perdu rencontre
-donc sa propre ligne. L'appelant est refusé, par le quota ou par un `409` `uniqueness.conflict`, et la ligne,
-`pending` et inconnue de l'appelant, part avec les enregistrements abandonnés.
+verrou de quota des fichiers et celui de la limite d'espaces n'ouvrent aucune connexion à eux : ce sont des verrous de
+transaction, pris sur la connexion du pool de la transaction qui vérifie le quota ou la limite et qui insère. La
+stratégie d'exécution retente cette transaction en entier : une première tentative fait le commit de tout ce que la
+requête avait préparé, et une nouvelle tentative part d'un change tracker vide et de trackers d'agrégats vides
+(`OwnerQuotaLockTransactionTests`).
+
+Quand l'accusé de réception du commit se perd, la transaction demande à la base ce qu'est devenue la
+tentative, dont elle a noté le numéro, par `pg_xact_status`. Validée, le travail n'est pas rejoué : son
+résultat est rendu, puis une sauvegarde hors transaction publie ses événements. Annulée, le travail est
+retenté. Tant qu'elle est en cours, la transaction attend derrière le verrou puis relit : une attente dépassée
+n'est pas ici un refus, puisque l'écriture peut être acquise. Une tentative finie se lit sans verrou, et
+n'attend donc pas le porteur suivant. `UnacknowledgedCommitTests` tient ces cas. Si la base ne répond à aucune
+de ces questions, ou si la requête est annulée pendant qu'elles se posent, l'appelant reçoit une erreur alors
+que l'écriture est peut-être acquise.
 
 ## Les lignes ne sont pas les agrégats
 
@@ -111,6 +117,13 @@ agrégats et publie donc aussi, tandis que le `SaveChanges()` synchrone est refu
 `UseAggregateFlushing`, `UseAuditStamping` et `UseDomainEventDispatch`. Aucun code sous `src` n'appelle le
 `SaveChanges()` synchrone sur aucun contexte, et un test d'architecture le tient. Le contexte d'identité n'en attache
 aucun : il n'a ni agrégat ni ligne auditée.
+
+Les événements d'une transaction explicite partent une fois celle-ci validée et libérée : sa connexion retourne au
+pool avant que les consommateurs demandent la leur, sans quoi des requêtes simultanées tiendraient chacune une
+connexion en en attendant une seconde, jusqu'à épuiser le pool. Une connexion que l'appelant avait ouverte lui-même
+reste ouverte, avec sa session. La publication suspend aussi la stratégie d'exécution qui fait tourner la
+transaction : une stratégie lancée dans une autre ne retente rien, et un consommateur garde ainsi sa propre nouvelle
+tentative sur une panne passagère. `EventsOfAnExplicitTransactionTests` tient les trois.
 
 Les marques notent l'acteur que nomme `IAuditActor` : l'appelant dans une requête, personne dans une tâche de
 fond ([Mécanismes partagés](mecanismes-partages.md#appelant-courant-et-acteur-daudit) dit qui répond). Une écriture
@@ -205,8 +218,9 @@ lieu d'un commit dont elle n'a pas eu de nouvelles. Une insertion répond alors 
 mise à jour ou une suppression `concurrency.conflict`, bien que l'écriture soit acquise ; un client qui relit
 après le `409` la voit. C'est une limite connue, pas un comportement voulu : distinguer les deux demanderait
 une ligne écrite par chaque transaction et recherchée en cas de doute, ce qu'une unité de travail générique ne
-peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, comme
-le fait la rotation du jeton de rafraîchissement avec le `verifySucceeded` d'EF.
+peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, avec le
+`verifySucceeded` d'EF, comme le font la rotation du jeton de rafraîchissement et le travail fait sous le
+verrou de quota ou sous celui de la limite d'espaces.
 `LostCommitAcknowledgementTests` tient la limite : une correction le change donc en même temps que ce
 paragraphe.
 
