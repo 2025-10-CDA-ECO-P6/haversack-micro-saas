@@ -2,11 +2,13 @@ import type { Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test } from '../src/account.ts';
 import { app } from '../src/apps.ts';
+import { emptyStarterFolders, firstFolderAddress } from '../src/folders.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { openSpaceCreation } from '../src/new-space.ts';
 import { signInWithKeyboard } from '../src/sign-in.ts';
 
 const { origin } = app('App');
+const nameWiderThanTheWindow = 'LesCendresDeVaelEtLesSentinellesDuPhareQuiVeillentSurLaBaieDesNaufragésEtDesRoisOubliés';
 
 async function expectMainPage(page: Page): Promise<void> {
   await expect(page.getByRole('link', { name: 'Nouvelle campagne' })).toBeVisible();
@@ -18,16 +20,18 @@ test('a game master creates a campaign with its name alone, and it opens at its 
   await signInWithKeyboard(page, account);
   await openSpaceCreation(page);
 
-  await page.keyboard.type('Les Cendres de Vael');
+  await page.keyboard.type(nameWiderThanTheWindow);
   await tabTo(page, page.getByRole('button', { name: 'Créer la campagne' }));
+  const firstFolder = firstFolderAddress(page);
   await page.keyboard.press('Enter');
 
-  const title = page.getByRole('heading', { level: 1, name: 'Les Cendres de Vael' });
+  const title = page.getByRole('heading', { level: 1, name: nameWiderThanTheWindow });
   await expect(title).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`^${origin}/spaces/[0-9a-f-]{36}$`));
-  const address = page.url();
+  const address = await firstFolder;
+  await expect(page).toHaveURL(address);
   await expect(page.getByRole('heading', { level: 2, name: 'Dossiers' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('listitem')).toHaveText(['Personnages', 'Joueurs', 'Scénarios', 'Notes']);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveText(emptyStarterFolders);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expectNoAccessibilityViolations(page);
 
   await page.goBack();

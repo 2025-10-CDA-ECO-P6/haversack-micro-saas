@@ -33,7 +33,7 @@ portent les migrations.
 |---|---|---|
 | `files` | `StoredFiles`, `StoredFileTags`, `ContentSweepCheckpoints` | `AppDbContext` |
 | `spaces` | `Spaces` | `AppDbContext` |
-| `library` | `Folders` | `AppDbContext` |
+| `library` | `Folders`, `Documents` | `AppDbContext` |
 | `platform` | `IdempotencyKeys` | `AppDbContext` |
 | `public` | `__EFMigrationsHistory` du contexte métier | `AppDbContext` |
 | `identity` | `User`, `Role`, `UserRoles`, `UserClaims`, `UserLogins`, `RoleClaims`, `UserTokens`, `RefreshTokens`, `RefreshTokenFamilies`, `UserPasskeys`, `SpentPasskeyCeremonies`, `SpentExternalTokens`, `PendingRegistrations`, `SecurityEvents`, `DataProtectionKeys`, et sa propre `__EFMigrationsHistory` | `AuthDbContext` |
@@ -55,11 +55,11 @@ Tous les contextes bâtis sur l'unique chaîne de connexion partagent un seul po
 `Database:MaxPoolSize` ; [la référence de configuration](../reference/configuration.md) dit comment le
 dimensionner selon le nombre de répliques. Seul `ILeaderLease` tient des connexions hors de ce pool, une par
 passage de tâche de fond en cours, comme le dit [tâches de fond](../features/taches-de-fond.md#baux). Le
-verrou de quota des fichiers et celui de la limite d'espaces n'ouvrent aucune connexion à eux : ce sont des verrous de
-transaction, pris sur la connexion du pool de la transaction qui vérifie le quota ou la limite et qui insère. La
-stratégie d'exécution retente cette transaction en entier : une première tentative fait le commit de tout ce que la
-requête avait préparé, et une nouvelle tentative part d'un change tracker vide et de trackers d'agrégats vides
-(`OwnerQuotaLockTransactionTests`).
+verrou de quota des fichiers, celui de la limite d'espaces et celui de la limite de documents d'un espace n'ouvrent
+aucune connexion à eux : ce sont des verrous de transaction, pris sur la connexion du pool de la transaction qui vérifie
+le quota ou la limite et qui insère. La stratégie d'exécution retente cette transaction en entier : une première
+tentative fait le commit de tout ce que la requête avait préparé, et une nouvelle tentative part d'un change tracker
+vide et de trackers d'agrégats vides (`OwnerQuotaLockTransactionTests`).
 
 Quand l'accusé de réception du commit se perd, la transaction demande à la base ce qu'est devenue la
 tentative, dont elle a noté le numéro, par `pg_xact_status`. Validée, le travail n'est pas rejoué : son
@@ -91,6 +91,10 @@ sauvegarde comme une seule instance par scope, par `IAggregateTracker<TAggregate
 le tracker écrit chaque agrégat vivant sur sa ligne, saute celui que le scope a retiré, et nomme la version à
 laquelle l'agrégat a été lu : une écriture concurrente est donc un conflit. `AggregateTrackerFlushTests` tient
 ce flush, et `SharedInstanceRegistrationTests` l'instance unique.
+
+`AggregateTracker` sert un agrégat identifié par un `Guid`. Quand l'identifiant de l'agrégat a son propre type, comme
+`FolderId`, le tracker dérive de `KeyedAggregateTracker`, à qui est aussi donnée la façon de lire cet identifiant en
+`Guid` : la ligne, elle, garde un `Guid`. `KeyedAggregateTrackerTests` le tient.
 
 Le mapper est total dans un sens : tout ce qui est stocké devient donc de l'état du domaine. Sur une ligne
 suivie, il écrit les colonnes du domaine et laisse la version et les marques d'audit tranquilles : c'est donc
@@ -220,7 +224,7 @@ après le `409` la voit. C'est une limite connue, pas un comportement voulu : di
 une ligne écrite par chaque transaction et recherchée en cas de doute, ce qu'une unité de travail générique ne
 peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, avec le
 `verifySucceeded` d'EF, comme le font la rotation du jeton de rafraîchissement et le travail fait sous le
-verrou de quota ou sous celui de la limite d'espaces.
+verrou de quota, de la limite d'espaces ou de la limite de documents.
 `LostCommitAcknowledgementTests` tient la limite : une correction le change donc en même temps que ce
 paragraphe.
 

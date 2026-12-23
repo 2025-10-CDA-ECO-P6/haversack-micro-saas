@@ -8,8 +8,8 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 **Seules la création, bornée par une limite, la lecture et la liste des espaces sont codées**, sur le serveur et dans
 l'App, où le tableau de bord montre la liste et le compteur de la limite, et la vue campagne ne montre encore que le nom
-de l'espace et ceux de ses dossiers. Le reste de cette page et celles de son dossier décrivent ce que le code devra
-faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
+de l'espace, ses dossiers et leurs documents. Le reste de cette page et celles de son dossier décrivent ce que le code
+devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -33,12 +33,13 @@ La feature prend la [forme riche](../architecture/formes-d-une-feature.md#la-for
 opération a son use case.
 
 `Space` rogne le nom, la description et le système de jeu, et tient absent un texte facultatif vide. Le type se choisit
-à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces et
-leurs dossiers.
+à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces,
+leurs dossiers et leurs documents.
 
 Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que l'appelant
 peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)). Aujourd'hui, la lecture d'un
-espace et celle de ses dossiers passent par ce port, et il ne reconnaît que le propriétaire.
+espace, celle de ses dossiers, la création, la lecture et la liste des documents passent par ce port, et il ne reconnaît
+que le propriétaire.
 
 Elle ne contient ni les documents et dossiers (la feature bibliothèque), ni le déroulement des séances (la feature
 sessions), ni les comptes ([Comptes](comptes.md)), ni les noms d'affichage des comptes (la feature

@@ -11,11 +11,13 @@ interdite, le marquage des textes, la session, son premier store (`SessionStore`
 déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux features. `spaces` a son port, son
 adaptateur en ligne, ses quatre stores, `NewSpaceStore`, `OpenSpaceStore`, `SpaceListStore` et `SpaceLimitStore`, la
 liste des espaces et le compteur de la limite, que le tableau de bord montre, la création d'un espace, qu'il ouvre, et
-la vue d'un espace. `library` ne fait encore que lister les noms des dossiers dans cette vue : son port, son adaptateur
-en ligne, son store `FoldersStore` et la règle qui cache « Non classés ». Le reste de la page fixe les règles que le
-code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front
-web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le système de
-design](systeme-de-design.md).
+la vue d'un espace. `library` montre dans cette vue les dossiers, avec leur nombre de documents, et la liste par pages de
+ceux du dossier ouvert, y crée un document, et en lit un sur son propre écran : son port, son adaptateur en ligne, ses
+stores `FoldersStore`, `DocumentsStore`, `NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non
+classés » et choisissent les pages. La vue d'un espace fournit `FoldersStore`, que lit l'écran du dossier, son écran
+enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et
+l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le
+système de design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -114,7 +116,8 @@ client aurait sa propre session et ferait tourner le jeton deux fois. `app.confi
 Toute création envoie un en-tête [`Idempotency-Key`](api-http.md#idempotency-key), et toute écriture sur une ressource
 versionnée envoie l'`If-Match` de la version lue. Le store qui crée garde la clé dès le premier envoi, tant que la saisie
 ne change pas. Sur `409` `idempotency.inProgress`, la première demande tourne encore : l'adaptateur redemande avec la même
-clé, une fois par seconde et trois fois au plus, puis rend « indisponible ».
+clé, une fois par seconde et trois fois au plus, puis rend un échec. Cette reprise est commune aux adaptateurs :
+`src/Web/apps/App/src/app/core/idempotency/online/retry-while-in-progress.ts`.
 
 ## Les adresses
 
@@ -130,10 +133,15 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 | `/profile` | le profil, réservé à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>` | la vue d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
+| `/spaces/<spaceId>/folders/<folderId>` | un dossier ouvert dans la vue de son espace |
+| `/spaces/<spaceId>/documents/<documentId>` | un document en lecture, réservé à une personne connectée : sinon la connexion s'ouvre |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
 - L'écran, le dossier et l'onglet ouverts sont dans l'adresse, pour que recharger et « Retour » rendent le même écran.
+  La page d'une liste aussi, `?page=2`, absente pour la première.
+- D'une adresse à une autre du même écran, Angular garde les composants : ils suivent l'adresse et ne la lisent jamais
+  une seule fois.
 - Aucun titre ni texte cherché n'y figure : une adresse se partage, et finit dans un historique et dans les journaux d'un
   serveur. Les données d'un MJ contiennent des secrets pour ses joueurs.
 - Un jeton ne voyage que dans le fragment, après `#`, que le navigateur n'envoie pas au serveur. La page le lit, puis
@@ -182,7 +190,7 @@ de l'App, et les premiers testeurs diront si le cas arrive.
 |---|---|
 | Une saisie refusée | sous le champ |
 | Un chargement en échec | dans la page, avec « Réessayer » |
-| L'envoi d'un formulaire en échec, comme la connexion ou la création d'un espace | dans la page, la saisie gardée |
+| L'envoi d'un formulaire en échec, comme la connexion ou la création d'un espace | dans la page, ou dans la fenêtre du formulaire, la saisie gardée |
 | Le résultat d'une action | une notification, qui ne bloque rien ; dans une fenêtre, un message |
 
 Les textes disent « vous ». Une connexion refusée donne toujours le même message, quelle que soit la cause ; seul « trop
@@ -224,6 +232,9 @@ d'Angular à suivre à chaque version.
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
-| Les dossiers d'une campagne neuve, dans leur ordre et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Les dossiers d'une campagne neuve, dans leur ordre, avec leur nombre de documents et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Créer un document dans le dossier ouvert, le relire à son adresse et le trouver en tête de la liste, un titre répété compris ; son refus sous le champ sans requête, et la limite ou la panne, dont la réponse est simulée, qui gardent le titre et la clé | les parcours `create-document.spec.ts` et `create-document-refusal.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Les pages d'une liste de documents, servie par le parcours : leur adresse, le focus et l'annonce au changement de page, la page retrouvée au retour d'un document, et une page trop loin qui mène à la dernière | le parcours `document-pages.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| La liste des documents en échec, que « Réessayer » relance en laissant le focus sur le nom du dossier, et un document ou un dossier introuvable | les parcours `documents-unavailable.spec.ts` et `document-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 
 Chacun s'écrit avec le code qu'il tient, et se voit échouer une fois.

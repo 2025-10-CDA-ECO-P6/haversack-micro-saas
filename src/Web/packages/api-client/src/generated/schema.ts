@@ -5518,6 +5518,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/spaces/{spaceId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates a document; an `Idempotency-Key` header makes a retried request safe. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    spaceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateDocumentRequest"];
+                    "application/json": components["schemas"]["CreateDocumentRequest"];
+                    "text/json": components["schemas"]["CreateDocumentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentResponse"];
+                        "text/json": components["schemas"]["DocumentResponse"];
+                        "text/plain": components["schemas"]["DocumentResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/spaces/{spaceId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one document of a space, and the `ETag` needed to change it. */
+        get: operations["GetDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        /** Gets one document of a space, and the `ETag` needed to change it. */
+        head: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    documentId: string;
+                    spaceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentResponse"];
+                        "text/json": components["schemas"]["DocumentResponse"];
+                        "text/plain": components["schemas"]["DocumentResponse"];
+                    };
+                };
+                /** @description Not Modified */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/spaces/{spaceId}/folders": {
         parameters: {
             query?: never;
@@ -5546,6 +5776,121 @@ export interface paths {
                         "application/json": components["schemas"]["FoldersResponse"];
                         "text/json": components["schemas"]["FoldersResponse"];
                         "text/plain": components["schemas"]["FoldersResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/spaces/{spaceId}/folders/{folderId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the documents of one folder, the last changed first unless sorted otherwise. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Refused: this list has no cursor. */
+                    Cursor?: string;
+                    /** @description The page number. */
+                    Page?: number | string;
+                    /** @description The number of items per page. */
+                    PageSize?: number | string;
+                    /** @description `offset`, the default; `cursor` is refused. */
+                    Paging?: string;
+                    /** @description `lastModifiedAt`, optionally suffixed `:asc` or `:desc`. */
+                    Sort?: string;
+                };
+                header?: never;
+                path: {
+                    folderId: string;
+                    spaceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedResponseOfDocumentSummaryResponse"];
+                        "text/json": components["schemas"]["PagedResponseOfDocumentSummaryResponse"];
+                        "text/plain": components["schemas"]["PagedResponseOfDocumentSummaryResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -5758,6 +6103,16 @@ export interface components {
             /** @description Shown once and never retrievable again. */
             recoveryCodes: string[];
         };
+        /** @description The document to create in a space. */
+        CreateDocumentRequest: {
+            /**
+             * Format: uuid
+             * @description A folder of the space; left out, the document goes to the unsorted one.
+             */
+            folderId: null | string;
+            /** @description Required, at most 500 characters once trimmed; another document may have it. */
+            title: string;
+        };
         /** @description The space to create, whose owner is the authenticated caller. */
         CreateSpaceRequest: {
             /** @description Optional, at most 1000 characters once trimmed; blank counts as left out. */
@@ -5795,6 +6150,28 @@ export interface components {
             /** @description A two-factor or recovery code. */
             twoFactorCode: null | string;
         };
+        /** @description The wire shape of one document, whose version travels in the `ETag` header. */
+        DocumentResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            folderId: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastModifiedAt: null | string;
+            title: string;
+        };
+        /** @description One document in the list of a folder. */
+        DocumentSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastModifiedAt: null | string;
+            title: string;
+        };
         /** @description A provider sign-in's answer, with the branches, `status` tag and names of LoginResponse. */
         ExternalLoginResponse: components["schemas"]["ExternalLoginResponseAuthenticated"] | components["schemas"]["ExternalLoginResponseTwoFactorRequired"];
         ExternalLoginResponseAuthenticated: {
@@ -5814,6 +6191,11 @@ export interface components {
         };
         /** @description One folder of a space. */
         FolderResponse: {
+            /**
+             * Format: int32
+             * @description How many documents it holds.
+             */
+            documentCount: number | string;
             /**
              * Format: uuid
              * @description The folder.
@@ -5859,6 +6241,20 @@ export interface components {
         PagedResponseOfAccountSummaryResponse: {
             hasNextPage: boolean;
             items: components["schemas"]["AccountSummaryResponse"][];
+            nextCursor: null | string;
+            /** Format: int32 */
+            page: null | number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: null | number | string;
+            /** Format: int32 */
+            totalPages: null | number | string;
+        };
+        /** @description One page of results, and what is needed to ask for the next. */
+        PagedResponseOfDocumentSummaryResponse: {
+            hasNextPage: boolean;
+            items: components["schemas"]["DocumentSummaryResponse"][];
             nextCursor: null | string;
             /** Format: int32 */
             page: null | number | string;
@@ -6347,6 +6743,101 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                    "text/json": components["schemas"]["DocumentResponse"];
+                    "text/plain": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Not Modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                };
             };
             /** @description Unauthorized */
             401: {

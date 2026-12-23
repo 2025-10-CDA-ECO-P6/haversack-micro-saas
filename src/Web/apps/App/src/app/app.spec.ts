@@ -1,15 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { App } from './app';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from './core/session/ports/session.port';
 import { SessionStore } from './core/session/stores/session.store';
+import { LIBRARY_PORT, type LibraryPort } from './features/library/ports/library.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
+import { DocumentView } from './pages/document/document';
 import { Home } from './pages/home/home';
 import { NewSpace } from './pages/new-space/new-space';
 import { SignIn } from './pages/sign-in/sign-in';
 import { SpaceView } from './pages/space/space';
+import { FolderView } from './pages/folder/folder';
 import { Profile } from './pages/profile/profile';
 import { Welcome } from './pages/welcome/welcome';
 
@@ -36,8 +40,19 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
     list: () => Promise.resolve({ status: 'listed', spaces: [] }),
     readLimit: () => Promise.resolve({ status: 'unavailable' }),
   };
+  const library: LibraryPort = {
+    listFolders: () => Promise.resolve({ status: 'unavailable' }),
+    listDocuments: () => Promise.resolve({ status: 'unavailable' }),
+    createDocument: () => Promise.resolve({ status: 'failed' }),
+    readDocument: () => Promise.resolve({ status: 'unavailable' }),
+  };
   TestBed.configureTestingModule({
-    providers: [{ provide: SESSION_PORT, useValue: port }, { provide: SPACES_PORT, useValue: spaces }, provideRouter(routes)],
+    providers: [
+      { provide: SESSION_PORT, useValue: port },
+      { provide: SPACES_PORT, useValue: spaces },
+      { provide: LIBRARY_PORT, useValue: library },
+      provideRouter(routes),
+    ],
   });
 
   return {
@@ -113,6 +128,31 @@ describe('the routes of the app', () => {
     const { harness } = await open('/spaces/a-space', 'signedIn');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SpaceView);
+  });
+
+  it('open a folder inside the view of its space', async () => {
+    const { harness } = await open('/spaces/a-space/folders/a-folder', 'signedIn');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SpaceView);
+    expect(harness.fixture.debugElement.query(By.directive(FolderView))).not.toBeNull();
+  });
+
+  it('open the sign-in page for a person who asks for a folder without being signed in', async () => {
+    const { harness } = await open('/spaces/a-space/folders/a-folder', 'signedOut');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
+  });
+
+  it('open the document named by the address for a person who is signed in', async () => {
+    const { harness } = await open('/spaces/a-space/documents/a-document', 'signedIn');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(DocumentView);
+  });
+
+  it('open the sign-in page for a person who asks for a document without being signed in', async () => {
+    const { harness } = await open('/spaces/a-space/documents/a-document', 'signedOut');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
   });
 
   it('lands on the welcome page when a person signs out from the profile', async () => {

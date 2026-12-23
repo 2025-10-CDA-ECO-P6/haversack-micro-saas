@@ -14,21 +14,21 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| R-LIB-01 | Le titre est obligatoire, non vide, de 500 caractères au plus. Un titre sans aucun bloc suffit | UC-04 E1 | à coder |
-| R-LIB-44 | Créer un document demande d'abord son titre, dans un petit formulaire ; ensuite, l'éditeur s'ouvre. La note rapide garde son titre généré (R-LIB-07). Un document créé depuis un scénario y est lié, et le MJ reste dans le scénario | Décision de décembre 2026 | à coder |
+| R-LIB-01 | Le titre est obligatoire, non vide, de 500 caractères au plus, une fois retirés les espaces du début et de la fin. Un titre sans aucun bloc suffit | UC-04 E1 | en partie, à la création : `DocumentTests`, `CreateDocumentCommandValidatorTests`, `DocumentFieldTests`, et le formulaire (`src/Web/apps/App/src/app/features/library/components/new-document/new-document.spec.ts`, et le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`) ; renommer est à coder |
+| R-LIB-44 | Créer un document demande d'abord son titre, dans un petit formulaire ; ensuite, l'éditeur s'ouvre. La note rapide garde son titre généré (R-LIB-07). Un document créé depuis un scénario y est lié, et le MJ reste dans le scénario | Décision de décembre 2026 | en partie : le formulaire demande le titre, puis le document s'ouvre en lecture (`src/Web/apps/App/src/app/features/library/components/new-document/new-document.spec.ts`, `src/Web/apps/App/src/app/app.folder-routes.spec.ts`, et le parcours `src/Web/packages/browser-journeys/journeys/create-document.spec.ts`) ; l'éditeur, la note rapide et le document créé depuis un scénario sont à coder |
 | R-LIB-45 | Un document pèse 1 Mio au plus, images à part, à la saisie comme à l'import. Au-delà, l'enregistrement est refusé et le texte reste à l'écran. À vérifier avec un vrai long scénario | Décision de décembre 2026 | à coder |
-| R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | à coder |
+| R-LIB-02 | Un document appartient à un seul espace et n'en change pas | Domaine | tenue par `DocumentTests` et `DocumentFieldTests` ; aucune écriture ne modifie encore un document |
 | R-LIB-37 | Ranger un document de l'espace personnel dans une campagne le copie dans la campagne, en `GM_ONLY`, et met l'original à la corbeille, en un seul enregistrement. Les liens qui sortent de l'espace sont abandonnés. En mode local, sans corbeille, l'original est supprimé | RB-01-19 | à coder |
-| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41), une note rapide ou de session (R-LIB-08), un document créé depuis l'éditeur de scénario (RB-03-13, R-LIB-57) et un document créé en session (R-SES-19) | UC-04, UC-05 A4 | à coder |
+| R-LIB-03 | Un document est toujours dans exactement un dossier de son espace. Sans choix explicite, c'est « Non classés », sauf pour un scénario (R-LIB-41), une note rapide ou de session (R-LIB-08), un document créé depuis l'éditeur de scénario (RB-03-13, R-LIB-57) et un document créé en session (R-SES-19) | UC-04, UC-05 A4 | en partie, à la création : `DocumentPlacementServiceTests`, `DocumentFieldTests`, `DocumentRecordConfigurationTests` ; les exceptions sont à coder |
 | R-LIB-41 | Un scénario créé sans choisir de dossier va dans le premier dossier, dans l'ordre affiché, dont le type par défaut est scénario, ou dans « Non classés » s'il n'y en a pas | UC-03 | à coder |
-| RB-04-01 | Un document est créé privé, `GM_ONLY` | US-04-01 | à coder |
+| RB-04-01 | Un document est créé privé, `GM_ONLY` | US-04-01 | tenue par `DocumentTests` et `DocumentFieldTests` |
 | RB-04-03 | Un document peut être déplacé dans n'importe quel dossier de son espace, seul ou avec d'autres | US-04-01 | à coder |
-| RB-04-04 | Un document peut rester sans type | US-04-01 | à coder |
+| RB-04-04 | Un document peut rester sans type | US-04-01 | en partie : un document se crée sans type (`DocumentTests`, `DocumentFieldTests`) ; les types sont à coder |
 | RB-04-05 | Un document typé garde un corps libre en blocs. Choisir, changer ou retirer le type ne touche pas aux blocs | US-04-01 | à coder |
 | R-LIB-04 | Les propriétés n'existent qu'avec un type, et suivent son schéma. Une propriété inconnue ou une valeur hors schéma est refusée | Domaine | à coder |
 | R-LIB-05 | Les types fournis ne se modifient pas et ne se suppriment pas | Domaine | à coder |
-| R-LIB-59 | Deux documents d'un même espace peuvent avoir le même titre | Décision de décembre 2026 | à coder |
-| R-LIB-62 | Un espace a 2 000 documents au plus, corbeille comprise, et 200 dossiers au plus, en mode local aussi : il serait sinon refusé à la migration. Au-delà, la création est refusée, avec la limite. C'est une protection, pas une limite d'offre | Décision de décembre 2026 | à coder |
+| R-LIB-59 | Deux documents d'un même espace peuvent avoir le même titre | Décision de décembre 2026 | tenue par `DocumentRecordConfigurationTests`, `DocumentFieldTests` et le parcours `src/Web/packages/browser-journeys/journeys/create-document.spec.ts` |
+| R-LIB-62 | Un espace a 2 000 documents au plus, corbeille comprise, et 200 dossiers au plus, en mode local aussi : il serait sinon refusé à la migration. Au-delà, la création est refusée, avec la limite. C'est une protection, pas une limite d'offre | Décision de décembre 2026 | en partie : les 2 000 documents, à la création (`SpaceDocumentLimitPolicyTests`, `DocumentRegistrationServiceTests`, `DocumentLimitTests`), et le refus montré dans l'App par le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`, dont la réponse est simulée ; la limite de dossiers et le mode local sont à coder |
 | R-LIB-07 | Une note rapide a pour titre la date, posée à l'ouverture et jamais changée seule, et le type note. Une note écrite dans la zone de notes de la vue session reçoit de même un titre tiré de la date. L'interface le pose : le serveur ne voit donc jamais un titre vide | US-04-02, décision de décembre 2026 | à coder |
 | R-LIB-08 | Une note rapide ou une note de session va dans le dossier de rôle `NOTES`, ou dans « Non classés » s'il n'existe plus ou n'a jamais existé | US-04-02, UC-06 | à coder |
 
@@ -128,10 +128,10 @@ espace archivé.
 | RB-05-10 | Un dossier de départ se supprime comme un autre | US-05-04 | à coder |
 | RB-05-11 | « Non classés » ne se supprime pas | US-05-04 | à coder |
 | R-LIB-21 | Chaque espace a exactement un « Non classés » | Domaine | tenue, jamais deux : `StarterFolderConcurrencyTests`, `FolderRecordConfigurationTests` ; un espace resté sans dossiers reçoit le sien au passage de maintenance : `FolderRepairPassTests` |
-| R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace qui n'a pas d'autre dossier, il est toujours affiché | UC-05 A4, AR-16, décision de décembre 2026 | en partie : aucun document n'existe, chaque dossier est donc vide, et la vue campagne cache « Non classés » dès qu'un autre dossier existe (`src/Web/apps/App/src/app/features/library/rules/folder.rules.spec.ts`) ; compter les documents est à coder |
+| R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace qui n'a pas d'autre dossier, il est toujours affiché | UC-05 A4, AR-16, décision de décembre 2026 | tenue : l'API donne le nombre de documents de chaque dossier (`FolderFieldTests`), et la vue campagne s'en sert (`src/Web/apps/App/src/app/features/library/rules/folder.rules.spec.ts`) |
 | R-LIB-23 | Le dossier Notes porte le rôle `NOTES`, fixé à sa création. Le renommer n'y change rien. Supprimé, il n'est pas recréé | UC-05, AR-20 | en partie : `StarterFolderTests`, `StarterFolderServiceTests`, et le rattrapage ne le recrée pas : `FolderRepairPassTests` ; renommer et supprimer sont à coder |
 | RB-05-12 | L'ordre des dossiers est enregistré par espace. Un nouveau dossier se place à la fin. « Non classés » ne fait pas partie de cet ordre | US-05-05 | en partie, l'ordre est gardé et lu : `FolderFieldTests` ; ajouter et réordonner sont à coder |
-| R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | tenue par `ListFoldersTests` et `FolderFieldTests` pour la liste, seule lecture d'un dossier |
+| R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | tenue par `ListFoldersTests` et `FolderFieldTests` pour la liste des dossiers, par `CreateDocumentTests` et `GetDocumentTests` pour les réponses d'un document, qui donnent son dossier, et par `ListDocumentsTests` et `DocumentListTests` pour les documents d'un dossier : le propriétaire seul les atteint |
 
 ## Type et modèle par défaut d'un dossier
 
@@ -170,9 +170,10 @@ Pourquoi « lu par son joueur » dans R-LIB-51 : « privé MJ » serait faux, et
 joueur lirait.
 
 Les règles d'épinglage (RB-08-08b, RB-08-08c, RB-08-09 à RB-08-11) sont dans la feature sessions. Au MVP,
-personne ne peut choisir `PLAYER_PRIVATE` : cette visibilité attend les notes de joueur. Sa protection est
-codée et testée dès le départ. Personne n'écrit non plus dans l'espace d'un autre : R-LIB-33 et R-LIB-34
-n'auront d'effet qu'après le MVP, pour la même raison.
+personne ne peut choisir `PLAYER_PRIVATE` : cette visibilité attend les notes de joueur. Sa protection reste due :
+elle arrive avec le partage, au [ticket T56](https://github.com/Pierre-MarieMarchio/haversack/issues/64). Personne
+n'écrit non plus dans l'espace d'un autre : R-LIB-33 et R-LIB-34 n'auront d'effet qu'après le MVP, pour la même
+raison.
 
 ## Corbeille
 
@@ -188,7 +189,7 @@ n'auront d'effet qu'après le MVP, pour la même raison.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-LIB-31 | Dans un espace archivé, les documents et les dossiers se lisent et rien ne s'y écrit : ni suppression, ni partage, ni restauration d'un document. Ce que le propriétaire peut encore faire de l'espace est dans R-SPA-10. L'effacement de la corbeille des documents continue | UC-02 | à coder |
-| R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille et images comprises | UC-02 | en partie : les dossiers partent avec les espaces d'un compte supprimé (`FolderErasureTests`) ; la corbeille, les documents et les images sont à coder |
+| R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille et images comprises | UC-02 | en partie : les documents et les dossiers partent avec les espaces d'un compte supprimé, et le passage de maintenance efface ceux d'un espace disparu (`FolderErasureTests`) ; la corbeille et les images sont à coder |
 | R-LIB-33 | Quand un compte est supprimé, ses documents `PLAYER_PRIVATE` sont effacés dans tous les espaces, corbeille comprise et quel que soit leur type. Ceux qui se rattachent à un personnage partent aussi ; la fiche du personnage reste | RB-10-18, NFR-CONF-03 | à coder |
 | R-LIB-34 | Ses autres documents, dans l'espace d'une autre personne, restent sans nom d'auteur | RB-10-18, décision de décembre 2026 | à coder |
 | R-LIB-35 | Un document `PLAYER_PRIVATE` n'est jamais rendu anonyme avant d'être effacé : il resterait en base sans que personne puisse le lire ni le supprimer | Domaine | à coder |
@@ -200,7 +201,7 @@ comptes.
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| R-LIB-58 | Une liste de documents montre le plus récemment modifié d'abord. Au MVP, le filtre par type n'existe que dans la recherche, et pour le MJ seulement | Décision de décembre 2026 | à coder |
+| R-LIB-58 | Une liste de documents montre le plus récemment modifié d'abord. Au MVP, le filtre par type n'existe que dans la recherche, et pour le MJ seulement | Décision de décembre 2026 | en partie : la liste des documents d'un dossier met le plus récemment modifié d'abord, par l'API (`DocumentCollectionPolicyTests`, `DocumentSortMapTests`, `DocumentListTests`), et la vue campagne garde cet ordre (`src/Web/apps/App/src/app/features/library/components/document-list/document-list.spec.ts`), un document neuf en tête (le parcours `src/Web/packages/browser-journeys/journeys/create-document.spec.ts`) ; les autres listes, la recherche et son filtre sont à coder |
 
 Deux listes ont leur propre ordre : les documents liés, celui de leurs liens (R-LIB-18), et les résultats de la
 [recherche](../recherche/domaine.md#ordre-et-pages).

@@ -1,4 +1,5 @@
 import { isProblemDetails, type ApiClient, type components } from '@haversack/api-client';
+import { retryWhileInProgress } from '../../../core/idempotency/online/retry-while-in-progress';
 import type { SpaceDraft, SpaceSummary } from '../models/space.model';
 import type {
   CreateSpaceOutcome,
@@ -8,19 +9,11 @@ import type {
   SpacesPort,
 } from '../ports/spaces.port';
 
-const retriesWhileInProgress = 3;
-const retryDelayInMilliseconds = 1000;
-
 export class OnlineSpaces implements SpacesPort {
   constructor(private readonly api: ApiClient) {}
 
   async create(draft: SpaceDraft, idempotencyKey: string): Promise<CreateSpaceOutcome> {
-    let answer = await this.post(draft, idempotencyKey);
-
-    for (let retry = 0; retry < retriesWhileInProgress && hasCode(answer?.error, 'idempotency.inProgress'); retry++) {
-      await pause(retryDelayInMilliseconds);
-      answer = await this.post(draft, idempotencyKey);
-    }
+    const answer = await retryWhileInProgress(() => this.post(draft, idempotencyKey));
 
     if (answer?.data !== undefined) {
       return { status: 'created', spaceId: answer.data.id };
@@ -77,8 +70,4 @@ function hasCode(error: unknown, code: string): boolean {
 // The API answers 400, and not 404, to the empty identifier.
 function namesNoSpace(status: number, error: unknown): boolean {
   return status === 404 || (status === 400 && hasCode(error, 'request.validationFailed'));
-}
-
-function pause(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
