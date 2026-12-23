@@ -8,16 +8,22 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 **Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
-déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux features. `spaces` a son port, son
+déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et trois features. `spaces` a son port, son
 adaptateur en ligne, ses quatre stores, `NewSpaceStore`, `OpenSpaceStore`, `SpaceListStore` et `SpaceLimitStore`, la
 liste des espaces et le compteur de la limite, que le tableau de bord montre, la création d'un espace, qu'il ouvre, et
 la vue d'un espace. `library` montre dans cette vue les dossiers, avec leur nombre de documents, et la liste par pages de
 ceux du dossier ouvert, y crée un document, et en lit un sur son propre écran : son port, son adaptateur en ligne, ses
 stores `FoldersStore`, `DocumentsStore`, `NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non
-classés » et choisissent les pages. La vue d'un espace fournit `FoldersStore`, que lit l'écran du dossier, son écran
-enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et
-l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le
-système de design](systeme-de-design.md).
+classés » et choisissent les pages. La vue d'un espace fournit `FoldersStore`, `DocumentsStore` et `NewDocumentStore`,
+que lit l'écran du dossier, son écran enfant, et porte la fenêtre « Nouveau document » : `NewDocumentStore` l'ouvre,
+avec le titre qu'on lui donne. `search` cherche un document par son titre : son port, son adaptateur en ligne,
+`SearchStore` et `TitleSearch`, qui porte la barre, la zone de résultats et, à côté, le contenu de l'écran. Elle ne
+connaît pas `library` : la vue d'un espace et celle d'un document les assemblent. La seconde fournit elle aussi
+`FoldersStore` et `NewDocumentStore`, et ne lit les dossiers qu'à la première recherche. La date d'un résultat vient de
+`core`. Le reste de la page fixe
+les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front
+web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le système de
+design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -144,6 +150,9 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
   une seule fois.
 - Aucun titre ni texte cherché n'y figure : une adresse se partage, et finit dans un historique et dans les journaux d'un
   serveur. Les données d'un MJ contiennent des secrets pour ses joueurs.
+- Ce qu'un écran dit à un autre sans le mettre dans l'adresse passe par l'état de navigation : la page d'une liste à
+  retrouver, ou le focus à placer sur « Dossiers ». Une demande, comme ce focus, ne vaut qu'une fois : « Précédent »,
+  « Suivant » et un rechargement rendent l'état d'une entrée, et l'écran l'ignore alors.
 - Un jeton ne voyage que dans le fragment, après `#`, que le navigateur n'envoie pas au serveur. La page le lit, puis
   le retire ([les liens des e-mails](../features/comptes.md#les-pages-quouvrent-les-liens-des-e-mails)).
 
@@ -235,6 +244,7 @@ d'Angular à suivre à chaque version.
 | Les dossiers d'une campagne neuve, dans leur ordre, avec leur nombre de documents et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Créer un document dans le dossier ouvert, le relire à son adresse et le trouver en tête de la liste, un titre répété compris ; son refus sous le champ sans requête, et la limite ou la panne, dont la réponse est simulée, qui gardent le titre et la clé | les parcours `create-document.spec.ts` et `create-document-refusal.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Les pages d'une liste de documents, servie par le parcours : leur adresse, le focus et l'annonce au changement de page, la page retrouvée au retour d'un document, et une page trop loin qui mène à la dernière | le parcours `document-pages.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| La recherche depuis la campagne et depuis un document, sa création, son échec, sa largeur de 320 px, et le texte cherché absent de l'adresse de la page comme de l'URL de chaque requête | les parcours `search.spec.ts` et `search-failure.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des documents en échec, que « Réessayer » relance en laissant le focus sur le nom du dossier, et un document ou un dossier introuvable | les parcours `documents-unavailable.spec.ts` et `document-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 
 Chacun s'écrit avec le code qu'il tient, et se voit échouer une fois.
