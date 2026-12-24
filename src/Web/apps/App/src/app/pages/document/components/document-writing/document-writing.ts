@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { Button, Loading, Message } from '@haversack/ui';
 import { PageReload } from '../../../../core/browser/services/page-reload';
 import { DocumentEditor } from '../../../../features/library/components/document-editor/document-editor';
@@ -34,12 +34,32 @@ export class DocumentWriting {
     computation: (status, previous) => (status === 'saving' ? (previous?.value ?? 'saved') : status),
   });
 
-  readonly isAllSaved = computed(() => this.writing.status() === 'saved');
+  readonly isAllSaved = this.writing.isAllSaved;
+  // The title is corrected from outside this component, which holds its store.
+  readonly title = this.writing.title;
+  readonly titleProblem = this.writing.titleProblem;
+
+  private readonly editor = signal<DocumentEditor | undefined>(undefined);
+  readonly isEditorReady = computed(() => this.editor() !== undefined);
 
   protected announceEditor(editor: DocumentEditor): void {
+    this.editor.set(editor);
+
     if (this.isEmpty()) {
       this.emptyEditorReady.emit(editor);
     }
+  }
+
+  writeTitle(title: string): void {
+    this.writing.writeTitle(title);
+  }
+
+  leaveTitle(): void {
+    this.writing.leaveTitle();
+  }
+
+  focusText(): void {
+    this.editor()?.focus();
   }
 
   /** Sends what waits, and resolves to whether all that was written is saved. */

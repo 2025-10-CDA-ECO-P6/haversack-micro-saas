@@ -1,0 +1,11 @@
+<!-- Around the title from the start: the field arrives in the same element, which keeps the focus. -->
+<ui-field [label]="label()" isLabelHidden [error]="error()">
+  <h1 #heading tabindex="-1" [class.hidden-from-sight]="savedTitle() === null" [attr.aria-label]="hasField() ? savedTitle() : null">
+    @if (hasField()) {
+      <textarea #field uiControl rows="1" (input)="read($event)" (beforeinput)="askForText($event)" (blur)="leave($event)"></textarea>
+      <span class="copy" aria-hidden="true">{{ fieldValue() }}</span>
+    } @else {
+      <span>{{ savedTitle() ?? titleBeforeReading }}</span>
+    }
+  </h1>
+</ui-field>
