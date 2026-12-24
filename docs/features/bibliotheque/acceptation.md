@@ -6,11 +6,17 @@ description: Les scénarios qui prouvent que documents, scénarios, dossiers et 
 
 # Bibliothèque : acceptation
 
-Deux scénarios d'US-04-01 sont des tests : « Un document sans titre est refusé » (`DocumentTests`, `DocumentFieldTests`
-et le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`) et « Un titre sans contenu
-est un brouillon valide » (`DocumentFieldTests`). « Créer un document avec un titre seul » l'est en partie, par le
-parcours `src/Web/packages/browser-journeys/journeys/create-document.spec.ts` : le document s'ouvre en lecture,
-l'éditeur attend le [ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13). Des dossiers de départ d'un
+Six scénarios d'US-04-01 sont des tests : « Un document sans titre est refusé » (`DocumentTests`,
+`DocumentFieldTests` et le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`), « Un
+titre sans contenu est un brouillon valide » (`DocumentFieldTests`), « La place d'un bloc est son rang dans le
+document » (`DocumentContentSaveTests`), « Un document trop lourd n'est pas enregistré » (`DocumentContentSaveTests` et
+le parcours `src/Web/packages/browser-journeys/journeys/write-document-refusal.spec.ts`), « Le document s'enregistre
+sans action du MJ » (`src/Web/apps/App/src/app/pages/document/components/document-writing/document-writing.spec.ts` et
+le parcours `src/Web/packages/browser-journeys/journeys/write-document.spec.ts`) et « Quitter le document enregistre la
+dernière saisie » (`src/Web/apps/App/src/app/app.document-routes.spec.ts` et le parcours
+`src/Web/packages/browser-journeys/journeys/leave-document.spec.ts`). « Créer un document avec un titre seul » l'est en partie : le parcours
+`src/Web/packages/browser-journeys/journeys/create-document.spec.ts` le crée, et
+`src/Web/apps/App/src/app/pages/document/document.spec.ts` tient que l'éditeur s'ouvre. Des dossiers de départ d'un
 espace partagé, `FolderFieldTests` tient les noms et leur ordre, et le parcours
 `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` que « Non classés », vide, n'est pas affiché. Les
 autres scénarios ne sont pas encore des tests. Chacun porte sa story, ses [règles](regles.md) et son cas de recette. Les
@@ -330,11 +336,10 @@ Scénario: Un document trop lourd n'est pas enregistré
   Et la version déjà enregistrée n'a pas changé
 
 @US-04-01 @R-LIB-47
-Scénario: Deux blocs à la même position sont refusés
+Scénario: La place d'un bloc est son rang dans le document
   Étant donné un document qui contient deux blocs
-  Quand une requête leur donne la même position
-  Alors elle est refusée
-  Et le document n'a pas changé
+  Quand une requête les enregistre dans l'autre ordre
+  Alors le document se relit dans ce nouvel ordre
 
 @US-04-01 @R-LIB-48
 Plan du scénario: Le même document est modifié dans deux onglets

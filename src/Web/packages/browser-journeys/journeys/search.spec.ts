@@ -8,6 +8,7 @@ import { tabTo } from '../src/keyboard.ts';
 import { boxOf } from '../src/layout.ts';
 import { closeWithEscape } from '../src/new-document.ts';
 import { searchBar, searchedText, searchZone, watchSearches } from '../src/search.ts';
+import { editorOf } from '../src/writing.ts';
 
 const { origin } = app('App');
 
@@ -77,7 +78,8 @@ test('the results follow the typing, and choosing one opens its document, from t
   await page.keyboard.press('Enter');
   const ladyTitle = page.getByRole('heading', { level: 1, name: 'La Dame Zarkhovine' });
   await expect(page).toHaveURL(`${origin}/spaces/${spaceId}/documents/${lady}`);
-  await expect(ladyTitle).toBeFocused();
+  await expect(ladyTitle).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
   await expect(zone).toHaveCount(0);
 
   await tabTo(page, bar);
@@ -97,7 +99,8 @@ test('the results follow the typing, and choosing one opens its document, from t
   await tabTo(page, results.nth(1));
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${origin}/spaces/${spaceId}/documents/${tower}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'La Tour Zarkhovine' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'La Tour Zarkhovine' })).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
   await expect(zone).toHaveCount(0);
 
   watch.expectTextInNoAddress();
@@ -132,11 +135,12 @@ test('beyond 20 documents, the first 20 by title are shown with their number, al
 
   await tabTo(page, results.first());
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: titles[0] ?? '' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: titles[0] ?? '' })).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
   await tabTo(page, bar);
   await page.keyboard.type(searchedText);
   await expect(results).toHaveCount(20);
-  const content = page.getByText("Ce document est vide pour l'instant.");
+  const content = editorOf(page);
   await expectNoSidewaysScroll(page);
   expect((await boxOf(content)).y).toBeGreaterThan((await boxOf(results.last())).y);
   await expectNoAccessibilityViolations(page);
@@ -175,7 +179,8 @@ test('a title nothing matches is said so, and creates the document of that title
     await expectNoAccessibilityViolations(page);
 
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(editorOf(page)).toBeFocused();
     await expect(page).toHaveURL(new RegExp(`^${origin}/spaces/${spaceId}/documents/[0-9a-f-]+$`));
     await expect(zone).toHaveCount(0);
   };
@@ -200,6 +205,7 @@ test('a document whose window closes while it is sent leaves the screen as it is
   const closeWhileSending = async (title: string): Promise<void> => {
     await page.keyboard.type(title);
     const create = zone.getByRole('button', { name: `Créer « ${title} »` });
+    await expect(create).toBeVisible();
     await tabTo(page, create);
     await page.keyboard.press('Enter');
     await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
@@ -220,7 +226,8 @@ test('a document whose window closes while it is sent leaves the screen as it is
   await tabTo(page, results);
   await page.keyboard.press('Enter');
   const title = page.getByRole('heading', { level: 1, name: `${searchedText} le veilleur` });
-  await expect(title).toBeFocused();
+  await expect(title).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
   const address = page.url();
   expect(address).toContain(`${origin}/spaces/${spaceId}/documents/`);
 
@@ -273,6 +280,7 @@ test('opening the zone moves neither the bar, nor the title, nor the header of t
   await page.keyboard.press('Enter');
   await tabTo(page, results);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'La Dame Zarkhovine' })).toBeFocused();
-  await expectNothingMoved(page.getByText("Ce document est vide pour l'instant."));
+  await expect(page.getByRole('heading', { level: 1, name: 'La Dame Zarkhovine' })).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
+  await expectNothingMoved(editorOf(page));
 });

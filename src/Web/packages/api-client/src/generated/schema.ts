@@ -5748,6 +5748,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/spaces/{spaceId}/documents/{documentId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the whole content of a document, and answers its new `ETag`. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    documentId: string;
+                    spaceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveDocumentContentRequest"];
+                    "application/json": components["schemas"]["SaveDocumentContentRequest"];
+                    "text/json": components["schemas"]["SaveDocumentContentRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Precondition Failed */
+                412: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Precondition Required */
+                428: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/spaces/{spaceId}/folders": {
         parameters: {
             query?: never;
@@ -6259,8 +6392,23 @@ export interface components {
             /** @description A two-factor or recovery code. */
             twoFactorCode: null | string;
         };
+        /** @description One block of a document: its type, and the tree of nodes it holds. */
+        DocumentBlockRequest: {
+            /** @description The nodes of the block; all the contents together hold at most 1 MiB of UTF-8, as sent. */
+            content: components["schemas"]["JsonElement"];
+            /** @description `TEXT`. */
+            type: string;
+        };
+        /** @description One block of a document: its type, and the tree of nodes it holds. */
+        DocumentBlockResponse: {
+            content: components["schemas"]["JsonElement"];
+            type: string;
+        };
         /** @description The wire shape of one document, whose version travels in the `ETag` header. */
         DocumentResponse: {
+            blocks: components["schemas"]["DocumentBlockResponse"][];
+            /** Format: int32 */
+            contentFormat: number | string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -6322,6 +6470,7 @@ export interface components {
         /** Format: binary */
         IFormFile: string;
         IFormFileCollection: components["schemas"]["IFormFile"][];
+        JsonElement: unknown;
         LoginRequest: {
             email: string;
             password: string;
@@ -6543,6 +6692,16 @@ export interface components {
             email: string;
             newPassword: string;
             token: string;
+        };
+        /** @description The whole content of a document, which replaces the stored one. */
+        SaveDocumentContentRequest: {
+            /** @description At most 1,000, in their order; an empty list empties the document. */
+            blocks: components["schemas"]["DocumentBlockRequest"][];
+            /**
+             * Format: int32
+             * @description The format the blocks are written in: `1`, the only one.
+             */
+            contentFormat: number | string;
         };
         /** @description What to look for in the titles of a space. */
         SearchRequest: {

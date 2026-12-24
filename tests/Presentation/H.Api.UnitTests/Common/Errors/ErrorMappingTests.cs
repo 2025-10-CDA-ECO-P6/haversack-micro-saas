@@ -70,6 +70,15 @@ public sealed class ErrorMappingTests
     }
 
     [Fact]
+    public void ToActionResult_TitlesARefusedSize_AsAPayloadTooLarge()
+    {
+        var result = Error.TooLarge("document.tooLarge", "too large").ToActionResult(HttpContextFactory.Create());
+
+        var problem = ((ObjectResult)result).Value.ShouldBeOfType<ProblemDetails>();
+        problem.Title.ShouldBe("Payload too large");
+    }
+
+    [Fact]
     public void AnInsufficientUserAuthentication_AnswersA401_ChallengingWithItsMaxAgeInSeconds()
     {
         var httpContext = HttpContextFactory.Create();
@@ -89,6 +98,7 @@ public sealed class ErrorMappingTests
     [InlineData(ErrorType.Conflict, StatusCodes.Status409Conflict)]
     [InlineData(ErrorType.PreconditionFailed, StatusCodes.Status412PreconditionFailed)]
     [InlineData(ErrorType.PreconditionRequired, StatusCodes.Status428PreconditionRequired)]
+    [InlineData(ErrorType.TooLarge, StatusCodes.Status413PayloadTooLarge)]
     public void ToActionResult_MapsEveryErrorType_ToItsOwnStatus(ErrorType type, int expectedStatus)
     {
         var error = type switch
@@ -98,6 +108,7 @@ public sealed class ErrorMappingTests
             ErrorType.Conflict => Error.Conflict("code", "message"),
             ErrorType.PreconditionFailed => Error.PreconditionFailed("code", "message"),
             ErrorType.PreconditionRequired => Error.PreconditionRequired("code", "message"),
+            ErrorType.TooLarge => Error.TooLarge("code", "message"),
             _ => throw new ArgumentOutOfRangeException(nameof(type)),
         };
 

@@ -9,13 +9,15 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
 `Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
 dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent le contenu des espaces
-disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
-`FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
-`Documents` avec son titre simplifié, `SearchTitle`, que la base calcule, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des documents
-d'un dossier par pages et le nombre de documents de chaque dossier. Dossiers et documents s'effacent avec les espaces
-d'un compte supprimé. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
-`CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
-permis ou refusé est dans les [règles](regles.md).
+disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`, `FolderId`, `Title`, `Visibility`, dont la seule
+valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table `Documents` avec son titre simplifié, `SearchTitle`,
+que la base calcule, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des
+documents d'un dossier par pages et le nombre de documents de chaque dossier. Le contenu est codé pour les blocs `TEXT`
+seuls : `ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks`, la lecture, qui les
+rend, et la route qui les remplace tous. L'App écrit un document et l'enregistre deux secondes après la dernière frappe
+et quand on le quitte. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types,
+les autres types de bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de
+cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -78,6 +80,7 @@ classDiagram
         +Visibility Visibility
         +DocumentState State
         +TagSet Tags
+        +int ContentFormat
         +bool IsReusable
         +DateTimeOffset? TrashedAt
         +UserId? AuthorId
@@ -98,9 +101,7 @@ classDiagram
         +CanBeReadBy(reader)
     }
     class DocumentBlock {
-        <<entité>>
-        +DocumentBlockId Id
-        +int Order
+        <<objet valeur>>
         +BlockType Type
         +BlockContent Content
     }
@@ -183,7 +184,8 @@ réglage des dossiers quand un modèle est supprimé, ranger un document de l'es
 (R-LIB-37). Ce dernier cas touche deux espaces : il demande l'accès aux deux.
 
 - **`Document`** porte la visibilité, la corbeille, les liens, les tags et le contenu. Un scénario et une
-  scène n'ont pas de classe à eux.
+  scène n'ont pas de classe à eux. La place d'un bloc est son rang dans la liste des blocs, et `ReplaceBlocks` la
+  remplace en entier, dans la limite de R-LIB-45 et de R-LIB-63.
 - **`Folder`** porte le nom, l'ordre, l'origine et les réglages par défaut. L'origine dit de quel dossier de départ il
   s'agit ; un dossier créé par le MJ n'en a pas. `UNSORTED` désigne « Non classés » : c'est lui qui permet à un document
   d'avoir toujours un dossier. Il n'a pas de numéro d'ordre et vient en dernier. Le dossier de rôle `NOTES` est celui
@@ -211,6 +213,22 @@ propriétés : seule la liste des nœuds permis est fermée.
 La liste de départ des nœuds est paragraphe, titre à deux niveaux, liste à puces, liste numérotée, texte gras et texte
 italique. Les cases à cocher et la table viennent ensuite, dans le MVP. Allonger la liste ne casse aucun
 document déjà écrit (R-LIB-12).
+
+Le contenu d'un bloc `TEXT` est un tableau de nœuds, sans enveloppe autour, que `TextBlockPolicy` contrôle en entier, dans
+l'application : le domaine ne lit pas de JSON. Il n'admet que ce que l'éditeur sait produire :
+
+| Nœud | Ce qu'il porte |
+|---|---|
+| `paragraph` | Des nœuds `text`, ou rien |
+| `heading` | `attrs.level`, 1 ou 2, puis des nœuds `text`, ou rien |
+| `bulletList` | Un `listItem` au moins |
+| `orderedList` | `attrs.start`, entier à partir de 1, et un `listItem` au moins |
+| `listItem` | Un `paragraph`, puis des paragraphes ou des listes, jamais un titre |
+| `text` | `text`, jamais vide, et au choix `marks` : `bold` et `italic`, une fois chacune |
+
+Un tableau de nœuds vide, une autre propriété, une clé écrite deux fois et une sixième liste imbriquée sont refusés, comme
+un texte que la base ne sait pas garder, U+0000 ou une moitié de paire (`StorableText`). Les exemples acceptés et refusés
+sont dans `src/Web/apps/App/src/testing/document-contents.json`, que lisent les tests du serveur et ceux de l'App.
 
 ### De l'éditeur aux blocs
 
@@ -463,8 +481,8 @@ le MJ choisit laquelle garder (R-LIB-48). « Garder ma version » renvoie sa sai
 L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document (R-LIB-49). Hors ligne, la
 saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant de le fermer (R-LIB-50).
 
-Enregistrer remplace tous les blocs. La route devra donc accepter un peu plus que 1 Mio (R-LIB-45), et non les 64 Kio
-[par défaut](../../architecture/pipeline-des-requetes.md#taille-du-corps-et-délais).
+Enregistrer remplace tous les blocs. La route accepte donc 1 Mio de contenu (R-LIB-45) et 64 Kio d'enveloppe, et non
+les 64 Kio [par défaut](../../architecture/pipeline-des-requetes.md#taille-du-corps-et-délais).
 
 ### Créer un scénario et ses scènes
 
@@ -583,9 +601,8 @@ erDiagram
         uuid AuthorId "nullable, sans clé étrangère"
     }
     DocumentBlocks {
-        uuid Id PK
-        uuid DocumentId FK
-        int Order
+        uuid DocumentId PK, FK
+        int Order PK "à partir de 0"
         varchar Type "20"
         jsonb Content
     }
@@ -619,7 +636,7 @@ template.
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
-| `DocumentBlocks` : unique sur `DocumentId`, `Order` | Lire un document, et R-LIB-47 |
+| `DocumentBlocks` : la clé, `DocumentId` et `Order` | Lire un document, et R-LIB-47 |
 | `DocumentLinks` : `TargetId` | Effacer les liens vers un document, puis « Référencé par » |
 | `Folders` : unique sur `SpaceId`, `Origin` | R-LIB-21 et R-LIB-23 : un seul dossier de chaque origine, même si la réaction et le rattrapage se croisent. Les dossiers sans origine ne sont pas limités |
 

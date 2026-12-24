@@ -1,12 +1,44 @@
-import { isProblemDetails, type ApiClient } from '@haversack/api-client';
+import { entityTag, isProblemDetails, type ApiClient } from '@haversack/api-client';
 import { retryWhileInProgress } from '../../../core/idempotency/online/retry-while-in-progress';
+import type { ContentNode, DocumentContent } from '../models/document.model';
 import type {
   CreateDocumentOutcome,
   LibraryPort,
   ListDocumentsOutcome,
   ListFoldersOutcome,
   ReadDocumentOutcome,
+  SaveContentOutcome,
 } from '../ports/library.port';
+
+// A whole document, 1 MiB, is sent in this time from about 50 kbit/s up.
+const answerLimit = 180_000;
+
+/**
+ * Answers `undefined` for a call that failed, is over the limit or is given up, whatever it still waits for: the renewal
+ * of the token, before a call is sent again, hears no signal. What is sent after that is cut by the signal.
+ */
+function answeredInTime<T>(givenUp: AbortSignal, call: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+  // Not `AbortSignal.any`: Safari 17.0 to 17.3, which Angular supports, have none.
+  const cut = new AbortController();
+
+  for (const source of [AbortSignal.timeout(answerLimit), givenUp]) {
+    source.addEventListener(
+      'abort',
+      () => {
+        cut.abort(source.reason);
+      },
+      { signal: cut.signal },
+    );
+  }
+
+  const whenCut = new Promise<undefined>((resolve) => {
+    cut.signal.addEventListener('abort', () => {
+      resolve(undefined);
+    });
+  });
+
+  return Promise.race([call(cut.signal).catch(() => undefined), whenCut]);
+}
 
 export class OnlineLibrary implements LibraryPort {
   constructor(private readonly api: ApiClient) {}
@@ -86,19 +118,73 @@ export class OnlineLibrary implements LibraryPort {
       : { status: 'failed' };
   }
 
-  async readDocument(spaceId: string, documentId: string): Promise<ReadDocumentOutcome> {
-    const answer = await this.api
-      .GET('/api/v1/spaces/{spaceId}/documents/{documentId}', { params: { path: { spaceId, documentId } } })
-      .catch(() => undefined);
+  async readDocument(
+    spaceId: string,
+    documentId: string,
+    givenUp?: AbortSignal,
+  ): Promise<ReadDocumentOutcome> {
+    const read = (signal: AbortSignal | null) =>
+      this.api.GET('/api/v1/spaces/{spaceId}/documents/{documentId}', {
+        params: { path: { spaceId, documentId } },
+        signal,
+      });
+    const answer = givenUp ? await answeredInTime(givenUp, read) : await read(null).catch(() => undefined);
     const data = answer?.data;
+    const version = answer === undefined ? undefined : entityTag(answer.response);
 
-    if (data?.id !== undefined) {
-      return { status: 'found', document: { id: data.id, folderId: data.folderId, title: data.title } };
+    if (data?.id !== undefined && version !== undefined) {
+      const content = {
+        format: Number(data.contentFormat),
+        // The API's schema leaves a content open: isKnownContent says whether it has this shape.
+        blocks: data.blocks.map((block) => ({ type: block.type, content: block.content as readonly ContentNode[] })),
+      };
+
+      return {
+        status: 'found',
+        document: { id: data.id, folderId: data.folderId, title: data.title, content },
+        version,
+      };
     }
 
     return answer !== undefined && namesNoDocument(answer.response.status, answer.error)
       ? { status: 'notFound' }
       : { status: 'unavailable' };
+  }
+
+  async saveContent(
+    spaceId: string,
+    documentId: string,
+    { format, blocks }: DocumentContent,
+    version: string,
+    givenUp: AbortSignal,
+  ): Promise<SaveContentOutcome> {
+    const answer = await answeredInTime(givenUp, (signal) =>
+      this.api.PUT('/api/v1/spaces/{spaceId}/documents/{documentId}/content', {
+        params: { path: { spaceId, documentId } },
+        body: { contentFormat: format, blocks: [...blocks] },
+        headers: { 'If-Match': version },
+        signal,
+      }),
+    );
+    const newVersion = answer?.response.status === 204 ? entityTag(answer.response) : undefined;
+
+    if (newVersion !== undefined) {
+      return { status: 'saved', version: newVersion };
+    }
+
+    const status = answer?.response.status;
+
+    switch (status) {
+      case 409:
+      case 412:
+        return { status: 'conflict' };
+      case 413:
+        return { status: 'tooLarge' };
+      case undefined:
+        return { status: 'failed' };
+      default:
+        return { status: status >= 400 && status < 500 ? 'refused' : 'failed' };
+    }
   }
 }
 

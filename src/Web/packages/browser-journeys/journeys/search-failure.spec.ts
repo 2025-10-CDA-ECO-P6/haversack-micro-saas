@@ -5,6 +5,7 @@ import { openNewCampaign } from '../src/campaign.ts';
 import { createDocument } from '../src/documents.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { searchBar, searchedText, searchZone, watchSearches } from '../src/search.ts';
+import { editorOf } from '../src/writing.ts';
 
 const { origin } = app('App');
 const failure = 'La recherche ne répond pas. Vous pouvez retrouver vos documents par les dossiers.';
@@ -74,7 +75,8 @@ test('a search that fails says so, to be asked again or left for the folders, fr
   await expect(page).toHaveURL(notesAddress);
 
   await page.goto(`${origin}/spaces/${spaceId}/documents/${documentId}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'La Dame Zarkhovine' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'La Dame Zarkhovine' })).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
   await tabTo(page, bar);
   await page.keyboard.type(searchedText);
   await expectFailure();

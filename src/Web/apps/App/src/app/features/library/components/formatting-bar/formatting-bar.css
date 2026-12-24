@@ -1,0 +1,6 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-block: var(--space-s);
+}

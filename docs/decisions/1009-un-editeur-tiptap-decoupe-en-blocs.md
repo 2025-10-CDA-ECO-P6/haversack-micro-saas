@@ -23,8 +23,10 @@ format enregistré coûte cher à changer, car chaque document déjà écrit le 
   le texte qui se suit forme un bloc `TEXT`, chaque élément spécial a le sien ([la découpe](../features/bibliotheque/domaine.md#de-léditeur-aux-blocs)).
 - Le format est celui des nœuds de l'éditeur, en JSON, limité à la liste fermée de R-LIB-12 et numéroté.
 
-Rien n'est encore codé. Un test unitaire tiendra l'aller-retour : un document découpé puis recollé est identique. Un
-essai hors du dépôt l'a montré sur 5 000 documents tirés au hasard.
+Le serveur garde, rend et remplace les blocs de texte, et l'App découpe et recolle une page, que l'éditeur écrit sur
+l'écran d'un document. `src/Web/apps/App/src/app/features/library/rules/content.rules.spec.ts` tient
+l'aller-retour : un document découpé puis recollé est identique. Un essai hors du dépôt l'a montré sur 5 000 documents
+tirés au hasard.
 
 ## Solutions écartées
 
@@ -46,8 +48,9 @@ essai hors du dépôt l'a montré sur 5 000 documents tirés au hasard.
 - L'identifiant d'un bloc change quand le texte se redécoupe : rien ne doit pointer vers lui. Un lien vers un passage
   demandera un repère dans le texte.
 - Tiptap et ProseMirror ont eu trois failles publiées en 2026, toutes corrigées : leurs mises à jour ne s'attendent pas.
-- Le poids de l'éditeur s'ajoute à l'ouverture en écriture, pas au premier chargement. Il se mesure avec le ticket qui le
-  pose.
+- Le poids de l'éditeur s'ajoute à l'ouverture en écriture, pas au premier chargement. Il est à part, et pèse 135 ko tels
+  que nginx les sert, qui compresse au niveau le plus faible ([mesures](../reference/dossier-projet/ecoconception/mesures.md#relevés-suivants)) ;
+  la construction l'estime à 97 ko. L'écran qui l'emploie ajoute, selon la même estimation, 8 ko au premier chargement.
 
 ## À revoir quand
 

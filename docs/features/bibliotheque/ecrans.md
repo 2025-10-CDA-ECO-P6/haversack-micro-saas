@@ -6,11 +6,12 @@ description: Ce que le MJ voit et peut faire dans la navigation par dossiers, l'
 
 # Bibliothèque : écrans
 
-Aucun de ces trois écrans n'est codé. La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier, liste
-les titres de ses documents par pages, et [crée un document](#formulaire-dun-nouveau-document), qui s'ouvre
-[en lecture](#lecture-dun-document) ; écrire dans un document et le ranger sont à coder. Les trois écrans sont tous côté
-MJ, en préparation. Ce qu'ils partagent avec les autres est dans [l'interface](../../reference/interface.md). Un joueur
-lit les documents dans la vue joueur, décrite par la feature sessions, sans jamais voir les dossiers (AR-03).
+La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier, liste les titres de ses documents par pages,
+et [crée un document](#formulaire-dun-nouveau-document), qui s'écrit sur [son écran](#écran-dun-document). De ces trois
+écrans, seul l'[éditeur de document](#éditeur-de-document) est codé en partie ; ranger un document, le reste de la
+navigation par dossiers et l'éditeur de scénario sont à coder. Les trois écrans sont tous côté MJ, en préparation. Ce
+qu'ils partagent avec les autres est dans [l'interface](../../reference/interface.md). Un joueur lit les documents dans la
+vue joueur, décrite par la feature sessions, sans jamais voir les dossiers (AR-03).
 
 ## Navigation par dossiers
 
@@ -96,25 +97,37 @@ ouvert ou, depuis un document, dans celui de ce document.
 - Chaque ouverture part sans message : d'un champ vide par « Nouveau document », du titre cherché depuis la recherche
 - Après un refus, la fenêtre reste ouverte et la saisie reste ; on peut renvoyer. Deux envois du même formulaire ne
   créent qu'un document
-- Réussite : la fenêtre se ferme et le document s'ouvre en lecture. « Précédent » ramène à l'écran d'où l'on vient, le
-  dossier ou le document
+- Réussite : la fenêtre se ferme et le document s'ouvre dans l'éditeur. « Précédent » ramène à l'écran d'où l'on vient,
+  le dossier ou le document
 - La fenêtre fermée pendant l'envoi n'annule pas la création : le document ne s'ouvre pas, la liste du dossier ouvert est
   relue et les nombres des dossiers aussi. Il en va de même si un autre dossier est ouvert avant la réponse : la fenêtre
   se ferme, et le document n'est pas ouvert. Depuis un document, l'écran reste tel quel, et la recherche affichée est
   redemandée
 - L'écran quitté avant la réponse, rien ne se passe
 
-## Lecture d'un document
+## Écran d'un document
 
-Un document se lit à `/spaces/<spaceId>/documents/<documentId>`, pour une personne connectée. Il ne se modifie pas
-encore : l'[éditeur de document](#éditeur-de-document) prendra sa place.
+Un document s'ouvre à `/spaces/<spaceId>/documents/<documentId>`, pour une personne connectée, et s'y écrit. De
+l'[éditeur de document](#éditeur-de-document), il a le titre, sans le modifier, et le contenu, avec la [page de texte et
+sa barre](#la-page-de-texte-et-sa-barre).
 
 **Textes livrés**
 
 - Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
-- En attente : « Chargement du document… »
-- Document lu : « Ce document est vide pour l'instant. »
+- En attente du document, puis de l'éditeur pour un document vide : « Chargement du document… »
 - Une fois le document lu, sous son titre, la [barre de recherche](../recherche/ecrans.md#ce-qui-est-livré)
+- État du texte, sous la barre de recherche, avec le texte : « Enregistrement… », « Enregistré », « Non enregistré »
+- Sous l'état, tant que le texte n'est pas enregistré, le message de la cause :
+  - trop lourd : « Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran. » ;
+  - changé ailleurs : « Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la
+    page. » ;
+  - autre échec : « Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer. », avec « Réessayer »
+- Départ d'un document dont le texte n'est pas enregistré, en échec ou toujours en route après 30 secondes, dans une
+  fenêtre : « Votre texte n'est pas enregistré. », avec « Rester » et « Partir et perdre la saisie »
+- Contenu plus récent que l'App : « Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le
+  modifier. », avec « Recharger »
+- Éditeur non chargé : « L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer. », avec
+  « Réessayer »
 - Document que la campagne n'a pas : « Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
   relit le même document et place le focus sur le titre
@@ -122,7 +135,58 @@ encore : l'[éditeur de document](#éditeur-de-document) prendra sa place.
   l'écran s'ouvre autrement
 - Tant que le document n'est pas lu, introuvable ou en échec : « Retour à la campagne »
 
-**Accessibilité** : le focus va sur le titre quand le document est lu.
+**Comportement**
+
+- L'éditeur est chargé à part, quand un document s'ouvre. En attendant, un document qui a du texte se lit
+- Le texte part deux secondes après la dernière frappe (R-LIB-49), et aussitôt quand le document est quitté ou que
+  l'onglet est caché. La fermeture de l'onglet avec une saisie non envoyée est à coder (R-LIB-50)
+- Un document se quitte par un lien, « Retour », « Précédent » du navigateur ou le passage à un autre document : l'écran
+  envoie la saisie et attend la réponse, puis part. « Retour » relit donc la liste une fois l'enregistrement répondu.
+  Sans rien à envoyer, le départ est immédiat
+- Si le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change rien : ni
+  l'adresse, ni le texte, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
+  qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
+- La [recherche](../recherche/ecrans.md#ce-qui-est-livré) ne touche ni à l'éditeur ni à « Annuler ». Choisir un autre
+  résultat et « Ouvrir les dossiers » depuis elle sont des départs comme les autres ; choisir le document déjà ouvert
+  n'en est pas un
+- « Créer » depuis la recherche règle la saisie comme un départ, avant la fenêtre de création : elle est envoyée
+  d'abord, et la fenêtre de départ s'ouvre si elle ne peut pas l'être. Après « Rester », rien n'est créé. « Partir et
+  perdre la saisie » n'abandonne encore rien : la création annulée ou refusée, le texte est toujours là, à modifier et à
+  enregistrer, et le départ suivant redemande. Le document créé, l'écran l'ouvre sans redemander, et la saisie est alors
+  abandonnée. Un autre départ demandé avant que la saisie soit réglée remplace la création
+- Si ce qui avait le focus s'est refermé avec la recherche, « Rester » le met sur le titre
+- Un départ attend 30 secondes au plus pour tout ce qui reste à envoyer, un conflit et sa relecture compris ; un second
+  départ pendant l'attente ne la prolonge pas. Passé ce délai, la fenêtre s'ouvre sans couper l'envoi en route, et
+  « Rester » le laisse aboutir
+- « Partir et perdre la saisie » coupe l'envoi en route, avec la relecture et le renvoi qui l'attendaient, et plus rien
+  n'est envoyé du document quitté. Ni la fenêtre, ni la fin de la session, ni l'onglet caché ne coupent un envoi. Si le
+  serveur l'avait déjà reçu en entier et l'écrit après que le document a été relu, la frappe suivante le dit changé
+  ailleurs, et n'écrase rien
+- Si tout finit par être enregistré pendant que la fenêtre est ouverte, par l'envoi resté en route, par la saisie faite
+  pendant l'attente ou par l'onglet caché, elle se ferme et le dernier départ demandé se poursuit
+- Une session finie ne retient pas le départ : la saisie non envoyée est perdue, et l'App revient à l'accueil. La garder
+  est à coder (R-ACC-23)
+- Un envoi, comme la relecture qui suit un conflit, sans réponse au bout de 3 minutes est abandonné, renouvellement de
+  la session compris. Le texte reste à envoyer : il part à la frappe suivante, à « Réessayer », au départ ou quand
+  l'onglet est caché
+- Un message d'échec reste jusqu'à ce que le texte soit enregistré, même pendant un nouvel envoi. « Réessayer » envoie
+  aussitôt et met le focus dans le texte. Dans tous les cas, on peut continuer à écrire
+- Après un document changé ailleurs, plus rien n'est envoyé. Le choix entre les deux versions est à coder (R-LIB-48)
+- L'état, le message et la barre restent en vue ensemble au-dessus du texte quand la page défile
+- Un contenu plus récent que l'App se lit sans se modifier : l'éditeur n'est pas chargé et rien n'est envoyé (R-LIB-61).
+  « Recharger » recharge la page
+- L'éditeur non chargé laisse lire. Son « Réessayer » vérifie que le serveur répond, puis recharge la page ; sans réponse,
+  le message et la lecture restent
+- D'un document à un autre, rien ne passe : ni la saisie en attente, ni un envoi refusé, ni « Annuler »
+
+**Accessibilité**
+
+- À l'ouverture, le focus va sur le titre. Pour un document vide, le curseur passe ensuite dans le texte, dès que
+  l'éditeur est là, sauf si le focus a été mis ailleurs. Ni un enregistrement ni un titre relu ne le déplacent
+- Un lecteur d'écran n'annonce que « Enregistré » et « Non enregistré », quand l'un remplace l'autre : une pause
+  d'écriture suivie d'un envoi réussi ne dit rien
+- Un message d'échec est annoncé quand il apparaît, et pas à chaque envoi qui échoue de la même façon. La fenêtre de
+  départ s'ouvre sur « Rester », et fermée par « Rester » ou Échap, rend le focus où il était
 
 ## Éditeur de document
 
@@ -148,8 +212,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
 - Écrire → le document s'enregistre deux secondes après la dernière frappe, et quand on le quitte (R-LIB-49)
-- Mettre en forme un texte, par la barre du bloc survolé ou actif → deux niveaux de titre, listes à puces et
-  numérotées, gras et italique
+- Mettre en forme un texte, par la [barre](#la-page-de-texte-et-sa-barre) au-dessus de lui → deux niveaux de titre,
+  listes à puces et numérotées, gras et italique, retrait d'un élément de liste
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, liste, image et séparateur ;
   checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
   blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible. Taper « / » ouvre le
@@ -207,6 +271,43 @@ demandent un compte, et une invite contextuelle le dit (RB-01-06, R-LOC-33, AR-1
 
 **Après le MVP** : la zone « Référencé par », sous les documents liés, repliée, en lecture seule (AR-11,
 US-04-06) ; les types personnalisés.
+
+### La page de texte et sa barre
+
+**Textes livrés**
+
+- Zone d'écriture, nommée pour un lecteur d'écran : « Texte du document »
+- Document vide : « Écrivez ici. Votre texte s'enregistre tout seul. »
+- Barre, nommée « Mise en forme » : « Titre 1 », « Titre 2 », « Liste à puces », « Liste numérotée », « Gras »,
+  « Italique », « Augmenter le retrait », « Diminuer le retrait »
+- En infobulle des deux boutons de retrait, leur raccourci : « Alt+Maj+→ » et « Alt+Maj+← »
+
+**Comportement**
+
+- La barre reste au-dessus du texte, en vue quand la page défile. La maquette en dessine une par bloc : le MJ ne choisit
+  jamais un bloc pour écrire.
+- La barre est une seule étape de tabulation ; les flèches gauche et droite vont d'un bouton à l'autre. Un bouton dit
+  s'il est enfoncé ; sans effet, il le dit et garde le focus. Un clic garde la sélection du texte
+- Tab et Maj+Tab sortent du texte. Alt+Maj+→ et Alt+Maj+← changent le retrait d'un élément de liste
+- Maj+Entrée fait un paragraphe, comme Entrée
+- « # » et « ## » suivis d'une espace font un titre 1 ou 2, « - » une liste à puces, « 3. » une liste numérotée à partir
+  de 3 ; « 0. » la commence à 1
+- Une liste a 5 niveaux au plus (R-LIB-63) : plus profonde au collage, elle y est ramenée, sans perdre de texte
+- Un collage garde les titres, les listes, le gras et l'italique ; le reste devient du texte (R-LIB-64). Un `h1` ou un
+  `h2` venu d'ailleurs donne un titre 1 ou 2, chacune de ses lignes aussi, sauf celles d'une liste qu'il contient ; un
+  saut de ligne donne un paragraphe. Un texte brut se colle tel quel. Une liste copiée de Word sur poste, qui n'est pas
+  écrite comme une liste, devient des paragraphes avec leur puce
+- Un saut de ligne est celui que la source montre : un `<br>`, un retour à la ligne d'un texte préformaté (`<pre>`, ou
+  un style `white-space` qui le garde), ou un élément que le navigateur met en bloc, par sa balise ou par son style
+  `display`. Ailleurs, un retour à la ligne reste une espace. Entre deux paragraphes, un seul `<br>` n'ajoute pas de
+  ligne vide : leur espacement la montre déjà
+- Un collage garde les lignes de texte de la source, dans leur ordre ; chaque cellule d'un tableau en fait une. Les
+  lignes vides ne sont pas toutes fidèles. Il peut s'en ajouter une pour un paragraphe, un titre ou un élément de liste
+  vide, pour un élément de liste qui commence par un titre, et pour une liste qui contient autre chose que des éléments.
+  Il peut en manquer une pour une cellule qui ne contient qu'un saut de ligne, ou pour un texte préformaté fait de
+  blancs seuls. Des éléments que `flex` ou `grid` range côte à côte se suivent ligne après ligne. Une ligne que la
+  source montre d'un seul tenant est coupée par un `div` en `display: inline` ou `inline-block`, et par un `<output>`
+- Le titre 1 se montre sous le titre du document, en `h2`, et le titre 2 en `h3`, en écriture comme en lecture
 
 ## Éditeur de scénario
 

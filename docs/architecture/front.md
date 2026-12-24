@@ -11,19 +11,20 @@ interdite, le marquage des textes, la session, son premier store (`SessionStore`
 déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et trois features. `spaces` a son port, son
 adaptateur en ligne, ses quatre stores, `NewSpaceStore`, `OpenSpaceStore`, `SpaceListStore` et `SpaceLimitStore`, la
 liste des espaces et le compteur de la limite, que le tableau de bord montre, la création d'un espace, qu'il ouvre, et
-la vue d'un espace. `library` montre dans cette vue les dossiers, avec leur nombre de documents, et la liste par pages de
-ceux du dossier ouvert, y crée un document, et en lit un sur son propre écran : son port, son adaptateur en ligne, ses
-stores `FoldersStore`, `DocumentsStore`, `NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non
-classés » et choisissent les pages. La vue d'un espace fournit `FoldersStore`, `DocumentsStore` et `NewDocumentStore`,
-que lit l'écran du dossier, son écran enfant, et porte la fenêtre « Nouveau document » : `NewDocumentStore` l'ouvre,
-avec le titre qu'on lui donne. `search` cherche un document par son titre : son port, son adaptateur en ligne,
-`SearchStore` et `TitleSearch`, qui porte la barre, la zone de résultats et, à côté, le contenu de l'écran. Elle ne
-connaît pas `library` : la vue d'un espace et celle d'un document les assemblent. La seconde fournit elle aussi
-`FoldersStore` et `NewDocumentStore`, et ne lit les dossiers qu'à la première recherche. La date d'un résultat vient de
-`core`. Le reste de la page fixe
-les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front
-web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le système de
-design](systeme-de-design.md).
+la vue d'un espace. `library` montre dans cette vue les dossiers, avec leur nombre de documents, et la liste par pages
+de ceux du dossier ouvert, y crée un document, et en écrit un sur son propre écran : son port, son adaptateur en ligne,
+ses stores `FoldersStore`, `DocumentsStore`, `NewDocumentStore`, `OpenDocumentStore` et `DocumentWritingStore`, et les
+règles qui cachent « Non classés », choisissent les pages et passent d'une page d'écriture à ses blocs. Elle a aussi
+`DocumentEditor`, avec sa barre `FormattingBar`, seuls à importer Tiptap, et `DocumentReader`, qui montre des blocs sans
+lui. L'écran d'un document ne charge l'éditeur, par `@defer`, qu'à l'ouverture d'un document. La vue d'un espace fournit
+`FoldersStore`, `DocumentsStore` et `NewDocumentStore`, que lit l'écran du dossier, son écran enfant, et porte la
+fenêtre « Nouveau document » : `NewDocumentStore` l'ouvre, avec le titre qu'on lui donne. `search` cherche un document
+par son titre : son port, son adaptateur en ligne, `SearchStore` et `TitleSearch`, qui porte la barre, la zone de
+résultats et, à côté, le contenu de l'écran. Elle ne connaît pas `library` : la vue d'un espace et celle d'un document
+les assemblent. La seconde fournit elle aussi `FoldersStore` et `NewDocumentStore`, et ne lit les dossiers qu'à la
+première recherche. La date d'un résultat vient de `core`. Le reste de la page fixe les règles que le code de l'App
+devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses
+couleurs, ses composants et ses tailles sont dans [le système de design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -125,6 +126,19 @@ ne change pas. Sur `409` `idempotency.inProgress`, la première demande tourne e
 clé, une fois par seconde et trois fois au plus, puis rend un échec. Cette reprise est commune aux adaptateurs :
 `src/Web/apps/App/src/app/core/idempotency/online/retry-while-in-progress.ts`.
 
+Un adaptateur en ligne lit la version par `entityTag`, de `@haversack/api-client`, qui rend l'`ETag` sous [sa forme
+forte](api-http.md#etag-et-if-match), et la donne au store avec la ressource. La version d'une ressource ouverte vit à
+côté d'elle, dans le seul store qui l'a ouverte, comme `OpenDocumentStore` : ce qui écrit la ressource l'y lit, et l'y
+remplace par la version que l'écriture rend.
+
+L'envoi suivant attend la réponse du précédent : un appel resté muet bloquerait donc l'enregistrement. L'adaptateur en
+ligne abandonne au bout de 3 minutes l'enregistrement d'un document, et la relecture qui suit un conflit, avant les cinq
+minutes que [le serveur se donne](pipeline-des-requetes.md#taille-du-corps-et-délais). Un document de 1 Mio passe en ce
+temps dès environ 50 kbit/s. La limite vaut pour l'appel entier : le renouvellement du jeton qui précède un renvoi
+n'écoute aucun signal. Il rend alors la même issue que sans réponse, et le signal coupe ce qui partirait ensuite.
+L'attente d'un [départ](#quitter-une-saisie) a sa propre limite, plus courte, qui ne coupe rien. Le store passe aussi à
+ces deux appels son propre signal, qu'il ne lève que pour une saisie abandonnée.
+
 ## Les adresses
 
 `App` et `Landing` ont chacune leur origine. Un navigateur ne partage pas son stockage entre deux origines : la
@@ -140,7 +154,7 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>` | la vue d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>/folders/<folderId>` | un dossier ouvert dans la vue de son espace |
-| `/spaces/<spaceId>/documents/<documentId>` | un document en lecture, réservé à une personne connectée : sinon la connexion s'ouvre |
+| `/spaces/<spaceId>/documents/<documentId>` | un document, qui s'y écrit, réservé à une personne connectée : sinon la connexion s'ouvre |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
@@ -170,6 +184,27 @@ migration probable.
 - Une borne de longueur s'écrit en règle `validate`, jamais par `maxLength` : celui de Signal Forms pose l'attribut
   natif, qui coupe la saisie sans rien dire, et le message ne s'afficherait jamais.
 
+## Quitter une saisie
+
+La route d'un écran qui enregistre tout seul porte une garde `canDeactivate`, qui appelle l'écran : la route du document
+appelle `DocumentView.mayLeave()`. Tout départ par l'App y passe, un lien, « Précédent » du navigateur, un autre
+paramètre de la même route et ce que la [recherche](../features/recherche/ecrans.md#ce-qui-est-livré) ouvre compris. L'écran
+envoie ce qui attend et attend la réponse, 30 secondes au plus ; en échec,
+ou passé ce délai, une `ui-dialog` demande de rester ou de perdre la saisie, sans couper l'envoi en route. Perdre la
+saisie le coupe, et le store du document quitté n'envoie plus rien et ne touche plus au document ouvert. La garde est
+rappelée quand un second départ survient : il partage le délai déjà en cours, et la fenêtre répond pour le dernier. Si
+tout finit par être enregistré pendant qu'elle est ouverte, elle se ferme et ce départ se poursuit. La garde laisse
+passer quand la session est finie, sans quoi le texte d'un compte déconnecté resterait à l'écran.
+
+Ce qui ne quitte l'écran qu'après avoir écrit ailleurs, comme créer un document depuis la recherche, pose la question
+avant d'écrire : après coup, « Rester » laisserait un document que la personne n'a pas voulu ouvrir. « Partir » n'y coupe
+rien tant que l'écran n'est pas quitté, et la navigation qui suit porte dans son `info` que la question est réglée.
+
+Le routeur est réglé sur `canceledNavigationResolution: 'computed'` : par défaut, un « Précédent » que la garde refuse
+écrit l'adresse refusée par-dessus la précédente dans l'historique.
+
+Ce qui attend part aussi quand l'onglet est caché (`visibilitychange`), car il peut ensuite être fermé.
+
 ## La session
 
 | Moment | Ce que fait l'App |
@@ -178,7 +213,7 @@ migration probable.
 | Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks), que `createBrowserSession` prend lui-même |
 | Déconnexion | Tous les onglets se déconnectent et vident leurs stores, puis reviennent à l'accueil |
 | Session finie, quelle qu'en soit la cause, hors saisie en cours | Déconnexion, refus du serveur de renouveler, onglet voisin déconnecté : `OnlineSession` retire le témoin et dit aux stores globaux, par `onSignedOut` du port, de se vider ; l'onglet revient à l'accueil. Retirer le témoin prévient les autres onglets, qui oublient leur jeton sans appel |
-| Session finie pendant une saisie | Reste à coder ([R-ACC-23](../features/comptes/regles.md), [ticket T69](https://github.com/Pierre-MarieMarchio/haversack/issues/80)) : l'écran restera en place, une fenêtre demandera de se reconnecter, et la saisie sera gardée. Si un autre compte se connecte, elle sera effacée. D'ici là, l'onglet revient à l'accueil comme ci-dessus |
+| Session finie pendant une saisie | Reste à coder ([R-ACC-23](../features/comptes/regles.md), [ticket T69](https://github.com/Pierre-MarieMarchio/haversack/issues/80)) : l'écran restera en place, une fenêtre demandera de se reconnecter, et la saisie sera gardée. Si un autre compte se connecte, elle sera effacée. D'ici là, l'onglet revient à l'accueil comme ci-dessus : la [garde de départ](#quitter-une-saisie) laisse passer, et la saisie non envoyée est perdue |
 | Serveur injoignable | L'App le dit et propose de réessayer. Elle ne déconnecte pas et garde le témoin |
 
 `refresh()` rend `signedIn`, `refused` ou `unavailable` : seul un `401` est un refus et efface le jeton ; une panne, un
@@ -239,10 +274,19 @@ d'Angular à suivre à chaque version.
 | Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
+| Quitter un document envoie la saisie et attend la réponse, 30 secondes au plus, demande avant de partir quand elle échoue ou tarde, garde alors l'éditeur, son annulation et l'historique du navigateur, coupe l'envoi en route quand on part sans lui, et laisse passer une session finie. La recherche n'y échappe pas, et ne recrée pas l'éditeur en s'ouvrant ; créer depuis elle pose la question avant que rien soit créé | `src/Web/apps/App/src/app/app.document-routes.spec.ts` |
+| Écrire puis ouvrir un résultat avant le délai, les départs de la recherche quand l'envoi échoue, et l'état et la barre en vue sans couvrir les résultats | le parcours `search-while-writing.spec.ts` du même dossier, au clavier et sans défaut qu'axe voie |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Les dossiers d'une campagne neuve, dans leur ordre, avec leur nombre de documents et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
-| Créer un document dans le dossier ouvert, le relire à son adresse et le trouver en tête de la liste, un titre répété compris ; son refus sous le champ sans requête, et la limite ou la panne, dont la réponse est simulée, qui gardent le titre et la clé | les parcours `create-document.spec.ts` et `create-document-refusal.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Créer un document dans le dossier ouvert, qui s'ouvre vide, le curseur dans le texte, le relire à son adresse et le trouver en tête de la liste, un titre répété compris ; son refus sous le champ sans requête, et la limite ou la panne, dont la réponse est simulée, qui gardent le titre et la clé | les parcours `create-document.spec.ts` et `create-document-refusal.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Écrire dans un document, au clavier seul : un titre, une liste, du gras et de l'italique, enregistrés à travers nginx, qui affaiblit l'`ETag` de la lecture, puis retrouvés après un rechargement | le parcours `write-document.spec.ts` du même dossier, sans défaut qu'axe voie |
+| Sur un long document, l'état et la barre restent en vue, et ne cachent ni la ligne écrite en bas ni celle où l'on remonte | le parcours `write-document.spec.ts` du même dossier |
+| Le texte, au clavier : Tab entre et sort, les flèches suivent la barre, les raccourcis changent le niveau d'une liste | le parcours `document-keyboard.spec.ts` du même dossier, sans défaut qu'axe voie |
+| Quitter un document avant le délai, par « Retour » puis pour un autre document, la liste à jour au retour ; l'envoi coupé, « Rester » puis « Partir et perdre la saisie » ; un envoi retenu en route, que « Partir » abandonne avant que le document rouvert reprenne la saisie | le parcours `leave-document.spec.ts` du même dossier, au clavier et sans défaut qu'axe voie |
+| Un enregistrement refusé, le texte restant à l'écran : trop lourd, changé par une autre page, et une panne, simulée, que « Réessayer » répare | le parcours `write-document-refusal.spec.ts` du même dossier, sans défaut qu'axe voie |
+| Un collage qui ne garde que le permis et n'exécute rien, sous la politique d'nginx, et se relit pareil | le parcours `paste-document.spec.ts` du même dossier, sans défaut qu'axe voie |
+| Un contenu plus récent que l'App, dont la lecture est simulée, en lecture seule, puis « Recharger » | le parcours `newer-document.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Les pages d'une liste de documents, servie par le parcours : leur adresse, le focus et l'annonce au changement de page, la page retrouvée au retour d'un document, et une page trop loin qui mène à la dernière | le parcours `document-pages.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La recherche depuis la campagne et depuis un document, sa création, son échec, sa largeur de 320 px, et le texte cherché absent de l'adresse de la page comme de l'URL de chaque requête | les parcours `search.spec.ts` et `search-failure.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des documents en échec, que « Réessayer » relance en laissant le focus sur le nom du dossier, et un document ou un dossier introuvable | les parcours `documents-unavailable.spec.ts` et `document-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |

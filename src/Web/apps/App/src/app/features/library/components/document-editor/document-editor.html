@@ -1,0 +1,8 @@
+<!-- What the screen says of the text stays in view with the bar while the text scrolls. -->
+<div #head class="writing-head">
+  <ng-content />
+  @if (page(); as page) {
+    <app-formatting-bar [editor]="page.editor" [state]="page.state" />
+  }
+</div>
+<div #text class="written-text"></div>

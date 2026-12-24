@@ -119,6 +119,13 @@ public static class DatabaseProvider
         return property.HasComputedColumnSql($"{function}(\"{column}\")", stored: true);
     }
 
+    public static PropertyBuilder<string> IsJson(this PropertyBuilder<string> property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+
+        return property.HasColumnType("jsonb");
+    }
+
     public static bool IsUniqueViolation(DbUpdateException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
